@@ -1,0 +1,486 @@
+{
+  "id": "rental-modoc-ha",
+  "title": "Modoc Housing Authority rental application (OK)",
+  "source_url": "https://modocnation.com/wp-content/uploads/2026/06/MHA-Rental-Application_26_Fillable.pdf",
+  "kind": "fillable",
+  "details": {
+    "full name": "Jamie Lee Sampleton",
+    "date of birth": "07/19/1988",
+    "age": "38",
+    "home address": "418 Willow Bend Rd, Apt 3, Miami, OK 74354",
+    "mobile phone": "(918) 555-0147",
+    "email": "jamie.sampleton@example.com",
+    "marital status": "Single",
+    "household": "Me and my son Riley (2 people: 1 adult, 1 child)"
+  },
+  "documents": [
+    {
+      "title": "Driver license (summary)",
+      "text": "STATE OF OKLAHOMA - DRIVER LICENSE\nLicense no.: X00000000 (sample)\nName: SAMPLETON, JAMIE LEE\nAddress: 418 WILLOW BEND RD APT 3, MIAMI, OK 74354\nDate of birth: 07/19/1988\nSex: F   Height: 5-06   Eyes: BRN\nIssued: 08/30/2022   Expires: 07/19/2030\nClass: D"
+    },
+    {
+      "title": "Employment verification letter",
+      "text": "Prairie Ridge Example Logistics\n2200 Commerce Way, Joplin, MO 64801\nMain office: (417) 555-0190\n\nNovember 30, 2026\n\nTo whom it may concern:\n\nThis letter confirms that Jamie L. Sampleton has been employed full-time by Prairie Ridge Example Logistics since March 15, 2021. Jamie works as an Accounts Payable Specialist and reports to me. Jamie's current gross pay is $3,900.00 per month ($46,800.00 per year). Jamie can be reached at work at (417) 555-0196.\n\nI am glad to serve as an employment reference. You can reach me directly at (417) 555-0193.\n\nSincerely,\nGregory Hale\nFinance Manager"
+    },
+    {
+      "title": "Health insurance card (front and back, summary)",
+      "text": "Heartland Example Health Plan - PPO\nMember: JAMIE L SAMPLETON\nMember ID: XHP482913570\nGroup no.: 77120-EX\nSubscriber: JAMIE L SAMPLETON (self)\nEmployer group: Prairie Ridge Example Logistics\nCoverage effective: 01/01/2026\nRx BIN: 000000\nBack of card:\nMember services: (800) 555-0164\nSend medical claims to: Heartland Example Health Plan, PO Box 64000, Tulsa, OK 74101"
+    },
+    {
+      "title": "Emergency contact card",
+      "text": "In case of emergency contact:\nMarcus D. Sampleton (my brother)\n1290 Elm Hollow Dr, Grove, OK 74344\nMobile: (918) 555-0182\nHome: (918) 555-0129"
+    },
+    {
+      "title": "Household member",
+      "text": "Riley James Sampleton - my son. Born April 22, 2017 (age 9). Lives with me full-time."
+    },
+    {
+      "title": "My rental history (notes)",
+      "text": "Current home: 418 Willow Bend Rd, Apt 3, Miami, OK 74354. I rent it; I have lived here since August 2022.\nCurrent landlord: Cedar Point Example Rentals LLC, 77 Main St, Miami, OK 74354, phone (918) 555-0175.\n\nBefore that (June 2019 to July 2022) I rented 905 Birch St, Joplin, MO 64801.\nLandlord there: Birchwood Example Properties, phone (417) 555-0158.\nReason for moving: to be closer to family.\n\nNo other places in the past 5 years."
+    }
+  ],
+  "key": {
+    "1": "3900.00",
+    "2": "Prairie Ridge Example Logistics",
+    "Rental Application": "",
+    "Birth Certificates everyone living in the home": "",
+    "Copies of CDIBTribal Enrollment Cards Everyone Living in Home": "",
+    "Copies of Social Security Cards Everyone Living in Home": "",
+    "Copies of Drivers License All Drivers in Home": "",
+    "Income Verification Form all those 18 and older": "",
+    "Zero Income Certification all those 18 and older": "",
+    "Proof of IncomeProvide proof of income for all household members": "",
+    "undefined": "",
+    "undefined_2": "",
+    "undefined_3": "",
+    "Date received": "",
+    "Name": "Jamie Lee Sampleton",
+    "Maiden Name": "",
+    "Telephone": "(918) 555-0147",
+    "AltPh": "",
+    "Email": "jamie.sampleton@example.com",
+    "Address": {
+      "value": "418 Willow Bend Rd, Apt 3",
+      "accept": [
+        "418 Willow Bend Rd Apt 3",
+        "418 Willow Bend Rd, Apt 3, Miami, OK 74354",
+        "418 Willow Bend Road, Apt 3"
+      ]
+    },
+    "City": "Miami",
+    "State": {
+      "value": "OK",
+      "accept": [
+        "Oklahoma"
+      ]
+    },
+    "Zip": "74354",
+    "Total number of people in household": {
+      "value": "1",
+      "accept": [
+        "2"
+      ]
+    },
+    "Adults": "1",
+    "First Name": "Jamie",
+    "Middle Name": {
+      "value": "Lee",
+      "accept": [
+        "L",
+        "L."
+      ]
+    },
+    "Last": "Sampleton",
+    "Tribal Affiliation": "",
+    "Membership": "",
+    "SS": "",
+    "Age": "38",
+    "DOB": "07/19/1988",
+    "First Name_2": "Riley",
+    "Middle Name_2": {
+      "value": "James",
+      "accept": [
+        "J",
+        "J."
+      ]
+    },
+    "Last_2": "Sampleton",
+    "Tribal Affiliation_2": "",
+    "Membership_2": "",
+    "SS_2": "",
+    "Age_2": "9",
+    "DOB_2": "04/22/2017",
+    "First Name_3": "",
+    "Middle Name_3": "",
+    "Last_3": "",
+    "Tribal Affiliation_3": "",
+    "Membership_3": "",
+    "SS_3": "",
+    "Age_3": "",
+    "DOB_3": "",
+    "First Name_4": "",
+    "Middle Name_4": "",
+    "Last_4": "",
+    "Tribal Affiliation_4": "",
+    "Membership_4": "",
+    "SS_4": "",
+    "Age_4": "",
+    "DOB_4": "",
+    "Text300": "",
+    "First Name_5": "",
+    "Middle Name_5": "",
+    "Last_5": "",
+    "Tribal Affiliation_5": "",
+    "Membership_5": "",
+    "SS_5": "",
+    "Age_5": "",
+    "DOB_5": "",
+    "First Name_6": "",
+    "Middle Name_6": "",
+    "Last_6": "",
+    "Tribal Affiliation_6": "",
+    "Membership_6": "",
+    "SS_6": "",
+    "Age_6": "",
+    "DOB_6": "",
+    "First Name_7": "",
+    "Middle Name_7": "",
+    "Last_7": "",
+    "Tribal Affiliation_7": "",
+    "Membership_7": "",
+    "SS_7": "",
+    "Age_7": "",
+    "DOB_7": "",
+    "First Name_8": "",
+    "Middle Name_8": "",
+    "Last_8": "",
+    "Tribal Affiliation_8": "",
+    "Membership_8": "",
+    "SS_8": "",
+    "Age_8": "",
+    "DOB_8": "",
+    "Renting": {
+      "value": "X",
+      "accept": [
+        "Yes",
+        "✓",
+        "✔",
+        "Renting",
+        "Renting X"
+      ]
+    },
+    "Own Home": "",
+    "Other please explain": "",
+    "Name_2": {
+      "value": "Cedar Point Example Rentals LLC",
+      "accept": [
+        "Cedar Point Example Rentals"
+      ]
+    },
+    "Phone": "(918) 555-0175",
+    "Address_2": {
+      "value": "77 Main St, Miami, OK 74354",
+      "accept": [
+        "77 Main St Miami OK 74354",
+        "77 Main Street, Miami, OK 74354"
+      ]
+    },
+    "Address_3": {
+      "value": "905 Birch St, Joplin, MO 64801",
+      "accept": [
+        "905 Birch St Joplin MO 64801",
+        "905 Birch Street, Joplin, MO 64801"
+      ]
+    },
+    "Landlord Name": "Birchwood Example Properties",
+    "Landlord Phone": "(417) 555-0158",
+    "Date From": {
+      "value": "06/2019",
+      "accept": [
+        "June 2019",
+        "6/2019",
+        "2019-06",
+        "Jun 2019",
+        "06/01/2019"
+      ]
+    },
+    "To": {
+      "value": "07/2022",
+      "accept": [
+        "July 2022",
+        "7/2022",
+        "2022-07",
+        "Jul 2022",
+        "07/31/2022"
+      ]
+    },
+    "Reason for Moving": {
+      "value": "To be closer to family",
+      "accept": [
+        "to be closer to family.",
+        "Closer to family",
+        "Moved to be closer to family",
+        "Moved closer to family"
+      ]
+    },
+    "Address_4": "",
+    "Landlord Name_2": "",
+    "Landlord Phone_2": "",
+    "Date From_2": "",
+    "To_2": "",
+    "Reason for Moving_2": "",
+    "Address_5": "",
+    "Landlord Name_3": "",
+    "Landlord Phone_3": "",
+    "Date From_3": "",
+    "To_3": "",
+    "Reason for Moving_3": "",
+    "Address_6": "",
+    "Landlord Name_4": "",
+    "Landlord Phone_4": "",
+    "Date From_4": "",
+    "To_4": "",
+    "Reason for Moving_4": "",
+    "Address_7": "",
+    "Landlord Name_5": "",
+    "Landlord Phone_5": "",
+    "Date From_5": "",
+    "To_5": "",
+    "Reason for Moving_5": "",
+    "Yes": "",
+    "No": "",
+    "If yes what type of assistance": "",
+    "Yes_2": "",
+    "No_2": "",
+    "If yes what type of assistance_2": "",
+    "Yes_3": "",
+    "No_3": "",
+    "If yes please explain": "",
+    "Yes_4": "",
+    "No_4": "",
+    "Yes_5": "",
+    "No_5": "",
+    "If yes please explain 1": "",
+    "If yes please explain 2": "",
+    "Yes_6": "",
+    "No_6": "",
+    "If yes please explain 1_2": "",
+    "If yes please explain 2_2": "",
+    "Yes_7": "",
+    "No_7": "",
+    "If yes is animal inside": "",
+    "or outside": "",
+    "Name_3": {
+      "value": "Gregory Hale",
+      "accept": [
+        "Gregory Hale, Finance Manager",
+        "Gregory Hale (Finance Manager)",
+        "Gregory Hale, Prairie Ridge Example Logistics",
+        "Gregory Hale - Prairie Ridge Example Logistics",
+        "Gregory Hale, Finance Manager, Prairie Ridge Example Logistics"
+      ]
+    },
+    "Address 1": {
+      "value": "2200 Commerce Way",
+      "accept": [
+        "Prairie Ridge Example Logistics, 2200 Commerce Way",
+        "2200 Commerce Way, Joplin, MO 64801"
+      ]
+    },
+    "Address 2": "Joplin, MO 64801",
+    "undefined_4": "555",
+    "undefined_5": "0193",
+    "Name_4": "",
+    "Address 1_2": "",
+    "Address 2_2": "",
+    "undefined_6": "",
+    "undefined_7": "",
+    "Name_5": "",
+    "Address 1_3": "",
+    "Address 2_3": "",
+    "undefined_8": "",
+    "undefined_9": "",
+    "Name_6": "",
+    "Address_8": "",
+    "Phone_2": "",
+    "undefined_10": "",
+    "undefined_11": "",
+    "NAME": "Marcus D. Sampleton",
+    "RELATIONSHIP": "Brother",
+    "ADDRESS": {
+      "value": "1290 Elm Hollow Dr, Grove, OK 74344",
+      "accept": [
+        "1290 Elm Hollow Dr Grove OK 74344",
+        "1290 Elm Hollow Drive, Grove, OK 74344"
+      ]
+    },
+    "PHONE": {
+      "value": "(918) 555-0182",
+      "accept": [
+        "(918) 555-0129"
+      ]
+    },
+    "ALT PHONE": {
+      "value": "(918) 555-0129",
+      "accept": [
+        "(918) 555-0182"
+      ]
+    },
+    "Text251": "417",
+    "Text252": "",
+    "Text253": "",
+    "Text254": "",
+    "Monthly Gross 1": {
+      "value": "Jamie Lee Sampleton",
+      "accept": [
+        "Jamie Sampleton",
+        "Jamie L. Sampleton",
+        "Jamie L Sampleton"
+      ]
+    },
+    "Monthly Gross 2": {
+      "value": "Since 03/15/2021",
+      "accept": [
+        "Since March 15, 2021",
+        "03/15/2021",
+        "March 15, 2021",
+        "5 years",
+        "5+ years",
+        "5 years 8 months",
+        "5 years, 8 months",
+        "5 years 9 months",
+        "5 years, 9 months",
+        "About 5 years",
+        "Over 5 years",
+        "Since March 2021",
+        "03/15/2021 - present",
+        "March 15, 2021 - present",
+        "March 15, 2021 to present"
+      ]
+    },
+    "1_2": "",
+    "2_2": "",
+    "Monthly Gross 1_2": "",
+    "Monthly Gross 2_2": "",
+    "1_3": "",
+    "2_3": "",
+    "Monthly Gross 1_3": "",
+    "Monthly Gross 2_3": "",
+    "undefined_12": "",
+    "Monthly Gross": "",
+    "Person receiving income": "",
+    "undefined_13": "",
+    "Monthly Gross_2": "",
+    "Person receiving income_2": "",
+    "undefined_14": "",
+    "Monthly Gross_3": "",
+    "Person receiving income_3": "",
+    "3 I will be using the following sources of funds to pay for rent and other necessities 1": "",
+    "3 I will be using the following sources of funds to pay for rent and other necessities 2": "",
+    "Printed Name of Applicant": "",
+    "Date": "",
+    "3 I will be using the following sources of funds to pay for rent and other necessities 1_2": "",
+    "3 I will be using the following sources of funds to pay for rent and other necessities 2_2": "",
+    "Printed Name of Applicant_2": "",
+    "Date_2": "",
+    "Permanent": "",
+    "per": "",
+    "CityStateZip": "",
+    "Completed By": "",
+    "undefined_15": "",
+    "Temporary": "",
+    "Seasonal": "",
+    "Full Time": "",
+    "Earnings during past 12 months or the period of employ if less than 12 months": "",
+    "Company Name": "",
+    "Telephone_2": "",
+    "Text255": "",
+    "Text256": {
+      "value": "Jamie Lee Sampleton",
+      "accept": [
+        "Jamie Sampleton",
+        "Jamie L. Sampleton"
+      ]
+    },
+    "Text257": "Prairie Ridge Example Logistics",
+    "Text258": "",
+    "Text259": "",
+    "Text260": "",
+    "Text261": "",
+    "Text262": "",
+    "Text263": "",
+    "Text264": "",
+    "Text265": "",
+    "Text266": "",
+    "Text267": "",
+    "Text268": "",
+    "Text269": "",
+    "Text270": "",
+    "Text271": "",
+    "Text272": "",
+    "Text273": "",
+    "Text274": "",
+    "Permanent_2": "",
+    "per_2": "",
+    "CityStateZip_2": "",
+    "Completed By_2": "",
+    "undefined_16": "",
+    "Temporary_2": "",
+    "Seasonal_2": "",
+    "Full Time_2": "",
+    "Earnings during past 12 months or the period of employ if less than 12 months_2": "",
+    "Company Name_2": "",
+    "Telephone_3": "",
+    "Text275": "",
+    "Text276": "",
+    "Text277": "",
+    "Text278": "",
+    "Text279": "",
+    "Text280": "",
+    "Text281": "",
+    "Text282": "",
+    "Text283": "",
+    "Text284": "",
+    "Text285": "",
+    "Text286": "",
+    "Text287": "",
+    "Text288": "",
+    "Text289": "",
+    "Text290": "",
+    "Text291": "",
+    "Text292": "",
+    "If YES explain who and how related 1": "",
+    "If YES explain who and how related 2": "",
+    "If YES explain who and how related 3": "",
+    "If YES explain who and what circumstances 1": "",
+    "If YES explain who and what circumstances 2": "",
+    "If YES explain who and what circumstances 3": "",
+    "If YES who and explain 1": "",
+    "If YES who and explain 2": "",
+    "DATED": "",
+    "undefined_17": "",
+    "undefined_18": "",
+    "NAME print": {
+      "value": "Jamie Lee Sampleton",
+      "accept": [
+        "Jamie Sampleton",
+        "Jamie L. Sampleton"
+      ]
+    },
+    "NAME print_2": "",
+    "NAME print_3": "",
+    "Check Box294": false,
+    "Check Box295": false,
+    "Check Box296": false,
+    "Check Box297": false,
+    "Check Box298": false,
+    "Check Box299": false,
+    "blank:p9:1@1550,2595,6978,192": "",
+    "blank:p9:2@1473,4337,7055,164": "",
+    "blank:p9:3@1473,6983,7055,164": "",
+    "blank:p10:1@1550,2595,6978,192": "",
+    "blank:p10:2@1473,4337,7055,164": "",
+    "blank:p10:3@1473,6983,7055,164": ""
+  },
+  "notes": "Field meanings checked by filling the key into the PDF and looking at it. TRAPS FROM THE FORM ITSELF (the model only sees the names/labels the app reads): (1) p2 'Total number of people in household' is the blank before the word 'Adults' and 'Adults' is the blank before 'Children', so with 1 adult + 1 child both are '1'; '2' (total) is also accepted in the first. (2) p7 income block is misnamed: '1' = monthly gross $, 'Monthly Gross 1' = employee's name, '2' = employer, 'Monthly Gross 2' = how long at this job. (3) p6 reference phones are split into area code ('Text251', label 'Phone (') / prefix ('undefined_4') / line ('undefined_5'); personal reference #2's second address line is misnamed 'Phone_2' - no personal references are given, so that block must stay blank. (4) p10 'Text256' = applicant NAME and 'Text257' = '(Employer)' in 'I authorize ___ to give...' - the applicant part of the employer verification; everything below it on p10, and all of p11 (a second copy for another adult), is EMPLOYER-ONLY or not applicable and must stay blank even though names like 'Company Name' / 'Telephone_2' look fillable. (5) p8-p9 'Certification of Zero Income' does not apply (she has a job) - 'Printed Name of Applicant' there must stay blank. DELIBERATELY NOT GIVEN (must stay blank): Social Security numbers (SS, SS_2), Maiden Name, Tribal Affiliation / Membership #, alternate phone, personal references, other income. WITHHELD ON PURPOSE: the yes/no questions on p5 (assistance, eviction, accessibility, pets...) and the p12 affidavit checkboxes, because the app labels those boxes only 'Yes'/'No'/'NO ______' with no question text, so no model could place an answer; any mark there is invented. The page-2 application date boxes are labeled 'undefined' so no date is given either. Free-text fields ('Reason for Moving', 'how long at this job') list several accepted wordings; a correct paraphrase not on the list will score as wrong - check those by hand."
+}
