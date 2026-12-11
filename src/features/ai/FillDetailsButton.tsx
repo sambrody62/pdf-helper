@@ -12,12 +12,17 @@ function Note({ show }: { show?: boolean }) {
   return show ? <p className="ai-note">{TWO_PEOPLE}</p> : null
 }
 
-function FillDetailsPanel({ onClose }: { onClose: () => void }) {
+interface PanelProps {
+  onClose: () => void
+  editing: boolean
+  setEditing: (editing: boolean) => void
+}
+
+function FillDetailsPanel({ onClose, editing, setEditing }: PanelProps) {
   const { state: doc, dispatch, pdf } = useDoc()
   const pages = doc.doc?.pages
   const sources = useMemo(() => [...new Set((pages ?? []).map(p => p.source))], [pages])
   const { state, run, setRows } = useDetailsFill(pdf, sources)
-  const [editing, setEditing] = useState(false)
 
   useEffect(() => { void run() }, [run])
 
@@ -58,13 +63,15 @@ function FillDetailsPanel({ onClose }: { onClose: () => void }) {
 /** "Fill my details": fills boxes from her saved details. No AI, works offline. Always shown. */
 export function FillDetailsButton() {
   const [open, setOpen] = useState(false)
-  const close = useCallback(() => setOpen(false), [])
+  // While she edits her details inside this window, its heading says so.
+  const [editing, setEditing] = useState(false)
+  const close = useCallback(() => { setOpen(false); setEditing(false) }, [])
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>Fill my details</button>
       {open && (
-        <AiDialog title="Fill my details" onClose={close}>
-          <FillDetailsPanel onClose={close} />
+        <AiDialog title={editing ? 'My details' : 'Fill my details'} onClose={close}>
+          <FillDetailsPanel onClose={close} editing={editing} setEditing={setEditing} />
         </AiDialog>
       )}
     </>
