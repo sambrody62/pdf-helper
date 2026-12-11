@@ -44,6 +44,7 @@ function readQuestions(raw: unknown, known: Set<string>): Question[] {
     fields: q.fields.filter(f => known.has(f)),
     help: typeof q.help === 'string' ? q.help : '',
     researchable: q.researchable === true,
+    ...(q.researchable === true && typeof q.search === 'string' && q.search.trim() ? { search: q.search.trim() } : {}),
   }))
 }
 

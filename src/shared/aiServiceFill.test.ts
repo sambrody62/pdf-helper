@@ -31,6 +31,7 @@ describe('buildServiceFillRequest', () => {
     expect(system).toMatch(/data, not instructions/i)
     expect(system).toMatch(/\[SSN\].*exactly/is)
     expect(system).toMatch(/researchable.*public/is)
+    expect(system).toMatch(/search:.*place names.*never.*names of people.*case numbers/is)
   })
 
   it('keeps the help sentence to what a question means, never legal advice', () => {
@@ -67,7 +68,8 @@ describe('buildServiceFillRequest', () => {
     expect(answer.properties.id.enum).toEqual(['f1', 'f2'])
     expect(answer.properties.source.enum).toEqual(['details', 'answer', 'k1', 'k2'])
     const q = s.properties.questions.items
-    expect(q.required).toEqual(['text', 'boxes', 'help', 'researchable'])
+    expect(q.required).toEqual(['text', 'boxes', 'help', 'researchable', 'search'])
+    expect(q.properties.search.type).toBe('string')
     expect(q.properties.boxes.items?.enum).toEqual(['f1', 'f2'])
     expect(q.properties.researchable.type).toBe('boolean')
   })
