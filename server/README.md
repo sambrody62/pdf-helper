@@ -1,0 +1,84 @@
+# PDF Helper AI service
+
+A Cloudflare Worker that does the AI work for PDF Helper, so AI fill works on any
+device with no local helper. The app sends form boxes, saved details (with private
+numbers already swapped for placeholders like `[SSN]`), short facts from the person's
+papers, and their answers. Papers themselves stay on the device.
+
+| Route | What it does | Model |
+| --- | --- | --- |
+| `POST /v1/check` | Is the access code good? | none |
+| `POST /v1/fill` | Fill boxes; say where each answer came from; ask up to 5 questions for missing facts | `claude-sonnet-5-5` |
+| `POST /v1/extract` | Short facts from one paper (text, or up to 8 JPEG page images) | `claude-sonnet-5-5` |
+| `POST /v1/research` | Short answer to a public question, with sources | Perplexity `perplexity/sonar` + web search |
+
+The fill prompt is shared with the app and the AI checks
+(`src/shared/aiFillPrompt.ts`, `aiServiceFill.ts`, `aiServiceAnswer.ts`).
+
+## Contract
+
+All requests are `POST` with JSON and `X-Access-Code`.
+
+- `/v1/check` `{}` → `{ ok: true }`
+- `/v1/fill` `{ fields: AiField[], details: Record<string,string>, facts: {id,text,source}[], answers: {question,answer}[] }`
+  → `{ values: Record<name, string|boolean>, sources: Record<name, 'details'|'answer'|factId>, unsure: name[], questions: {id,text,fields,help,researchable}[] }`
+- `/v1/extract` `{ title, text?, images?: base64 JPEG[] }` → `{ facts: {text, page?}[] }`
+- `/v1/research` `{ question, context? }` → `{ answer, sources: {title,url}[] }`
+
+Every request needs the header `X-Access-Code`. Errors come back as
+`{ "error": "code" | "cap" | "busy" | "too_big" | "bad_request" | "upstream" | "origin" }`
+(`upstream` also has a short `reason`, like `refusal`, `max_tokens` or `api_529`).
+
+## Guards
+
+- **Access code**: the SHA-256 of `X-Access-Code` must match the `ACCESS_CODE_HASH` secret (checked in constant time).
+- **Daily cap**: `DAILY_CAP_USD` (default 2). Before each AI call the worker adds a worst-case cost to today's (UTC) total and refuses with `429 cap` if it would pass the cap. After the call it adds the real cost.
+  - Sonnet 5.5: $2 in / $10 out per 1M tokens (cache write $2.50, cache read $0.10).
+  - Perplexity Sonar (checked 2026-12-11): $0.25 in / $2.50 out per 1M tokens plus $0.0025 per web search. The reply's `usage.cost.total_cost` is used when present.
+  - KV is eventually consistent, so a burst of requests at the same moment can pass the cap by a few calls.
+- **Rate limit**: 30 requests per IP per 10 minutes (`429 busy`). Wrong codes count too.
+- **Size limits**: up to 600 boxes, 300 facts, 50 answers; 8 images of up to 1.5 MB each; 200k characters of paper text; a 500-character research question.
+- **Origins**: only `ALLOWED_ORIGINS` may call from a browser. Requests with no `Origin` (curl) are allowed; the access code is the real lock.
+- **Logs**: only the route and a short error code. Never bodies, codes or keys.
+
+## Run the tests
+
+```sh
+cd server
+npm install
+npx vitest run     # no real API calls: fetch is faked, KV is in memory
+npx tsc --noEmit
+```
+
+## Run it on your computer
+
+Wrangler needs Node.js 22.19 or newer.
+
+1. Make an access code hash (pick any long code; give the code, not the hash, to people):
+   ```sh
+   node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" 'your-code-here'
+   ```
+2. Make `server/.dev.vars` (it is git-ignored, never commit it):
+   ```
+   ANTHROPIC_API_KEY=sk-ant-...
+   PERPLEXITY_API_KEY=pplx-...     # optional; research says "upstream / research_off" without it
+   ACCESS_CODE_HASH=<hash from step 1>
+   ```
+3. `npx wrangler dev --local` and point the app at it with `VITE_AI_SERVICE_URL=http://localhost:8787`.
+
+## Put it on Cloudflare
+
+```sh
+cd server
+npx wrangler login
+npx wrangler kv namespace create SPEND      # paste the id into wrangler.toml
+npx wrangler secret put ANTHROPIC_API_KEY
+npx wrangler secret put PERPLEXITY_API_KEY
+npx wrangler secret put ACCESS_CODE_HASH    # the hash, not the code
+npx wrangler deploy
+```
+
+Deploy prints the worker's address (like `https://pdf-helper-ai.<account>.workers.dev`).
+Build the app with `VITE_AI_SERVICE_URL` set to it (no trailing slash).
+To change the cap, edit `DAILY_CAP_USD` in `wrangler.toml` and deploy again.
+To change the access code, run `wrangler secret put ACCESS_CODE_HASH` with a new hash.
