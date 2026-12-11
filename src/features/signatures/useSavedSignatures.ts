@@ -5,7 +5,7 @@ import type { NewSignature, SavedSignature } from './types'
 const CANT_OPEN = "We couldn't open your saved signatures. Close the app and open it again."
 const CANT_SAVE = "We couldn't save that change. Try again."
 
-/** Saved signatures from this Chromebook, plus ways to change them. */
+/** Saved signatures from this computer, plus ways to change them. */
 export function useSavedSignatures() {
   const [list, setList] = useState<SavedSignature[] | null>(null)
   const [error, setError] = useState<string | null>(null)

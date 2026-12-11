@@ -1,7 +1,7 @@
 import { newId } from '../../shared/ids'
 import type { NewSignature, SavedSignature } from './types'
 
-// Small raw-IndexedDB wrapper. Signatures never leave this Chromebook.
+// Small raw-IndexedDB wrapper. Signatures never leave this computer.
 const DB_NAME = 'pdf-helper'
 const STORE = 'signatures'
 

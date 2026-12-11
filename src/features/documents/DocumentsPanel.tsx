@@ -25,7 +25,7 @@ export function DocumentsPanel({ onClose }: { onClose: () => void }) {
         The AI reads your papers once and makes a list of facts. Check the list. Only the list is used to fill forms.
       </p>
       <p className="dlg-note">
-        Your papers stay on this Chromebook. Reading a paper sends its words or pictures to the AI one time.
+        Your papers stay on this computer. Reading a paper sends its words or pictures to the AI one time.
         Social Security numbers typed in a paper are hidden first. Photos are sent just as they look, so cover any
         private numbers before you take a picture.
       </p>

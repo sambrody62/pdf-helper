@@ -40,7 +40,7 @@ export function AccessCodeDialog({ onDone, onCancel }: Props) {
     <Dialog title="Access code" onClose={onCancel}>
       <form className="dlg-form" onSubmit={submit}>
         <p className="dlg-note">The AI needs an access code. Ask the person who set up this app for it.
-          You only type it once on this Chromebook.</p>
+          You only type it once on this computer.</p>
         <label>
           Access code
           <input type="text" autoComplete="off" spellCheck={false} value={code}

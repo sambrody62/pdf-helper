@@ -29,7 +29,7 @@ describe('MyDetailsButton', () => {
     const user = userEvent.setup()
     render(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
-    expect(screen.getByText('Kept only on this Chromebook. Never sent anywhere.')).toBeInTheDocument()
+    expect(screen.getByText('Kept only on this computer. Never sent anywhere.')).toBeInTheDocument()
     expect(screen.getByText('•••-••-6789')).toBeInTheDocument()
     expect(screen.queryByDisplayValue('123-45-6789')).not.toBeInTheDocument()
     screen.getByRole('button', { name: 'Show Social Security number' }).focus()

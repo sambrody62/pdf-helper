@@ -1,4 +1,4 @@
-// Small raw-IndexedDB wrapper for "My documents". Papers never leave this Chromebook.
+// Small raw-IndexedDB wrapper for "My documents". Papers never leave this computer.
 // Its own database, so it never has to share version numbers with the signatures one.
 const DB_NAME = 'pdf-helper-documents'
 

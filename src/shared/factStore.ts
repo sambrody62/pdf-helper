@@ -1,4 +1,4 @@
-// "My documents": saved papers and the facts read from them. Kept on this Chromebook.
+// "My documents": saved papers and the facts read from them. Kept on this computer.
 // The documents feature changes them; AI fill reads the facts (factsForAi).
 import * as db from './factDb'
 import type { ServiceFact } from './aiService'

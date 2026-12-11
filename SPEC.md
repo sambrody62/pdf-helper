@@ -193,7 +193,7 @@ scroll to it with `scrollIntoView`.
   saved the old one-line way are read into the parts. Optional private numbers
   (Social Security number, driver's license number and state) are shown as
   •••-••-1234 with a "Show" button, are never sent to the AI (it gets placeholders like "[SSN]"), and say
-  "Kept only on this Chromebook. Never sent anywhere." Shown always.
+  "Kept only on this computer. Never sent anywhere." Shown always.
 - `FillDetailsButton`: "Fill my details" — no AI, works offline. Matches the
   form's boxes to her saved details with `src/shared/matchDetails.ts` (pure,
   rules from label words and sections), then shows the same tick/edit review
