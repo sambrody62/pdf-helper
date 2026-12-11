@@ -185,9 +185,21 @@ scroll to it with `scrollIntoView`.
 - AI fill goes through a small **local helper** in the Chromebook's Linux
   space that calls OpenAI's `codex` command-line tool, signed in with her
   ChatGPT login (no API key). The app runs fine without it.
-- `MyDetailsButton`: "My details" — a simple form of her saved info (name,
-  address, phone, email, birthday, plus free "Other things to know"), stored in
-  localStorage. Shown always.
+- `MyDetailsButton`: "My details" — a simple form of her saved info in parts
+  (first, middle, last name; street, apartment, city, state, ZIP; phone; email;
+  date of birth; free "Other things to know"), stored in localStorage. Details
+  saved the old one-line way are read into the parts. Optional private numbers
+  (Social Security number, driver's license number and state) are shown as
+  •••-••-1234 with a "Show" button, are never sent to the AI helper, and say
+  "Kept only on this Chromebook. Never sent anywhere." Shown always.
+- `FillDetailsButton`: "Fill my details" — no AI, works offline. Matches the
+  form's boxes to her saved details with `src/shared/matchDetails.ts` (pure,
+  rules from label words and sections), then shows the same tick/edit review
+  list as AI fill and "Put these in". Only her own boxes: never sections for an
+  employer, landlord, office/court use, spouse, references or emergency
+  contacts; on a two-sided form (Petitioner/Respondent) only the filer block
+  before the sides and the block she signs. Prefers missing over wrong. Shown
+  always. Score it on the eval cases with `npx tsx eval/details.ts` (no API).
 - `AiFillButton`: "Fill with AI". Only shown when
   `GET http://localhost:4317/health` answers (checked on load and every 30 s,
   quietly). Sends `POST /fill` `{ fields: FormField[] (name, type, options,
