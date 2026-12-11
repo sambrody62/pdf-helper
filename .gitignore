@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 .env.local
 .claude/
+
+# Eval raw results (latest.md is kept)
+eval/results/*.json
