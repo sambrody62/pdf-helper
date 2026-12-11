@@ -1,3 +1,6 @@
+import { dropNonInk } from './blobs'
+import { paperLight } from './paper'
+
 /** Same shape as the browser's ImageData (RGBA, row by row). */
 export interface InkImage {
   data: Uint8ClampedArray
@@ -7,60 +10,50 @@ export interface InkImage {
 
 /** Colour the ink is redrawn in (the app's dark text colour). */
 const INK = [15, 23, 42]
-/** Ink and paper closer than this are treated as a blank sheet. */
-const MIN_CONTRAST = 40
+/** Pixel / paper-light ratios: at or below SOLID is full ink, at or above CLEAR is paper. */
+const SOLID = 0.45
+const CLEAR = 0.8
+/** Places lit less than this share of the brightest paper are not paper at all (table, person). */
+const OFF_PAPER = 0.5
 
-const toGrey = (r: number, g: number, b: number) => Math.round(0.299 * r + 0.587 * g + 0.114 * b)
+const toGrey = (r: number, g: number, b: number) => 0.299 * r + 0.587 * g + 0.114 * b
 
-function histogram(values: ArrayLike<number>): number[] {
-  const hist = new Array<number>(256).fill(0)
-  for (let i = 0; i < values.length; i++) hist[values[i]]++
-  return hist
+function greyOf(img: InkImage): Float32Array {
+  const { data } = img
+  const grey = new Float32Array(img.width * img.height)
+  for (let i = 0; i < grey.length; i++) grey[i] = toGrey(data[i * 4], data[i * 4 + 1], data[i * 4 + 2])
+  return grey
 }
 
-/** Otsu's method: the grey level that best splits dark from light. Dark = value <= result. */
-export function otsuThreshold(values: ArrayLike<number>): number {
-  const hist = histogram(values)
-  const total = values.length
-  let sumAll = 0
-  for (let g = 0; g < 256; g++) sumAll += g * hist[g]
-  let count0 = 0, sum0 = 0, best = -1, bestT = 0
-  for (let t = 0; t < 256; t++) {
-    count0 += hist[t]
-    sum0 += t * hist[t]
-    const count1 = total - count0
-    if (count0 === 0 || count1 === 0) continue
-    const diff = sum0 / count0 - (sumAll - sum0) / count1
-    const between = count0 * count1 * diff * diff
-    if (between > best) { best = between; bestT = t }
+/** How see-through each pixel should be, after dividing out the paper's light. */
+function inkAlpha(grey: Float32Array, light: Float32Array): Uint8Array {
+  let brightest = 0
+  for (const v of light) if (v > brightest) brightest = v
+  const alpha = new Uint8Array(grey.length)
+  for (let i = 0; i < grey.length; i++) {
+    if (light[i] < brightest * OFF_PAPER) { alpha[i] = 255; continue }
+    const k = (CLEAR - grey[i] / light[i]) / (CLEAR - SOLID)
+    alpha[i] = Math.round(Math.max(0, Math.min(1, k)) * 255)
   }
-  return bestT
-}
-
-function classMeans(grey: Uint8Array, t: number): [number, number] {
-  let s0 = 0, n0 = 0, s1 = 0, n1 = 0
-  for (const g of grey) {
-    if (g <= t) { s0 += g; n0++ } else { s1 += g; n1++ }
-  }
-  return [n0 ? s0 / n0 : 0, n1 ? s1 / n1 : 255]
+  return alpha
 }
 
 /**
- * Remove the paper from a photo of a signature: paper becomes see-through,
- * ink becomes near-black, with soft edges so lines don't look jagged.
+ * Remove the paper from a photo of a signature: paper (even in shadow) becomes
+ * see-through, ink becomes near-black with soft edges, and dark patches that
+ * are not pen lines (a hand, the table past the paper's edge) are dropped.
  */
 export function extractInk(img: InkImage): InkImage {
-  const { width, height, data } = img
-  const grey = new Uint8Array(width * height)
-  for (let i = 0; i < grey.length; i++) grey[i] = toGrey(data[i * 4], data[i * 4 + 1], data[i * 4 + 2])
-  const [ink, paper] = classMeans(grey, otsuThreshold(grey))
-  const out = new Uint8ClampedArray(data.length)
-  if (paper - ink < MIN_CONTRAST) return { data: out, width, height }
-  const solid = ink + (paper - ink) * 0.3
-  const clear = ink + (paper - ink) * 0.7
-  for (let i = 0; i < grey.length; i++) {
-    const alpha = (clear - grey[i]) / (clear - solid)
-    out.set([INK[0], INK[1], INK[2], Math.round(Math.max(0, Math.min(1, alpha)) * 255)], i * 4)
+  const { width, height } = img
+  const longSide = Math.max(width, height)
+  const grey = greyOf(img)
+  const light = paperLight(grey, width, height, Math.max(4, Math.round(longSide / 50)))
+  const alpha = inkAlpha(grey, light)
+  dropNonInk(alpha, width, height, Math.max(4, Math.round(longSide / 120)))
+  const out = new Uint8ClampedArray(img.data.length)
+  for (let i = 0; i < alpha.length; i++) {
+    if (!alpha[i]) continue
+    out[i * 4] = INK[0]; out[i * 4 + 1] = INK[1]; out[i * 4 + 2] = INK[2]; out[i * 4 + 3] = alpha[i]
   }
   return { data: out, width, height }
 }

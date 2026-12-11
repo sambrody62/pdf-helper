@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { extractInk, otsuThreshold, trimToInk, type InkImage } from './ink'
+import { extractInk, trimToInk, type InkImage } from './ink'
 
 /** Build an opaque grey image from a grid of grey levels (rows of numbers). */
 function grey(rows: number[][]): InkImage {
@@ -13,14 +13,6 @@ function grey(rows: number[][]): InkImage {
 const alphaAt = (img: InkImage, x: number, y: number) => img.data[(y * img.width + x) * 4 + 3]
 const rgbAt = (img: InkImage, x: number, y: number) =>
   Array.from(img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 3))
-
-describe('otsuThreshold', () => {
-  it('splits two clear groups between them', () => {
-    const t = otsuThreshold([...Array(50).fill(30), ...Array(50).fill(220)])
-    expect(t).toBeGreaterThanOrEqual(30)
-    expect(t).toBeLessThan(220)
-  })
-})
 
 describe('extractInk', () => {
   it('makes paper see-through and ink solid near-black', () => {
