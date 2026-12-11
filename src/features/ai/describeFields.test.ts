@@ -1,0 +1,82 @@
+import { describe, it, expect } from 'vitest'
+import { toAiFields, type PageInfo } from './describeFields'
+
+const widget = (o: Record<string, unknown>) => ({ subtype: 'Widget', rect: [100, 700, 300, 720], ...o })
+
+describe('toAiFields', () => {
+  it('turns widgets into boxes the AI understands', () => {
+    const pages: PageInfo[] = [{
+      page: 1,
+      texts: [{ str: 'Name', x: 20, y: 705 }],
+      annots: [
+        widget({ fieldName: 'name', fieldType: 'Tx' }),
+        widget({ fieldName: 'agree', fieldType: 'Btn', checkBox: true, exportValue: 'Yes', alternativeText: 'I agree' }),
+        widget({ fieldName: 'state', fieldType: 'Ch', options: [{ exportValue: 'nj', displayValue: 'NJ' }, { exportValue: 'ny', displayValue: 'NY' }] }),
+        widget({ fieldName: 'go', fieldType: 'Btn', pushButton: true }),
+        widget({ fieldName: 'locked', fieldType: 'Tx', readOnly: true }),
+        { subtype: 'Link', rect: [0, 0, 1, 1] },
+      ],
+    }]
+    expect(toAiFields(pages)).toEqual([
+      { name: 'name', type: 'text', page: 1, label: 'Name' },
+      { name: 'agree', type: 'checkbox', page: 1, label: 'I agree' },
+      { name: 'state', type: 'choice', page: 1, label: 'Name', options: [{ value: 'nj', label: 'NJ' }, { value: 'ny', label: 'NY' }] },
+    ])
+  })
+
+  it('merges radio buttons into one box whose choices are named by the words beside each button', () => {
+    const pages: PageInfo[] = [{
+      page: 3,
+      texts: [{ str: 'Status', x: 20, y: 703 }, { str: 'Single', x: 120, y: 703 }, { str: 'Married', x: 220, y: 703 }],
+      annots: [
+        { subtype: 'Widget', fieldName: 'status', fieldType: 'Btn', radioButton: true, buttonValue: '0', rect: [100, 700, 115, 715] },
+        { subtype: 'Widget', fieldName: 'status', fieldType: 'Btn', radioButton: true, buttonValue: '1', rect: [200, 700, 215, 715] },
+      ],
+    }]
+    expect(toAiFields(pages)).toEqual([{
+      name: 'status', type: 'radio', page: 3, label: 'Status',
+      options: [{ value: '0', label: 'Single' }, { value: '1', label: 'Married' }],
+    }])
+  })
+
+  it('sends a checkbox group (one name, different on-values) as a pick-one box', () => {
+    const pages: PageInfo[] = [{
+      page: 1,
+      texts: [{ str: 'Married?', x: 20, y: 703 }, { str: 'Yes', x: 120, y: 703 }, { str: 'No', x: 220, y: 703 }],
+      annots: [
+        { subtype: 'Widget', fieldName: 'married', fieldType: 'Btn', checkBox: true, exportValue: 'Y', rect: [100, 700, 115, 715] },
+        { subtype: 'Widget', fieldName: 'married', fieldType: 'Btn', checkBox: true, exportValue: 'N', rect: [200, 700, 215, 715] },
+      ],
+    }]
+    expect(toAiFields(pages)).toEqual([{
+      name: 'married', type: 'radio', page: 1, label: 'Married?',
+      options: [{ value: 'Y', label: 'Yes' }, { value: 'N', label: 'No' }],
+    }])
+  })
+
+  it('labels a lone checkbox by the words just right of it, not the box before it', () => {
+    const pages: PageInfo[] = [{
+      page: 1,
+      texts: [{ str: 'Married?', x: 20, y: 703 }, { str: 'Yes', x: 120, y: 703 }, { str: 'No', x: 180, y: 703 }],
+      annots: [
+        { subtype: 'Widget', fieldName: 'yes', fieldType: 'Btn', checkBox: true, rect: [100, 700, 115, 715] },
+        { subtype: 'Widget', fieldName: 'no', fieldType: 'Btn', checkBox: true, rect: [160, 700, 175, 715] },
+      ],
+    }]
+    expect(toAiFields(pages).map(f => f.label)).toEqual(['Yes', 'No'])
+  })
+
+  it('names a box with no words near it "Box N on page P", never its inside name', () => {
+    const pages: PageInfo[] = [{ page: 2, texts: [], annots: [
+      widget({ fieldName: 'f1_01[0]', fieldType: 'Tx' }),
+      widget({ fieldName: 'f1_02[0]', fieldType: 'Tx' }),
+    ] }]
+    expect(toAiFields(pages).map(f => f.label)).toEqual(['Box 1 on page 2', 'Box 2 on page 2'])
+  })
+
+  it('lists a text box shown on two pages only once', () => {
+    const w = widget({ fieldName: 'name', fieldType: 'Tx' })
+    const pages: PageInfo[] = [{ page: 1, texts: [], annots: [w] }, { page: 2, texts: [], annots: [w] }]
+    expect(toAiFields(pages)).toHaveLength(1)
+  })
+})

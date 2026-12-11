@@ -1,0 +1,17 @@
+.email-backdrop { position: fixed; inset: 0; background: rgb(15 23 42 / 0.4); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 50; }
+.email-dialog { background: var(--bg); color: var(--text); border-radius: var(--radius); border: 1px solid var(--border); width: min(560px, 100%); max-height: calc(100vh - 32px); overflow: auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.email-dialog h2 { margin: 0; font-size: 1.4rem; }
+.email-dialog label { display: block; font-weight: 600; margin-bottom: 6px; }
+.email-dialog input, .email-dialog textarea { font: inherit; width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); background: var(--bg); }
+.email-dialog textarea { min-height: 96px; resize: vertical; }
+.email-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--border); border-radius: var(--radius); padding: 6px; }
+.email-chips input { border: none; flex: 1; min-width: 180px; padding: 4px; }
+.email-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--accent-soft); border-radius: 999px; padding: 2px 4px 2px 12px; }
+.email-chip button { min-height: 44px; min-width: 44px; padding: 0; border: none; background: transparent; font-size: 1.2rem; border-radius: 999px; }
+.email-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.email-ideas button { min-height: 44px; color: var(--accent); }
+.email-hint-bad, .email-error { color: var(--danger); margin: 6px 0 0; }
+.email-file { color: var(--muted); margin: 0; }
+.email-ok { color: var(--text); font-weight: 600; margin: 0; }
+.email-actions { display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
+.email-actions button { min-width: 110px; }
