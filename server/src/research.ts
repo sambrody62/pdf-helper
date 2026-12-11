@@ -26,10 +26,13 @@ function hostOf(url: string): string {
   try { return new URL(url).hostname } catch { return url }
 }
 
+/** The app shows plain text: drop bold/italic marks and [1]-style citation numbers. */
+const plain = (s: string) => s.replace(/\*\*|__/g, '').replace(/\s*\[\d+\]/g, '').trim()
+
 function read(reply: Reply): ResearchResult {
   const items = Array.isArray(reply.output) ? reply.output : []
   const answer = items.filter(i => i.type === 'message')
-    .flatMap(i => i.content ?? []).filter(c => c.type === 'output_text').map(c => c.text ?? '').join('\n').trim()
+    .flatMap(i => i.content ?? []).filter(c => c.type === 'output_text').map(c => plain(c.text ?? '')).join('\n').trim()
   if (!answer) throw new ServiceError('upstream', 'no_answer')
   const seen = new Set<string>()
   const sources: ResearchResult['sources'] = []

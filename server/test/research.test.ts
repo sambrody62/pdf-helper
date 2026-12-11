@@ -33,6 +33,12 @@ describe('/v1/research', () => {
     expect(Number(env.SPEND.store.get('spend:2026-12-11'))).toBeCloseTo(0.0028, 6)
   })
 
+  it('sends plain text: no bold marks or [1] citation numbers', async () => {
+    const marked = { ...reply, output: [reply.output[0], { type: 'message', role: 'assistant', content: [{ type: 'output_text', text: 'Miami is in **Ottawa County**[1][2]. It is the __county seat__ [3].' }] }] }
+    const r = await call(await makeEnv(), request('/v1/research', { question: 'What county is Miami, OK in?' }), fakeFetch(marked).fn)
+    expect((r.body as { answer: string }).answer).toBe('Miami is in Ottawa County. It is the county seat.')
+  })
+
   it('estimates the cost when Perplexity sends none', async () => {
     const env = await makeEnv()
     const noCost = { ...reply, usage: { input_tokens: 1_000_000, output_tokens: 0, total_tokens: 1 } }
