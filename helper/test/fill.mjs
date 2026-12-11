@@ -65,6 +65,11 @@ test('checkRequest accepts a good body', () => {
   assert.deepEqual(r.details, { name: 'L' })
 })
 
+test('checkRequest keeps the section and table row of a box', () => {
+  const r = checkRequest({ fields: [{ name: 'a', type: 'text', section: 'INCOME', row: '5a. Salary', extra: 1 }], details: {} })
+  assert.deepEqual(r.fields, [{ name: 'a', type: 'text', section: 'INCOME', row: '5a. Salary' }])
+})
+
 test('checkRequest rejects bad bodies', () => {
   assert.throws(() => checkRequest(null))
   assert.throws(() => checkRequest({ fields: 'x', details: {} }))

@@ -34,6 +34,16 @@ describe('askForFill', () => {
     expect(JSON.parse(String(init?.body))).toEqual({ fields, details: { name: 'L' } })
   })
 
+  it('never sends or accepts read-only boxes, and passes on section and row', async () => {
+    const boxes: AiField[] = [
+      { name: 'rent', type: 'text', page: 1, label: 'Rent', section: 'EXPENSES', row: '13a. Rent' },
+      { name: 'total', type: 'text', page: 1, label: 'TOTAL', readOnly: true },
+    ]
+    const f = vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(() => ok({ values: { rent: '900', total: '900' } }))
+    expect(await askForFill(boxes, {}, f)).toEqual({ rent: '900' })
+    expect(JSON.parse(String(f.mock.calls[0][1]?.body)).fields).toEqual([boxes[0]])
+  })
+
   it('shows the AI the words for each choice and turns its pick back into the saved value', async () => {
     const picks: AiField[] = [
       { name: 'state', type: 'choice', page: 1, label: 'State', options: [{ value: 'CA', label: 'California' }] },

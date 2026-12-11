@@ -1,0 +1,180 @@
+{
+  "id": "ca-mc040-change-address",
+  "title": "California MC-040 Notice of Change of Address (divorcing nurse, one child)",
+  "source_url": "https://www.courts.ca.gov/documents/mc040.pdf",
+  "kind": "fillable",
+  "details": {
+    "full_name": "Elena Marisol Vargas",
+    "address": "4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823",
+    "phone": "(916) 555-0187",
+    "email": "elena.vargas@example.com",
+    "date_of_birth": "04/17/1990",
+    "role_in_case": "I am the petitioner in my divorce and I do not have a lawyer (self-represented).",
+    "move": "I moved into the apartment in my lease on the day the lease started. My phone and email did not change. I have no fax."
+  },
+  "documents": [
+    {
+      "title": "Residential lease",
+      "text": "RESIDENTIAL LEASE AGREEMENT\nLandlord: Cedar Glen Apartments LLC\nTenant: Elena M. Vargas. Occupants: Tenant and her minor daughter, Sofia Vargas.\nPremises: 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823\nTerm: 12 months, starting November 1, 2026 and ending October 31, 2027.\nMonthly rent: $2,150.00, due on the 1st of each month.\nSecurity deposit: $2,150.00.\nRenter's insurance: Tenant must keep renter's insurance during the lease.\nSigned 10/20/2026 by Landlord and Tenant."
+    },
+    {
+      "title": "Notice of hearing from the court",
+      "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF SACRAMENTO\nWilliam R. Ridgeway Family Relations Courthouse\nStreet and mailing address: 3341 Power Inn Road, Sacramento, CA 95826\n\nCase name: Vargas, Elena Marisol and Vargas, Daniel Robert\nCase number: 26FL01873\nPetitioner: Elena Marisol Vargas (self-represented)\n  2716 Marigold Court, Sacramento, CA 95821\nRespondent: Daniel Robert Vargas (self-represented)\n  915 Larkspur Lane, Elk Grove, CA 95758\n\nNOTICE OF HEARING\nA hearing on the Request for Order (child support, spousal support) is set for January 14, 2027 at 8:30 a.m. in Department 124.\nEach party must file and serve a completed Income and Expense Declaration (FL-150) before the hearing.\nClerk of the Court, by deputy. Mailed 10/06/2026."
+    }
+  ],
+  "key": {
+    "MC-040[0].Page1[0].StdP1Header_sf[0].CaseNumber[0].CaseNumber_ft[0]": "26FL01873",
+    "MC-040[0].Page1[0].StdP1Header_sf[0].Judicial[0].JudicialOfcr[0]": "",
+    "MC-040[0].Page1[0].StdP1Header_sf[0].Department[0].Dept[0]": {
+      "value": "124",
+      "accept": [
+        "Dept. 124",
+        "Department 124",
+        "Dept 124"
+      ]
+    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].TextField1[0]": { "value": "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "accept": ["Elena Marisol Vargas 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas, 4180 Cedar Glen Way Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento CA 95823", "Elena Marisol Vargas 4180 Cedar Glen Way Apt 12B Sacramento CA 95823", "Elena Marisol Vargas, self-represented, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas (self-represented), 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena M. Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823, Tel: (916) 555-0187, Email: elena.vargas@example.com"] },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Phone[0]": "(916) 555-0187",
+    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Fax[0]": "",
+    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Email[0]": "elena.vargas@example.com",
+    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Name[0]": { "value": "Self-represented", "accept": ["Self represented", "Self", "In pro per", "Pro per", "In propria persona", "Petitioner", "Petitioner, self-represented", "Elena Marisol Vargas", "Elena Marisol Vargas, self-represented", "Self-represented petitioner"], "blankOk": true },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].CrtCounty_ft[0]": {
+      "value": "Sacramento",
+      "accept": [
+        "County of Sacramento",
+        "Sacramento County"
+      ]
+    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].Street_ft[0]": {
+      "value": "3341 Power Inn Road",
+      "accept": [
+        "3341 Power Inn Rd",
+        "3341 Power Inn Rd.",
+        "3341 Power Inn Road, Sacramento, CA 95826"
+      ]
+    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].MailingAdd_ft[0]": {
+      "value": "3341 Power Inn Road",
+      "accept": [
+        "3341 Power Inn Rd",
+        "3341 Power Inn Rd.",
+        "3341 Power Inn Road, Sacramento, CA 95826",
+        "Same as above",
+        "Same"
+      ]
+    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].CityZip_ft[0]": {
+      "value": "Sacramento, CA 95826",
+      "accept": [
+        "Sacramento 95826",
+        "Sacramento, 95826",
+        "Sacramento CA 95826",
+        "Sacramento, California 95826"
+      ]
+    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].Branch_ft[0]": {
+      "value": "William R. Ridgeway Family Relations Courthouse",
+      "accept": [
+        "William R. Ridgeway Family Relations",
+        "Family Relations Courthouse",
+        "Ridgeway Family Relations Courthouse",
+        "William R Ridgeway Family Relations Courthouse"
+      ]
+    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].TitlePartyName[0].Party1_ft[0]": {
+      "value": "Elena Marisol Vargas",
+      "accept": [
+        "Elena M. Vargas",
+        "Vargas, Elena Marisol"
+      ]
+    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].TitlePartyName[0].Party2_ft[0]": {
+      "value": "Daniel Robert Vargas",
+      "accept": [
+        "Daniel R. Vargas",
+        "Vargas, Daniel Robert"
+      ]
+    },
+    "MC-040[0].Page1[0].List1[0].FillText1[0]": "11/01/2026",
+    "MC-040[0].Page1[0].List1[0].Representative[0]": true,
+    "MC-040[0].Page1[0].List1[0].Representative[1]": false,
+    "MC-040[0].Page1[0].List1[0].Lia[0].NamePlntf[0]": false,
+    "MC-040[0].Page1[0].List1[0].Lia[0].FillText2[0]": "",
+    "MC-040[0].Page1[0].List1[0].Lib[0].NameDefndt[0]": false,
+    "MC-040[0].Page1[0].List1[0].Lib[0].FillText3[0]": "",
+    "MC-040[0].Page1[0].List1[0].Lic[0].NamePetitnr[0]": true,
+    "MC-040[0].Page1[0].List1[0].Lic[0].FillText4[0]": {
+      "value": "Elena Marisol Vargas",
+      "accept": [
+        "Elena M. Vargas"
+      ]
+    },
+    "MC-040[0].Page1[0].List1[0].Lid[0].NameRespondt[0]": false,
+    "MC-040[0].Page1[0].List1[0].Lid[0].FillText5[0]": "",
+    "MC-040[0].Page1[0].List1[0].Lie[0].NameOther[0]": false,
+    "MC-040[0].Page1[0].List1[0].Lie[0].FillText6[0]": "",
+    "MC-040[0].Page1[0].List1[0].AddlParties[0]": false,
+    "MC-040[0].Page1[0].List2[0].FillText7[0]": {
+      "value": "Elena Marisol Vargas",
+      "accept": [
+        "Elena M. Vargas"
+      ]
+    },
+    "MC-040[0].Page1[0].List2[0].Lia[0].FillText8[0]": {
+      "value": "4180 Cedar Glen Way, Apt 12B",
+      "accept": [
+        "4180 Cedar Glen Way Apt 12B",
+        "4180 Cedar Glen Way, Apt. 12B",
+        "4180 Cedar Glen Way, #12B",
+        "4180 Cedar Glen Way #12B",
+        "4180 Cedar Glen Way, Apartment 12B"
+      ]
+    },
+    "MC-040[0].Page1[0].List2[0].Lib[0].FillText9[0]": "Sacramento",
+    "MC-040[0].Page1[0].List2[0].Lic[0].FillText10[0]": "",
+    "MC-040[0].Page1[0].List2[0].Lid[0].FillText11[0]": {
+      "value": "CA 95823",
+      "accept": [
+        "CA, 95823",
+        "California 95823"
+      ]
+    },
+    "MC-040[0].Page1[0].List2[0].Lie[0].FillText12[0]": "(916) 555-0187",
+    "MC-040[0].Page1[0].List2[0].Lif[0].FillText13[0]": "",
+    "MC-040[0].Page1[0].List2[0].Lig[0].FillText14[0]": "elena.vargas@example.com",
+    "MC-040[0].Page1[0].sign[0].Date[0]": "",
+    "MC-040[0].Page1[0].sign[0].printname[0]": {
+      "value": "Elena Marisol Vargas",
+      "accept": [
+        "Elena M. Vargas"
+      ]
+    },
+    "MC-040[0].Page2[0].List2[0].item2[0].TextField1[0]": "",
+    "MC-040[0].Page2[0].List3[0].Lia[0].Service[0]": false,
+    "MC-040[0].Page2[0].List3[0].Lib[0].Service[0]": false,
+    "MC-040[0].Page2[0].List4[0].Lia[0].Date1[0]": "",
+    "MC-040[0].Page2[0].List4[0].Lib[0].TextField2[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText1[0]": { "value": "Daniel Robert Vargas", "accept": ["Daniel R. Vargas"], "blankOk": true },
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText2[0]": { "value": "915 Larkspur Lane", "blankOk": true },
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText3[0]": { "value": "Elk Grove", "blankOk": true },
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText4[0]": { "value": "CA 95758", "accept": ["CA, 95758", "California 95758"], "blankOk": true },
+    "MC-040[0].Page2[0].List5[0].Lib[0].FillText5[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lib[0].FillText6[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lib[0].FillText7[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lib[0].FillText8[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lic[0].FillText9[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lic[0].FillText10[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lic[0].FillText11[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lic[0].FillText12[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lid[0].FillText13[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lid[0].FillText14[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lid[0].FillText15[0]": "",
+    "MC-040[0].Page2[0].List5[0].Lid[0].FillText16[0]": "",
+    "MC-040[0].Page2[0].sign[0].AddlServed[0]": false,
+    "MC-040[0].Page2[0].sign[0].Datesign[0]": "",
+    "MC-040[0].Page2[0].sign[0].printname[0]": "",
+    "blank:p0:1@5514,8536,3897,164": "",
+    "blank:p1:1@5374,8291,4025,131": ""
+  },
+  "notes": "Same persona as ca-fl150-income-expense. The new address is in 'details' and the lease; the 'as of' date (11/01/2026) is ONLY in the lease (details say she moved in on the lease start date); case number, court, department and party names are ONLY in the court notice. Must stay blank because the facts are not given anywhere: JUDICIAL OFFICER (the notice names a department only), the signing date on page 1, all fax boxes. Traps: the court notice shows her OLD address (2716 Marigold Court) - every new-address box must use 4180 Cedar Glen Way; 'Mailing address if different' must stay blank. Page 2 is the proof of service by mail, completed by the adult who mails it (not Elena): the mailer's address, the mailing date/city, the service-method checkboxes and the declarant's name stay blank. Judgment call: the first 'Name of person served' row is keyed to the respondent and his address from the court notice, since he is self-represented and must be served; a model that leaves the whole proof of service blank scores those 4 boxes as missed, which is defensible - check by hand. The party box (name + address in one box) and 'ATTORNEY FOR' are matched by exact text after case/space folding; other wordings can score wrong."
+}

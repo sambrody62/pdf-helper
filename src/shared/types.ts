@@ -100,6 +100,10 @@ export interface FormField {
   box: Box
   /** Plain words for what the box asks, e.g. "First name" or "Box 3 on page 1". */
   label: string
+  /** The heading of the part of the page the box is in, e.g. "Employers Only". */
+  section?: string
+  /** For a box in a table: the words at the start of its row, e.g. "5a. Salary or wages". */
+  row?: string
   /** Dropdown choices. */
   options?: FieldChoice[]
   /**

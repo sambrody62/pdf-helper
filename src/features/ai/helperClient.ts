@@ -1,3 +1,4 @@
+import { answerable } from '../../shared/aiFillPrompt'
 import type { FieldValues } from '../../shared/types'
 import type { AiField } from './describeFields'
 
@@ -26,15 +27,15 @@ function plainError(message: string, canRetry = true): Error & { canRetry: boole
   return Object.assign(new Error(message), { canRetry })
 }
 
-/** The helper sees each choice by its words only. */
+/** The helper sees each choice by its words only, and never a read-only box (like a total the form works out). */
 const forHelper = (fields: AiField[]) =>
-  fields.map(f => (f.options ? { ...f, options: f.options.map(o => o.label) } : f))
+  answerable(fields).map(f => (f.options ? { ...f, options: f.options.map(o => o.label) } : f))
 
 /** Known boxes only; a picked choice's words turn back into its saved value. */
 function keepKnown(values: unknown, fields: AiField[]): FieldValues {
   const out: FieldValues = {}
   if (!values || typeof values !== 'object') return out
-  const byName = new Map(fields.map(f => [f.name, f]))
+  const byName = new Map(answerable(fields).map(f => [f.name, f]))
   for (const [k, v] of Object.entries(values)) {
     const field = byName.get(k)
     if (!field || (typeof v !== 'string' && typeof v !== 'boolean')) continue

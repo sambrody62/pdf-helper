@@ -45,6 +45,88 @@ describe('blankFields', () => {
     expect(blankFields(scan({ source: 2, runs: [...runs].reverse() })).map(f => f.name)).toEqual(fields.map(f => f.name))
     expect(fields[0].name).toMatch(/^blank:p2:1@/)
   })
+  it('splits a drawn line that has two captions under it, one box per caption', () => {
+    const words = [word('Email Address', 311, 356, 530, 7), word('Telephone Number', 481.4, 541.2, 530, 7), word('Sign here.', 41, 80, 600)]
+    const fields = blankFields(scan({ rules: [{ x1: 311, x2: 558.7, y: 538 }], words }))
+    expect(fields.map(f => f.label)).toEqual(['Email Address', 'Telephone Number'])
+    expect(fields[0].box.x * 600).toBeCloseTo(311)
+    expect((fields[0].box.x + fields[0].box.w) * 600).toBeLessThan(481.4)
+    expect(fields[1].box.x * 600).toBeGreaterThan(fields[0].box.x * 600 + fields[0].box.w * 600)
+    expect((fields[1].box.x + fields[1].box.w) * 600).toBeCloseTo(558.7)
+  })
+
+  it('keeps a line whole when the words under it are one caption', () => {
+    const words = [word('Name (First, Middle and Last)', 144.9, 236.9, 574.1, 7)]
+    expect(blankFields(scan({ rules: [{ x1: 144.9, x2: 390.5, y: 582 }], words }))).toHaveLength(1)
+  })
+
+  it('does not split a line over the labels of the blanks on the next row', () => {
+    const words = [word('City', 79.9, 97.3, 344.2), word('State', 296, 319.3, 344.2), word('Zip', 468.5, 482.3, 344.2)]
+    const rules = [{ x1: 173.9, x2: 551.3, y: 355.1 }, { x1: 173.9, x2: 293.2, y: 343.1 }, { x1: 322, x2: 465.7, y: 343.1 }, { x1: 485, x2: 551.3, y: 343.1 }]
+    expect(blankFields(scan({ rules, words })).map(f => f.label)).toEqual(['Blank 1 on page 1', 'City', 'State', 'Zip'])
+  })
+
+  it('skips a drawn line across the whole text column with a page footer under it', () => {
+    const words = [
+      word('FL-300 [Rev. July 1, 2025]', 36, 106.4, 64.8, 6), word('REQUEST FOR ORDER', 248.7, 359.8, 61.9),
+      word('Family Code, § 2045', 482.3, 576, 65.1, 6), word('Date:', 36, 57.5, 300, 9),
+    ]
+    expect(blankFields(scan({ rules: [{ x1: 36.4, x2: 576.9, y: 72.2 }], words }))).toEqual([])
+  })
+
+  it('keeps a whole-column writing line with nothing under it', () => {
+    const words = [word('Explain why:', 36, 90, 320), word('end of the text column', 480, 576, 400)]
+    expect(blankFields(scan({ rules: [{ x1: 36, x2: 576, y: 300 }], words }))).toHaveLength(1)
+  })
+
+  it('skips a line at the very edge of the page, where nothing is printed', () => {
+    expect(blankFields(scan({ rules: [{ x1: 0, x2: 55, y: 1 }], words: [word('Name', 60, 90, 400)] }))).toEqual([])
+  })
+
+  it('skips a whole-column line in the page header or footer band', () => {
+    const words = [word('Please read the instructions first.', 72, 545, 300, 11), word('Page 1 of 3', 484, 544, 33.8, 8)]
+    expect(blankFields(scan({ rules: [{ x1: 70.6, x2: 545.8, y: 50.9 }], words }))).toEqual([])
+    expect(blankFields(scan({ rules: [{ x1: 72, x2: 545, y: 756 }], words }))).toEqual([])
+  })
+
+  it('skips a line with no room above it to write, where text sits just over it', () => {
+    const words = [word('so it can be read. Attach more pages if you need more information.)', 36, 576, 474.6, 9), word('x', 36, 40, 200)]
+    expect(blankFields(scan({ rules: [{ x1: 36, x2: 576, y: 467 }], words }))).toEqual([])
+    const above = [word('happy to hear from you. See the instructions.', 316.8, 572.6, 348.3, 8), word('x', 36, 40, 200)]
+    expect(blankFields(scan({ rules: [{ x1: 316.6, x2: 576.3, y: 340 }], words: above }))).toEqual([])
+  })
+
+  it('keeps a line with a full line of room under the words above it', () => {
+    const words = [word('To:', 41.4, 55.8, 592.2), word('[Name, Address]', 128.6, 315.9, 592.2, 8), word('(Small Claims)', 451, 534, 579, 12)]
+    expect(blankFields(scan({ rules: [{ x1: 41.4, x2: 338.4, y: 579.1 }], words }))).toHaveLength(1)
+  })
+
+  it('keeps one blank when two lines sit too close together to write between (a box\'s top and bottom edge)', () => {
+    const words = [word('Add lines 1 and 2', 66, 200, 650), word('3.', 510.9, 519.4, 651)]
+    const fields = blankFields(scan({ rules: [{ x1: 535.7, x2: 566, y: 651.7 }, { x1: 535.7, x2: 566, y: 650.4 }], words }))
+    expect(fields).toHaveLength(1)
+    expect(fields[0].box.y + fields[0].box.h).toBeCloseTo((800 - 652.4) / 800, 3)
+  })
+
+  it('names an unlabelled line under a labelled one by its place in the stack', () => {
+    const words = [word('Plaintiff:', 41, 80, 700), word('[Name, Address]', 85, 200, 700, 8)]
+    const rules = [{ x1: 41, x2: 338, y: 688 }, { x1: 41, x2: 338, y: 676 }, { x1: 41, x2: 338, y: 664 }]
+    expect(blankFields(scan({ rules, words })).map(f => f.label)).toEqual([
+      'Plaintiff: [Name, Address]', 'Plaintiff: [Name, Address] (line 2)', 'Plaintiff: [Name, Address] (line 3)',
+    ])
+  })
+
+  it('counts a line that starts under the label of the line above as that answer\'s next line', () => {
+    const words = [word('4. Other', 60, 100, 700)]
+    const rules = [{ x1: 105, x2: 540, y: 698 }, { x1: 72, x2: 540, y: 684 }]
+    expect(blankFields(scan({ rules, words })).map(f => f.label)).toEqual(['4. Other', '4. Other (line 2)'])
+  })
+
+  it('passes the walls on, so a label never comes from the next table cell', () => {
+    const words = [word('the current physical', 41.6, 120, 581, 9)]
+    const fields = blankFields(scan({ rules: [{ x1: 144, x2: 558, y: 579 }], words, walls: [{ x: 138, y1: 500, y2: 700 }] }))
+    expect(fields[0].label).toBe('Blank 1 on page 1')
+  })
 })
 
 describe('parseBlankName', () => {

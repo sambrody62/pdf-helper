@@ -19,7 +19,7 @@ function checkField(f) {
   const out = { name: f.name.slice(0, 300), type: f.type }
   if (f.options) out.options = f.options.map(o => o.slice(0, 300))
   if (Number.isInteger(f.page)) out.page = f.page
-  if (isStr(f.label) && f.label) out.label = f.label.slice(0, 300)
+  for (const k of ['label', 'section', 'row']) if (isStr(f[k]) && f[k]) out[k] = f[k].slice(0, 300)
   return out
 }
 

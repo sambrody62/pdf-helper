@@ -21,6 +21,18 @@ describe('toAiFields', () => {
       { name: 'name', type: 'text', page: 1, label: 'Name' },
       { name: 'agree', type: 'checkbox', page: 1, label: 'I agree' },
       { name: 'state', type: 'choice', page: 1, label: 'Name', options: [{ value: 'nj', label: 'NJ' }, { value: 'ny', label: 'NY' }] },
+      { name: 'locked', type: 'text', page: 1, label: 'Name', readOnly: true },
+    ])
+  })
+
+  it('keeps read-only boxes as context and counts them in the "Box N" numbers like the screen does', () => {
+    const pages: PageInfo[] = [{ page: 1, texts: [], annots: [
+      widget({ fieldName: 'f1_01[0]', fieldType: 'Tx', readOnly: true }),
+      widget({ fieldName: 'f1_02[0]', fieldType: 'Tx' }),
+    ] }]
+    expect(toAiFields(pages)).toEqual([
+      { name: 'f1_01[0]', type: 'text', page: 1, label: 'Box 1 on page 1', readOnly: true },
+      { name: 'f1_02[0]', type: 'text', page: 1, label: 'Box 2 on page 1' },
     ])
   })
 
