@@ -1,4 +1,4 @@
-import type { Fact } from '../../shared/factStore'
+import { YOU_TOLD_US, type Fact } from '../../shared/factStore'
 import type { AiField } from './describeFields'
 import type { FillResult } from './fillClient'
 
@@ -17,8 +17,8 @@ export interface Suggestion {
 /** 'details' → "My details", 'answer' → "your answer", a fact id → where that fact came from. */
 export function sourceLabel(source: string | undefined, facts: Fact[]): string | undefined {
   if (source === 'details') return 'My details'
-  if (source === 'answer') return 'your answer'
-  return facts.find(f => f.id === source)?.source
+  const from = source === 'answer' ? YOU_TOLD_US : facts.find(f => f.id === source)?.source
+  return from === YOU_TOLD_US ? 'your answer' : from
 }
 
 /** The AI's newest answers over the old rows, keeping any she changed herself, in the form's order. */
