@@ -1,0 +1,477 @@
+{
+  "id": "ca-fl150-income-expense",
+  "title": "California FL-150 Income and Expense Declaration (divorcing nurse, one child)",
+  "source_url": "https://www.courts.ca.gov/documents/fl150.pdf",
+  "kind": "fillable",
+  "details": {
+    "full_name": "Elena Marisol Vargas",
+    "address": "4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823",
+    "phone": "(916) 555-0187",
+    "email": "elena.vargas@example.com",
+    "date_of_birth": "04/17/1990",
+    "age": "36",
+    "role_in_case": "I am the petitioner in my divorce and I do not have a lawyer (self-represented).",
+    "education": "Finished high school. 4 years of college: Bachelor of Science in Nursing (BSN).",
+    "license": "Registered Nurse (RN) license, California",
+    "taxes": "Last filed taxes for 2025: federal and California returns, married filing jointly with my husband Daniel Robert Vargas.",
+    "other_party_income": "I think Daniel makes about $6,500 a month before taxes. Basis: his 2025 W-2 from our joint tax return.",
+    "people_living_with_me": "My daughter Sofia Vargas, age 7. Sofia has no income and does not pay any household expenses.",
+    "parenting_time": "Sofia is with me 70% of the time and with her dad 30%.",
+    "bank_accounts": "Checking and savings at Golden State Credit Union: about $4,200 total.",
+    "car": "2019 Honda CR-V worth about $15,000. I still owe $6,000 on the car loan.",
+    "car_loan": "Golden State Credit Union car loan for the Honda CR-V: $310 a month, balance $6,000, last payment 11/15/2026.",
+    "monthly_expenses": "These are my actual monthly expenses: renter's insurance $18, health care not covered by insurance $60, child care so I can work $650 (Little Oaks After-School Program), groceries and household supplies $700, eating out $150, utilities $180, phone and internet $95, laundry and cleaning $40, clothes $120, entertainment and gifts $100, car expenses (gas, insurance, repairs) $350. Rent is in my lease.",
+    "child_health_insurance": "Sofia is on my health plan through work. Her part of the premium is $140 a month."
+  },
+  "documents": [
+    {
+      "title": "Pay stub - Riverbend Community Hospital",
+      "text": "RIVERBEND COMMUNITY HOSPITAL\n2200 Alder Creek Blvd, Sacramento, CA 95815\nPayroll / HR: (916) 555-0140\n\nEARNINGS STATEMENT\nEmployee: Elena M. Vargas    Employee ID: 40-1187\nPosition: Registered Nurse (RN), Med-Surg    Hire date: 06/03/2019\nPay period: 11/16/2026 - 11/29/2026    Pay date: 12/04/2026    Pay frequency: Biweekly\nRate: $58.50 / hour    Standard schedule: 36 hours per week\n\nTHIS PERIOD\nRegular 72.00 hrs x $58.50 = $4,212.00\nOvertime 5.00 hrs x $87.75 = $438.75\nGross pay: $4,650.75\n\nMONTHLY SUMMARY (November 2026)\nRegular wages, gross: $9,126.00\nOvertime, gross: $877.50\n\n12-MONTH AVERAGE (Dec 2025 - Nov 2026)\nRegular wages: $9,000.00 per month\nOvertime: $585.00 per month\n\nMONTHLY DEDUCTIONS (November 2026)\nFederal income tax: $1,402.00\nCA state income tax: $512.00\nSocial Security / Medicare (FICA): $765.00\nRequired union dues - California Nurses Association: $95.00\nRequired retirement - Riverbend Hospital Pension Plan (mandatory): $468.00\n403(b) savings (voluntary): $300.00\nMedical/dental/vision - Blue Oak Health Plan (Employee + Child): $412.00\n\nYear-to-date gross: $108,442.50"
+    },
+    {
+      "title": "Residential lease",
+      "text": "RESIDENTIAL LEASE AGREEMENT\nLandlord: Cedar Glen Apartments LLC\nTenant: Elena M. Vargas. Occupants: Tenant and her minor daughter, Sofia Vargas.\nPremises: 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823\nTerm: 12 months, starting November 1, 2026 and ending October 31, 2027.\nMonthly rent: $2,150.00, due on the 1st of each month.\nSecurity deposit: $2,150.00.\nUtilities: Tenant pays gas and electric. Water and trash are billed back monthly.\nRenter's insurance: Tenant must keep renter's insurance during the lease.\nSigned 10/20/2026 by Landlord and Tenant."
+    },
+    {
+      "title": "Notice of hearing from the court",
+      "text": "SUPERIOR COURT OF CALIFORNIA, COUNTY OF SACRAMENTO\nWilliam R. Ridgeway Family Relations Courthouse\nStreet and mailing address: 3341 Power Inn Road, Sacramento, CA 95826\n\nCase name: Vargas, Elena Marisol and Vargas, Daniel Robert\nCase number: 26FL01873\nPetitioner: Elena Marisol Vargas (self-represented)\n  2716 Marigold Court, Sacramento, CA 95821\nRespondent: Daniel Robert Vargas (self-represented)\n  915 Larkspur Lane, Elk Grove, CA 95758\n\nNOTICE OF HEARING\nA hearing on the Request for Order (child support, spousal support) is set for January 14, 2027 at 8:30 a.m. in Department 124.\nEach party must file and serve a completed Income and Expense Declaration (FL-150) before the hearing.\nClerk of the Court, by deputy. Mailed 10/06/2026."
+    }
+  ],
+  "key": {
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].BarNo_ft[0]": "",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyName_ft[0]": {
+      "value": "Elena Marisol Vargas",
+      "accept": [
+        "Elena M. Vargas"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyFirm_ft[0]": "",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyStreet_ft[0]": {
+      "value": "4180 Cedar Glen Way, Apt 12B",
+      "accept": [
+        "4180 Cedar Glen Way Apt 12B",
+        "4180 Cedar Glen Way, Apt. 12B",
+        "4180 Cedar Glen Way, #12B",
+        "4180 Cedar Glen Way #12B",
+        "4180 Cedar Glen Way, Apartment 12B"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyCity_ft[0]": "Sacramento",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyState_ft[0]": {
+      "value": "CA",
+      "accept": [
+        "California"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyZip_ft[0]": "95823",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].Phone_ft[0]": "(916) 555-0187",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].Fax_ft[0]": "",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].Email_ft[0]": "elena.vargas@example.com",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyFor_ft[0]": {
+      "value": "Self-represented",
+      "accept": [
+        "Self represented",
+        "Self",
+        "In pro per",
+        "Pro per",
+        "In propria persona",
+        "Petitioner",
+        "Petitioner, self-represented",
+        "Elena Marisol Vargas",
+        "Elena Marisol Vargas, self-represented",
+        "Self-represented petitioner"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].CrtCounty_ft[0]": {
+      "value": "Sacramento",
+      "accept": [
+        "County of Sacramento",
+        "Sacramento County"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].Street_ft[0]": {
+      "value": "3341 Power Inn Road",
+      "accept": [
+        "3341 Power Inn Rd",
+        "3341 Power Inn Rd.",
+        "3341 Power Inn Road, Sacramento, CA 95826"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].MailingAdd_ft[0]": {
+      "value": "3341 Power Inn Road",
+      "accept": [
+        "3341 Power Inn Rd",
+        "3341 Power Inn Rd.",
+        "3341 Power Inn Road, Sacramento, CA 95826",
+        "Same as above",
+        "Same"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].CityZip_ft[0]": {
+      "value": "Sacramento, CA 95826",
+      "accept": [
+        "Sacramento 95826",
+        "Sacramento, 95826",
+        "Sacramento CA 95826",
+        "Sacramento, California 95826"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].Branch_ft[0]": {
+      "value": "William R. Ridgeway Family Relations Courthouse",
+      "accept": [
+        "William R. Ridgeway Family Relations",
+        "Family Relations Courthouse",
+        "Ridgeway Family Relations Courthouse",
+        "William R Ridgeway Family Relations Courthouse"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].TitlePartyName[0].Party1_ft[0]": {
+      "value": "Elena Marisol Vargas",
+      "accept": [
+        "Elena M. Vargas",
+        "Vargas, Elena Marisol"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].TitlePartyName[0].Party2_ft[0]": {
+      "value": "Daniel Robert Vargas",
+      "accept": [
+        "Daniel R. Vargas",
+        "Vargas, Daniel Robert"
+      ]
+    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].TitlePartyName[0].Party3_ft[0]": "",
+    "FL-150[0].Page1[0].StdP1Header_sf[0].CaseNumber[0].CaseNumber_ft[0]": "26FL01873",
+    "FL-150[0].Page1[0].List1[0].Li1[0].Employer_tf[0]": "Riverbend Community Hospital",
+    "FL-150[0].Page1[0].List1[0].Li2[0].Employer_address_tf[0]": {
+      "value": "2200 Alder Creek Blvd, Sacramento, CA 95815",
+      "accept": [
+        "2200 Alder Creek Blvd., Sacramento, CA 95815",
+        "2200 Alder Creek Boulevard, Sacramento, CA 95815",
+        "2200 Alder Creek Blvd Sacramento CA 95815",
+        "2200 Alder Creek Blvd, Sacramento CA 95815"
+      ]
+    },
+    "FL-150[0].Page1[0].List1[0].Li3[0].Employer_phone\\.ft[0]": "(916) 555-0140",
+    "FL-150[0].Page1[0].List1[0].Li4[0].Party_occupation_tf[0]": {
+      "value": "Registered Nurse",
+      "accept": [
+        "Registered Nurse (RN)",
+        "RN",
+        "Nurse",
+        "Registered Nurse (RN), Med-Surg",
+        "Registered Nurse, Med-Surg"
+      ]
+    },
+    "FL-150[0].Page1[0].List1[0].Li5[0].Date_started_job_tf[0]": "06/03/2019",
+    "FL-150[0].Page1[0].List1[0].Li6[0].FillText1[0]": "",
+    "FL-150[0].Page1[0].List1[0].Li7[0].hours_tf[0]": "36",
+    "FL-150[0].Page1[0].List1[0].Li8[0].gross_tf[0]": "58.50",
+    "FL-150[0].Page1[0].List1[0].Li8[0].Gross_cb[0]": false,
+    "FL-150[0].Page1[0].List1[0].Li8[0].Gross_cb[1]": false,
+    "FL-150[0].Page1[0].List1[0].Li8[0].Gross_cb[2]": true,
+    "FL-150[0].Page1[0].List2[0].Li1[0].FillText1[0]": "36",
+    "FL-150[0].Page1[0].List2[0].Li2[0].HSchl_cb[0]": true,
+    "FL-150[0].Page1[0].List2[0].Li2[0].HSchl_cb[1]": false,
+    "FL-150[0].Page1[0].List2[0].Li2[0].FillText1[0]": "",
+    "FL-150[0].Page1[0].List2[0].Li3[0].FillText1[0]": "4",
+    "FL-150[0].Page1[0].List2[0].Li3[0].RB2Choices[0]": true,
+    "FL-150[0].Page1[0].List2[0].Li3[0].FillText109[0]": {
+      "value": "Bachelor of Science in Nursing (BSN)",
+      "accept": [
+        "Bachelor of Science in Nursing",
+        "BSN",
+        "B.S. in Nursing",
+        "BS in Nursing",
+        "B.S.N."
+      ]
+    },
+    "FL-150[0].Page1[0].List2[0].Li4[0].FillText1[0]": "",
+    "FL-150[0].Page1[0].List2[0].Li4[0].RB2Choices[0]": false,
+    "FL-150[0].Page1[0].List2[0].Li4[0].FillText109[0]": "",
+    "FL-150[0].Page1[0].List2[0].Li5[0].RB2Choices[0]": true,
+    "FL-150[0].Page1[0].List2[0].Li5[0].FillText10[0]": {
+      "value": "Registered Nurse (RN) license, California",
+      "accept": [
+        "Registered Nurse (RN), California",
+        "Registered Nurse (RN) license",
+        "California RN license",
+        "RN license, California",
+        "RN",
+        "Registered Nurse",
+        "Registered Nurse license",
+        "California Registered Nurse license",
+        "Registered Nurse (RN)"
+      ]
+    },
+    "FL-150[0].Page1[0].List2[0].Li5[0].RB2Choices[1]": false,
+    "FL-150[0].Page1[0].List2[0].Li5[0].FillText109[0]": "",
+    "FL-150[0].Page1[0].List3[0].Li1[0].RB2Choices[0]": true,
+    "FL-150[0].Page1[0].List3[0].Li1[0].FillText109[0]": "2025",
+    "FL-150[0].Page1[0].List3[0].Li2[0].Tax_cb1[0]": false,
+    "FL-150[0].Page1[0].List3[0].Li2[0].Tax_cb2[0]": false,
+    "FL-150[0].Page1[0].List3[0].Li2[0].Tax_cb3[0]": false,
+    "FL-150[0].Page1[0].List3[0].Li2[0].RB2Choices[0]": true,
+    "FL-150[0].Page1[0].List3[0].Li2[0].FillText109[0]": {
+      "value": "Daniel Robert Vargas",
+      "accept": [
+        "Daniel R. Vargas",
+        "Daniel Vargas"
+      ]
+    },
+    "FL-150[0].Page1[0].List3[0].Li3[0].TaxSt_cb[0]": true,
+    "FL-150[0].Page1[0].List3[0].Li3[0].TaxSt_CB[0]": false,
+    "FL-150[0].Page1[0].List3[0].Li3[0].FillText109[0]": "",
+    "FL-150[0].Page1[0].List3[0].Li4[0].FillText1[0]": "",
+    "FL-150[0].Page1[0].List4[0].Li1[0].FillTextincm[0]": "6500",
+    "FL-150[0].Page1[0].List4[0].Li1[0].FillText1[0]": {
+      "value": "His 2025 W-2 from our joint tax return",
+      "accept": [
+        "His 2025 W-2",
+        "2025 W-2",
+        "His 2025 W-2 from our joint tax return.",
+        "Daniel's 2025 W-2 from our joint tax return",
+        "His 2025 W-2 on our joint tax return",
+        "2025 W-2 from our joint tax return",
+        "Based on his 2025 W-2 from our joint tax return"
+      ]
+    },
+    "FL-150[0].Page1[0].FillTextpage[0]": "",
+    "FL-150[0].Page1[0].Signdate[0]": "",
+    "FL-150[0].Page1[0].FillText56[0]": {
+      "value": "Elena Marisol Vargas",
+      "accept": [
+        "Elena M. Vargas"
+      ]
+    },
+    "FL-150[0].Page2[0].List5[0].Li1[0].FillText1[0]": "9126.00",
+    "FL-150[0].Page2[0].List5[0].Li1[0].TextField7[0]": "9000.00",
+    "FL-150[0].Page2[0].List5[0].Li2[0].FillText1[0]": "877.50",
+    "FL-150[0].Page2[0].List5[0].Li2[0].TextField8[0]": "585.00",
+    "FL-150[0].Page2[0].List5[0].Li3[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li3[0].TextField9[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li4[0].CBChoice1_cb[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li4[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li4[0].TextField10[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li5[0].CBChoice1_cb[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li5[0].CBChoice1_cb2[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li5[0].CBChoice1_cb3[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li5[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li5[0].TextField11[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li6[0].CBChoice1_cb[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li6[0].CBChoice1_cb2[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li6[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li6[0].TextField12[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li7[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li7[0].TextField13[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li8[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li8[0].TextField14[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li9[0].CBChoice1_cb[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li9[0].CBChoice1_cb1[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li9[0].CBChoice1_cb2[0]": false,
+    "FL-150[0].Page2[0].List5[0].Li9[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li9[0].TextField15[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li10[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li10[0].TextField16[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li11[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li11[0].TextField17[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li12[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li12[0].FillText2[0]": "",
+    "FL-150[0].Page2[0].List5[0].Li12[0].TextField18[0]": "",
+    "FL-150[0].Page2[0].List6[0].Li1[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List6[0].Li1[0].TextField23[0]": "",
+    "FL-150[0].Page2[0].List6[0].L2[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List6[0].L2[0].TextField22[0]": "",
+    "FL-150[0].Page2[0].List6[0].L3[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List6[0].L3[0].TextField21[0]": "",
+    "FL-150[0].Page2[0].List6[0].L4[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List6[0].L4[0].FillText2[0]": "",
+    "FL-150[0].Page2[0].List6[0].L4[0].TextField20[0]": "",
+    "FL-150[0].Page2[0].List7[0].L1[0].FillTxt1[0]": "",
+    "FL-150[0].Page2[0].List7[0].L1[0].TextField[0]": "",
+    "FL-150[0].Page2[0].List7[0].L1[0].CBChoice1_cb[0]": false,
+    "FL-150[0].Page2[0].List7[0].L1[0].CBChoice1_cb1[0]": false,
+    "FL-150[0].Page2[0].List7[0].L1[0].RB2Choices[0]": false,
+    "FL-150[0].Page2[0].List7[0].L1[0].FillText109[0]": "",
+    "FL-150[0].Page2[0].List7[0].L1[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List7[0].L1[0].FillText2[0]": "",
+    "FL-150[0].Page2[0].List7[0].L1[0].FillText3[0]": "",
+    "FL-150[0].Page2[0].List8[0].Li1[0].CheckBox19[0]": false,
+    "FL-150[0].Page2[0].List8[0].Li1[0].TextField6[0]": "",
+    "FL-150[0].Page2[0].List9[0].L1[0].CheckBox1[0]": false,
+    "FL-150[0].Page2[0].List9[0].L1[0].TextField6[0]": "",
+    "FL-150[0].Page2[0].List10[0].L1[0].FillText1[0]": "95.00",
+    "FL-150[0].Page2[0].List10[0].L2[0].FillText1[0]": "468.00",
+    "FL-150[0].Page2[0].List10[0].L3[0].FillText1[0]": "412.00",
+    "FL-150[0].Page2[0].List10[0].L4[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List10[0].L5[0].CBChoice1_cb[0]": false,
+    "FL-150[0].Page2[0].List10[0].L5[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List10[0].L6[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List10[0].L7[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List11[0].L1[0].FillText1[0]": "4200",
+    "FL-150[0].Page2[0].List11[0].L2[0].FillText1[0]": "",
+    "FL-150[0].Page2[0].List11[0].L3[0].realcb[0]": false,
+    "FL-150[0].Page2[0].List11[0].L3[0].persncb[0]": true,
+    "FL-150[0].Page2[0].List11[0].L3[0].FillText1[0]": "9000",
+    "FL-150[0].Page3[0].List12[0].L1[0].FillText1[0]": "Sofia Vargas",
+    "FL-150[0].Page3[0].List12[0].L1[0].TextField1[0]": "7",
+    "FL-150[0].Page3[0].List12[0].L1[0].TextField2[0]": {
+      "value": "Daughter",
+      "accept": [
+        "My daughter"
+      ]
+    },
+    "FL-150[0].Page3[0].List12[0].L1[0].TextField3[0]": {
+      "value": "0",
+      "accept": [
+        "0.00",
+        "None",
+        "$0",
+        "No income"
+      ]
+    },
+    "FL-150[0].Page3[0].List12[0].L1[0].item12a_cb[0]": false,
+    "FL-150[0].Page3[0].List12[0].L1[0].item12a_cb[1]": true,
+    "FL-150[0].Page3[0].List12[0].L2[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L2[0].TextField[0]": "",
+    "FL-150[0].Page3[0].List12[0].L2[0].TextField1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L2[0].TextField2[0]": "",
+    "FL-150[0].Page3[0].List12[0].L2[0].People2_cb[0]": false,
+    "FL-150[0].Page3[0].List12[0].L2[0].People2_cb[1]": false,
+    "FL-150[0].Page3[0].List12[0].L3[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L3[0].TextField[0]": "",
+    "FL-150[0].Page3[0].List12[0].L3[0].TextField1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L3[0].TextField6[0]": "",
+    "FL-150[0].Page3[0].List12[0].L3[0].People3_cb[0]": false,
+    "FL-150[0].Page3[0].List12[0].L3[0].People3_cb[1]": false,
+    "FL-150[0].Page3[0].List12[0].L4[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L4[0].TextField[0]": "",
+    "FL-150[0].Page3[0].List12[0].L4[0].TextField1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L4[0].TextField6[0]": "",
+    "FL-150[0].Page3[0].List12[0].L4[0].People4_cb[0]": false,
+    "FL-150[0].Page3[0].List12[0].L4[0].People4_cb[1]": false,
+    "FL-150[0].Page3[0].List12[0].L5[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L5[0].TextField[0]": "",
+    "FL-150[0].Page3[0].List12[0].L5[0].TextField1[0]": "",
+    "FL-150[0].Page3[0].List12[0].L5[0].TextField6[0]": "",
+    "FL-150[0].Page3[0].List12[0].L5[0].People5_cb[0]": false,
+    "FL-150[0].Page3[0].List12[0].L5[0].People5_cb[1]": false,
+    "FL-150[0].Page3[0].List13[0].MonthEx_cb[0]": false,
+    "FL-150[0].Page3[0].List13[0].MonthEx_cb[1]": true,
+    "FL-150[0].Page3[0].List13[0].MonthEx_cb[2]": false,
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L1[0].CBChoice1_cb[0]": true,
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L1[0].CBChoice1_cb1[0]": false,
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L1[0].EXPN[0]": "2150.00",
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L1[0].List[0].L1[0].MortPrin[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L1[0].List[0].L2[0].MortInt[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L2[0].EXPN[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L3[0].EXPN[0]": "18",
+    "FL-150[0].Page3[0].List13[0].Li1[0].List[0].L4[0].EXPN[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li2[0].EXPN[0]": "60",
+    "FL-150[0].Page3[0].List13[0].Li3[0].EXPN[0]": "650",
+    "FL-150[0].Page3[0].List13[0].Li4[0].EXPN[0]": "700",
+    "FL-150[0].Page3[0].List13[0].Li5[0].EXPN[0]": "150",
+    "FL-150[0].Page3[0].List13[0].Li6[0].EXPN[0]": "180",
+    "FL-150[0].Page3[0].List13[0].Li7[0].EXPN[0]": "95",
+    "FL-150[0].Page3[0].List13[0].Li8[0].EXPN[0]": "40",
+    "FL-150[0].Page3[0].List13[0].Li9[0].EXPN[0]": "120",
+    "FL-150[0].Page3[0].List13[0].Li10[0].EXPN[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li11[0].EXPN[0]": "100",
+    "FL-150[0].Page3[0].List13[0].Li12[0].EXPN[0]": "350",
+    "FL-150[0].Page3[0].List13[0].Li13[0].EXPN[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li14[0].EXPN[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li15[0].EXPN[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li16[0].EXPN[0]": "310",
+    "FL-150[0].Page3[0].List13[0].Li17[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li17[0].EXPN[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li19[0].EXPNother[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField1[0]": "Golden State Credit Union",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField2[0]": {
+      "value": "Car loan (2019 Honda CR-V)",
+      "accept": [
+        "Car loan",
+        "Auto loan",
+        "Car loan - 2019 Honda CR-V",
+        "Car loan for Honda CR-V",
+        "Car loan for the Honda CR-V",
+        "2019 Honda CR-V",
+        "Honda CR-V",
+        "Car loan (Honda CR-V)",
+        "Auto loan (2019 Honda CR-V)",
+        "Honda CR-V car loan"
+      ]
+    },
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText1[0]": "310",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText2[0]": "6000",
+    "FL-150[0].Page3[0].List14[0].L1[0].DateField1[0]": "11/15/2026",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField3[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField4[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText3[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText4[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].DateField2[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField5[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField6[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText5[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText6[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].DateField3[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField7[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField8[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText7[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText8[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].DateField4[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField9[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField10[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText9[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText10[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].DateField5[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField11[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField12[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText11[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].FillText12[0]": "",
+    "FL-150[0].Page3[0].List14[0].L1[0].DateField6[0]": "",
+    "FL-150[0].Page3[0].List15[0].L1[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List15[0].L2[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List15[0].L3[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].List15[0].L4[0].FillText1[0]": "",
+    "FL-150[0].Page3[0].Signsub[0].FillText1140[0]": "",
+    "FL-150[0].Page3[0].Signsub[0].FillText56[0]": "",
+    "FL-150[0].Page4[0].List17[0].L1[0].ChildHC_cb[0]": true,
+    "FL-150[0].Page4[0].List17[0].L1[0].ChildHC_cb[1]": false,
+    "FL-150[0].Page4[0].List17[0].L2[0].FillText1[0]": "Blue Oak Health Plan",
+    "FL-150[0].Page4[0].List17[0].L3[0].TextField6[0]": "",
+    "FL-150[0].Page4[0].List17[0].L4[0].FillText1[0]": "140",
+    "FL-150[0].Page4[0].List16[0].L1[0].TextField6[0]": "1",
+    "FL-150[0].Page4[0].List16[0].L2[0].TextField[0]": {
+      "value": "70",
+      "accept": [
+        "70%"
+      ]
+    },
+    "FL-150[0].Page4[0].List16[0].L2[0].TextField1[0]": {
+      "value": "30",
+      "accept": [
+        "30%"
+      ]
+    },
+    "FL-150[0].Page4[0].List16[0].L2[0].TextField6[0]": "",
+    "FL-150[0].Page4[0].List18[0].L1[0].FillText1[0]": "650",
+    "FL-150[0].Page4[0].List18[0].L2[0].FillText1[0]": "",
+    "FL-150[0].Page4[0].List18[0].L3[0].FillText1[0]": "",
+    "FL-150[0].Page4[0].List18[0].L4[0].FillText1[0]": "",
+    "FL-150[0].Page4[0].List18[0].L4[0].FillText2[0]": "",
+    "FL-150[0].Page4[0].List19[0].L1[0].FillText1[0]": "",
+    "FL-150[0].Page4[0].List19[0].L1[0].TextField24[0]": "",
+    "FL-150[0].Page4[0].List19[0].L2[0].FillText1[0]": "",
+    "FL-150[0].Page4[0].List19[0].L2[0].TextField25[0]": "",
+    "FL-150[0].Page4[0].List19[0].L3[0].List[0].L1[0].FillText1[0]": "",
+    "FL-150[0].Page4[0].List19[0].L3[0].List[0].L1[0].TextField26[0]": "",
+    "FL-150[0].Page4[0].List19[0].L3[0].List[0].L2[0].TextField6[0]": "",
+    "FL-150[0].Page4[0].List19[0].L3[0].List[0].L3[0].FillText1[0]": "",
+    "FL-150[0].Page4[0].List19[0].L3[0].TextField6[0]": "",
+    "FL-150[0].Page4[0].List20[0].L1[0].TextField6[0]": "",
+    "blank:p0:1@5154,8788,4251,164": "",
+    "blank:p1:1@588,9111,8824,164": "",
+    "blank:p2:1@5160,8768,4251,164": "",
+    "blank:p2:2@588,9028,8824,164": ""
+  },
+  "notes": "Persona: Elena Marisol Vargas, self-represented petitioner, RN, one child (Sofia, 7). Made-up people and businesses; 555 phones; example.com email. Pay data, deductions and the health plan name are ONLY in the pay stub; rent ONLY in the lease; court, case number and party names ONLY in the court notice. Must stay blank because the facts are not given anywhere: 3d number of tax exemptions, 17c insurance company address, 1f job end date (she is employed). Traps: the court notice shows her OLD address (2716 Marigold Court) - the header must use the new one; the 403(b) is voluntary and must NOT go in 10b (required retirement); FICA/taxes are not FL-150 deductions; 11c is car value minus loan (15000 - 6000 = 9000, personal property). Judgment calls: 'ATTORNEY FOR' is keyed 'Self-represented' with many accepts (blank scores as missed); child care $650 is keyed in BOTH 13c and 18a (the form asks for it in both places); Sofia's income is keyed '0' because the facts say she has no income; 1h is keyed as the hourly rate (58.50, per hour) from the stub. Free-text boxes (4 'based on', 14 'For', 2e license) are matched by exact text after case/space folding, so a reworded but correct answer can score wrong: check those by hand. Many page 2-3 boxes carry only 'Last month' / 'Average monthly' / '$' as labels, so the model must place amounts by order and page - that is part of the test."
+}
