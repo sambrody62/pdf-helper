@@ -52,6 +52,14 @@ describe('text boxes', () => {
     expect(text()!.text).toBe('Hi')
   })
 
+  it('a just-placed date does not grab the keyboard and stays when she clicks away', async () => {
+    const { text } = setup('12/11/2026')
+    expect(screen.getByRole('textbox', { name: 'Your text' })).not.toHaveFocus()
+    await userEvent.click(screen.getByRole('textbox', { name: 'Your text' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Elsewhere' }))
+    expect(text()!.text).toBe('12/11/2026')
+  })
+
   it('A+ and A− change the letter size', async () => {
     const { text } = setup('Hi')
     await userEvent.click(screen.getByRole('button', { name: 'Bigger letters' }))

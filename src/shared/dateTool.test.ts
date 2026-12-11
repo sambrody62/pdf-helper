@@ -6,6 +6,17 @@ describe('todayText', () => {
     expect(todayText(new Date(2026, 0, 5))).toBe('01/05/2026')
     expect(todayText(new Date(2026, 11, 31, 23, 59))).toBe('12/31/2026')
   })
+
+  it('uses her own clock, not UTC, late at night', () => {
+    const was = process.env.TZ
+    process.env.TZ = 'America/New_York'
+    try {
+      // 11:30 pm on Dec 11 in New York is already Dec 12 in UTC.
+      expect(todayText(new Date(Date.UTC(2026, 11, 12, 4, 30)))).toBe('12/11/2026')
+    } finally {
+      process.env.TZ = was
+    }
+  })
 })
 
 describe('isDateDrag', () => {

@@ -127,9 +127,11 @@ describe('clicking a page', () => {
 
   it('Esc puts the tool away', async () => {
     await setup()
-    act(() => dispatch({ type: 'setTool', tool: { kind: 'text' } }))
-    fireEvent.keyDown(window, { key: 'Escape' })
-    expect(state.tool).toEqual({ kind: 'select' })
+    for (const kind of ['text', 'date'] as const) {
+      act(() => dispatch({ type: 'setTool', tool: { kind } }))
+      fireEvent.keyDown(window, { key: 'Escape' })
+      expect(state.tool).toEqual({ kind: 'select' })
+    }
   })
 })
 
