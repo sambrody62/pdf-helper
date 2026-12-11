@@ -14,6 +14,7 @@ describe('valueFor', () => {
   it('writes names in the asked order', () => {
     expect(valueFor('fullName', p, ctx)).toBe('Marcus James Whitfield')
     expect(valueFor('lastFirst', p, ctx)).toBe('Whitfield, Marcus James')
+    expect(valueFor('lastFirstInitial', p, ctx)).toBe('Whitfield, Marcus J.')
     expect(valueFor('firstMiddleInitial', p, ctx)).toBe('Marcus J.')
     expect(valueFor('fullNameInitial', p, ctx)).toBe('Marcus J. Whitfield')
     expect(valueFor('fullNameInitial', { ...p, middleName: '' }, ctx)).toBe('Marcus Whitfield')
@@ -24,6 +25,7 @@ describe('valueFor', () => {
     expect(valueFor('address', p, { ...ctx, run: new Set(['city']) })).toBe('1590 Cedar Bluff Dr, Apt 4')
     expect(valueFor('address', p, { ...ctx, run: new Set(['cityStateZip']) })).toBe('1590 Cedar Bluff Dr, Apt 4')
     expect(valueFor('address', p, ctx)).toBe('1590 Cedar Bluff Dr, Apt 4, Dayton, OH 45419')
+    expect(valueFor('address', p, { ...ctx, run: new Set(['state', 'zip']) })).toBe('1590 Cedar Bluff Dr, Apt 4')
     expect(valueFor('street', p, { ...ctx, run: new Set(['apt']) })).toBe('1590 Cedar Bluff Dr')
     expect(valueFor('cityStateZip', p, ctx)).toBe('Dayton, OH 45419')
     expect(valueFor('stateZip', p, ctx)).toBe('OH 45419')

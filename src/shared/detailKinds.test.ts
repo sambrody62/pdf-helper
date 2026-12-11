@@ -22,7 +22,8 @@ describe('readLabel: names', () => {
 
   it('knows a "last, first" name', () => {
     expect(kind('Name (Last, First, Middle)')).toBe('lastFirst')
-    expect(kind('Last name, first name, MI')).toBe('lastFirst')
+    expect(kind('Last name, first name, MI')).toBe('lastFirstInitial')
+    expect(kind('NAME (Print your name - Last, First, MI (Middle Initial))')).toBe('lastFirstInitial')
   })
 
   it('knows a name and address box, also for a party without a lawyer', () => {
@@ -49,6 +50,7 @@ describe('readLabel: address, phone, email', () => {
     expect(kind('City or town, state, and ZIP code')).toBe('cityStateZip')
     expect(kind('CITY AND ZIP CODE')).toBe('cityZip')
     expect(kind('State and zip code')).toBe('stateZip')
+    expect(kind('Address (City, state, Zip Code)')).toBe('cityStateZip')
     expect(kind('State')).toBe('state')
     expect(kind('Zip')).toBe('zip')
     expect(kind('Postal code')).toBe('zip')
@@ -146,6 +148,28 @@ describe('readLabel: long tooltips', () => {
     expect(readLabel('Your old address (no., street, apt. no., city or town, state, and ZIP code).').other).toBe(true)
     expect(readLabel('▶ Decedent’s name').other).toBe(true)
     expect(kind('Information About Your Address. Previous Physical Address. Enter the zip code.')).toBeNull()
+  })
+})
+
+describe('readLabel: held-out forms', () => {
+  it('does not split a sentence inside brackets ("Apt. No." is not its own question)', () => {
+    expect(kind('NEW ADDRESS – WHERE YOU LIVE (Required - DO NOT GIVE P.O. (Post Office) BOX. Include Street No. (Number) and Name, and Apt. No. (Apartment Number))')).not.toBe('apt')
+  })
+
+  it('leaves a label that runs on into a blank ("State of ___") alone', () => {
+    for (const l of ['State of', 'County of', 'appeared before me on this', 'Name of']) expect(kind(l)).toBeNull()
+  })
+
+  it('leaves "if different" boxes to her', () => {
+    expect(readLabel('Legal name (if different)').other).toBe(true)
+    expect(readLabel('NEW ADDRESS - WHERE YOU GET YOUR MAIL (Required if different from your address for mail)').other).toBe(true)
+    expect(isOtherSection('Mailing address, if different from above')).toBe(true)
+  })
+
+  it('treats a form for a student or a "fill only if" part as not surely hers', () => {
+    expect(readLabel('Student First Name').other).toBe(true)
+    expect(isOtherSection('Student Registration')).toBe(true)
+    expect(isOtherSection('COMPLETE THIS FORM ONLY IF YOU ARE CLAIMING VETERANS’ PREFERENCE')).toBe(true)
   })
 })
 

@@ -8,6 +8,8 @@ const OTHER = [
   'children', 'son', 'daughter', 'dependent', 'dependents', 'beneficiary', 'witness', 'notary', 'physician',
   'doctor', 'judge', 'clerk', 'requester', 'requesters', 'served', 'guarantor', 'kin', 'relative', 'cosigner',
   'coapplicant', 'previous', 'prior', 'former', 'old', 'decedent', 'decedents', 'deceased',
+  // A school form's student is usually her child: we can't tell, so it isn't surely hers.
+  'student', 'students', 'pupil',
 ]
 /** Also someone else's when they name a single box (but a whole section can carry them). */
 const OTHER_IN_LABEL = ['court', 'business', 'company', 'school', 'bank', 'owner', 'manager']
@@ -31,14 +33,16 @@ function mentionsOther(text: string, words: Set<string>): boolean {
 }
 
 /** A part of the form she fills only in some cases: she decides, not us. */
-const CONDITIONAL = /\bif (applicable|applies|needed|necessary)\b|\boptional\b/
+const CONDITIONAL = /\bif (applicable|applies|needed|necessary|different)\b|\boptional\b|\bonly if\b/
+/** A box she fills only when its answer differs from one she already gave ("Mailing address, if different"). */
+const IF_DIFFERENT = /\bif different\b/
 
 /** The section heading says this part of the form is for someone else (employer, office use, spouse…) or only sometimes needed. */
 export const isOtherSection = (section?: string) =>
   !!section && (mentionsOther(section, otherSet) || CONDITIONAL.test(plainWords(section)))
 
 /** The box's own words say it is about someone else. */
-export const isOtherLabel = (label: string) => mentionsOther(label, labelOtherSet)
+export const isOtherLabel = (label: string) => mentionsOther(label, labelOtherSet) || IF_DIFFERENT.test(plainWords(label))
 
 const ROLES = new Set([
   'petitioner', 'petitioners', 'respondent', 'respondents', 'plaintiff', 'plaintiffs', 'defendant', 'defendants',

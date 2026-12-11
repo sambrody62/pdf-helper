@@ -43,6 +43,21 @@ const pageOf = (f: MatchField) => f.page ?? f.source ?? 0
  */
 const isBlankLine = (f: MatchField) => f.name.startsWith('blank:')
 
+/** Kinds that are one answer said two ways ("Street address" box named "Address"). */
+const SAME = [new Set<DetailKind>(['address', 'street', 'fullAddress']), new Set<DetailKind>(['phone', 'homePhone'])]
+
+/**
+ * The box's own name in the PDF ("First name") says something else than the words beside it ("Name"):
+ * one of them is wrong, so we can't trust the box.
+ */
+function nameDisagrees(f: MatchField, read: LabelRead): boolean {
+  if (isBlankLine(f) || !read.kind) return false
+  const byName = readLabel(f.name)
+  if (byName.other) return true
+  if (!byName.kind || byName.kind === read.kind) return false
+  return !SAME.some(s => s.has(byName.kind!) && s.has(read.kind!))
+}
+
 /**
  * Whose each box is. Boxes next to each other that ask for details (a block) share an owner:
  * once a box in the block names someone else (Employer name, the court…), the rest of the block is theirs.
@@ -61,7 +76,7 @@ function placeBoxes(fields: MatchField[]): Box[] {
     if (read.other || isOtherSection(f.section)) other = true
     const leftover = isBlankLine(f) && boxedPages.has(page)
     // A box in a table row is one of a list of people (household, children).
-    const fillable = (f.type === 'text' || f.type === 'choice') && !f.readOnly && read.kind !== null && !leftover && !f.row
+    const fillable = (f.type === 'text' || f.type === 'choice') && !f.readOnly && read.kind !== null && !leftover && !f.row && !nameDisagrees(f, read)
     return { f, i, read, page, run: inBlock ? run : -1, mine: fillable && !other }
   })
 }
@@ -102,8 +117,34 @@ function dropRepeats(boxes: Box[], all: Box[], wholeForm: boolean): { kept: Box[
   return { kept: boxes.filter(b => !dropBox.has(b) && !dropRun.has(b.run)), repeats }
 }
 
-function contextFor(b: Box, all: Box[], today: Date): ValueContext {
-  const run = new Set(all.filter(x => x.run === b.run && x.read.kind).map(x => x.read.kind!))
+/**
+ * A block that repeats over a page break (a job history that runs on): the same box between the same
+ * neighbors on another page is one more copy of it, not hers. The block she signs is kept.
+ */
+function dropPageBreakRepeats(boxes: Box[], pool: Box[], all: Box[]): { kept: Box[]; repeats: boolean } {
+  const near = (b: Box) => [all[b.i - 1]?.read.base, all[b.i + 1]?.read.base]
+  const drop = new Set<number>()
+  const candidates = pool.filter(b => !b.read.self && b.read.kind !== 'today' && near(b).every(Boolean))
+  for (const group of groupBy(candidates, b => [b.read.part, b.read.base, ...near(b)].join('|'))) {
+    if (new Set(group.map(b => b.page)).size > 1) for (const b of group) drop.add(b.run)
+  }
+  const kept = boxes.filter(b => !drop.has(b.run))
+  return { kept, repeats: kept.length < boxes.length }
+}
+
+/** Her SSN or license goes only on a page where a name box is hers: else it may be someone else's number. */
+const PRIVATE = new Set<DetailKind>(['ssn', 'license', 'licenseState'])
+const NAMES = new Set<DetailKind>(['fullName', 'fullNameInitial', 'lastFirst', 'lastFirstInitial', 'firstName', 'middleName', 'middleInitial', 'firstMiddleInitial', 'lastName', 'nameAddress'])
+
+function privateBesideName(boxes: Box[]): Box[] {
+  const named = new Set(boxes.filter(b => NAMES.has(b.read.kind!)).map(b => b.page))
+  return boxes.filter(b => !PRIVATE.has(b.read.kind!) || named.has(b.page))
+}
+
+/** The kinds beside this box: its block, and her other boxes on the page (a State box after an unread one). */
+function contextFor(b: Box, all: Box[], used: Box[], today: Date): ValueContext {
+  const near = [...all.filter(x => x.read.kind && x.run === b.run), ...used.filter(x => x.page === b.page)]
+  const run = new Set(near.map(x => x.read.kind!))
   return { hint: b.read.hint, today, run, options: b.f.options }
 }
 
@@ -119,7 +160,7 @@ function splitProposals(boxes: Box[], all: Box[], p: PersonDetails, today: Date)
     if (!group.some(b => b.read.part >= 2)) continue
     const parts = [...group].sort((a, b) => (a.read.part || 1) - (b.read.part || 1))
     const inOrder = parts.every((b, i) => (b.read.part || 1) === i + 1)
-    const values = inOrder ? splitValue(parts[0].read.kind!, p, parts.length, contextFor(parts[0], all, today)) : null
+    const values = inOrder ? splitValue(parts[0].read.kind!, p, parts.length, contextFor(parts[0], all, boxes, today)) : null
     parts.forEach((b, i) => out.set(b, values?.[i] ?? ''))
   }
   return out
@@ -144,16 +185,18 @@ function onlySure(boxes: Box[], all: Box[]): Box[] {
 export function matchDetails(fields: MatchField[], person: PersonDetails, today = new Date()): MatchResult {
   const all = placeBoxes(fields)
   const party = all.some(b => b.read.party)
-  const { kept: unique, repeats } = dropRepeats(all.filter(b => b.mine && fitsType(b)), all, party)
-  const kept = party ? onlySure(unique, all) : unique
+  const pool = all.filter(b => b.mine && fitsType(b))
+  const { kept: unique, repeats } = dropRepeats(pool, all, party)
+  const { kept: once, repeats: carried } = dropPageBreakRepeats(unique, pool, all)
+  const kept = party ? onlySure(once, all) : once
   const hasPhone = kept.some(b => b.read.kind === 'phone')
-  const usable = kept.filter(b => !(b.read.kind === 'homePhone' && hasPhone))
+  const usable = privateBesideName(kept.filter(b => !(b.read.kind === 'homePhone' && hasPhone)))
   const split = splitProposals(usable, all, person, today)
   const proposals: Proposal[] = []
   for (const b of usable) {
     const kind = b.read.kind!
-    const value = split.has(b) ? split.get(b)! : valueFor(kind, person, contextFor(b, all, today))
+    const value = split.has(b) ? split.get(b)! : valueFor(kind, person, contextFor(b, all, usable, today))
     if (value) proposals.push({ name: b.f.name, value, confidence: CHECK.has(kind) ? 'check' : 'high' })
   }
-  return { proposals, twoPeople: repeats || party }
+  return { proposals, twoPeople: repeats || carried || party }
 }

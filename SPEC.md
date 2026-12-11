@@ -197,8 +197,12 @@ scroll to it with `scrollIntoView`.
   rules from label words and sections), then shows the same tick/edit review
   list as AI fill and "Put these in". Only her own boxes: never sections for an
   employer, landlord, office/court use, spouse, references or emergency
-  contacts; on a two-sided form (Petitioner/Respondent) only the filer block
-  before the sides and the block she signs. Prefers missing over wrong. Shown
+  contacts, a student (on a school form that is usually her child), parts
+  marked "if different" or "only if", or a block that repeats over a page
+  break (job history); on a two-sided form (Petitioner/Respondent) only the filer block
+  before the sides and the block she signs. Her private numbers go only on a
+  page where a name box is hers. A box whose PDF name says a different thing
+  than its label ("First name" labelled "Name") is skipped. Prefers missing over wrong. Shown
   always. Score it on the eval cases with `npx tsx eval/details.ts` (no API).
 - `AiFillButton`: "Fill with AI". Only shown when
   `GET http://localhost:4317/health` answers (checked on load and every 30 s,

@@ -109,8 +109,8 @@ describe('matchDetails', () => {
   })
 
   it('fills split boxes part by part', () => {
-    const fields = [box('Social security number'), box('Social security number (part 2)'), box('Social security number (part 3)')]
-    expect(matchDetails(fields, me, today).proposals.map(p => p.value)).toEqual(['123', '45', '6789'])
+    const fields = [box('Your name'), box('Social security number'), box('Social security number (part 2)'), box('Social security number (part 3)')]
+    expect(matchDetails(fields, me, today).proposals.map(p => p.value)).toEqual(['Elena Marisol Vargas', '123', '45', '6789'])
   })
 
   it('fills today in a date box, marked to check', () => {

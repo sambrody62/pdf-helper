@@ -58,7 +58,8 @@ function stateChoice(code: string, options: FieldChoice[]): string {
   return hit?.value ?? ''
 }
 
-const CITY_KINDS = ['city', 'cityState', 'cityZip', 'cityStateZip']
+/** Boxes beside an address box that hold the rest of the address, so it holds only the street. */
+const CITY_KINDS = ['city', 'cityState', 'cityZip', 'cityStateZip', 'state', 'zip', 'stateZip']
 
 function addressValue(kind: DetailKind, p: PersonDetails, run: Set<string>): string {
   const street = run.has('apt') ? p.street.trim() : streetLine(p)
@@ -73,6 +74,7 @@ function nameValue(kind: DetailKind, p: PersonDetails): string {
     case 'fullName': return fullName(p)
     case 'fullNameInitial': return fullName({ ...p, middleName: initial && `${initial}.` })
     case 'lastFirst': return p.lastName.trim() && p.firstName.trim() ? `${p.lastName.trim()}, ${fullName({ ...p, lastName: '' })}` : ''
+    case 'lastFirstInitial': return nameValue('lastFirst', { ...p, middleName: initial && `${initial}.` })
     case 'firstName': return p.firstName.trim()
     case 'middleName': return p.middleName.trim()
     case 'middleInitial': return initial
@@ -82,7 +84,7 @@ function nameValue(kind: DetailKind, p: PersonDetails): string {
   }
 }
 
-const NAME_KINDS = new Set<DetailKind>(['fullName', 'fullNameInitial', 'lastFirst', 'firstName', 'middleName', 'middleInitial', 'firstMiddleInitial', 'lastName', 'nameAddress'])
+const NAME_KINDS = new Set<DetailKind>(['fullName', 'fullNameInitial', 'lastFirst', 'lastFirstInitial', 'firstName', 'middleName', 'middleInitial', 'firstMiddleInitial', 'lastName', 'nameAddress'])
 
 /** The text (or dropdown value) for one box of this kind. Empty when she hasn't saved it. */
 export function valueFor(kind: DetailKind, p: PersonDetails, ctx: ValueContext): string {

@@ -55,6 +55,19 @@ describe('FillDetailsButton', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
+  it('works by keyboard: Tab to a tick box, Space to untick, Tab on to "Put these in"', async () => {
+    const user = userEvent.setup()
+    setup()
+    await open(user)
+    await screen.findByRole('textbox', { name: 'Answer for Full name' })
+    await user.tab()
+    expect(screen.getByRole('checkbox', { name: 'Use: Full name' })).toHaveFocus()
+    await user.keyboard(' ')
+    for (let i = 0; i < 5 && document.activeElement !== screen.getByRole('button', { name: 'Put these in' }); i++) await user.tab()
+    await user.keyboard('{Enter}')
+    expect(fieldsSeen).toEqual({ ph: '(609) 555-0142' })
+  })
+
   it('says so when no box matches her details', async () => {
     vi.mocked(describe_.readAiFields).mockResolvedValue([{ name: 'x', type: 'text', page: 1, label: 'Favorite color' }])
     const user = userEvent.setup()

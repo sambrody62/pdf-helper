@@ -122,6 +122,12 @@ describe('blankFields', () => {
     expect(blankFields(scan({ rules, words })).map(f => f.label)).toEqual(['4. Other', '4. Other (line 2)'])
   })
 
+  it('names short blanks joined by dashes on one line as parts of the first ("PHONE: ___-___-___")', () => {
+    const words = [word('PHONE:', 40, 75, 700), word('-', 122, 126, 700), word('-', 170, 174, 700)]
+    const rules = [{ x1: 80, x2: 120, y: 698 }, { x1: 128, x2: 168, y: 698 }, { x1: 176, x2: 216, y: 698 }]
+    expect(blankFields(scan({ rules, words })).map(f => f.label)).toEqual(['PHONE', 'PHONE (part 2)', 'PHONE (part 3)'])
+  })
+
   it('passes the walls on, so a label never comes from the next table cell', () => {
     const words = [word('the current physical', 41.6, 120, 581, 9)]
     const fields = blankFields(scan({ rules: [{ x1: 144, x2: 558, y: 579 }], words, walls: [{ x: 138, y1: 500, y2: 700 }] }))
