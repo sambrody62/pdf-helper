@@ -2,9 +2,9 @@
 
 An app for **one non-technical person** to fill in, sign, rearrange, save and email PDFs on her
 **Chromebook**. It is a web app she installs from Chrome (an installable PWA).
-No server, no accounts. Her files and signatures never leave the Chromebook,
-except when she emails a PDF (Gmail) or asks for AI fill (local helper → her
-ChatGPT Pro plan).
+No accounts. Her files and signatures never leave the Chromebook, except when
+she emails a PDF (Gmail) or asks for AI fill (a hosted AI service on
+Cloudflare, opened with an access code; her private numbers never leave).
 
 ## Who uses it, and how it should feel
 
@@ -181,16 +181,18 @@ scroll to it with `scrollIntoView`.
   URL and `http://localhost:5173`), and the "Google hasn't verified this app"
   click-through.
 
-### ai — `AiFillButton`, `MyDetailsButton`, plus `helper/`
-- AI fill goes through a small **local helper** in the Chromebook's Linux
-  space that calls OpenAI's `codex` command-line tool, signed in with her
-  ChatGPT login (no API key). The app runs fine without it.
+### ai — `AiFillButton`, `FillDetailsButton`, `MyDetailsButton`
+- AI fill goes through a **hosted AI service** (Cloudflare Worker, see
+  `server/`), so it works on any machine that opens the app. No local helper.
+  Base URL from `import.meta.env.VITE_AI_SERVICE_URL`. Every call sends the
+  header `X-Access-Code`. Client: `src/shared/aiService.ts` (`fill`, `extract`,
+  `research`, `check`, `AiServiceError {code}`).
 - `MyDetailsButton`: "My details" — a simple form of her saved info in parts
   (first, middle, last name; street, apartment, city, state, ZIP; phone; email;
   date of birth; free "Other things to know"), stored in localStorage. Details
   saved the old one-line way are read into the parts. Optional private numbers
   (Social Security number, driver's license number and state) are shown as
-  •••-••-1234 with a "Show" button, are never sent to the AI helper, and say
+  •••-••-1234 with a "Show" button, are never sent to the AI (it gets placeholders like "[SSN]"), and say
   "Kept only on this Chromebook. Never sent anywhere." Shown always.
 - `FillDetailsButton`: "Fill my details" — no AI, works offline. Matches the
   form's boxes to her saved details with `src/shared/matchDetails.ts` (pure,
@@ -204,25 +206,32 @@ scroll to it with `scrollIntoView`.
   page where a name box is hers. A box whose PDF name says a different thing
   than its label ("First name" labelled "Name") is skipped. Prefers missing over wrong. Shown
   always. Score it on the eval cases with `npx tsx eval/details.ts` (no API).
-- `AiFillButton`: "Fill with AI". Only shown when
-  `GET http://localhost:4317/health` answers (checked on load and every 30 s,
-  quietly). Sends `POST /fill` `{ fields: FormField[] (name, type, options,
-  page, nearby label text if available), details }` → `{ values: FieldValues }`.
-  Shows the suggested answers in a list for her to tick/untick and edit, then
-  "Put these in" → `setFields`. Only for real form boxes; if the PDF has none,
-  say "This PDF has no boxes to fill. Use Type text instead."
-- `helper/server.mjs`: Node, no dependencies. Listens on 127.0.0.1:4317.
-  CORS: only allow the app's origins (configurable list; include
-  `http://localhost:5173`), answer preflights including
-  `Access-Control-Allow-Private-Network: true`. `/fill` builds a strict prompt,
-  runs `codex exec` with an explicit `-m <model>` (a ChatGPT-login-supported
-  model; make it configurable via env), with a timeout, parses the JSON answer,
-  keeps only known field names and valid values. Tested with `node --test`
-  using a fake codex runner.
-- `helper/install.sh`: one copy-paste setup for ChromeOS Linux (Debian):
-  install Node if missing, `npm i -g @openai/codex`, run `codex login`, install
-  a `systemd --user` service so the helper starts by itself.
-- `docs/AI_SETUP.md`: plain steps (turn on Linux, paste one command, sign in).
+- `AiFillButton`: "Fill with AI". Always in the toolbar. The first time (or
+  when the service says the code is wrong) it opens `AccessCodeDialog`
+  (`src/shared/`) and then carries on.
+  1. Reads the boxes (`readAiFields`: labels, sections, table rows).
+  2. Sends `POST /v1/fill` `{ fields, details, facts, answers }`. `details` is
+     My details with her private numbers replaced by `"[SSN]"` and
+     `"[Driver's license]"`; `facts` come from `src/shared/factStore.ts`
+     (facts read from her papers, and answers she gave before).
+  3. Review list: each answer with its box label, page and where it came from
+     ("From My details", "From your answer", or the paper's title). Tick,
+     untick, change. Answers the AI was unsure of say "Please check this one."
+  4. Questions: up to 5 at a time for facts the form needs, with
+     "N questions left". Each has an answer box, "I don't know", "Doesn't
+     apply", "What does this mean?" (explains what the box asks; never advises
+     what to choose) and, only for public facts, "Look it up" (`/v1/research`:
+     the answer with its sources and "Looked up online. It can be wrong —
+     check it.", unticked until she ticks "Use this answer"). While she is on a
+     question, its box is outlined and scrolled into view on the page.
+     "Next" sends the answers back to `/v1/fill` for more answers and the next
+     questions; "That's all" stops. Answers she types are saved as facts with
+     source "You told us".
+  5. "Put these in": her real private numbers are swapped back in on this
+     device, then `setFields`.
+  Plain messages for no access code, the daily limit ("Try again tomorrow"),
+  busy, too big, offline and other failures. Only for form boxes; if the PDF
+  has none, say "This PDF has no boxes to fill. Use Type text instead."
 
 ### documents — `DocumentsButton` ("My documents")
 - Her papers (PDFs, photos, camera pictures) saved in IndexedDB

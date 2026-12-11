@@ -1,0 +1,132 @@
+import { describe, it, expect, beforeEach, vi } from 'vitest'
+import { screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import * as service from '../../shared/aiService'
+import * as facts from '../../shared/factStore'
+import * as describe_ from './describeFields'
+import { fields, reply, seen, setup } from './aiFill.testUtils'
+
+vi.mock('../../shared/pdfjs', () => ({
+  loadPdf: () => ({ promise: Promise.resolve({ numPages: 2 }), destroy: () => {} }),
+}))
+vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fillForm: vi.fn(), research: vi.fn() }))
+vi.mock('../../shared/factStore', async orig => ({ ...(await orig()), listFacts: vi.fn(), addFacts: vi.fn() }))
+vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
+
+const county = { id: 'q1', text: 'What county do you live in?', fields: ['county'], help: 'The county where your home is.', researchable: false }
+const court = { id: 'q2', text: "What is the court's address?", fields: ['state'], help: 'Where the court building is.', researchable: true }
+
+const open = async (user: ReturnType<typeof userEvent.setup>) => {
+  setup()
+  await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+  return screen.findByRole('group', { name: county.text })
+}
+
+describe('Fill with AI questions', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
+    vi.mocked(facts.listFacts).mockResolvedValue([])
+    vi.mocked(facts.addFacts).mockImplementation(async list => list.map((f, i) => ({ ...f, id: `new${i}` })))
+    vi.mocked(service.research).mockReset()
+    vi.mocked(service.fillForm).mockReset()
+      .mockResolvedValueOnce(reply({ values: { name: 'Jane' }, sources: { name: 'details' }, questions: [county, court] }))
+      .mockResolvedValueOnce(reply({ values: { name: 'Jane', county: 'Mercer' }, sources: { name: 'details', county: 'answer' } }))
+  })
+
+  it('asks the missing questions in plain words and says how many are left', async () => {
+    const user = userEvent.setup()
+    await open(user)
+    expect(screen.getByText('2 questions left')).toBeInTheDocument()
+    await user.type(screen.getByRole('textbox', { name: `Answer: ${county.text}` }), 'Mercer')
+    expect(screen.getByText('1 question left')).toBeInTheDocument()
+  })
+
+  it('explains what a box asks for when she taps What does this mean?', async () => {
+    const user = userEvent.setup()
+    const card = await open(user)
+    expect(screen.queryByText(county.help)).not.toBeInTheDocument()
+    await user.click(within(card).getByRole('button', { name: 'What does this mean?' }))
+    expect(screen.getByText(county.help)).toBeInTheDocument()
+  })
+
+  it('sends her answers back, saves what she told us, and fills more', async () => {
+    const user = userEvent.setup()
+    await open(user)
+    await user.type(screen.getByRole('textbox', { name: `Answer: ${county.text}` }), 'Mercer')
+    const second = screen.getByRole('group', { name: court.text })
+    await user.click(within(second).getByRole('button', { name: "Doesn't apply" }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByRole('textbox', { name: 'Answer for County' })).toHaveValue('Mercer')
+    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([
+      { question: county.text, answer: 'Mercer' },
+      { question: court.text, answer: "Doesn't apply" },
+    ])
+    expect(facts.addFacts).toHaveBeenCalledWith([{ docId: null, text: `${county.text} Mercer`, source: 'You told us', edited: false }])
+    expect(facts.addFacts).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('group', { name: county.text })).not.toBeInTheDocument()
+  })
+
+  it('sends "I don\'t know" for a question she can\'t answer', async () => {
+    const user = userEvent.setup()
+    const card = await open(user)
+    await user.click(within(card).getByRole('button', { name: "I don't know" }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('textbox', { name: 'Answer for County' })
+    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[0]).toEqual({ question: county.text, answer: "I don't know" })
+  })
+
+  it('stops asking when she presses That\'s all', async () => {
+    const user = userEvent.setup()
+    await open(user)
+    await user.click(screen.getByRole('button', { name: "That's all" }))
+    expect(screen.queryByRole('group', { name: county.text })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Put these in' }))
+    expect(seen.fields).toEqual({ name: 'Jane' })
+    expect(service.fillForm).toHaveBeenCalledTimes(1)
+  })
+
+  it('offers Look it up only for public facts, and shows the result unticked with its sources', async () => {
+    vi.mocked(service.research).mockResolvedValue({ answer: '175 S Broad St, Trenton', sources: [{ title: 'NJ Courts', url: 'https://njcourts.gov/x' }] })
+    const user = userEvent.setup()
+    const card = await open(user)
+    expect(within(card).queryByRole('button', { name: 'Look it up' })).not.toBeInTheDocument()
+    const second = screen.getByRole('group', { name: court.text })
+    await user.click(within(second).getByRole('button', { name: 'Look it up' }))
+    expect(await within(second).findByText('175 S Broad St, Trenton')).toBeInTheDocument()
+    expect(within(second).getByText('Looked up online. It can be wrong — check it.')).toBeInTheDocument()
+    expect(within(second).getByRole('link', { name: 'NJ Courts' })).toHaveAttribute('href', 'https://njcourts.gov/x')
+    const use = within(second).getByRole('checkbox', { name: 'Use this answer' })
+    expect(use).not.toBeChecked()
+    expect(vi.mocked(service.research).mock.calls[0][0]).toMatchObject({ question: court.text })
+    await user.click(use)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('textbox', { name: 'Answer for County' })
+    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[1]).toEqual({ question: court.text, answer: '175 S Broad St, Trenton' })
+  })
+
+  it('says what to do when looking it up fails', async () => {
+    vi.mocked(service.research).mockRejectedValue(new service.AiServiceError('upstream'))
+    const user = userEvent.setup()
+    await open(user)
+    const second = screen.getByRole('group', { name: court.text })
+    await user.click(within(second).getByRole('button', { name: 'Look it up' }))
+    expect(await within(second).findByText(/type the answer yourself/)).toBeInTheDocument()
+  })
+
+  it('shows the related box on the page while a question is in use', async () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    const box = document.createElement('input')
+    box.dataset.field = 'county'
+    document.body.append(box)
+    const user = userEvent.setup()
+    await open(user)
+    await user.click(screen.getByRole('textbox', { name: `Answer: ${county.text}` }))
+    expect(box).toHaveClass('ai-highlight')
+    expect(scroll).toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    expect(box).not.toHaveClass('ai-highlight')
+    box.remove()
+  })
+})

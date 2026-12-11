@@ -121,6 +121,14 @@ describe('FormFieldLayer', () => {
     expect(screen.getByRole('checkbox', { name: 'Married: No' })).not.toBeChecked()
   })
 
+  it('marks each box with its form name so the AI questions can point at it', () => {
+    setup()
+    expect(screen.getByRole('textbox', { name: 'first name' })).toHaveAttribute('data-field', 'topmostSubform[0].Page1[0].f1_01[0]')
+    expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveAttribute('data-field', 'Notes')
+    expect(screen.getByRole('checkbox', { name: 'Agree' })).toHaveAttribute('data-field', 'c1_1[0]')
+    expect(screen.getByRole('combobox', { name: 'State' })).toHaveAttribute('data-field', 'State')
+  })
+
   it('scales the text with the page size', () => {
     setup()
     const size = parseFloat(screen.getByRole('textbox', { name: 'first name' }).style.fontSize)

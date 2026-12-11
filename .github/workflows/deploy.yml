@@ -26,12 +26,14 @@ jobs:
       - run: npm ci
       - run: npx tsc -b
       - run: npx vitest run
-      - run: npm test
-        working-directory: helper
+      - name: AI service tests
+        working-directory: server
+        run: npm ci && npm test && npm run typecheck
       - run: npx vite build
         env:
           BASE_PATH: /${{ github.event.repository.name }}/
           VITE_GOOGLE_CLIENT_ID: ${{ vars.VITE_GOOGLE_CLIENT_ID }}
+          VITE_AI_SERVICE_URL: ${{ vars.VITE_AI_SERVICE_URL }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
