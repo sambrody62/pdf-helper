@@ -86,6 +86,21 @@ describe('toAiFields', () => {
     expect(toAiFields(pages).map(f => f.label)).toEqual(['Box 1 on page 2', 'Box 2 on page 2'])
   })
 
+  it('numbers the first part of a split box and gives checkboxes the row of the box on their line', () => {
+    const texts = [{ str: 'Phone', x: 20, y: 703 }, { str: 'c.', x: 20, y: 603 }, { str: 'All other property', x: 34, y: 603 }]
+    const pages: PageInfo[] = [{ page: 1, texts: [...texts, { str: 'Total', x: 400, y: 640 }], annots: [
+      widget({ fieldName: 'Text1', fieldType: 'Tx', rect: [60, 700, 90, 712] }),
+      widget({ fieldName: 'Text2', fieldType: 'Tx', rect: [94, 700, 150, 712] }),
+      widget({ fieldName: 'real', fieldType: 'Btn', checkBox: true, exportValue: 'Yes', rect: [150, 601, 158, 609] }),
+      widget({ fieldName: 'b', fieldType: 'Tx', rect: [400, 612, 440, 622] }),
+      widget({ fieldName: 'c', fieldType: 'Tx', rect: [400, 600, 440, 610] }),
+    ] }]
+    const byName = Object.fromEntries(toAiFields(pages).map(f => [f.name, f]))
+    expect([byName.Text1.label, byName.Text2.label]).toEqual(['Phone (part 1)', 'Phone (part 2)'])
+    expect(byName.real.row).toBe(byName.c.row)
+    expect(byName.real.row).toBeTruthy()
+  })
+
   it('lists a text box shown on two pages only once', () => {
     const w = widget({ fieldName: 'name', fieldType: 'Tx' })
     const pages: PageInfo[] = [{ page: 1, texts: [], annots: [w] }, { page: 2, texts: [], annots: [w] }]

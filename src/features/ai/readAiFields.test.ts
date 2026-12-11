@@ -117,4 +117,14 @@ describe('readAiFields', () => {
     const reply = { [fields[0].name]: 'FA-123' }
     expect(await askForFill(fields, {}, () => Promise.resolve(Response.json({ values: reply })))).toEqual(reply)
   })
+
+  it('gives blank lines the section they sit in', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    const page = doc.addPage([600, 800])
+    page.drawText('Respondent:', { x: 50, y: 716, size: 10, font })
+    page.drawText('Name: ______________', { x: 60, y: 700, size: 10, font })
+    const fields = await readAiFields(await load(await doc.save()), [0])
+    expect(fields).toEqual([expect.objectContaining({ label: 'Name', section: 'Respondent' })])
+  })
 })
