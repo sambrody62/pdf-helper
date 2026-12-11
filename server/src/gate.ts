@@ -1,8 +1,7 @@
 import { ServiceError, type Deps, type Env } from './env'
+import { guardOf, ipKey } from './guard'
 
 const DEFAULT_ORIGINS = 'https://sambrody62.github.io,http://localhost:5173'
-export const RATE_LIMIT = 30
-export const RATE_WINDOW_MS = 10 * 60_000
 
 export function allowedOrigins(env: Env): string[] {
   return (env.ALLOWED_ORIGINS || DEFAULT_ORIGINS).split(',').map(s => s.trim()).filter(Boolean)
@@ -40,13 +39,17 @@ export async function checkCode(req: Request, env: Env): Promise<void> {
 }
 
 /**
- * RATE_LIMIT requests per IP per fixed window, counted in KV. KV is eventually
- * consistent, so a burst across data centres can slip a few past; the daily cap is the hard stop.
+ * The access code check, behind the per-address limits: too many requests, or too many
+ * wrong codes, and the address waits (busy) before its code is even looked at.
  */
-export async function checkRate(req: Request, env: Env, deps: Deps): Promise<void> {
-  const ip = req.headers.get('CF-Connecting-IP') || 'unknown'
-  const key = `rl:${ip}:${Math.floor(deps.now() / RATE_WINDOW_MS)}`
-  const count = Number((await env.SPEND.get(key)) ?? 0)
-  if (count >= RATE_LIMIT) throw new ServiceError('busy')
-  await env.SPEND.put(key, String(count + 1), { expirationTtl: Math.ceil(RATE_WINDOW_MS / 1000) + 60 })
+export async function admit(req: Request, env: Env, deps: Deps): Promise<void> {
+  const ip = ipKey(req)
+  const guard = guardOf(env)
+  if (!(await guard.admit(ip, deps.now()))) throw new ServiceError('busy')
+  try {
+    await checkCode(req, env)
+  } catch (e) {
+    await guard.failed(ip, deps.now())
+    throw e
+  }
 }

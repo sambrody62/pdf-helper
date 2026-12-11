@@ -30,7 +30,7 @@ describe('/v1/research', () => {
     expect(sent.body.model).toBe('perplexity/sonar')
     expect(sent.body.tools).toEqual([{ type: 'web_search' }])
     expect(sent.body.input).toContain('Mercer County family court')
-    expect(Number(env.SPEND.store.get('spend:2026-12-11'))).toBeCloseTo(0.0028, 6)
+    expect(Number(env.store.map.get('spend:2026-12-11'))).toBeCloseTo(0.0028, 6)
   })
 
   it('sends plain text: no bold marks or [1] citation numbers', async () => {
@@ -44,7 +44,7 @@ describe('/v1/research', () => {
     const noCost = { ...reply, usage: { input_tokens: 1_000_000, output_tokens: 0, total_tokens: 1 } }
     await call(env, request('/v1/research', { question: 'q?' }), fakeFetch(noCost).fn)
     // $0.25 per 1M input + one web search at $0.0025
-    expect(Number(env.SPEND.store.get('spend:2026-12-11'))).toBeCloseTo(0.2525, 6)
+    expect(Number(env.store.map.get('spend:2026-12-11'))).toBeCloseTo(0.2525, 6)
   })
 
   it('passes short context along', async () => {

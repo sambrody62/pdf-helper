@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest'
+import { sonnetWorstCase } from '../src/spend'
 import { call, claudeReply, fakeFetch, makeEnv, request } from './helpers'
 
 const fields = [
@@ -51,12 +52,12 @@ describe('/v1/fill', () => {
     const env = await makeEnv()
     await call(env, request('/v1/fill', body), fakeFetch(claudeReply(answer)).fn)
     // 1000 in x $2/M + 500 out x $10/M
-    expect(Number(env.SPEND.store.get('spend:2026-12-11'))).toBeCloseTo(0.007, 6)
+    expect(Number(env.store.map.get('spend:2026-12-11'))).toBeCloseTo(0.007, 6)
   })
 
   it('refuses with cap when the day total would go over the cap, without calling the AI', async () => {
     const env = await makeEnv()
-    env.SPEND.store.set('spend:2026-12-11', '1.95')
+    env.store.map.set('spend:2026-12-11', '1.95')
     const f = fakeFetch(claudeReply(answer))
     const r = await call(env, request('/v1/fill', body), f.fn)
     expect(r.status).toBe(429)
@@ -64,9 +65,32 @@ describe('/v1/fill', () => {
     expect(f.calls).toHaveLength(0)
   })
 
+  it('lets no more calls reach the AI at once than the cap can pay for', async () => {
+    const env = await makeEnv()
+    const f = fakeFetch(claudeReply(answer))
+    // Every AI call is still running when the others arrive.
+    const slow = (async (...a: Parameters<typeof fetch>) => {
+      await new Promise(r => setTimeout(r, 50))
+      return f.fn(...a)
+    }) as typeof fetch
+    const results = await Promise.all(Array.from({ length: 40 }, (_, i) =>
+      call(env, request('/v1/fill', body, { ip: `10.0.0.${i}` }), slow)))
+    const b = f.calls[0].body as { system: { text: string }[]; messages: { content: { text: string }[] }[]; output_config: { format: { schema: unknown } } }
+    const chars = b.system[0].text.length + b.messages[0].content[0].text.length + JSON.stringify(b.output_config.format.schema).length
+    expect(f.calls.length).toBeLessThanOrEqual(Math.floor(2 / sonnetWorstCase(chars, 16000)))
+    expect(results.filter(r => r.status === 429).length).toBe(40 - f.calls.length)
+  })
+
+  it('gives back the held amount when the AI call fails before any work', async () => {
+    const env = await makeEnv()
+    const down = new Response(JSON.stringify({ type: 'error', error: { type: 'api_error', message: 'x' } }), { status: 500, headers: { 'content-type': 'application/json' } })
+    await call(env, request('/v1/fill', body), fakeFetch(down).fn)
+    expect(Number(env.store.map.get('spend:2026-12-11') ?? 0)).toBe(0)
+  })
+
   it('uses a new total on a new UTC day', async () => {
     const env = await makeEnv()
-    env.SPEND.store.set('spend:2026-12-10', '5')
+    env.store.map.set('spend:2026-12-10', '5')
     const r = await call(env, request('/v1/fill', body), fakeFetch(claudeReply(answer)).fn)
     expect(r.status).toBe(200)
   })
@@ -78,7 +102,7 @@ describe('/v1/fill', () => {
     expect(refused.body).toEqual({ error: 'upstream', reason: 'refusal' })
     const cut = await call(env, request('/v1/fill', body), fakeFetch(claudeReply({}, { stop_reason: 'max_tokens' })).fn)
     expect(cut.body).toEqual({ error: 'upstream', reason: 'max_tokens' })
-    expect(Number(env.SPEND.store.get('spend:2026-12-11'))).toBeCloseTo(0.014, 6)
+    expect(Number(env.store.map.get('spend:2026-12-11'))).toBeCloseTo(0.014, 6)
   })
 
   it('502s when the AI service itself fails', async () => {

@@ -1,7 +1,7 @@
 import { ServiceError, type Deps, type Env } from './env'
 import { extract } from './extract'
 import { fill } from './fill'
-import { allowedOrigins, checkCode, checkRate, corsHeaders } from './gate'
+import { admit, allowedOrigins, corsHeaders } from './gate'
 import { research } from './research'
 
 type Handler = (body: unknown, env: Env, deps: Deps) => Promise<unknown>
@@ -50,8 +50,7 @@ export async function handle(req: Request, env: Env, deps: Deps): Promise<Respon
     const route = ROUTES[path]
     if (!route) throw new ServiceError('not_found')
     if (req.method !== 'POST') throw new ServiceError('method')
-    await checkRate(req, env, deps)
-    await checkCode(req, env)
+    await admit(req, env, deps)
     const body = await readBody(req, route.maxBytes)
     return json(200, await route.run(body, env, deps), cors)
   } catch (e) {

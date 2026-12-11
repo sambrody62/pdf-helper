@@ -32,11 +32,12 @@ Every request needs the header `X-Access-Code`. Errors come back as
 ## Guards
 
 - **Access code**: the SHA-256 of `X-Access-Code` must match the `ACCESS_CODE_HASH` secret (checked in constant time).
-- **Daily cap**: `DAILY_CAP_USD` (default 2). Before each AI call the worker adds a worst-case cost to today's (UTC) total and refuses with `429 cap` if it would pass the cap. After the call it adds the real cost.
+- **Daily cap**: `DAILY_CAP_USD` (default 2). Before each AI call the worker holds a worst-case cost against today's (UTC) total and refuses with `429 cap` if it would pass the cap. After the call it swaps the held amount for the real cost (an API error gives it back).
   - Sonnet 5.5: $2 in / $10 out per 1M tokens (cache write $2.50, cache read $0.10).
   - Perplexity Sonar (checked 2026-12-11): $0.25 in / $2.50 out per 1M tokens plus $0.0025 per web search. The reply's `usage.cost.total_cost` is used when present.
-  - KV is eventually consistent, so a burst of requests at the same moment can pass the cap by a few calls.
-- **Rate limit**: 30 requests per IP per 10 minutes (`429 busy`). Wrong codes count too.
+  - The totals live in one Durable Object (`GuardObject`) that handles one change at a time, so requests at the same moment cannot race past the cap.
+- **Rate limit**: 30 requests per address per 10 minutes (`429 busy`). Wrong codes count too. A whole IPv6 /64 counts as one address.
+- **Wrong codes**: after 10 wrong codes in an hour, an address gets `429 busy` for the rest of that hour, even with the right code.
 - **Size limits**: up to 600 boxes, 300 facts, 50 answers; 8 images of up to 1.5 MB each; 200k characters of paper text; a 500-character research question.
 - **Origins**: only `ALLOWED_ORIGINS` may call from a browser. Requests with no `Origin` (curl) are allowed; the access code is the real lock.
 - **Logs**: only the route and a short error code. Never bodies, codes or keys.
@@ -46,7 +47,7 @@ Every request needs the header `X-Access-Code`. Errors come back as
 ```sh
 cd server
 npm install
-npx vitest run     # no real API calls: fetch is faked, KV is in memory
+npx vitest run     # no real API calls: fetch is faked, the Durable Object storage is in memory
 npx tsc --noEmit
 ```
 
@@ -54,7 +55,7 @@ npx tsc --noEmit
 
 Wrangler needs Node.js 22.19 or newer.
 
-1. Make an access code hash (pick any long code; give the code, not the hash, to people):
+1. Make an access code hash (use a random code of at least 16 letters and numbers, e.g. `openssl rand -base64 18`; give the code, not the hash, to people):
    ```sh
    node -e "console.log(require('crypto').createHash('sha256').update(process.argv[1]).digest('hex'))" 'your-code-here'
    ```
@@ -71,7 +72,6 @@ Wrangler needs Node.js 22.19 or newer.
 ```sh
 cd server
 npx wrangler login
-npx wrangler kv namespace create SPEND      # paste the id into wrangler.toml
 npx wrangler secret put ANTHROPIC_API_KEY
 npx wrangler secret put PERPLEXITY_API_KEY
 npx wrangler secret put ACCESS_CODE_HASH    # the hash, not the code

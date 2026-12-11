@@ -1,5 +1,5 @@
 import { ServiceError, type Deps, type Env } from './env'
-import { addSpend, checkCap, SONAR } from './spend'
+import { reserveSpend, settleSpend, SONAR } from './spend'
 import { readResearchBody } from './validate'
 
 /**
@@ -56,20 +56,28 @@ function costOf(reply: Reply): number {
 export async function research(body: unknown, env: Env, deps: Deps): Promise<ResearchResult> {
   const { question, context } = readResearchBody(body)
   if (!env.PERPLEXITY_API_KEY) throw new ServiceError('upstream', 'research_off')
-  await checkCap(env, deps, WORST_CASE)
-  const res = await deps.fetch(PERPLEXITY_URL, {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${env.PERPLEXITY_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      model: 'perplexity/sonar',
-      instructions: INSTRUCTIONS,
-      input: context ? `${question}\n\nContext: ${context}` : question,
-      max_output_tokens: MAX_OUTPUT,
-      tools: [{ type: 'web_search' }],
-    }),
-  })
-  if (!res.ok) throw new ServiceError('upstream', `research_${res.status}`)
+  await reserveSpend(env, deps, WORST_CASE)
+  let res: Response
+  try {
+    res = await deps.fetch(PERPLEXITY_URL, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.PERPLEXITY_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'perplexity/sonar',
+        instructions: INSTRUCTIONS,
+        input: context ? `${question}\n\nContext: ${context}` : question,
+        max_output_tokens: MAX_OUTPUT,
+        tools: [{ type: 'web_search' }],
+      }),
+    })
+  } catch {
+    throw new ServiceError('upstream', 'research_network')
+  }
+  if (!res.ok) {
+    await settleSpend(env, deps, WORST_CASE, 0)
+    throw new ServiceError('upstream', `research_${res.status}`)
+  }
   const reply = (await res.json().catch(() => ({}))) as Reply
-  await addSpend(env, deps, costOf(reply))
+  await settleSpend(env, deps, WORST_CASE, costOf(reply))
   return read(reply)
 }

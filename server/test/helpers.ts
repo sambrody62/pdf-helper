@@ -1,11 +1,22 @@
 import { handle } from '../src/router'
 import type { Deps, Env } from '../src/env'
+import { Guard, type GuardStore } from '../src/guard'
 
-/** A KV namespace that lives in memory, enough for get/put with a TTL. */
-export class MemoryKv {
-  store = new Map<string, string>()
-  async get(key: string) { return this.store.get(key) ?? null }
-  async put(key: string, value: string) { this.store.set(key, value) }
+/** Durable Object storage that lives in memory. */
+export class MemoryStore implements GuardStore {
+  map = new Map<string, unknown>()
+  async get<T>(key: string) { return this.map.get(key) as T | undefined }
+  async put<T>(key: string, value: T) { this.map.set(key, value) }
+  async delete(keys: string[]) { return keys.filter(k => this.map.delete(k)).length }
+  async list<T>({ prefix }: { prefix: string }) {
+    return new Map([...this.map].filter(([k]) => k.startsWith(prefix))) as Map<string, T>
+  }
+}
+
+/** One Guard in memory, reached the way the Worker reaches the Durable Object. */
+function fakeGuardNamespace(store: MemoryStore) {
+  const guard = new Guard(store)
+  return { idFromName: () => 'global', get: () => guard } as unknown as Env['GUARD']
 }
 
 export const CODE = 'test-code-123'
@@ -15,16 +26,18 @@ export async function sha256Hex(s: string): Promise<string> {
   return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 
-export async function makeEnv(over: Partial<Env> = {}): Promise<Env & { SPEND: MemoryKv }> {
+export async function makeEnv(over: Partial<Env> = {}): Promise<Env & { store: MemoryStore }> {
+  const store = new MemoryStore()
   return {
     ANTHROPIC_API_KEY: 'sk-test',
     PERPLEXITY_API_KEY: 'pplx-test',
     ACCESS_CODE_HASH: await sha256Hex(CODE),
     DAILY_CAP_USD: '2',
     ALLOWED_ORIGINS: 'https://sambrody62.github.io,http://localhost:5173',
-    SPEND: new MemoryKv(),
+    GUARD: fakeGuardNamespace(store),
+    store,
     ...over,
-  } as Env & { SPEND: MemoryKv }
+  } as Env & { store: MemoryStore }
 }
 
 export interface Call { url: string; body: Record<string, unknown>; headers: Headers }

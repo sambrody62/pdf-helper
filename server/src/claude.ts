@@ -1,6 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import { ServiceError, type Deps, type Env } from './env'
-import { addSpend, checkCap, sonnetCost, sonnetWorstCase } from './spend'
+import { reserveSpend, settleSpend, sonnetCost, sonnetWorstCase } from './spend'
 
 export const MODEL = 'claude-sonnet-5-5'
 /** Same price as Sonnet 5.5, so the cost math holds if a refusal falls back to it. */
@@ -52,10 +52,18 @@ async function send(env: Env, deps: Deps, a: AskInput): Promise<Anthropic.Beta.B
   }
 }
 
-/** One structured-output call to Sonnet: checks the daily cap first, records the real cost after. */
+/** One structured-output call to Sonnet: holds its worst-case cost against the daily cap first, then records the real cost. */
 export async function askClaude(env: Env, deps: Deps, a: AskInput): Promise<unknown> {
-  await checkCap(env, deps, sonnetWorstCase(inputChars(a), a.maxTokens, a.images))
-  const msg = await send(env, deps, a)
-  await addSpend(env, deps, sonnetCost(msg.usage))
+  const held = sonnetWorstCase(inputChars(a), a.maxTokens, a.images)
+  await reserveSpend(env, deps, held)
+  let msg: Anthropic.Beta.BetaMessage
+  try {
+    msg = await send(env, deps, a)
+  } catch (e) {
+    // An API error reply is not billed: give the held amount back. Anything else keeps it held.
+    if (e instanceof ServiceError) await settleSpend(env, deps, held, 0)
+    throw e
+  }
+  await settleSpend(env, deps, held, sonnetCost(msg.usage))
   return readJson(msg)
 }

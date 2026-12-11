@@ -3,11 +3,15 @@ main = "src/index.ts"
 compatibility_date = "2026-11-01"
 compatibility_flags = ["nodejs_compat"]
 
-# Daily spend totals and per-IP request counts.
-# Make it with `npx wrangler kv namespace create SPEND` and paste the id here.
-[[kv_namespaces]]
-binding = "SPEND"
-id = "REPLACE_WITH_KV_NAMESPACE_ID"
+# Daily spend total, per-address request counts and wrong-code counts, in one Durable Object
+# so requests at the same moment can't race past the cap. Nothing to create by hand.
+[[durable_objects.bindings]]
+name = "GUARD"
+class_name = "GuardObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GuardObject"]
 
 [vars]
 DAILY_CAP_USD = "2"

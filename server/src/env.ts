@@ -1,3 +1,5 @@
+import type { GuardObject } from './guardObject'
+
 export interface Env {
   ANTHROPIC_API_KEY: string
   PERPLEXITY_API_KEY?: string
@@ -7,7 +9,8 @@ export interface Env {
   DAILY_CAP_USD?: string
   /** Comma-separated origins allowed to call us. */
   ALLOWED_ORIGINS?: string
-  SPEND: KVNamespace
+  /** Spend, request and wrong-code counters (one Durable Object). */
+  GUARD: DurableObjectNamespace<GuardObject>
 }
 
 /** Things tests swap out. */

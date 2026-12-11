@@ -85,3 +85,20 @@ describe('rate limit', () => {
     expect((await call(env, request('/v1/check', {}))).status).toBe(429)
   })
 })
+
+describe('wrong-code lockout', () => {
+  it('after 10 wrong codes from one address, even the right code waits an hour', async () => {
+    const env = await makeEnv()
+    const t = Date.UTC(2026, 11, 11, 12)
+    for (let i = 0; i < 10; i++) expect((await call(env, request('/v1/check', {}, { code: `g${i}` }), undefined, t)).status).toBe(401)
+    expect((await call(env, request('/v1/check', {}), undefined, t + 11 * 60_000)).body).toEqual({ error: 'busy' })
+    expect((await call(env, request('/v1/check', {}, { ip: '9.9.9.9' }), undefined, t)).status).toBe(200)
+    expect((await call(env, request('/v1/check', {}), undefined, t + 61 * 60_000)).status).toBe(200)
+  })
+
+  it('treats a whole IPv6 /64 as one address', async () => {
+    const env = await makeEnv()
+    for (let i = 0; i < 10; i++) await call(env, request('/v1/check', {}, { code: 'x', ip: `2001:db8:1:2::${i + 1}` }))
+    expect((await call(env, request('/v1/check', {}, { ip: '2001:db8:1:2::ff' }))).status).toBe(429)
+  })
+})
