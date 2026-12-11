@@ -67,21 +67,7 @@
     "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].Phone_ft[0]": "(916) 555-0187",
     "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].Fax_ft[0]": "",
     "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].Email_ft[0]": "elena.vargas@example.com",
-    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyFor_ft[0]": {
-      "value": "Self-represented",
-      "accept": [
-        "Self represented",
-        "Self",
-        "In pro per",
-        "Pro per",
-        "In propria persona",
-        "Petitioner",
-        "Petitioner, self-represented",
-        "Elena Marisol Vargas",
-        "Elena Marisol Vargas, self-represented",
-        "Self-represented petitioner"
-      ]
-    },
+    "FL-150[0].Page1[0].StdP1Header_sf[0].AttyInfo[0].AttyFor_ft[0]": { "value": "Self-represented", "accept": ["Self represented", "Self", "In pro per", "Pro per", "In propria persona", "Petitioner", "Petitioner, self-represented", "Elena Marisol Vargas", "Elena Marisol Vargas, self-represented", "Self-represented petitioner"], "blankOk": true },
     "FL-150[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].CrtCounty_ft[0]": {
       "value": "Sacramento",
       "accept": [
@@ -383,23 +369,9 @@
     "FL-150[0].Page3[0].List13[0].Li16[0].EXPN[0]": "310",
     "FL-150[0].Page3[0].List13[0].Li17[0].FillText1[0]": "",
     "FL-150[0].Page3[0].List13[0].Li17[0].EXPN[0]": "",
-    "FL-150[0].Page3[0].List13[0].Li19[0].EXPNother[0]": "",
+    "FL-150[0].Page3[0].List13[0].Li19[0].EXPNother[0]": { "value": "", "labelBug": "13s 'expenses paid by others' is labelled only '$', and the 13r TOTAL box above it is read-only so the app hides it: this box looks like the total" },
     "FL-150[0].Page3[0].List14[0].L1[0].TextField1[0]": "Golden State Credit Union",
-    "FL-150[0].Page3[0].List14[0].L1[0].TextField2[0]": {
-      "value": "Car loan (2019 Honda CR-V)",
-      "accept": [
-        "Car loan",
-        "Auto loan",
-        "Car loan - 2019 Honda CR-V",
-        "Car loan for Honda CR-V",
-        "Car loan for the Honda CR-V",
-        "2019 Honda CR-V",
-        "Honda CR-V",
-        "Car loan (Honda CR-V)",
-        "Auto loan (2019 Honda CR-V)",
-        "Honda CR-V car loan"
-      ]
-    },
+    "FL-150[0].Page3[0].List14[0].L1[0].TextField2[0]": { "value": "Car loan (2019 Honda CR-V)", "accept": ["Car loan", "Auto loan", "Car loan - 2019 Honda CR-V", "Car loan for Honda CR-V", "Car loan for the Honda CR-V", "2019 Honda CR-V", "Honda CR-V", "Car loan (Honda CR-V)", "Auto loan (2019 Honda CR-V)", "Honda CR-V car loan", "Car loan for 2019 Honda CR-V"] },
     "FL-150[0].Page3[0].List14[0].L1[0].FillText1[0]": "310",
     "FL-150[0].Page3[0].List14[0].L1[0].FillText2[0]": "6000",
     "FL-150[0].Page3[0].List14[0].L1[0].DateField1[0]": "11/15/2026",

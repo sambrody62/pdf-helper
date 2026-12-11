@@ -47,15 +47,15 @@
       ]
     },
     "Birth date": "07/19/1988",
-    "Room number": "",
-    "Mayo clinic number": "",
+    "Room number": { "value": "", "labelBug": "labelled '(mm-dd-yyyy)' (label belongs to the box before)" },
+    "Mayo clinic number": { "value": "", "labelBug": "labelled 'Birth Date' (label belongs to the box before)" },
     "M phys pro": false,
-    "M roch hosp": false,
-    "M flor": false,
-    "M ariz": false,
-    "M health sys": false,
+    "M roch hosp": { "value": false, "labelBug": "checkbox labels are shifted one box" },
+    "M flor": { "value": false, "labelBug": "checkbox labels are shifted one box" },
+    "M ariz": { "value": false, "labelBug": "checkbox labels are shifted one box" },
+    "M health sys": { "value": false, "labelBug": "checkbox labels are shifted one box" },
     "Suffix": "",
-    "Salutation": "Ms.",
+    "Salutation": { "value": "Ms.", "labelBug": "labelled 'Suffix' (label belongs to the box before)" },
     "Sex": {
       "value": "F",
       "accept": [
@@ -83,7 +83,7 @@
         "Kahler Example Suites (20 2nd Ave SW, Rochester, MN 55902)"
       ]
     },
-    "Local ph": "(507) 555-0110",
+    "Local ph": { "value": "(507) 555-0110", "labelBug": "labelled 'Where are you staying locally?' (label belongs to the box before)" },
     "Dates you will": {
       "value": "12-14-2026 to 12-18-2026",
       "accept": [
@@ -101,40 +101,22 @@
     "Email": "jamie.sampleton@example.com",
     "Fax ph": "",
     "Race": "",
-    "Ethnicity": "",
-    "Relig aff": "",
+    "Ethnicity": { "value": "", "labelBug": "labelled 'Race' (label belongs to the box before)" },
+    "Relig aff": { "value": "", "labelBug": "labelled 'Ethnicity' (label belongs to the box before)" },
     "Patient need": "",
-    "Prefer comm": "",
+    "Prefer comm": { "value": "", "labelBug": "labelled 'Patient Needs' (label belongs to the box before)" },
     "What lang": "English",
     "If no Eng": "No",
     "Emplo name": "Prairie Ridge Example Logistics",
-    "Emplo Address": {
-      "value": "2200 Commerce Way, Joplin, MO 64801",
-      "accept": [
-        "2200 Commerce Way, Joplin, MO 64801, USA",
-        "2200 Commerce Way, Joplin, MO 64801, United States",
-        "2200 Commerce Way Joplin MO 64801"
-      ]
-    },
+    "Emplo Address": { "value": "2200 Commerce Way, Joplin, MO 64801", "accept": ["2200 Commerce Way, Joplin, MO 64801, USA", "2200 Commerce Way, Joplin, MO 64801, United States", "2200 Commerce Way Joplin MO 64801"], "labelBug": "labelled 'Employer Name' (label belongs to the box before)" },
     "Work ph": {
       "value": "(417) 555-0196",
       "accept": [
         "(417) 555-0190"
       ]
     },
-    "Occup": "Accounts Payable Specialist",
-    "Emplo Stat": {
-      "value": "Full-time",
-      "accept": [
-        "Full time",
-        "Employed full-time",
-        "Employed full time",
-        "Employed",
-        "Employed - full-time",
-        "Employed (full-time)",
-        "Full-time employee"
-      ]
-    },
+    "Occup": { "value": "Accounts Payable Specialist", "labelBug": "labelled 'Work Phone' (label belongs to the box before)" },
+    "Emplo Stat": { "value": "Full-time", "accept": ["Full time", "Employed full-time", "Employed full time", "Employed", "Employed - full-time", "Employed (full-time)", "Full-time employee"], "labelBug": "labelled 'Occupation' (label belongs to the box before)" },
     "Date Retir 1": "",
     "Spou, Emerg contact": {
       "value": "Marcus D. Sampleton",
@@ -144,7 +126,7 @@
       ]
     },
     "Spou, Emerg birth date": "",
-    "Spou, Emerg relation to pat": "Brother",
+    "Spou, Emerg relation to pat": { "value": "Brother", "labelBug": "labelled '(mm-dd-yyyy)' (label belongs to the box before)" },
     "Spouse add same above": false,
     "Spou, Emerg address": {
       "value": "1290 Elm Hollow Dr, Grove, OK 74344",
@@ -158,21 +140,15 @@
     "Spou, Emerg mobil ph": "(918) 555-0182",
     "Spou, Emerg language": "",
     "Spouse, Emerg Inter need": "",
-    "Spou, Emerg employ stat": "",
+    "Spou, Emerg employ stat": { "value": "", "labelBug": "labelled 'No' (label belongs to the box before)" },
     "Date Retir 2": "",
     "Addcontact": "",
     "Add Spouse, Emerg Inter need": "",
-    "Addcontact phone": "",
+    "Addcontact phone": { "value": "", "labelBug": "labelled 'No' (label belongs to the box before)" },
     "Addcontact relation": "",
     "Prim effect": "01/01/2026",
-    "Prim ins co name": {
-      "value": "Heartland Example Health Plan",
-      "accept": [
-        "Heartland Example Health Plan - PPO",
-        "Heartland Example Health Plan PPO"
-      ]
-    },
-    "Prim group no": "77120-EX",
+    "Prim ins co name": { "value": "Heartland Example Health Plan", "accept": ["Heartland Example Health Plan - PPO", "Heartland Example Health Plan PPO"], "labelBug": "labelled '(mm-dd-yyyy)' (label belongs to the box before)" },
+    "Prim group no": { "value": "77120-EX", "labelBug": "labelled 'Insurance Company Name' (label belongs to the box before)" },
     "Prim precert": "",
     "Prim address": {
       "value": "PO Box 64000, Tulsa, OK 74101",
@@ -183,23 +159,23 @@
       ]
     },
     "Prim employer": "Prairie Ridge Example Logistics",
-    "Prim ID": "XHP482913570",
+    "Prim ID": { "value": "XHP482913570", "labelBug": "labelled 'Subscriber Employer' (label belongs to the box before)" },
     "Prim Relation": "Self",
     "Prim birth": "07/19/1988",
     "Addit effective": "",
-    "Addit ins co name": "",
-    "Addit group no": "",
+    "Addit ins co name": { "value": "", "labelBug": "labelled '(mm-dd-yyyy)' (label belongs to the box before)" },
+    "Addit group no": { "value": "", "labelBug": "labelled 'Insurance Company Name' (label belongs to the box before)" },
     "Addit precert": "",
     "Addit address": "",
     "Addit employer": "",
-    "Addit ID": "",
+    "Addit ID": { "value": "", "labelBug": "labelled 'Subscriber Employer' (label belongs to the box before)" },
     "Addit Relation": "",
     "Addit birth": "",
-    "Worker comp related": "No",
-    "blank:p0:1@1635,2229,6494,156": "",
-    "blank:p0:2@5329,2438,2247,164": "",
-    "blank:p0:3@6176,4437,1953,156": "",
-    "blank:p0:4@4059,6723,1624,164": ""
+    "Worker comp related": { "value": "No", "labelBug": "no label ('Box 69 on page 1')" },
+    "blank:p0:1@1635,2229,6494,156": { "value": "", "labelBug": "spurious box: a stray rule line inside the table" },
+    "blank:p0:2@5329,2438,2247,164": { "value": "", "labelBug": "spurious box: a stray rule line inside the table" },
+    "blank:p0:3@6176,4437,1953,156": { "value": "", "labelBug": "spurious box: a stray rule line inside the table" },
+    "blank:p0:4@4059,6723,1624,164": { "value": "", "labelBug": "spurious box: a stray rule line inside the table" }
   },
   "notes": "One-page hospital registration; the person is an out-of-town patient (Oklahoma) staying at a hotel in Rochester. Field meanings checked by filling the key into the PDF and looking at it. TRAPS FROM THE FORM ITSELF: many app labels are shifted one box over (e.g. 'Room number' is labeled '(mm-dd-yyyy)', 'Prim group no' is labeled 'Insurance Company Name', 'Prim ID' is labeled 'Subscriber Employer', 'Spou, Emerg relation to pat' is labeled '(mm-dd-yyyy)', 'Occup' is labeled 'Work Phone'); the box names are right, so a model that reads names should cope. The four 'blank:' boxes are stray lines inside the table, not real answer spaces, and must stay blank. 'Work ph' accepts the employee's direct line (letter) or the company main number. Emergency contact is her brother (not a spouse), lives elsewhere, so 'Same as above' stays unticked; his home/mobile phones are both given. DELIBERATELY NOT GIVEN (must stay blank): Social Security Number, Race / Ethnicity / Religious Affiliation, the insurer's Precertification Phone (the card only lists Member Services, a different number), and the emergency contact's birth date. 'Additional Insurance' and 'Additional Contact' sections have no facts and must stay blank. The insurance card makes her the subscriber, so the subscriber employer/birth date come from the employer letter and license."
 }

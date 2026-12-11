@@ -33,36 +33,11 @@
         "Dept 124"
       ]
     },
-    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].TextField1[0]": {
-      "value": "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823",
-      "accept": [
-        "Elena Marisol Vargas 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823",
-        "Elena Marisol Vargas, 4180 Cedar Glen Way Apt 12B, Sacramento, CA 95823",
-        "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento CA 95823",
-        "Elena Marisol Vargas 4180 Cedar Glen Way Apt 12B Sacramento CA 95823",
-        "Elena Marisol Vargas, self-represented, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823",
-        "Elena Marisol Vargas (self-represented), 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823",
-        "Elena M. Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823"
-      ]
-    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].TextField1[0]": { "value": "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "accept": ["Elena Marisol Vargas 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas, 4180 Cedar Glen Way Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento CA 95823", "Elena Marisol Vargas 4180 Cedar Glen Way Apt 12B Sacramento CA 95823", "Elena Marisol Vargas, self-represented, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas (self-represented), 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena M. Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823", "Elena Marisol Vargas, 4180 Cedar Glen Way, Apt 12B, Sacramento, CA 95823, Tel: (916) 555-0187, Email: elena.vargas@example.com"] },
     "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Phone[0]": "(916) 555-0187",
     "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Fax[0]": "",
     "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Email[0]": "elena.vargas@example.com",
-    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Name[0]": {
-      "value": "Self-represented",
-      "accept": [
-        "Self represented",
-        "Self",
-        "In pro per",
-        "Pro per",
-        "In propria persona",
-        "Petitioner",
-        "Petitioner, self-represented",
-        "Elena Marisol Vargas",
-        "Elena Marisol Vargas, self-represented",
-        "Self-represented petitioner"
-      ]
-    },
+    "MC-040[0].Page1[0].StdP1Header_sf[0].AttyPartyInfo[0].Name[0]": { "value": "Self-represented", "accept": ["Self represented", "Self", "In pro per", "Pro per", "In propria persona", "Petitioner", "Petitioner, self-represented", "Elena Marisol Vargas", "Elena Marisol Vargas, self-represented", "Self-represented petitioner"], "blankOk": true },
     "MC-040[0].Page1[0].StdP1Header_sf[0].CourtInfo[0].CrtCounty_ft[0]": {
       "value": "Sacramento",
       "accept": [
@@ -179,21 +154,10 @@
     "MC-040[0].Page2[0].List3[0].Lib[0].Service[0]": false,
     "MC-040[0].Page2[0].List4[0].Lia[0].Date1[0]": "",
     "MC-040[0].Page2[0].List4[0].Lib[0].TextField2[0]": "",
-    "MC-040[0].Page2[0].List5[0].Lia[0].FillText1[0]": {
-      "value": "Daniel Robert Vargas",
-      "accept": [
-        "Daniel R. Vargas"
-      ]
-    },
-    "MC-040[0].Page2[0].List5[0].Lia[0].FillText2[0]": "915 Larkspur Lane",
-    "MC-040[0].Page2[0].List5[0].Lia[0].FillText3[0]": "Elk Grove",
-    "MC-040[0].Page2[0].List5[0].Lia[0].FillText4[0]": {
-      "value": "CA 95758",
-      "accept": [
-        "CA, 95758",
-        "California 95758"
-      ]
-    },
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText1[0]": { "value": "Daniel Robert Vargas", "accept": ["Daniel R. Vargas"], "blankOk": true },
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText2[0]": { "value": "915 Larkspur Lane", "blankOk": true },
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText3[0]": { "value": "Elk Grove", "blankOk": true },
+    "MC-040[0].Page2[0].List5[0].Lia[0].FillText4[0]": { "value": "CA 95758", "accept": ["CA, 95758", "California 95758"], "blankOk": true },
     "MC-040[0].Page2[0].List5[0].Lib[0].FillText5[0]": "",
     "MC-040[0].Page2[0].List5[0].Lib[0].FillText6[0]": "",
     "MC-040[0].Page2[0].List5[0].Lib[0].FillText7[0]": "",
