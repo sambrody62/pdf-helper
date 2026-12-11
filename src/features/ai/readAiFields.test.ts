@@ -76,4 +76,16 @@ describe('readAiFields', () => {
     const pdf = await load(await doc.save())
     expect(await readAiFields(pdf, [0])).toEqual([])
   })
+
+  it('lists blank lines with their words, numbered by the pages as shown, and their answers come back by name', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    doc.addPage([600, 800])
+    doc.addPage([600, 800]).drawText('Case No. ______________', { x: 50, y: 700, size: 10, font })
+    const pdf = await load(await doc.save())
+    const fields = await readAiFields(pdf, [1, 0])
+    expect(fields).toEqual([{ name: expect.stringMatching(/^blank:p1:1@/), type: 'text', page: 1, label: 'Case No.' }])
+    const reply = { [fields[0].name]: 'FA-123' }
+    expect(await askForFill(fields, {}, () => Promise.resolve(Response.json({ values: reply })))).toEqual(reply)
+  })
 })

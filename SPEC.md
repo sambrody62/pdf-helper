@@ -89,6 +89,14 @@ scroll to it with `scrollIntoView`.
   (widgets with `fieldName`); boxes converted to page fractions with the page
   viewport. And a hook `useFormFields(): FormField[] | null` in
   `src/shared/useFormFields.ts`.
+- Blank lines (`src/shared/readBlanks.ts`): Word-made forms with no real boxes
+  have typed underscores (`Case No. ______`) or thin drawn lines instead.
+  Each becomes a text `FormField` named `blank:p<source>:<n>@<x>,<y>,<w>,<h>`
+  (box in 1/10000 page fractions), labelled by the words left of it, else just
+  under it, else just above it. Lines that meet an up-and-down line (tables)
+  and blanks under a real box are skipped. `useFormFields` adds them after the
+  real boxes; the AI sees them too. `buildPdf` draws their values as text on
+  the line (never looks them up as real fields).
 - `FormFieldLayer`: real form boxes as real inputs placed over the page —
   text, multi-line text, checkbox, radio, dropdown. Values read/written with
   `setField`. Font scales with zoom.

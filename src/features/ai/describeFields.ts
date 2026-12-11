@@ -1,5 +1,7 @@
 import type { PDFDocumentProxy } from '../../shared/pdfjs'
 import { boxLabel, choiceLabels, textBits, type TextBit } from '../../shared/fieldLabels'
+import { pageText } from '../../shared/pageText'
+import { readBlanks } from '../../shared/readBlanks'
 import type { FieldChoice } from '../../shared/types'
 
 export type { TextBit } from '../../shared/fieldLabels'
@@ -94,14 +96,19 @@ export function toAiFields(pages: PageInfo[]): AiField[] {
   })
 }
 
-/** Browser glue: read the boxes and nearby words from the given pages, in the order shown. */
+/** Browser glue: read the boxes and nearby words from the given pages, in the order shown, then the blank lines. */
 export async function readAiFields(pdf: PDFDocumentProxy, sources: number[]): Promise<AiField[]> {
   const pages: PageInfo[] = []
   for (const [i, source] of sources.entries()) {
     const page = await pdf.getPage(source + 1)
     const annots = (await page.getAnnotations({ intent: 'display' })) as RawAnnot[]
     if (!annots.some(a => a.subtype === 'Widget')) continue
-    pages.push({ page: i + 1, annots, texts: textBits((await page.getTextContent()).items) })
+    pages.push({ page: i + 1, annots, texts: textBits((await pageText(pdf, source)).items) })
   }
-  return toAiFields(pages)
+  // Blank lines that can't be read don't stop the real boxes being filled.
+  const blanks = await readBlanks(pdf).catch(() => [])
+  const lines = sources.flatMap((source, i) => blanks
+    .filter(b => b.source === source)
+    .map((b): AiField => ({ name: b.name, type: 'text', page: i + 1, label: b.label })))
+  return [...toAiFields(pages), ...lines]
 }
