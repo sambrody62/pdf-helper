@@ -1,5 +1,6 @@
 // Run AI fill against the eval cases and score it.
-// Usage: npx tsx eval/run.ts --models haiku,sonnet,cascade --cases all --budget 3 [--no-low]
+// Usage: npx tsx eval/run.ts --models haiku,sonnet,cascade,service --cases all --budget 3 [--no-low]
+//   service = the hosted service prompt (server/src/fill.ts) on Sonnet, with each case paper sent as one fact.
 //   After the main variants, haiku-low and sonnet-low run too if the budget allows (--no-low skips them).
 import { mkdir, writeFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
