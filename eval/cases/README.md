@@ -31,7 +31,8 @@ eval/cases/<id>/case.json   the person's facts and the answer key
 - `kind`: `fillable` (real form boxes) or `flat` (no boxes; the app finds blank lines and names them `blank:p..`).
 - `details`: what she saved under "My details" (key/value strings).
 - `documents`: other papers she supplied, as plain text. Optional.
-- `key`: one entry for EVERY box that `listFields` prints, by its exact name.
+- `key`: one entry for EVERY box that `listFields` prints, by its exact name, except boxes marked `read-only`
+  (the form works them out, like a total; the AI sees them for context but can't answer them).
   - text and dropdown: the string to write (a dropdown's value, not its label).
   - lone checkbox: `true` (ticked) or `false` (unticked; scored the same as blank).
   - radio and checkbox group: the picked option value (the part before `=` in `listFields`).
@@ -51,7 +52,7 @@ and "Last, First" names (`Sampleton, Jamie Lee` = `Jamie Lee Sampleton`).
 ## Writing a key
 
 ```
-npx tsx eval/listFields.ts eval/cases/<id>/form.pdf          # name | type | page | label | options
+npx tsx eval/listFields.ts eval/cases/<id>/form.pdf          # name | type | page | section > row | label | options
 npx tsx eval/listFields.ts eval/cases/<id>/form.pdf --json   # the same as JSON
 ```
 
@@ -63,6 +64,8 @@ The run warns about boxes missing from a key and scores them as "should stay bla
 npx tsx eval/run.ts --models haiku,sonnet,cascade --cases all --budget 3
 npx tsx eval/run.ts --models haiku --cases smoke --budget 0.05 --no-low
 ```
+
+`cascade`: Haiku fills the form, then Sonnet checks the whole form with Haiku's answers and may change any of them.
 
 After changing a key, score a saved run again without calling the API:
 

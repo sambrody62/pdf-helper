@@ -13,8 +13,9 @@ if (flag === '--json') {
   console.log(JSON.stringify(fields, null, 2))
 } else {
   for (const f of fields) {
-    const options = f.options?.map(o => `${o.value}=${o.label}`).join('; ') ?? ''
-    console.log([f.name, f.type, `p${f.page}`, f.label ?? '', options].join(' | '))
+    const options = f.readOnly ? 'read-only' : f.options?.map(o => `${o.value}=${o.label}`).join('; ') ?? ''
+    const place = [f.section, f.row].filter(Boolean).join(' > ')
+    console.log([f.name, f.type, `p${f.page}`, place, f.label ?? '', options].join(' | '))
   }
   console.error(`${fields.length} boxes`)
 }

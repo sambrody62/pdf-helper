@@ -32,7 +32,7 @@ const cases = await loadCases(args.cases!)
 const fieldsOf = new Map<string, AiField[]>()
 for (const c of cases) {
   const fields = await listFields(c.pdfPath)
-  const missing = fields.filter(f => !(f.name in c.key)).map(f => f.name)
+  const missing = fields.filter(f => !f.readOnly && !(f.name in c.key)).map(f => f.name)
   if (missing.length) console.warn(`! ${c.id}: key has no entry for ${missing.length} boxes (scored as blank): ${missing.slice(0, 5).join(', ')}`)
   fieldsOf.set(c.id, fields)
 }
@@ -44,7 +44,7 @@ async function runOne(v: Variant, c: EvalCase) {
   const fields = fieldsOf.get(c.id)!
   const run = await runVariant(ctx, v, c, fields)
   const score = scoreCase(c.key, run.values)
-  rows.push({ caseId: c.id, title: c.title, boxes: fields.length, variant: v, run, score })
+  rows.push({ caseId: c.id, title: c.title, boxes: fields.filter(f => !f.readOnly).length, variant: v, run, score })
   const status = run.skipped ? 'SKIPPED (budget)' : `${score.correct}/${score.keyed} correct, ${score.wrong} wrong, ${score.missed} missed, ${score.invented} invented`
   console.log(`[$${budget.spent.toFixed(4)} / $${budget.cap.toFixed(2)}] ${c.id} ${v}: ${status}  $${run.cost.toFixed(4)} ${run.seconds.toFixed(1)}s${run.error && !run.skipped ? `  (${run.error})` : ''}`)
 }
