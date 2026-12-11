@@ -1,0 +1,35 @@
+.doc-panel { display: flex; flex-direction: column; gap: 12px; }
+.doc-panel .dlg-note { margin: 0; }
+.doc-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.doc-file-button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; position: relative;
+  border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
+}
+.doc-file-button:hover { border-color: var(--accent); }
+.doc-file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.doc-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.doc-card {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px; border: 1px solid var(--border); border-radius: var(--radius);
+}
+.doc-card h3 { margin: 0; font-size: 1.1rem; }
+.doc-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.doc-kind { color: var(--muted); }
+.doc-empty { margin: 0; color: var(--muted); }
+.doc-ok { margin: 0; color: var(--text); }
+.doc-facts { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.doc-fact { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.doc-fact-text { flex: 1 1 200px; overflow-wrap: anywhere; }
+.doc-fact-text small { color: var(--muted); }
+.doc-fact-edit, .doc-add-fact { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.doc-fact-edit input, .doc-add-fact label { flex: 1 1 220px; }
+.doc-add-fact label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.doc-review { padding: 10px; border-radius: var(--radius); background: var(--canvas-bg); }
+.doc-review p { margin: 0 0 8px; }
+.doc-review-row { display: flex; align-items: center; gap: 10px; }
+.doc-review-row input[type='checkbox'] { width: 24px; height: 24px; min-height: 0; flex: none; }
+.doc-review-row input[type='text'] { flex: 1; }
+.doc-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.doc-confirm p { margin: 0; flex-basis: 100%; }
+.doc-backup { border-top: 1px solid var(--border); padding-top: 12px; }
+.doc-backup .dlg-note { margin-bottom: 8px; }

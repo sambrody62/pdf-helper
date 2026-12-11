@@ -1,0 +1,116 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import { fetchMock, openWithPdf, reply, resetAll, sentBody } from './testHarness'
+import { memoryTable } from '../../shared/factDb.memory.testutil'
+import { readDocumentInput } from './readGlue'
+import { getAccessCode, setAccessCode } from '../../shared/aiService'
+
+vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil'))
+vi.mock('./readGlue', () => ({ readDocumentInput: vi.fn() }))
+
+const readInput = vi.mocked(readDocumentInput)
+
+beforeEach(() => {
+  resetAll()
+  readInput.mockReset()
+  readInput.mockResolvedValue({ text: 'Case number: 2025FA001234', skippedPages: 0 })
+})
+afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
+
+const extracted = (facts: { text: string; page?: number }[]) => reply(200, { facts })
+
+describe('Read this document', () => {
+  it('sends the words once, then lets her check, change and untick facts before saving', async () => {
+    fetchMock.mockReturnValueOnce(extracted([
+      { text: 'Case number: 2025FA001234', page: 1 }, { text: 'Judge: Lee', page: 1 }, { text: 'Junk' },
+    ]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    const review = await screen.findByRole('group', { name: 'Check these facts' })
+    expect(sentBody()).toEqual({ title: 'Order', text: 'Case number: 2025FA001234' })
+
+    await user.click(within(review).getByRole('checkbox', { name: 'Keep fact 3' }))
+    const second = within(review).getByRole('textbox', { name: 'Fact 2' })
+    await user.clear(second)
+    await user.type(second, 'Judge: Mary Lee')
+    await user.click(within(review).getByRole('button', { name: 'Save 2 facts' }))
+
+    await screen.findByText('Judge: Mary Lee')
+    expect(memoryTable('facts')).toMatchObject([
+      { text: 'Case number: 2025FA001234', page: 1, source: 'Order', edited: false },
+      { text: 'Judge: Mary Lee', page: 1, source: 'Order', edited: true },
+    ])
+    expect(screen.queryByText('Junk')).not.toBeInTheDocument()
+  })
+
+  it('shows private numbers only as [SSN on file]', async () => {
+    fetchMock.mockReturnValueOnce(extracted([{ text: 'SSN: 123-45-6789' }]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    const box = await screen.findByRole('textbox', { name: 'Fact 1' })
+    expect(box).toHaveValue('SSN: [SSN on file]')
+  })
+
+  it('sends pictures for a scan and says when pages were left out', async () => {
+    readInput.mockResolvedValue({ images: ['AAA', 'BBB'], skippedPages: 3 })
+    fetchMock.mockReturnValueOnce(extracted([{ text: 'Name: Ann Lee' }]))
+    const user = await openWithPdf('Scan.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    expect(await screen.findByText(/only read the first 8 pages/i)).toBeInTheDocument()
+    expect(sentBody()).toEqual({ title: 'Scan', images: ['AAA', 'BBB'] })
+  })
+
+  it('asks for the access code first when none is saved, then reads', async () => {
+    setAccessCode(null)
+    fetchMock.mockReturnValueOnce(reply(200, { ok: true })).mockReturnValueOnce(extracted([{ text: 'A fact' }]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    await user.type(await screen.findByRole('textbox', { name: 'Access code' }), 'new-code{Enter}')
+    expect(await screen.findByRole('textbox', { name: 'Fact 1' })).toHaveValue('A fact')
+    expect(getAccessCode()).toBe('new-code')
+  })
+
+  it('asks for the code again when the service refuses the saved one', async () => {
+    fetchMock.mockReturnValueOnce(reply(401, { error: 'code' }))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    expect(await screen.findByRole('dialog', { name: 'Access code' })).toBeInTheDocument()
+  })
+
+  it('says the AI is done for today when the daily limit is used up', async () => {
+    fetchMock.mockReturnValueOnce(reply(429, { error: 'cap' }))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'The AI has done enough for today. Try again tomorrow, or fill it in yourself.')
+  })
+
+  it('says what to do when the paper cannot be opened', async () => {
+    readInput.mockRejectedValue(new Error('bad pdf'))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn't open this paper/i)
+    expect(fetchMock).not.toHaveBeenCalled()
+  })
+
+  it('says so when the AI found nothing, and Cancel saves nothing', async () => {
+    fetchMock.mockReturnValueOnce(extracted([]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    expect(await screen.findByText(/didn't find any facts/i)).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Check these facts' })).not.toBeInTheDocument())
+    expect(memoryTable('facts')).toHaveLength(0)
+  })
+
+  it('does not save the same fact twice when a paper is read again', async () => {
+    fetchMock.mockReturnValueOnce(extracted([{ text: 'A fact' }])).mockReturnValueOnce(extracted([{ text: 'A fact' }]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    await user.click(await screen.findByRole('button', { name: 'Save 1 fact' }))
+    await user.click(await screen.findByRole('button', { name: 'Read it again' }))
+    await user.click(await screen.findByRole('button', { name: 'Save 1 fact' }))
+    await waitFor(() => expect(screen.queryByRole('group', { name: 'Check these facts' })).not.toBeInTheDocument())
+    expect(memoryTable('facts')).toHaveLength(1)
+  })
+})
