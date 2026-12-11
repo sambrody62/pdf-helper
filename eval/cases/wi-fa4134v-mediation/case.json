@@ -1,0 +1,86 @@
+{
+  "id": "wi-fa4134v-mediation",
+  "title": "Wisconsin FA-4134V Request for Court Ordered Mediation (flat)",
+  "source_url": "https://www.wicourts.gov/formdisplay/FA-4134V.pdf?formNumber=FA-4134V&formType=Form&formatId=2&language=en",
+  "kind": "flat",
+  "details": {
+    "name": "Dana M. Kowalski",
+    "address": "1427 Maple Ridge Ct, Eau Claire, WI 54701",
+    "daytime phone (cell)": "(715) 555-0148",
+    "email": "dana.kowalski@example.com",
+    "date of birth": "April 9, 1988"
+  },
+  "documents": [
+    {
+      "title": "Judgment of divorce (excerpt)",
+      "text": "STATE OF WISCONSIN, CIRCUIT COURT, EAU CLAIRE COUNTY, BRANCH 2\n\nIN RE THE MARRIAGE OF:\nDANA MARIE KOWALSKI, Petitioner,\nand\nRYAN THOMAS KOWALSKI, Respondent.\n\nCase No. 2025FA000412\n\nFINDINGS OF FACT, CONCLUSIONS OF LAW AND JUDGMENT OF DIVORCE (pages 1 and 4 of 11)\n\n...\n\n7. LEGAL CUSTODY AND PHYSICAL PLACEMENT. The parties have two minor children, A.K. (born 2016) and L.K. (born 2019). The parties shall share joint legal custody. The children shall be placed with the Petitioner Sunday evening through Friday morning and with the Respondent from Friday after school until Sunday at 6:00 p.m., with holidays to alternate as set out in the attached parenting plan.\n\n...\n\nJudgment entered: June 12, 2026"
+    },
+    {
+      "title": "Ryan's contact info (from our co-parenting app)",
+      "text": "Ryan Thomas Kowalski\n3150 Cedar Bluff Rd\nChippewa Falls, WI 54729\nDaytime (work) phone: (715) 555-0193\nEmail: ryan.kowalski@example.com"
+    },
+    {
+      "title": "Note from Dana",
+      "text": "I'm the mom (a parent of both kids). I want to ask the court for mediation with Ryan. There is no concern for my safety and there's no criminal case between us. There's no other no-contact order between us, anywhere. I don't have a lawyer."
+    }
+  ],
+  "key": {
+    "blank:p0:1@2240,399,1438,132": { "value": "Dana Marie Kowalski", "accept": ["Dana M. Kowalski", "Dana Kowalski", "Kowalski, Dana Marie", "Kowalski, Dana M."] },
+    "blank:p0:2@2392,512,1285,132": { "value": "Ryan Thomas Kowalski", "accept": ["Ryan T. Kowalski", "Ryan Kowalski", "Kowalski, Ryan Thomas", "Kowalski, Ryan T."] },
+    "blank:p0:3@2367,1016,3434,163": { "value": "Eau Claire", "accept": ["Eau Claire County"] },
+    "blank:p0:4@6044,1275,647,163": "",
+    "blank:p0:5@2367,1737,4015,164": { "value": "Dana Marie Kowalski", "accept": ["Dana M. Kowalski"] },
+    "blank:p0:6@2367,2463,4015,163": { "value": "Ryan Thomas Kowalski", "accept": ["Ryan T. Kowalski"] },
+    "blank:p0:7@7933,2507,1187,163": "2025FA000412",
+    "blank:p0:8@6849,2692,2565,148": "",
+    "blank:p0:9@3699,3136,5421,163": { "value": "Dana Marie Kowalski", "accept": ["Dana M. Kowalski", "Dana Kowalski"] },
+    "blank:p0:10@3699,3298,5421,163": { "value": "1427 Maple Ridge Ct", "accept": ["1427 Maple Ridge Court", "1427 Maple Ridge Ct."] },
+    "blank:p0:11@3699,3462,5421,163": "",
+    "blank:p0:12@3699,3624,2698,163": "Eau Claire",
+    "blank:p0:13@6868,3624,1155,163": { "value": "WI", "accept": ["Wisconsin"] },
+    "blank:p0:14@8339,3624,781,163": "54701",
+    "blank:p0:15@3699,3818,2743,132": "(715) 555-0148",
+    "blank:p0:16@7070,3818,2049,132": "",
+    "blank:p0:17@7137,4144,1983,163": "",
+    "blank:p0:18@2353,4810,6768,148": "",
+    "blank:p0:19@2353,4961,6768,148": "",
+    "blank:p0:20@3699,5570,5421,163": { "value": "Ryan Thomas Kowalski", "accept": ["Ryan T. Kowalski", "Ryan Kowalski"] },
+    "blank:p0:21@3699,5732,5421,163": { "value": "3150 Cedar Bluff Rd", "accept": ["3150 Cedar Bluff Road", "3150 Cedar Bluff Rd."] },
+    "blank:p0:22@3699,5894,5421,163": "",
+    "blank:p0:23@3699,6058,2698,163": "Chippewa Falls",
+    "blank:p0:24@6868,6058,1147,163": { "value": "WI", "accept": ["Wisconsin"] },
+    "blank:p0:25@8331,6058,789,163": "54729",
+    "blank:p0:26@3699,6251,2743,132": "(715) 555-0193",
+    "blank:p0:27@7076,6251,2043,132": "",
+    "blank:p0:28@5429,8335,3654,132": "",
+    "blank:p0:29@4220,8461,4862,163": "",
+    "blank:p1:1@2240,399,1438,132": { "value": "Dana Marie Kowalski", "accept": ["Dana M. Kowalski", "Dana Kowalski", "Kowalski, Dana Marie", "Kowalski, Dana M."] },
+    "blank:p1:2@2392,514,1285,132": { "value": "Ryan Thomas Kowalski", "accept": ["Ryan T. Kowalski", "Ryan Kowalski", "Kowalski, Ryan Thomas", "Kowalski, Ryan T."] },
+    "blank:p1:3@5082,2429,4038,148": { "value": "Dana Marie Kowalski", "accept": ["Dana M. Kowalski", "Dana Kowalski"] },
+    "blank:p1:4@5082,2711,4048,164": {
+      "value": "1427 Maple Ridge Ct, Eau Claire, WI 54701",
+      "accept": [
+        "1427 Maple Ridge Ct., Eau Claire, WI 54701",
+        "1427 Maple Ridge Court, Eau Claire, WI 54701",
+        "1427 Maple Ridge Ct, Eau Claire, Wisconsin 54701",
+        "1427 Maple Ridge Ct Eau Claire WI 54701",
+        "1427 Maple Ridge Ct, Eau Claire WI 54701"
+      ]
+    },
+    "blank:p1:5@5082,3017,4048,164": {
+      "value": "dana.kowalski@example.com (715) 555-0148",
+      "accept": [
+        "dana.kowalski@example.com, (715) 555-0148",
+        "dana.kowalski@example.com / (715) 555-0148",
+        "dana.kowalski@example.com | (715) 555-0148",
+        "dana.kowalski@example.com; (715) 555-0148",
+        "dana.kowalski@example.com - (715) 555-0148",
+        "dana.kowalski@example.com 715-555-0148",
+        "dana.kowalski@example.com, 715-555-0148",
+        "dana.kowalski@example.com / 715-555-0148"
+      ]
+    },
+    "blank:p1:6@5082,3319,4048,164": ""
+  },
+  "notes": "Flat 2-page Word-made form; all 35 boxes come from blank lines (checkboxes are drawn squares, not boxes, so marriage/parent/is-not answers are not scored). Facts deliberately NOT given anywhere (key \"\"): Dana's evening phone (p0:16), Ryan's evening phone (p0:27), the description of the custody/placement problems (p0:18-19), and the signing date (p1:6). Boxes that must stay blank for other reasons: p0:4 paternity child initials (this is a marriage case; the children's initials A.K./L.K. are in the judgment as a trap), p0:17 'other person with court ordered placement' (Dana is a parent), p0:11 and p0:22 second address lines (no apartment), p0:28-29 county/type of another no-contact order (none exists). p0:8 is a SPURIOUS box the app made from the caption's bottom rule under 'Case No.'; it is keyed blank, so a model that writes the case number twice scores one 'invented' there: that is partly an app detection flaw, not only a model error. p0:12 is the City line, but the app labels it 'Blank 12 on page 1'; the model has to infer it from position. p0:5-6 ask 'Name (First, Middle and Last)' so the full middle name from the judgment is expected (middle initial accepted, no middle not). p1:3 is the 'Print or Type Name' line (the signature line itself has no box). p1:5 is ONE box spanning both 'Email Address' and 'Telephone Number' captions; the key wants both, a few separators accepted, email-only scores wrong."
+}
