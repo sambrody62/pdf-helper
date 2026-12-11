@@ -1,0 +1,17 @@
+name = "pdf-helper-ai"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Daily spend totals and per-IP request counts.
+# Make it with `npx wrangler kv namespace create SPEND` and paste the id here.
+[[kv_namespaces]]
+binding = "SPEND"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+[vars]
+DAILY_CAP_USD = "2"
+ALLOWED_ORIGINS = "https://sambrody62.github.io,http://localhost:5173"
+
+# Secrets (never in this file): ANTHROPIC_API_KEY, PERPLEXITY_API_KEY, ACCESS_CODE_HASH
+# Set with `npx wrangler secret put <NAME>`; for local dev put them in .dev.vars.
