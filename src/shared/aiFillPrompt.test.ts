@@ -9,17 +9,42 @@ const fields: FillField[] = [
 ]
 
 describe('buildFillRequest', () => {
-  it('lists each box by a short id with its type, page, label and options', () => {
+  it('lists each box on one line: id, type, page, where it sits, label and options', () => {
     const { user } = buildFillRequest({ fields, details: {} })
-    expect(user).toContain('f1 | text | p1 | First name | name: first')
-    expect(user).toContain('f2 | checkbox | p1 | I agree | name: agree')
-    expect(user).toContain('f3 | radio | p2 | Status | name: status | options: "1"=Single; "2"=Married')
+    expect(user).toContain('f1 | text | p1 | - | First name\n')
+    expect(user).toContain('f2 | checkbox | p1 | - | I agree\n')
+    expect(user).toContain('f3 | radio | p2 | - | Status | options: "1"=Single; "2"=Married\n')
   })
 
-  it('leaves out the made-up names of blank lines', () => {
+  it('leaves out inside names, including the made-up names of blank lines', () => {
     const { user } = buildFillRequest({ fields, details: {} })
-    expect(user).toContain('f4 | text | p2 | Signed on\n')
+    expect(user).toContain('f4 | text | p2 | - | Signed on\n')
     expect(user).not.toContain('blank:p0')
+    expect(user).not.toContain('name: first')
+  })
+
+  it('says which section and table row a box sits in, without repeating a row the label already has', () => {
+    const { user } = buildFillRequest({ fields: [
+      { name: 'a', type: 'text', page: 2, label: '5a. Salary – Last month', section: 'INCOME', row: '5a. Salary' },
+      { name: 'b', type: 'text', page: 2, label: 'Last month', section: 'INCOME', row: '5b. Overtime' },
+      { name: 'c', type: 'text', page: 3, label: 'Name', section: 'Employers Only' },
+    ], details: {} })
+    expect(user).toContain('f1 | text | p2 | INCOME | 5a. Salary – Last month\n')
+    expect(user).toContain('f2 | text | p2 | INCOME > 5b. Overtime | Last month\n')
+    expect(user).toContain('f3 | text | p3 | Employers Only | Name\n')
+  })
+
+  it('shows read-only boxes as context with no id, and never lets the model answer them', () => {
+    const { user, schema } = buildFillRequest({ fields: [
+      { name: 'rent', type: 'text', page: 3, label: '13a. Rent' },
+      { name: 'total', type: 'text', page: 3, label: '13r. TOTAL', readOnly: true },
+      { name: 'others', type: 'text', page: 3, label: '13s. Paid by others' },
+    ], details: {} })
+    expect(user).toContain('f1 | text | p3 | - | 13a. Rent\n')
+    expect(user).toContain('- | text | p3 | - | 13r. TOTAL | read-only\n')
+    expect(user).toContain('f2 | text | p3 | - | 13s. Paid by others\n')
+    const s = schema as { properties: { answers: { items: { properties: { id: { enum: string[] } } } } } }
+    expect(s.properties.answers.items.properties.id.enum).toEqual(['f1', 'f2'])
   })
 
   it('adds the details and documents as data blocks', () => {
@@ -41,6 +66,14 @@ describe('buildFillRequest', () => {
   it('keeps the rules in a fixed system prompt', () => {
     expect(buildFillRequest({ fields, details: {} }).system).toBe(FILL_SYSTEM)
     expect(FILL_SYSTEM).toMatch(/never guess/i)
+  })
+
+  it('has rules for sections meant for someone else, boxes left out, sums and money paid by others', () => {
+    expect(FILL_SYSTEM).toMatch(/employer.*landlord.*office use.*preparer.*clerk.*serv/is)
+    expect(FILL_SYSTEM).toMatch(/might cover.*MUST.*unsure/is)
+    expect(FILL_SYSTEM).toMatch(/arithmetic.*final number/is)
+    expect(FILL_SYSTEM).toMatch(/paid by others.*other party/is)
+    expect(FILL_SYSTEM).toMatch(/read-only/i)
   })
 
   it('limits answers and unsure ids to the boxes it was given', () => {

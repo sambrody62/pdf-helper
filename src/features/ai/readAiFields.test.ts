@@ -70,6 +70,35 @@ describe('readAiFields', () => {
     expect(form.getRadioGroup('status').getSelected()).toBe('1')
   })
 
+  it('gives each box its section heading and table row, and keeps a read-only total as context', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    const page = doc.addPage([612, 792])
+    const text = (s: string, x: number, y: number, size = 9) => page.drawText(s, { x, y, size, font })
+    const form = doc.getForm()
+    const box = (name: string, x: number, y: number) => {
+      const f = form.createTextField(name)
+      f.addToPage(page, { x, y, width: 45, height: 10, borderWidth: 0 })
+      return f
+    }
+    text('MONTHLY INCOME', 36, 680, 12)
+    text('Last month', 477, 637)
+    for (const [i, [mark, words, y]] of ([['a.', 'Salary or wages', 628], ['b.', 'Overtime', 616]] as const).entries()) {
+      text(mark, 51, y)
+      text(`${words} .......................`, 66, y)
+      box(`last${i}`, 482, y - 3)
+    }
+    text('c.', 51, 604)
+    text('TOTAL .......................', 66, 604)
+    box('total', 482, 601).enableReadOnly()
+    const fields = await readAiFields(await load(await doc.save()), [0])
+    expect(fields.map(f => [f.label, f.section, f.row, f.readOnly])).toEqual([
+      ['a. Salary or wages – Last month', 'MONTHLY INCOME', 'a. Salary or wages', undefined],
+      ['b. Overtime – Last month', 'MONTHLY INCOME', 'b. Overtime', undefined],
+      ['c. TOTAL – Last month', 'MONTHLY INCOME', 'c. TOTAL', true],
+    ])
+  })
+
   it('finds nothing in a PDF without boxes', async () => {
     const doc = await PDFDocument.create()
     doc.addPage()

@@ -42,6 +42,12 @@ describe('readFillAnswer', () => {
     expect(out.unsure).toEqual(['first', 'status'])
   })
 
+  it('skips read-only boxes when numbering ids, as the prompt does', () => {
+    const withTotal: FillField[] = [{ name: 'total', type: 'text', page: 1, readOnly: true }, ...fields]
+    const out = readFillAnswer(answer([{ id: 'f1', value: 'Jane' }], ['f2']), withTotal)
+    expect(out).toEqual({ values: { first: 'Jane' }, unsure: ['agree'] })
+  })
+
   it('returns nothing for an answer of the wrong shape', () => {
     expect(readFillAnswer(null, fields)).toEqual({ values: {}, unsure: [] })
     expect(readFillAnswer({ answers: 'x' }, fields)).toEqual({ values: {}, unsure: [] })

@@ -43,7 +43,7 @@ export function useAiFill(pdf: PDFDocumentProxy | null, sources: number[]) {
       return show({ step: 'message', text: CANT_READ, canRetry: true })
     }
     try {
-      if (fields.length === 0) return show({ step: 'message', text: NO_BOXES, canRetry: false })
+      if (fields.every(f => f.readOnly)) return show({ step: 'message', text: NO_BOXES, canRetry: false })
       show({ step: 'working', text: 'The AI is filling in your answers. This can take a minute…' })
       const values = await askForFill(fields, detailsForAi(loadDetails()), undefined, stop.signal)
       const rows = fields

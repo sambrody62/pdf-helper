@@ -89,6 +89,15 @@ describe('AiFillButton', () => {
     expect(client.askForFill).not.toHaveBeenCalled()
   })
 
+  it('says so when every box is one the form works out itself', async () => {
+    vi.mocked(describe_.readAiFields).mockResolvedValue([{ name: 'total', type: 'text', page: 1, readOnly: true }])
+    const user = userEvent.setup()
+    setup()
+    await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+    expect(await screen.findByText('This PDF has no boxes to fill. Use Type text instead.')).toBeInTheDocument()
+    expect(client.askForFill).not.toHaveBeenCalled()
+  })
+
   it('shows a plain message when the AI fails, and can try again', async () => {
     vi.mocked(client.askForFill).mockRejectedValueOnce(new Error("The AI couldn't fill this form right now."))
     const user = userEvent.setup()
