@@ -59,6 +59,8 @@ export type Tool =
   | { kind: 'select' }
   | { kind: 'text' }
   | { kind: 'check' }
+  /** Places today's date as ordinary typed text. */
+  | { kind: 'date' }
   | { kind: 'signature'; dataUrl: string; aspect: number }
 
 export interface OpenDoc {

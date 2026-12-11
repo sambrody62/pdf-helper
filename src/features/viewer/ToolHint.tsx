@@ -4,6 +4,7 @@ import type { Tool } from '../../shared/types'
 const WORDS: Record<Exclude<Tool['kind'], 'select'>, string> = {
   text: 'Now click the page where you want your words.',
   check: 'Now click the page where the checkmark goes.',
+  date: 'Now click the page where the date goes.',
   signature: 'Now click the page where your signature goes.',
 }
 

@@ -22,6 +22,16 @@ describe('overlayForTool', () => {
     expect(o.box.w * 0.75).toBeCloseTo(o.box.h)
   })
 
+  it('places today’s date as words she can move, with the click at its left middle', () => {
+    const o = overlayForTool({ kind: 'date' }, 'p', 0.2, 0.3, 0.77, new Date(2026, 2, 4))!
+    expect(o.kind === 'text' && o.text).toBe('03/04/2026')
+    expect(o.box.x).toBeCloseTo(0.2)
+    expect(o.box.y + o.box.h / 2).toBeCloseTo(0.3)
+    // wide enough for the date, but not the long empty Type text box
+    expect(o.box.w).toBeGreaterThan(0.1)
+    expect(o.box.w).toBeLessThan(0.3)
+  })
+
   it('keeps the signature shape and stays on the page', () => {
     const o = overlayForTool({ kind: 'signature', dataUrl: 'data:x', aspect: 3 }, 'p', 0.99, 0.99, 0.75)!
     expect(o.kind === 'signature' && o.dataUrl).toBe('data:x')

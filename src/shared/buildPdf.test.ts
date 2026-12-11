@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PDFDocument, PDFName, degrees } from 'pdf-lib'
 import { buildPdf } from './buildPdf'
+import { overlayForTool } from './overlayForTool'
 import { TINY_PNG, hex, numberedPdf, openDoc, overlay, pageContent, pageRef } from './buildPdf.testUtils'
 
 const widths = async (bytes: Uint8Array) =>
@@ -36,6 +37,13 @@ describe('buildPdf overlays', () => {
     // size 0.05 * 400 = 20; baseline 200 + 0.95*20 = 219 from top → y = 181
     expect(ops).toMatch(/1 0 0 1 20 181 Tm/)
     expect(ops).toMatch(/ 20 Tf/)
+  })
+
+  it('writes a placed date into the finished PDF', async () => {
+    const src = await numberedPdf(1)
+    const date = overlayForTool({ kind: 'date' }, 'p0', 0.2, 0.3, 0.2, new Date(2026, 11, 11))!
+    const page = (await PDFDocument.load(await buildPdf(openDoc(src, [pageRef(0)], { overlays: [date] })))).getPage(0)
+    expect(pageContent(page)).toContain(`<${hex('12/11/2026')}> Tj`)
   })
 
   it('does not fail on letters the font cannot draw, like emoji', async () => {

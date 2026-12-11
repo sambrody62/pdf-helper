@@ -92,8 +92,10 @@ scroll to it with `scrollIntoView`.
 - `FormFieldLayer`: real form boxes as real inputs placed over the page —
   text, multi-line text, checkbox, radio, dropdown. Values read/written with
   `setField`. Font scales with zoom.
-- `FillTools`: toolbar buttons "Type text" and "Checkmark" that set the tool
-  (highlighted while active).
+- `FillTools`: toolbar buttons "Type text", "Checkmark" and "Date" that set the tool
+  (highlighted while active). "Date" places today's date (MM/DD/YYYY) as an
+  ordinary text box; it can also be dragged onto a page (drag type in
+  `src/shared/dateTool.ts`; the viewer's page drop puts it where it lands).
 - `OverlayLayer`: draws this page's text boxes, checkmarks and signatures.
   Drag to move (pointer events, works with touch), corner handle to resize
   (signatures keep their shape), × button to delete, Delete/Backspace deletes
