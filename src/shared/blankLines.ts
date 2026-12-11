@@ -184,16 +184,28 @@ function stackedOn(s: Spot, spots: Spot[], i: number): number {
   return -1
 }
 
-/** Labels in reading order; an unlabelled line stacked under a labelled one is that answer's next line. */
+/** The blank just before this one on its line, with only a dash or slash between ("___-___-___"): one answer in parts. */
+function joinedTo(s: Spot, prev: Spot | undefined, words: Piece[]): boolean {
+  if (!prev || Math.abs(prev.line - s.line) > s.size / 2 || s.x1 - prev.x2 > 2 * s.size || s.x1 <= prev.x2) return false
+  const between = words.filter(w => w.x1 >= prev.x2 - 1 && w.x2 <= s.x1 + 1 && Math.abs(w.y - s.y) <= s.size)
+  return between.every(w => /^[\s\-–—/.()]*$/.test(w.str))
+}
+
+/**
+ * Labels in reading order; an unlabelled line stacked under a labelled one is that answer's next line,
+ * and an unlabelled blank joined to the one before it on its line is that answer's next part.
+ */
 function labels(spots: Spot[], scan: PageScan): (string | undefined)[] {
-  const out: { text?: string; line: number }[] = []
+  const out: { text?: string; line: number; part: number }[] = []
   spots.forEach((s, i) => {
     const own = lineLabel(s, spots, scan.words, scan.walls)
     const above = own ? undefined : out[stackedOn(s, spots, i)]
-    if (above?.text) out.push({ text: above.text, line: above.line + 1 })
-    else out.push({ text: own ?? blankLabel(s, spots, scan.words, scan.walls), line: 1 })
+    const before = own || !joinedTo(s, spots[i - 1], scan.words) ? undefined : out[i - 1]
+    if (above?.text) out.push({ text: above.text, line: above.line + 1, part: 1 })
+    else if (before?.text && before.line === 1) out.push({ text: before.text, line: 1, part: before.part + 1 })
+    else out.push({ text: own ?? blankLabel(s, spots, scan.words, scan.walls), line: 1, part: 1 })
   })
-  return out.map(o => (o.text && o.line > 1 ? `${o.text} (line ${o.line})` : o.text))
+  return out.map(o => (!o.text ? o.text : o.line > 1 ? `${o.text} (line ${o.line})` : o.part > 1 ? `${o.text} (part ${o.part})` : o.text))
 }
 
 /**
