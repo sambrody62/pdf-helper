@@ -57,6 +57,15 @@ describe('findRules', () => {
     expect(rules.map(r => Math.round(r.y))).toEqual([550, 501, 351])
   })
 
+  it('skips a piece of a table border that only touches the rest of the border end to end', async () => {
+    const rules = await rulesOf(page => {
+      page.drawRectangle({ x: 40, y: 565, width: 380, height: 0.5, color: black })
+      page.drawRectangle({ x: 420, y: 565, width: 156, height: 0.5, color: black })
+      page.drawRectangle({ x: 40, y: 565, width: 0.5, height: 100, color: black })
+    })
+    expect(rules).toEqual([])
+  })
+
   it('joins bars that touch end to end into one line', async () => {
     const rules = await rulesOf(page => {
       page.drawRectangle({ x: 100, y: 200, width: 40, height: 0.5, color: black })
