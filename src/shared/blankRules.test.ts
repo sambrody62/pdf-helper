@@ -43,6 +43,20 @@ describe('findRules', () => {
     expect(rules).toEqual([])
   })
 
+  it('skips light gray and white lines (dividers on statements and reports), keeps dark gray ones', async () => {
+    const rules = await rulesOf(page => {
+      page.drawRectangle({ x: 50, y: 700, width: 300, height: 0.5, color: rgb(0.8, 0.8, 0.8) })
+      page.drawLine({ start: { x: 50, y: 650 }, end: { x: 350, y: 650 }, thickness: 1, color: rgb(0.87, 0.87, 0.87) })
+      page.drawRectangle({ x: 50, y: 600, width: 300, height: 0.5, color: rgb(1, 1, 1) })
+      page.drawLine({ start: { x: 50, y: 550 }, end: { x: 350, y: 550 }, thickness: 1, color: rgb(0.4, 0.4, 0.4) })
+      page.drawRectangle({ x: 50, y: 500, width: 300, height: 0.5, color: rgb(0, 0, 0.5) })
+      page.drawRectangle({ x: 50, y: 450, width: 300, height: 0.5, color: black, opacity: 0.1 })
+      page.drawLine({ start: { x: 50, y: 400 }, end: { x: 350, y: 400 }, thickness: 1, color: black, opacity: 0.1 })
+      page.drawRectangle({ x: 50, y: 350, width: 300, height: 0.5, color: black, opacity: 0.9 })
+    })
+    expect(rules.map(r => Math.round(r.y))).toEqual([550, 501, 351])
+  })
+
   it('joins bars that touch end to end into one line', async () => {
     const rules = await rulesOf(page => {
       page.drawRectangle({ x: 100, y: 200, width: 40, height: 0.5, color: black })

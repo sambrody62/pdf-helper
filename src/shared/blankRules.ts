@@ -13,10 +13,11 @@ interface Bounds { x1: number; y1: number; x2: number; y2: number }
 /** Path step codes inside a pdf.js constructPath (its DrawOPS). */
 const MOVE = 0
 const STEP_SIZE = [2, 2, 6, 4, 0]
-const PAINT = new Set<number>([
-  OPS.fill, OPS.eoFill, OPS.stroke, OPS.closeStroke,
-  OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke,
-])
+const FILLS = new Set<number>([OPS.fill, OPS.eoFill])
+const STROKES = new Set<number>([OPS.stroke, OPS.closeStroke])
+const BOTH = new Set<number>([OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke])
+/** Lines lighter than this (0 black, 1 white) are dividers on statements and reports, not blanks. */
+const LIGHT = 0.7
 const THIN = 3
 const MIN_LONG = 18
 const MIN_TALL = 8
@@ -42,24 +43,70 @@ function shapes(data: ArrayLike<number>, m: Matrix): Bounds[] {
   return out
 }
 
-/** Every painted shape on the page, through `frame`. */
+/** Ink: how light its colour is (0 black, 1 white) and how see-through (1 solid). */
+interface Ink { light: number; alpha: number }
+/** Drawing state: placement and the fill and stroke ink. */
+interface State { m: Matrix; fill: Ink; stroke: Ink }
+
+const SOLID_BLACK: Ink = { light: 0, alpha: 1 }
+
+/** pdf.js gives every colour as "#rrggbb"; anything else (a pattern) counts as black. */
+function lightness(hex: unknown): number {
+  const m = typeof hex === 'string' ? /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex) : null
+  if (!m) return 0
+  const [r, g, b] = m.slice(1).map(v => parseInt(v, 16) / 255)
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
+
+/** How light the ink looks on white paper. */
+const shown = (ink: Ink) => 1 - ink.alpha * (1 - ink.light)
+const dark = (ink: Ink) => shown(ink) <= LIGHT
+
+function inked(paint: number, s: State): boolean {
+  return (FILLS.has(paint) && dark(s.fill)) || (STROKES.has(paint) && dark(s.stroke))
+    || (BOTH.has(paint) && (dark(s.fill) || dark(s.stroke)))
+}
+
+/** A graphics state's see-through settings: ca for fills, CA for strokes. */
+function withAlpha(s: State, entries: unknown): State {
+  if (!Array.isArray(entries)) return s
+  let next = s
+  for (const [key, value] of entries as [string, unknown][]) {
+    if (typeof value !== 'number') continue
+    if (key === 'ca') next = { ...next, fill: { ...next.fill, alpha: value } }
+    if (key === 'CA') next = { ...next, stroke: { ...next.stroke, alpha: value } }
+  }
+  return next
+}
+
+/** The drawing state after one step that changes it, or null for any other step. */
+function step(fn: number, args: unknown[] | null, s: State): State | null {
+  if (fn === OPS.transform) return { ...s, m: times(args as Matrix, s.m) }
+  if (fn === OPS.setFillRGBColor) return { ...s, fill: { ...s.fill, light: lightness(args?.[0]) } }
+  if (fn === OPS.setStrokeRGBColor) return { ...s, stroke: { ...s.stroke, light: lightness(args?.[0]) } }
+  if (fn === OPS.setFillTransparent) return { ...s, fill: { ...s.fill, alpha: 0 } }
+  if (fn === OPS.setStrokeTransparent) return { ...s, stroke: { ...s.stroke, alpha: 0 } }
+  if (fn === OPS.setGState) return withAlpha(s, args?.[0])
+  return null
+}
+
+/** Every shape painted in dark ink on the page, through `frame`. */
 function paintedShapes(list: OpList, frame: Matrix): Bounds[] {
-  const stack: Matrix[] = []
-  let m = frame
+  const stack: State[] = []
+  let s: State = { m: frame, fill: SOLID_BLACK, stroke: SOLID_BLACK }
   const out: Bounds[] = []
   list.fnArray.forEach((fn, i) => {
     const args = list.argsArray[i] as unknown[] | null
-    if (fn === OPS.save) stack.push(m)
-    else if (fn === OPS.restore) m = stack.pop() ?? m
-    else if (fn === OPS.transform) m = times(args as Matrix, m)
+    if (fn === OPS.save) stack.push(s)
+    else if (fn === OPS.restore) s = stack.pop() ?? s
     else if (fn === OPS.paintFormXObjectBegin) {
-      stack.push(m)
-      if (Array.isArray(args?.[0])) m = times(args[0] as Matrix, m)
-    } else if (fn === OPS.paintFormXObjectEnd) m = stack.pop() ?? m
-    else if (fn === OPS.constructPath && PAINT.has(args?.[0] as number)) {
+      stack.push(s)
+      if (Array.isArray(args?.[0])) s = { ...s, m: times(args[0] as Matrix, s.m) }
+    } else if (fn === OPS.paintFormXObjectEnd) s = stack.pop() ?? s
+    else if (fn === OPS.constructPath && inked(args?.[0] as number, s)) {
       const data = (args?.[1] as ArrayLike<number>[] | undefined)?.[0]
-      if (data) out.push(...shapes(data, m))
-    }
+      if (data) out.push(...shapes(data, s.m))
+    } else s = step(fn, args, s) ?? s
   })
   return out
 }
