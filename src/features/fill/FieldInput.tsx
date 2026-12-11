@@ -51,7 +51,7 @@ function ButtonInput({ field, value, size, onChange }: Props) {
   return (
     <label className="fill-hit" style={hitArea(field, size)}>
       <input type={field.type === 'radio' ? 'radio' : 'checkbox'} className="fill-field" style={{ width, height }}
-        name={field.type === 'radio' ? `fill-${field.name}` : undefined} aria-label={name}
+        name={field.type === 'radio' ? `fill-${field.name}` : undefined} aria-label={name} data-field={field.name}
         checked={checked} onChange={e => pick(e.target.checked)} />
     </label>
   )
@@ -68,7 +68,7 @@ export function FieldInput(props: Props) {
       return <ButtonInput {...props} />
     case 'choice':
       return (
-        <select className="fill-field" style={style} aria-label={label}
+        <select className="fill-field" style={style} aria-label={label} data-field={field.name}
           value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)}>
           <option value="" />
           {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -77,10 +77,10 @@ export function FieldInput(props: Props) {
     case 'text': {
       const text = typeof value === 'string' ? value : ''
       if (field.multiline) {
-        return <textarea className="fill-field" style={style} aria-label={label}
+        return <textarea className="fill-field" style={style} aria-label={label} data-field={field.name}
           value={text} onChange={e => onChange(e.target.value)} />
       }
-      return <input type="text" className="fill-field" style={style} aria-label={label}
+      return <input type="text" className="fill-field" style={style} aria-label={label} data-field={field.name}
         value={text} onChange={e => onChange(e.target.value)} />
     }
   }

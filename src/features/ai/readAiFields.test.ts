@@ -1,11 +1,20 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { PDFDocument, StandardFonts } from 'pdf-lib'
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import type { PDFDocumentProxy } from '../../shared/pdfjs'
 import { readAiFields } from './describeFields'
-import { askForFill } from './helperClient'
+import * as service from '../../shared/aiService'
+import { askForFill as ask } from './fillClient'
 import { fillFields } from '../../shared/buildPdfForm'
 import { addStateDropdown, addYesNoCheckboxes } from '../../shared/formPdf.testUtils'
+
+vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fill: vi.fn() }))
+
+/** What the app keeps when the service answers these values. */
+async function askForFill(fields: Parameters<typeof ask>[0]['fields'], values: Record<string, string>) {
+  vi.mocked(service.fill).mockResolvedValue({ values, sources: {}, unsure: [], questions: [] })
+  return (await ask({ fields, details: {}, facts: [], answers: [] })).values
+}
 
 // The Node build of pdf.js (no worker file needed in tests).
 const load = async (bytes: Uint8Array) =>
@@ -59,7 +68,7 @@ describe('readAiFields', () => {
 
     const fields = await readAiFields(await load(bytes.slice()), [0])
     const answer = { married: 'No', state: 'California', status: 'Married' }
-    const values = await askForFill(fields, {}, () => Promise.resolve(Response.json({ values: answer })))
+    const values = await askForFill(fields, answer)
     expect(values).toEqual({ married: 'No', state: 'CA', status: '1' })
 
     const out = await PDFDocument.load(bytes)
@@ -115,7 +124,7 @@ describe('readAiFields', () => {
     const fields = await readAiFields(pdf, [1, 0])
     expect(fields).toEqual([{ name: expect.stringMatching(/^blank:p1:1@/), type: 'text', page: 1, label: 'Case No.' }])
     const reply = { [fields[0].name]: 'FA-123' }
-    expect(await askForFill(fields, {}, () => Promise.resolve(Response.json({ values: reply })))).toEqual(reply)
+    expect(await askForFill(fields, reply)).toEqual(reply)
   })
 
   it('gives blank lines the section they sit in', async () => {
