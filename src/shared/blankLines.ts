@@ -16,8 +16,8 @@ export interface PageScan {
   runs: Piece[]
   /** Drawn lines. */
   rules: Rule[]
-  /** Real form boxes' rectangles, [x1, y1, x2, y2]. */
-  widgets: number[][]
+  /** Rectangles of real form boxes and of notes or stamps on the page, [x1, y1, x2, y2]. */
+  covered: number[][]
   /** Size of the page as shown. */
   width: number
   height: number
@@ -78,10 +78,10 @@ function toBox(s: Spot, width: number, height: number): Box {
   return { x: x1 / width, y: (height - y2) / height, w: (x2 - x1) / width, h: (y2 - y1) / height }
 }
 
-/** True when a real form box covers a good part of the blank. */
-function underWidget(s: Spot, widgets: number[][]): boolean {
+/** True when a real form box, note or stamp covers a good part of the blank. */
+function isCovered(s: Spot, covered: number[][]): boolean {
   const [x1, y1, x2, y2] = rectOf(s)
-  return widgets.some(([a, b, c, d]) => {
+  return covered.some(([a, b, c, d]) => {
     const shared = overlap(x1, x2, Math.min(a, c), Math.max(a, c)) * overlap(y1, y2, Math.min(b, d), Math.max(b, d))
     return shared > 0.25 * (x2 - x1) * (y2 - y1)
   })
@@ -100,7 +100,7 @@ function readingOrder(spots: Spot[]): Spot[] {
 
 /** The page's blank lines as text boxes, in reading order. */
 export function blankFields(scan: PageScan): FormField[] {
-  const spots = readingOrder(spotsOf(scan).filter(s => !underWidget(s, scan.widgets)))
+  const spots = readingOrder(spotsOf(scan).filter(s => !isCovered(s, scan.covered)))
   return spots.map((s, i) => {
     const box = toBox(s, scan.width, scan.height)
     const label = blankLabel(s, spots, scan.words) ?? `Blank ${i + 1} on page ${scan.source + 1}`

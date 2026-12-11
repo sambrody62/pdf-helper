@@ -11,8 +11,12 @@ interface Annot { subtype?: string; rect?: number[]; hidden?: boolean }
 const NO_DRAWING = { fnArray: [], argsArray: [] }
 const cache = new WeakMap<PDFDocumentProxy, Promise<FormField[]>>()
 
-function widgetRects(annots: Annot[], frame: Matrix): number[][] {
-  return annots.filter(a => a.subtype === 'Widget' && !a.hidden && a.rect).map(({ rect }) => {
+/** Annotations that put nothing on the page where they sit. */
+const NOT_WRITTEN = new Set(['Link', 'Popup', 'FileAttachment'])
+
+/** Rectangles of real form boxes and of notes, stamps and drawings already on the page. */
+function coveredRects(annots: Annot[], frame: Matrix): number[][] {
+  return annots.filter(a => !NOT_WRITTEN.has(a.subtype ?? '') && !a.hidden && a.rect).map(({ rect }) => {
     const [x1, y1] = apply(frame, rect![0], rect![1])
     const [x2, y2] = apply(frame, rect![2], rect![3])
     return [Math.min(x1, x2), Math.min(y1, y2), Math.max(x1, x2), Math.max(y1, y2)]
@@ -27,10 +31,10 @@ async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<FormFi
   const { words, runs } = splitText(text.items, text.styles, frame)
   // A page with no words (a scan) has no labelled blanks; skip reading its drawing.
   if (words.length === 0 && runs.length === 0) return []
-  const widgets = widgetRects((await page.getAnnotations()) as Annot[], frame)
+  const covered = coveredRects((await page.getAnnotations()) as Annot[], frame)
   // A page whose drawing pdf.js can't read still has its typed blanks.
   const drawing = await page.getOperatorList().catch(() => NO_DRAWING)
-  return blankFields({ source, words, runs, rules: findRules(drawing, frame), widgets, width, height })
+  return blankFields({ source, words, runs, rules: findRules(drawing, frame), covered, width, height })
 }
 
 async function readAll(pdf: PDFDocumentProxy): Promise<FormField[]> {

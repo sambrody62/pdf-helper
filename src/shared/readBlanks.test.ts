@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { PDFDocument, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib'
 import { readBlanks } from './readBlanks'
 import { loadPdfjs } from './formPdf.testUtils'
 import { frameOf, toPdf } from './buildPdfOverlays'
@@ -73,6 +73,22 @@ describe('readBlanks', () => {
     doc.getForm().createTextField('first').addToPage(page, { x: 100, y: 697, width: 90, height: 14 })
     const fields = await readBlanks(await loadPdfjs(await doc.save()))
     expect(fields.map(f => f.label)).toEqual(['Last name'])
+  })
+
+  it('skips a blank already written on by a note or stamp, but not one under a link', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    const page = doc.addPage([600, 800])
+    page.drawText('State: ______________', { x: 50, y: 700, size: 10, font })
+    page.drawText('County: ______________', { x: 50, y: 650, size: 10, font })
+    page.drawText('City: ______________', { x: 50, y: 600, size: 10, font })
+    const annot = (subtype: string, rect: number[]) =>
+      doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: subtype, Rect: rect, Contents: PDFString.of('Texas') }))
+    page.node.set(PDFName.of('Annots'), doc.context.obj([
+      annot('FreeText', [80, 698, 160, 712]), annot('Stamp', [80, 648, 160, 662]), annot('Link', [70, 598, 160, 612]),
+    ]))
+    const fields = await readBlanks(await loadPdfjs(await doc.save()))
+    expect(fields.map(f => f.label)).toEqual(['City'])
   })
 
   it('reads each PDF once', async () => {

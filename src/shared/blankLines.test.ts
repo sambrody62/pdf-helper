@@ -5,7 +5,7 @@ import type { Piece } from './blankText'
 const word = (str: string, x1: number, x2: number, y: number, size = 10): Piece => ({ str, x1, x2, y, size })
 
 function scan(extra: Partial<PageScan>): PageScan {
-  return { source: 0, words: [], runs: [], rules: [], widgets: [], width: 600, height: 800, ...extra }
+  return { source: 0, words: [], runs: [], rules: [], covered: [], width: 600, height: 800, ...extra }
 }
 
 describe('blankFields', () => {
@@ -33,7 +33,7 @@ describe('blankFields', () => {
   })
 
   it('skips a blank under a real form box', () => {
-    const fields = blankFields(scan({ runs: [word('_____', 100, 200, 700)], widgets: [[95, 698, 210, 716]] }))
+    const fields = blankFields(scan({ runs: [word('_____', 100, 200, 700)], covered: [[95, 698, 210, 716]] }))
     expect(fields).toEqual([])
   })
 
