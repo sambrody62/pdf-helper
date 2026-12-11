@@ -22,7 +22,7 @@
 .ai-dialog h2 { margin: 0 0 12px; font-size: 1.35rem; }
 .ai-form { display: flex; flex-direction: column; gap: 12px; }
 .ai-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-.ai-dialog input[type='text'], .ai-dialog input[type='tel'], .ai-dialog input[type='email'],
+.ai-dialog input[type='text'], .ai-dialog input[type='tel'], .ai-dialog input[type='email'], .ai-dialog input[type='date'],
 .ai-dialog textarea, .ai-dialog select {
   font: inherit;
   font-weight: 400;
@@ -34,6 +34,22 @@
   background: var(--bg);
 }
 .ai-note { margin: 0 0 12px; color: var(--muted); }
+.ai-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 4px 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.ai-group legend { font-weight: 600; padding: 0 4px; }
+.ai-group .ai-note { margin: 0; }
+.ai-field { display: flex; flex-direction: column; gap: 4px; }
+.ai-label { font-weight: 600; }
+.ai-secret { display: flex; align-items: center; gap: 12px; min-height: 44px; }
+.ai-masked { font-size: 1.1rem; letter-spacing: 0.05em; }
+.ai-check { color: var(--muted); font-style: italic; }
 .ai-status { margin: 8px 0 16px; font-size: 1.05rem; }
 .ai-error { margin: 0; color: var(--danger); }
 .ai-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }

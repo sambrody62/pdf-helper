@@ -8,6 +8,8 @@ export interface Suggestion {
   field: AiField
   value: string | boolean
   use: boolean
+  /** A guess she should look at (today's date, her age). */
+  check?: boolean
 }
 
 export type AiFillState =
@@ -17,8 +19,8 @@ export type AiFillState =
 
 export const NO_BOXES = 'This PDF has no boxes to fill. Use Type text instead.'
 const NOTHING = "The AI didn't find anything to fill from your details. Add more in \"My details\" and try again."
-const CANT_READ = "We couldn't read the boxes on this PDF. Try again, or use Type text instead."
-const NOT_READY = 'The PDF is still opening. Try again in a moment.'
+export const CANT_READ = "We couldn't read the boxes on this PDF. Try again, or use Type text instead."
+export const NOT_READY = 'The PDF is still opening. Try again in a moment.'
 
 /**
  * Reads the boxes, asks the helper, and turns the answer into rows to review.

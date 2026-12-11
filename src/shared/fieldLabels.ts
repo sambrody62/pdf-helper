@@ -2,7 +2,7 @@
 // Used by the fill boxes (screen-reader names) and by the AI (what each box asks).
 import { rowCaption, tableCell } from './fieldRows'
 import {
-  besideLeft, captionAbove, captionBelow, leadersBefore, partOf, rowWords, sameRow, sceneFor, type Scene,
+  afterCheckbox, besideLeft, captionAbove, captionBelow, leadersBefore, partOf, rowWords, sameRow, sceneFor, type Scene,
 } from './labelFinders'
 import { clean, firstSentence, meaningful, readableName, readTip, sameWords } from './labelText'
 import { bounds, midY, rightEdge, type Bit, type TextBit } from './textLines'
@@ -39,9 +39,13 @@ export function rightLabel(rect: number[], texts: TextBit[], rects: number[][] =
   return clean(words.map(t => t.str).join(' ')) || undefined
 }
 
-/** The surest words: in the box's cell corner or on its own line. A checkbox's left words come without the passage above. */
+/**
+ * The surest words: in its cell corner, after the checkbox it follows, or on its own line.
+ * A checkbox's left words come without the passage above.
+ */
 function sameLine(rect: number[], s: Scene, checkbox: boolean): string | undefined {
-  return captionAbove(rect, s, true) ?? besideLeft(rect, s, checkbox) ?? (checkbox ? undefined : rowWords(rect, s))
+  if (checkbox) return captionAbove(rect, s, true) ?? besideLeft(rect, s, true)
+  return captionAbove(rect, s, true) ?? afterCheckbox(rect, s) ?? besideLeft(rect, s) ?? rowWords(rect, s)
 }
 
 /**
@@ -73,6 +77,13 @@ function shareWord(a: string, b: string): boolean {
   return (b.toLowerCase().match(/\p{L}{3,}/gu) ?? []).some(w => words.has(w))
 }
 
+/** A short tooltip ("name") on a box right after a checkbox gets that checkbox's words: "defendant (name)". */
+function withCheckbox(tip: string, rect: number[], s: Scene): string {
+  const lead = short(tip) ? afterCheckbox(rect, s) : undefined
+  if (!lead) return tip
+  return shareWord(lead, tip) ? lead : `${lead} – ${tip}`
+}
+
 /**
  * What a box asks for. In order: the tooltip its maker wrote; a table's row and column;
  * the words placed around it; its readable inside name. A tooltip that only copies the
@@ -95,7 +106,10 @@ export function boxInfo(w: Named, loneCheckbox: boolean, texts: TextBit[], rects
   const row = cell?.row ? { row: cell.row } : {}
   // A tooltip that only names the column ("Last month") gets the row's words in front.
   const columnTip = tip && cell?.row && (short(tip.words) || sameWords(tip.words, cell.column))
-  if (tip) return { label: columnTip ? `${cell!.row} – ${tip.words}` : tip.words, ...row }
+  if (tip) {
+    const own = loneCheckbox || choices || cell ? tip.words : withCheckbox(tip.words, w.rect, s)
+    return { label: columnTip ? `${cell!.row} – ${tip.words}` : own, ...row }
+  }
   if (ticked) return { label: firstSentence(ticked) }
   if (cell) return { label: cell.row ? `${cell.row} – ${cell.column}` : cell.column, ...row }
   const words = placedLabel(w.rect, s, texts, rects, checkbox, w.fieldName)

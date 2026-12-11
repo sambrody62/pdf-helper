@@ -1,7 +1,9 @@
 import type { PDFDocumentProxy } from '../../shared/pdfjs'
 import { boxInfo, choiceLabels, textBits, type TextBit } from '../../shared/fieldLabels'
 import { pageHeadings, sectionOf, type Heading } from '../../shared/fieldSections'
+import { linkNeighbours } from '../../shared/fieldNeighbours'
 import { pageText } from '../../shared/pageText'
+import { bounds } from '../../shared/textLines'
 import { readBlanks } from '../../shared/readBlanks'
 import type { FieldChoice } from '../../shared/types'
 
@@ -107,12 +109,18 @@ export function toAiFields(pages: PageInfo[]): AiField[] {
     }
   }
   const perPage = new Map<number, number>()
-  return [...byName.values()].map(ps => {
+  const groups = [...byName.values()]
+  const fields = groups.map(ps => {
     const page = ps[0].page.info.page
     const n = (perPage.get(page) ?? 0) + 1
     perPage.set(page, n)
     return toAiField(ps, `Box ${n} on page ${page}`)
   })
+  linkNeighbours(fields.flatMap((field, i) => {
+    const { a, page } = groups[i][0]
+    return a.rect ? [{ field, page: page.info.page, rect: bounds(a.rect) }] : []
+  }))
+  return fields
 }
 
 /** Browser glue: read the boxes and nearby words from the given pages, in the order shown, then the blank lines. */
@@ -129,6 +137,6 @@ export async function readAiFields(pdf: PDFDocumentProxy, sources: number[]): Pr
   const blanks = await readBlanks(pdf).catch(() => [])
   const lines = sources.flatMap((source, i) => blanks
     .filter(b => b.source === source)
-    .map((b): AiField => ({ name: b.name, type: 'text', page: i + 1, label: b.label })))
+    .map((b): AiField => ({ name: b.name, type: 'text', page: i + 1, label: b.label, ...(b.section ? { section: b.section } : {}) })))
   return [...toAiFields(pages), ...lines]
 }

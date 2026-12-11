@@ -20,7 +20,14 @@ describe('blankLabel', () => {
     const blanks = [spot(59, 175, 237.8), spot(197, 226, 237.8), spot(327, 446, 237.8)]
     const words = [word(', 20', 177, 194, 237.9), word(', affects real estate in', 229, 324, 237.9), word('county', 449, 480, 237.9)]
     expect(blankLabel(blanks[1], blanks, words)).toBe('20')
-    expect(blankLabel(blanks[2], blanks, words)).toBe('affects real estate in')
+    expect(blankLabel(blanks[2], blanks, words)).toBe('affects real estate in ___ county')
+  })
+
+  it('adds one or two words that end the line after the blank to the words before it', () => {
+    const words = [word('STATE OF WISCONSIN, CIRCUIT COURT,', 59, 280, 700), word('COUNTY', 375, 420, 700)]
+    expect(blankLabel(spot(282, 372, 700), [], words)).toBe('STATE OF WISCONSIN, CIRCUIT COURT ___ COUNTY')
+    const more = [word('affects real estate in', 59, 160, 600), word('county in the State of', 262, 360, 600)]
+    expect(blankLabel(spot(162, 260, 600), [], more)).toBe('affects real estate in')
   })
 
   it('uses the small words just under the line, court style', () => {

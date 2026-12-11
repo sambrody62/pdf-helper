@@ -41,7 +41,10 @@ export function SuggestionList({ rows, onChange }: Props) {
               checked={row.use}
               onChange={e => patch(i, { use: e.target.checked })}
             />
-            <span>{nameOf(row)} <small>(page {row.field.page})</small></span>
+            <span>
+              {nameOf(row)} <small>(page {row.field.page})</small>
+              {row.check && <small className="ai-check"> Please check this one.</small>}
+            </span>
           </label>
           <AnswerInput row={row} onValue={value => patch(i, { value, use: true })} />
         </li>

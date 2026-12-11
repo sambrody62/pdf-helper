@@ -1,5 +1,6 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { boxInfo, choiceLabels, textBits, type BoxInfo, type TextBit } from './fieldLabels'
+import { linkNeighbours } from './fieldNeighbours'
 import { pageHeadings, sectionOf, type Heading } from './fieldSections'
 import { pageText } from './pageText'
 import type { Box, FieldValues, FormField } from './types'
@@ -148,6 +149,7 @@ export async function readFormData(pdf: PDFDocumentProxy): Promise<FormData> {
     const value = valueOf(ps, isGroup(ps))
     if (value !== undefined) values[name] = value
   }
+  linkNeighbours(fields.map(f => ({ field: f, page: f.source, rect: [f.box.x, f.box.y, f.box.x + f.box.w, f.box.y + f.box.h] })))
   return { fields, values }
 }
 

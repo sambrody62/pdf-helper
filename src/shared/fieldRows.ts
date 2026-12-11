@@ -1,7 +1,7 @@
 // Boxes in a table: the row's words at the left ("5a. Salary or wages") and the
 // column's heading above ("Last month").
 import { clean, meaningful, sameWords } from './labelText'
-import { passageLead, sameRow, type Scene } from './labelFinders'
+import { isTick, passageLead, sameRow, type Scene } from './labelFinders'
 import { bounds, inRow, rightEdge, type Bit } from './textLines'
 
 export interface TableCell { row?: string; column: string }
@@ -67,20 +67,43 @@ function withItemNumber(words: string, first: Bit, s: Scene): string {
   return num ? `${num}${letter[1]}. ${words.slice(letter[0].length)}`.trim() : words
 }
 
+/** Words after the last checkbox go on past its own words: "[ ] personal  (estimate fair market value …)". */
+function goesOn(after: Bit[]): boolean {
+  const rest = after.filter((b, i) => i > 0 && b.x - rightEdge(after[i - 1]) > 1.2 * b.h)
+  return rest.length > 0 && meaningful(clean(after.slice(after.indexOf(rest[0])).map(b => b.str).join(' ')))
+}
+
+/**
+ * The row's words from its start, up to the first box or wide gap. Checkboxes in the
+ * text are passed over when words go on after the last one's own words.
+ */
+function rowStart(bits: Bit[], row: number[][]): Bit[] {
+  const taken: Bit[] = []
+  let cut = -1
+  let lastTick = -1
+  for (const b of bits) {
+    const prev = taken[taken.length - 1]
+    const between = prev ? row.filter(o => bounds(o)[0] > prev.x && bounds(o)[0] < b.x) : []
+    const ticks = between.length > 0 && between.every(isTick)
+    if (prev && ((between.length > 0 && !ticks) || (!ticks && b.x - rightEdge(prev) > 1.5 * b.h))) break
+    if (ticks) {
+      if (cut < 0) cut = taken.length
+      lastTick = taken.length
+    }
+    taken.push(b)
+  }
+  return cut >= 0 && !goesOn(taken.slice(lastTick)) ? taken.slice(0, cut) : taken
+}
+
 /**
  * The words at the start of the box's row, up to the first box or wide gap. In a table
  * (`inTable`) other cells may sit between them and the box, and a bare "b." names the row.
  */
 export function rowCaption(rect: number[], s: Scene, inTable = false): string | undefined {
   const [x1] = bounds(rect)
-  const walls = s.others.filter(o => sameRow(o, rect)).map(o => bounds(o)[0])
-  const bits = s.texts.filter(t => inRow(rect, t) && t.x < x1).sort((a, b) => a.x - b.x)
-  const taken: Bit[] = []
-  for (const b of bits) {
-    const prev = taken[taken.length - 1]
-    if (prev && (b.x - rightEdge(prev) > 1.5 * b.h || walls.some(w => w > prev.x && w < b.x))) break
-    taken.push(b)
-  }
+  const row = s.others.filter(o => sameRow(o, rect))
+  const walls = row.map(o => bounds(o)[0])
+  const taken = rowStart(s.texts.filter(t => inRow(rect, t) && t.x < x1).sort((a, b) => a.x - b.x), row)
   if (taken.length === 0) return undefined
   const end = rightEdge(taken[taken.length - 1])
   if (walls.some(w => w < taken[0].x || (!inTable && w > end && w < x1))) return undefined

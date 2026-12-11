@@ -80,5 +80,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}', 'eval/**/*.test.ts'],
+    // Each file starts its own jsdom; with one worker per core they starve each other and
+    // timing-based waits fail at random. Half the cores is steadier and no slower.
+    maxWorkers: '50%',
   },
 })

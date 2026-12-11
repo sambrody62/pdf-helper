@@ -5,10 +5,15 @@ import { bounds, inRow, inside, sized, toLines, type Bit, type Line, type TextBi
 
 export interface Heading { text: string; x1: number; top: number }
 
-interface Block extends Heading { y: number; h: number; count: number; first: Line; strong: boolean }
+interface Block extends Heading { x2: number; y: number; h: number; count: number; first: Line; strong: boolean }
 
 const SMALL = /^(a|an|and|as|at|by|for|from|if|in|of|on|or|the|to|with|#\d*|\d+)$/i
 const BULLET = /^[•▪●■]/
+/** Ends on a word that leads into more ("Exempt from"): the next short line may finish it. */
+const LEADS_ON = /\s(a|an|and|as|at|by|for|from|if|in|of|on|or|the|to|with)$/i
+/** Ends on a word no title ends on ("Give Form to the"): the start of a sentence. */
+const DANGLING = /\s(a|an|and|or|the)$/i
+const SENTENCE = /\.[)"”’]*(\s|$)/
 
 /** The most common font size on the page, counted by letters. */
 function bodySize(texts: Bit[]): number {
@@ -42,7 +47,7 @@ function loneBullet(l: Line, lines: Line[]): boolean {
 function headingKind(l: Line, lines: Line[], body: number): 'strong' | 'weak' | undefined {
   const text = clean(l.str)
   const words = text.split(' ')
-  const sentence = /\.[)"”’]*(\s|$)/.test(text) || /\d{3,}/.test(text)
+  const sentence = SENTENCE.test(text) || /\d{3,}/.test(text)
   if (!/\p{L}{3,}/u.test(text) || words.length > 14 || sentence || l.h < body * 0.95) return undefined
   if (l.h >= body * 1.04 || loneBullet(l, lines) || capitals(text)) return 'strong'
   return titleCase(words) ? 'weak' : undefined
@@ -59,16 +64,26 @@ function labelsBox(l: Line, rects: number[][], texts: Bit[]): boolean {
   })
 }
 
-/** Heading lines stacked at one left edge in one size join up ("Step 1:" / "Enter" / "Personal"). */
+/** Where a line's words start, after a bullet in front of them. */
+const wordsStart = (l: Line) => (BULLET.test(l.bits[0].str) && l.bits.length > 1 ? l.bits[1].x : l.x1)
+
+/** The line starts at the block's left edge, or is centred under it (a centred title that wraps). */
+const lined = (b: Block, l: Line) => Math.abs(b.x1 - l.x1) <= 3 || Math.abs(b.x1 + b.x2 - l.x1 - l.x2) <= 6
+
+/** A few more words, not a sentence, that finish a heading ending on "from" ("Exempt from" / "withholding"). */
+const finishes = (b: Block | undefined, l: Line) =>
+  !!b && LEADS_ON.test(b.text) && clean(l.str).split(' ').length <= 4 && !SENTENCE.test(clean(l.str))
+
+/** Heading lines stacked at one left edge, or centred, in one size join up ("Step 1:" / "Enter" / "Personal"). */
 function blocks(lines: Line[], body: number): Block[] {
   const out: Block[] = []
   for (const l of lines) {
     const kind = headingKind(l, lines, body)
-    if (!kind) continue
-    const prev = out.find(b => Math.abs(b.x1 - l.x1) <= 3 && b.y - l.y <= 1.8 * l.h && Math.abs(b.h - l.h) < 0.3)
+    const prev = out.find(b => lined(b, l) && b.y - l.y <= 1.8 * l.h && Math.abs(b.h - l.h) < 0.3)
+    if (!kind && !finishes(prev, l)) continue
     if (prev) {
-      Object.assign(prev, { text: `${prev.text} ${clean(l.str)}`, y: l.y, count: prev.count + 1 })
-    } else out.push({ text: clean(l.str), x1: l.x1, top: l.y + l.h, y: l.y, h: l.h, count: 1, first: l, strong: kind === 'strong' })
+      Object.assign(prev, { text: `${prev.text} ${clean(l.str)}`, x1: Math.min(prev.x1, l.x1), x2: Math.max(prev.x2, l.x2), y: l.y, count: prev.count + 1 })
+    } else out.push({ text: clean(l.str), x1: wordsStart(l), x2: l.x2, top: l.y + l.h, y: l.y, h: l.h, count: 1, first: l, strong: kind === 'strong' })
   }
   return out
 }
@@ -80,6 +95,7 @@ function blocks(lines: Line[], body: number): Block[] {
 export function pageHeadings(texts: TextBit[], rects: number[][]): Heading[] {
   const seen = sized(texts).filter(t => !rects.some(r => inside(r, t)))
   return blocks(toLines(seen), bodySize(seen))
+    .filter(b => !DANGLING.test(b.text))
     .filter(b => (b.count > 1 && b.strong) || !labelsBox(b.first, rects, seen))
     .map(({ text, x1, top }) => ({ text, x1, top }))
 }

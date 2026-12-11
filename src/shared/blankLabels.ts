@@ -1,5 +1,5 @@
 // Plain words for a blank line: the words just left of it on its line
-// ("Case No. ____"), else a word ending the line right after it ("____ COUNTY"),
+// ("Case No. ____"), with a word ending the line right after it ("____ COUNTY"),
 // else the small words just under it (court papers put "Petitioner" under the
 // line), else the words just above it.
 import type { Wall } from './blankRules'
@@ -27,7 +27,7 @@ const sameLine = (y: number, s: Spot) => Math.abs(y - s.y) <= Math.max(3, 0.4 * 
 const across = (w: Piece, s: Spot) => w.x1 < s.x2 && w.x2 > s.x1
 
 /** Words in left-to-right order, as one tidy phrase (no leading or trailing commas or colons). */
-function phrase(words: Piece[]): string | undefined {
+export function phrase(words: Piece[]): string | undefined {
   const sorted = [...words].sort((a, b) => a.x1 - b.x1)
   const text = sorted.map((w, i) => (i > 0 && w.x1 - sorted[i - 1].x2 > 0.15 * w.size ? ' ' : '') + w.str.trim()).join('')
   const tidy = text.replace(LEADER, ' ').replace(/\s+/g, ' ').replace(/^[\s,;:]+|[\s,;:]+$/g, '')
@@ -134,9 +134,23 @@ function aboveWords(s: Spot, words: Piece[]): Piece[] {
 
 /** What a blank asks for, from the words on its line or just under it; undefined when none. */
 export function lineLabel(s: Spot, blanks: Spot[], words: Piece[], walls: Wall[] = []): string | undefined {
-  const text = phrase(leftWords(s, blanks, words, walls)) ?? phrase(rightWords(s, blanks, words, walls))
-    ?? phrase(captionWords(s, blanks, words))
+  const left = phrase(leftWords(s, blanks, words, walls))
+  const right = phrase(rightWords(s, blanks, words, walls))
+  // Words on both sides read as one phrase with the blank in it: "CIRCUIT COURT ___ COUNTY".
+  const text = (left && right ? `${left} ___ ${right}` : left ?? right) ?? phrase(captionWords(s, blanks, words))
   return text && shorten(text)
+}
+
+const SIGN = /\bsign(ature)?\b/i
+/** Words that mean the line is for something else: a date, or the signer's printed name. */
+const NOT_SIGNING = /^\W*dated?\b|\b(print|printed|type|typed|name)\b/i
+
+/** The words ask for a signature ("Signature of Applicant"), not a date or a printed name. */
+export const asksToSign = (t: string | undefined) => !!t && SIGN.test(t) && !NOT_SIGNING.test(t)
+
+/** A line to sign on, by its label or the caption under it: signing is done with the Sign tool, not typed. */
+export function forSigning(s: Spot, blanks: Spot[], words: Piece[], label: string | undefined): boolean {
+  return asksToSign(label) || asksToSign(phrase(captionWords(s, blanks, words)))
 }
 
 /** What a blank asks for, from the words around it; undefined when none are close. */

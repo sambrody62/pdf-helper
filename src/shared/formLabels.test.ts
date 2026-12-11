@@ -1,34 +1,6 @@
 // Label rules checked on small PDFs built the way real forms lay out their boxes.
 import { describe, it, expect } from 'vitest'
-import { PDFDocument, PDFHexString, PDFName, StandardFonts, type PDFFont, type PDFForm, type PDFPage } from 'pdf-lib'
-import { readFormFields } from './formFields'
-import { loadPdfjs } from './formPdf.testUtils'
-
-type Draw = (page: PDFPage, form: PDFForm, text: (s: string, x: number, y: number, size?: number) => void, font: PDFFont) => void
-
-async function build(draw: Draw) {
-  const doc = await PDFDocument.create()
-  const font = await doc.embedFont(StandardFonts.Helvetica)
-  const page = doc.addPage([612, 792])
-  const text = (s: string, x: number, y: number, size = 9) => page.drawText(s, { x, y, size, font })
-  draw(page, doc.getForm(), text, font)
-  return readFormFields(await loadPdfjs(await doc.save()))
-}
-
-const box = (form: PDFForm, page: PDFPage, name: string, x: number, y: number, width: number, height = 14) => {
-  const f = form.createTextField(name)
-  f.addToPage(page, { x, y, width, height, borderWidth: 0 })
-  return f
-}
-
-/** pdf.js reads the tooltip from the widget, so it goes there as well as on the field. */
-const tip = (f: ReturnType<PDFForm['createTextField']>, words: string) => {
-  for (const d of [f.acroField.dict, ...f.acroField.getWidgets().map(w => w.dict)]) {
-    d.set(PDFName.of('TU'), PDFHexString.fromText(words))
-  }
-}
-
-const labels = (fields: { name: string; label: string }[]) => Object.fromEntries(fields.map(f => [f.name, f.label]))
+import { box, build, labels, tip } from './formLabels.testUtils'
 
 describe('captions above boxes (cells with the words in their top corner)', () => {
   it('gives each box its own caption, not the one of the box before it', async () => {
@@ -100,7 +72,7 @@ describe('never a useless label when better words exist', () => {
     expect(labels(fields)).toEqual({ from: 'Date From', to: 'To' })
   })
 
-  it('names the parts of a split phone box after the first part', async () => {
+  it('numbers every part of a split phone box, the first one too', async () => {
     const fields = await build((page, form, text) => {
       text('Phone (', 90, 606, 12)
       text(') _____-______', 149, 606, 12)
@@ -108,7 +80,7 @@ describe('never a useless label when better words exist', () => {
       box(form, page, 'undefined_4', 159, 605, 34, 13)
       box(form, page, 'undefined_5', 197, 605, 40, 13)
     })
-    expect(labels(fields)).toEqual({ Text251: 'Phone', undefined_4: 'Phone (part 2)', undefined_5: 'Phone (part 3)' })
+    expect(labels(fields)).toEqual({ Text251: 'Phone (part 1)', undefined_4: 'Phone (part 2)', undefined_5: 'Phone (part 3)' })
   })
 
   it('reads a caption printed under a line', async () => {
@@ -191,7 +163,7 @@ describe('more table and split-box rules', () => {
       text('MODEL OR SERIES', 202, 657, 6)
       box(form, page, 'model', 200, 636, 90, 18)
     })
-    expect(fields.slice(0, 2).map(f => f.label)).toEqual(['VEHICLE IDENTIFICATION NUMBER', 'VEHICLE IDENTIFICATION NUMBER (part 2)'])
+    expect(fields.slice(0, 2).map(f => f.label)).toEqual(['VEHICLE IDENTIFICATION NUMBER (part 1)', 'VEHICLE IDENTIFICATION NUMBER (part 2)'])
     expect(fields[9].label).toBe('VEHICLE IDENTIFICATION NUMBER (part 10)')
     expect(fields[10].label).toBe('MODEL OR SERIES')
   })
