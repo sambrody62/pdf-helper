@@ -16,7 +16,9 @@ describe('My documents window', () => {
     const dialog = screen.getByRole('dialog', { name: 'My documents' })
     expect(dialog).toHaveTextContent(
       'The AI reads your papers once and makes a list of facts. Check the list. Only the list is used to fill forms.')
-    expect(dialog).toHaveTextContent(/reading a paper sends its words or pictures to the AI service one time/i)
+    expect(dialog).toHaveTextContent(/reading a paper sends its words or pictures to the AI one time/i)
+    expect(dialog).toHaveTextContent(/photos are sent just as they look/i)
+    expect(dialog).not.toHaveTextContent(/Social Security numbers are hidden\./)
     expect(dialog).toHaveTextContent(/no papers yet/i)
   })
 
