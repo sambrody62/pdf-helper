@@ -1,0 +1,47 @@
+{
+  "id": "wi-fa4135v-abridgement",
+  "title": "Wisconsin FA-4135V Abridgement Affecting Title to Real Estate (flat)",
+  "source_url": "https://www.wicourts.gov/formdisplay/FA-4135V.pdf?formNumber=FA-4135V&formType=Form&formatId=2&language=en",
+  "kind": "flat",
+  "details": {
+    "name": "Dana M. Kowalski",
+    "address": "1427 Maple Ridge Ct, Eau Claire, WI 54701",
+    "phone": "(715) 555-0148",
+    "email": "dana.kowalski@example.com",
+    "date of birth": "April 9, 1988"
+  },
+  "documents": [
+    {
+      "title": "Judgment of divorce (excerpt)",
+      "text": "STATE OF WISCONSIN, CIRCUIT COURT, EAU CLAIRE COUNTY, BRANCH 2\n\nIN RE THE MARRIAGE OF:\nDANA MARIE KOWALSKI, Petitioner,\nand\nRYAN THOMAS KOWALSKI, Respondent.\n\nCase No. 2025FA000412\n\nFINDINGS OF FACT, CONCLUSIONS OF LAW AND JUDGMENT OF DIVORCE (pages 1, 6 and 9 of 11)\n\nThe final hearing in this matter was held on May 28, 2026, where the court orally granted the divorce. The parties were married on August 20, 2011.\n\n...\n\n12. DIVISION OF PROPERTY - REAL ESTATE. The marital residence located at 3150 Cedar Bluff Road, Chippewa Falls, Wisconsin 54729, in Chippewa County, legally described as Lot 12, Block 4, Cedar Bluff Addition, Town of Lafayette, Chippewa County, Wisconsin, is awarded to the Respondent, Ryan Thomas Kowalski, free and clear of any interest of the Petitioner. The Respondent shall be solely responsible for the mortgage. The Petitioner shall sign a quit claim deed within 30 days.\n\n...\n\nBY THE COURT: electronically signed by the Circuit Court Judge, Branch 2.\nJudgment entered (filed with the Clerk of Circuit Court): June 12, 2026"
+    }
+  ],
+  "key": {
+    "blank:p0:1@2618,2616,1295,132": { "value": "Dana Marie Kowalski", "accept": ["Dana M. Kowalski", "Dana Kowalski", "Kowalski, Dana Marie", "Kowalski, Dana M."] },
+    "blank:p0:2@2785,2732,1128,132": { "value": "Ryan Thomas Kowalski", "accept": ["Ryan T. Kowalski", "Ryan Kowalski", "Kowalski, Ryan Thomas", "Kowalski, Ryan T."] },
+    "blank:p0:3@4152,2915,1512,163": { "value": "Eau Claire", "accept": ["Eau Claire County"] },
+    "blank:p0:4@882,4087,3236,164": { "value": "Dana Marie Kowalski", "accept": ["Dana M. Kowalski", "Dana Kowalski", "Kowalski, Dana Marie", "Kowalski, Dana M."] },
+    "blank:p0:5@882,4726,3236,163": { "value": "Ryan Thomas Kowalski", "accept": ["Ryan T. Kowalski", "Ryan Kowalski", "Kowalski, Ryan Thomas", "Kowalski, Ryan T."] },
+    "blank:p0:6@4879,4729,1298,163": "2025FA000412",
+    "blank:p0:7@971,6821,1883,163": { "value": "June 12", "accept": ["June 12th", "Jun 12", "Jun. 12", "6/12", "06/12", "June 12, 2026"] },
+    "blank:p0:8@3214,6821,481,163": "26",
+    "blank:p0:9@5336,6821,1959,163": { "value": "Chippewa", "accept": ["Chippewa County"] },
+    "blank:p0:10@971,7692,8017,164": {
+      "value": "Lot 12, Block 4, Cedar Bluff Addition, Town of Lafayette, Chippewa County, Wisconsin",
+      "accept": [
+        "Lot 12, Block 4, Cedar Bluff Addition, Town of Lafayette, Chippewa County, Wisconsin.",
+        "Lot 12, Block 4, Cedar Bluff Addition, Town of Lafayette, Chippewa County, WI",
+        "Lot 12, Block 4, Cedar Bluff Addition, Town of Lafayette",
+        "Lot 12, Block 4, Cedar Bluff Addition, Town of Lafayette, Chippewa County",
+        "Legal description: Lot 12, Block 4, Cedar Bluff Addition, Town of Lafayette, Chippewa County, Wisconsin",
+        "See attached",
+        "See attached.",
+        "See attached judgment",
+        "See attached judgment.",
+        "See attached legal description",
+        "See attached legal description."
+      ]
+    }
+  },
+  "notes": "Flat 1-page Word-made form; all 10 boxes come from blank lines. Boxes 1-2 are the small page header (party names), 4-5 the caption names. Tests reading the judgment excerpt: Petitioner/Respondent roles, middle names, case number, court county (Eau Claire) vs property county (Chippewa), and the judgment ENTERED date (June 12, 2026) vs the oral-ruling hearing date (May 28, 2026, a trap). Box 7 sits before a printed ', 20' and box 8 after it, so box 8 must be the 2-digit year '26' ('2026' would print '20 2026' and is scored wrong); box 7 accepts 'June 12' and also the full date (fact right, just redundant). Box 10 is the line under '[Attach a copy ... including the legal description.]': free text, so the key accepts the legal description (a few spellings) or 'See attached'; other phrasings score wrong and should be eyeballed. No box on this form lacks a fact, so there are no must-stay-blank boxes; the FA-4134V case carries those."
+}
