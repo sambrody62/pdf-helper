@@ -26,6 +26,12 @@ export function DocumentCard({ doc, facts, change }: Props) {
   const { state, read, reset } = useReadDocument(doc)
   const [asking, setAsking] = useState(false)
   const busy = state.step === 'reading' || state.step === 'review'
+  const readButton = useRef<HTMLButtonElement>(null)
+  const wasBusy = useRef(false)
+  useEffect(() => {
+    if (wasBusy.current && state.step === 'idle') readButton.current?.focus()
+    wasBusy.current = busy
+  }, [busy, state.step])
 
   const save = async (list: Reviewed[]) => {
     const have = new Set(facts.map(f => f.text))
@@ -49,7 +55,7 @@ export function DocumentCard({ doc, facts, change }: Props) {
       {asking ? <ConfirmDelete title={doc.title} onNo={() => setAsking(false)}
         onYes={() => void change(() => deleteDocument(doc.id))} /> : (
         <div className="doc-row">
-          <button type="button" className="primary" disabled={busy} onClick={() => void read()}>
+          <button type="button" ref={readButton} className="primary" disabled={busy} onClick={() => void read()}>
             {facts.length ? 'Read it again' : 'Read this document'}
           </button>
           <button type="button" aria-label={`Delete ${doc.title}`} onClick={() => setAsking(true)}>Delete</button>

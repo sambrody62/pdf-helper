@@ -43,6 +43,16 @@ describe('Read this document', () => {
     expect(screen.queryByText('Junk')).not.toBeInTheDocument()
   })
 
+  it('moves focus to the facts to check, then back to the read button when done', async () => {
+    fetchMock.mockReturnValueOnce(extracted([{ text: 'Judge: Lee' }]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    const review = await screen.findByRole('group', { name: 'Check these facts' })
+    await waitFor(() => expect(review).toHaveFocus())
+    await user.click(within(review).getByRole('button', { name: 'Save 1 fact' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Read it again' })).toHaveFocus())
+  })
+
   it('shows private numbers only as [SSN on file]', async () => {
     fetchMock.mockReturnValueOnce(extracted([{ text: 'SSN: 123-45-6789' }]))
     const user = await openWithPdf('Order.pdf')

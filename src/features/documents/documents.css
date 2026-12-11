@@ -28,6 +28,8 @@
 .doc-review p { margin: 0 0 8px; }
 .doc-review-row { display: flex; align-items: center; gap: 10px; }
 .doc-review-row input[type='checkbox'] { width: 24px; height: 24px; min-height: 0; flex: none; }
+.doc-keep { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; cursor: pointer; flex: none; }
+.doc-review:focus { outline: 3px solid var(--accent); outline-offset: 2px; }
 .doc-review-row input[type='text'] { flex: 1; }
 .doc-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .doc-confirm p { margin: 0; flex-basis: 100%; }

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { screen, within } from '@testing-library/react'
+import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as service from '../../shared/aiService'
 import * as facts from '../../shared/factStore'
@@ -48,6 +48,28 @@ describe('Fill with AI questions', () => {
     expect(screen.queryByText(county.help)).not.toBeInTheDocument()
     await user.click(within(card).getByRole('button', { name: 'What does this mean?' }))
     expect(screen.getByText(county.help)).toBeInTheDocument()
+    expect(within(card).getByText(/not legal advice/i)).toBeInTheDocument()
+  })
+
+  it('moves focus to the new questions after Next, so the keyboard is not lost', async () => {
+    const pets = { id: 'q1', text: 'Do you have any pets?', fields: ['county'], help: '', researchable: false }
+    vi.mocked(service.fillForm).mockReset()
+      .mockResolvedValueOnce(reply({ questions: [county] }))
+      .mockResolvedValueOnce(reply({ questions: [pets] }))
+    const user = userEvent.setup()
+    await open(user)
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('group', { name: pets.text })
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'A few questions' })).toHaveFocus())
+  })
+
+  it('says what to do when there is nothing to put in after That\'s all', async () => {
+    vi.mocked(service.fillForm).mockReset().mockResolvedValueOnce(reply({ questions: [county] }))
+    const user = userEvent.setup()
+    await open(user)
+    await user.click(screen.getByRole('button', { name: "That's all" }))
+    expect(screen.getByText(/nothing to put in yet/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
   })
 
   it('sends her answers back, saves what she told us, and fills more', async () => {
@@ -128,6 +150,19 @@ describe('Fill with AI questions', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await screen.findByRole('textbox', { name: 'Answer for County' })
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[1]).toEqual({ question: court.text, answer: '175 S Broad St, Trenton' })
+  })
+
+  it('uses the looked-up answer once she ticks it, even if she had picked I don\'t know', async () => {
+    vi.mocked(service.research).mockResolvedValue({ answer: '175 S Broad St', sources: [] })
+    const user = userEvent.setup()
+    await open(user)
+    const second = screen.getByRole('group', { name: court.text })
+    await user.click(within(second).getByRole('button', { name: "I don't know" }))
+    await user.click(within(second).getByRole('button', { name: 'Look it up' }))
+    await user.click(await within(second).findByRole('checkbox', { name: 'Use this answer' }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('textbox', { name: 'Answer for County' })
+    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[1]).toEqual({ question: court.text, answer: '175 S Broad St' })
   })
 
   it('hides private numbers in a look-up, even if a paper tricked the AI into asking with one', async () => {

@@ -22,7 +22,7 @@ export type AiFillState =
 export interface Reply extends ServiceAnswer { save: boolean }
 
 export const NO_BOXES = 'This PDF has no boxes to fill. Use Type text instead.'
-const NOTHING = "The AI didn't find anything to fill. Add more in \"My details\" and try again."
+const NOTHING = "The AI didn't find anything to fill. Add more in \"My details\" or \"My documents\", then try again."
 export const CANT_READ = "We couldn't read the boxes on this PDF. Try again, or use Type text instead."
 export const NOT_READY = 'The PDF is still opening. Try again in a moment.'
 const FILLING = 'The AI is filling in your answers. This can take a minute…'
