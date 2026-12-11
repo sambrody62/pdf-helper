@@ -1,0 +1,38 @@
+.dlg-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(15 23 42 / 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 50;
+}
+.dlg {
+  background: var(--bg);
+  color: var(--text);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  width: min(480px, 100%);
+  max-height: calc(100vh - 32px);
+  overflow: auto;
+  padding: 20px 24px;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.2);
+}
+.dlg-wide { width: min(720px, 100%); }
+.dlg h2 { margin: 0 0 12px; font-size: 1.35rem; }
+.dlg-form { display: flex; flex-direction: column; gap: 12px; }
+.dlg-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.dlg input[type='text'], .dlg input[type='password'], .dlg textarea {
+  font: inherit;
+  font-weight: 400;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  background: var(--bg);
+}
+.dlg-note { margin: 0 0 12px; color: var(--muted); }
+.dlg-error { margin: 0; color: var(--danger); }
+.dlg-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }

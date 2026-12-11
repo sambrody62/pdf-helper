@@ -5,10 +5,12 @@ interface Props {
   title: string
   onClose: () => void
   children: ReactNode
+  /** Sit at the side with a light backdrop, so the page stays in view. */
+  side?: boolean
 }
 
 /** A simple in-app window. Escape or the backdrop closes it. */
-export function AiDialog({ title, onClose, children }: Props) {
+export function AiDialog({ title, onClose, children, side }: Props) {
   const titleId = useId()
   const box = useRef<HTMLDivElement>(null)
 
@@ -25,7 +27,7 @@ export function AiDialog({ title, onClose, children }: Props) {
   }, [onClose])
 
   return (
-    <div className="ai-backdrop" onClick={e => { if (e.target === e.currentTarget) onClose() }}>
+    <div className={side ? 'ai-backdrop ai-side' : 'ai-backdrop'} onClick={e => { if (e.target === e.currentTarget) onClose() }}>
       <div ref={box} className="ai-dialog" role="dialog" tabIndex={-1} aria-modal="true" aria-labelledby={titleId}>
         <h2 id={titleId}>{title}</h2>
         {children}

@@ -69,12 +69,12 @@ function fieldLine(f: FillField, id: string): string {
 }
 
 /** One line per box; read-only boxes keep their place but get no id. */
-function fieldLines(fields: FillField[]): string[] {
+export function fieldLines(fields: FillField[]): string[] {
   let n = 0
   return fields.map(f => fieldLine(f, f.readOnly ? '-' : fieldId(n++)))
 }
 
-function detailsBlock(details: Record<string, string>): string {
+export function detailsBlock(details: Record<string, string>): string {
   const lines = Object.entries(details).map(([k, v]) => `${k}: ${v}`)
   return `<details>\n${lines.length ? lines.join('\n') : '(none)'}\n</details>`
 }

@@ -36,7 +36,7 @@ function PrivateNumbers({ d, set }: { d: MyDetails; set: Set }) {
   return (
     <fieldset className="ai-group">
       <legend>Private numbers (you can leave these empty)</legend>
-      <p className="ai-note">Kept only on this Chromebook. Never sent anywhere.</p>
+      <p className="ai-note">Kept only on this computer. Never sent anywhere.</p>
       <SecretInput label="Social Security number" value={d.ssn} onChange={v => set('ssn', v)} />
       <SecretInput label="Driver's license number" value={d.licenseNumber} onChange={v => set('licenseNumber', v)} />
       <StatePicker label="Driver's license state" value={d.licenseState} onChange={v => set('licenseState', v)} />
@@ -45,18 +45,17 @@ function PrivateNumbers({ d, set }: { d: MyDetails; set: Set }) {
 }
 
 /** Her saved info in parts. Saving closes it; `onSaved` runs after a good save. */
-export function DetailsForm({ onClose, onSaved = onClose, note }: { onClose: () => void; onSaved?: () => void; note?: string }) {
+export function DetailsForm({ onClose, onSaved = onClose }: { onClose: () => void; onSaved?: () => void }) {
   const [d, setD] = useState<MyDetails>(loadDetails)
   const [error, setError] = useState('')
   const set: Set = (key, value) => setD(prev => ({ ...prev, [key]: value }))
   const save = () => {
     if (saveDetails(d)) onSaved()
-    else setError("Your details couldn't be saved on this Chromebook. Check that Chrome isn't in guest mode.")
+    else setError("Your details couldn't be saved on this computer. Check that Chrome isn't in guest mode.")
   }
   return (
     <form className="ai-form" onSubmit={e => { e.preventDefault(); save() }}>
-      <p className="ai-note">“Fill my details” and the AI use these to fill in forms. They stay on this Chromebook.</p>
-      {note && <p className="ai-note">{note}</p>}
+      <p className="ai-note">These are kept on this computer. “Fill with AI” sends them to the AI to fill a form, but never your private numbers.</p>
       <Inputs rows={NAME} d={d} set={set} />
       <Inputs rows={PLACE} d={d} set={set} />
       <StatePicker label="State" value={d.state} onChange={v => set('state', v)} />

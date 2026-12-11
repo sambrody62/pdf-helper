@@ -43,10 +43,11 @@ export function SuggestionList({ rows, onChange }: Props) {
             />
             <span>
               {nameOf(row)} <small>(page {row.field.page})</small>
+              {row.source && <small> From {row.source}.</small>}
               {row.check && <small className="ai-check"> Please check this one.</small>}
             </span>
           </label>
-          <AnswerInput row={row} onValue={value => patch(i, { value, use: true })} />
+          <AnswerInput row={row} onValue={value => patch(i, { value, use: true, edited: true })} />
         </li>
       ))}
     </ul>

@@ -1,0 +1,195 @@
+// Client for the hosted AI service (Cloudflare Worker). See SPEC.md "AI service".
+// Private numbers never go in a request: callers send placeholders like "[SSN]".
+
+/** A form box as the service sees it (same shape as features/ai AiField). */
+export interface ServiceField {
+  name: string
+  type: 'text' | 'checkbox' | 'radio' | 'choice'
+  label?: string
+  section?: string
+  row?: string
+  options?: { value: string; label: string }[]
+  page: number
+  readOnly?: boolean
+}
+
+export interface ServiceFact { id: string; text: string; source: string }
+export interface ServiceAnswer { question: string; answer: string }
+
+export interface FillRequest {
+  fields: ServiceField[]
+  details: Record<string, string>
+  facts: ServiceFact[]
+  answers: ServiceAnswer[]
+}
+
+export interface ServiceQuestion { id: string; text: string; fields: string[]; help: string; researchable: boolean }
+
+export interface FillResponse {
+  values: Record<string, string | boolean>
+  sources: Record<string, string>
+  unsure: string[]
+  questions: ServiceQuestion[]
+}
+
+export interface ExtractRequest { title: string; text?: string; images?: string[] }
+export interface ExtractResponse { facts: { text: string; page?: number }[] }
+
+export interface ResearchRequest { question: string; context?: string }
+export interface ResearchResponse { answer: string; sources: { title: string; url: string }[] }
+
+export type AiErrorCode =
+  | 'code' | 'cap' | 'busy' | 'too_big' | 'bad_request' | 'upstream' | 'offline' | 'not_set_up' | 'cancelled'
+
+const MESSAGES: Record<AiErrorCode, string> = {
+  code: 'The AI needs the access code. Type it in to keep going.',
+  cap: 'The AI has done enough for today. Try again tomorrow, or fill it in yourself.',
+  busy: 'The AI is busy right now. Wait a minute and try again.',
+  too_big: 'This is too big for the AI. Try fewer pages, or type it in yourself.',
+  bad_request: "The AI couldn't do that. Wait a minute and try again.",
+  upstream: "The AI couldn't do that right now. Wait a minute and try again.",
+  offline: "We couldn't reach the AI. Check that you're on the internet, then try again.",
+  not_set_up: "The AI isn't set up in this app yet. Fill it in yourself for now.",
+  cancelled: 'Stopped.',
+}
+
+/** An AI service problem with a plain message that says what to do next. */
+export class AiServiceError extends Error {
+  readonly code: AiErrorCode
+  constructor(code: AiErrorCode) {
+    super(MESSAGES[code])
+    this.name = 'AiServiceError'
+    this.code = code
+  }
+}
+
+export const ACCESS_CODE_KEY = 'pdf-helper.ai-code'
+
+const codeListeners = new Set<() => void>()
+
+/** Hear about the saved access code changing. Returns a function that stops listening. */
+export function onAccessCodeChange(listener: () => void): () => void {
+  codeListeners.add(listener)
+  return () => codeListeners.delete(listener)
+}
+
+export function getAccessCode(): string | null {
+  try { return localStorage.getItem(ACCESS_CODE_KEY) } catch { return null }
+}
+
+export function setAccessCode(code: string | null): void {
+  try {
+    const clean = code?.trim()
+    if (clean) localStorage.setItem(ACCESS_CODE_KEY, clean)
+    else localStorage.removeItem(ACCESS_CODE_KEY)
+  } catch { /* storage blocked: the code lasts until the page closes */ }
+  codeListeners.forEach(l => l())
+}
+
+type Fetch = (url: string, init?: RequestInit) => Promise<Response>
+
+export interface CallOptions {
+  fetch?: Fetch
+  signal?: AbortSignal
+}
+
+const serviceUrl = (): string => (import.meta.env.VITE_AI_SERVICE_URL ?? '').replace(/\/+$/, '')
+
+/** Stops when either signal stops. AbortSignal.any is Chrome 116+; older Chromebooks get the cancel signal alone. */
+function bothSignals(signal: AbortSignal | undefined, timeout: AbortSignal): AbortSignal {
+  if (!signal) return timeout
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal
+}
+
+async function errorFor(r: Response): Promise<AiServiceError> {
+  const body = await r.json().catch(() => null) as { error?: unknown } | null
+  if (r.status === 401) return new AiServiceError('code')
+  if (r.status === 413) return new AiServiceError('too_big')
+  if (r.status === 429) return new AiServiceError(body?.error === 'cap' ? 'cap' : 'busy')
+  if (r.status === 400) return new AiServiceError('bad_request')
+  return new AiServiceError('upstream')
+}
+
+/** POST `body` to `path` with `code`. Throws AiServiceError. Returns the parsed JSON reply. */
+async function post(path: string, body: unknown, code: string, timeoutMs: number, opts: CallOptions): Promise<unknown> {
+  const base = serviceUrl()
+  if (!base) throw new AiServiceError('not_set_up')
+  const f = opts.fetch ?? ((url, init) => fetch(url, init))
+  let r: Response
+  try {
+    r = await f(`${base}${path}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Access-Code': code },
+      body: JSON.stringify(body),
+      signal: bothSignals(opts.signal, AbortSignal.timeout(timeoutMs)),
+    })
+  } catch {
+    throw new AiServiceError(opts.signal?.aborted ? 'cancelled' : 'offline')
+  }
+  if (!r.ok) throw await errorFor(r)
+  try { return await r.json() } catch { throw new AiServiceError('upstream') }
+}
+
+/** Like post, with the saved code. A refused code is forgotten so the app asks again. */
+async function postWithSavedCode(path: string, body: unknown, timeoutMs: number, opts: CallOptions): Promise<unknown> {
+  if (!serviceUrl()) throw new AiServiceError('not_set_up')
+  const code = getAccessCode()
+  if (!code) throw new AiServiceError('code')
+  try {
+    return await post(path, body, code, timeoutMs, opts)
+  } catch (e) {
+    if (e instanceof AiServiceError && e.code === 'code') setAccessCode(null)
+    throw e
+  }
+}
+
+const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
+const isStringList = (v: unknown) => Array.isArray(v) && v.every(s => typeof s === 'string')
+
+function isQuestion(v: unknown): v is ServiceQuestion {
+  return isObject(v) && typeof v.id === 'string' && typeof v.text === 'string'
+    && isStringList(v.fields) && typeof v.help === 'string' && typeof v.researchable === 'boolean'
+}
+
+function asFill(v: unknown): FillResponse {
+  if (!isObject(v) || !isObject(v.values) || !isObject(v.sources) || !isStringList(v.unsure)
+    || !Array.isArray(v.questions) || !v.questions.every(isQuestion)) throw new AiServiceError('upstream')
+  return v as unknown as FillResponse
+}
+
+function asExtract(v: unknown): ExtractResponse {
+  if (!isObject(v) || !Array.isArray(v.facts)) throw new AiServiceError('upstream')
+  const facts = v.facts.filter((f): f is { text: string; page?: number } =>
+    isObject(f) && typeof f.text === 'string' && (f.page === undefined || typeof f.page === 'number'))
+  return { facts: facts.map(f => (f.page === undefined ? { text: f.text } : { text: f.text, page: f.page })) }
+}
+
+function asResearch(v: unknown): ResearchResponse {
+  if (!isObject(v) || typeof v.answer !== 'string' || !Array.isArray(v.sources)) throw new AiServiceError('upstream')
+  const sources = v.sources.filter((s): s is { title: string; url: string } =>
+    isObject(s) && typeof s.title === 'string' && typeof s.url === 'string')
+  return { answer: v.answer, sources: sources.map(({ title, url }) => ({ title, url })) }
+}
+
+/** True when the service takes `code`; false when it refuses it. Other problems throw. */
+export async function checkCode(code: string, opts: CallOptions = {}): Promise<boolean> {
+  try {
+    await post('/v1/check', {}, code.trim(), 15_000, opts)
+    return true
+  } catch (e) {
+    if (e instanceof AiServiceError && e.code === 'code') return false
+    throw e
+  }
+}
+
+export async function fillForm(req: FillRequest, opts: CallOptions = {}): Promise<FillResponse> {
+  return asFill(await postWithSavedCode('/v1/fill', req, 180_000, opts))
+}
+
+export async function extractFacts(req: ExtractRequest, opts: CallOptions = {}): Promise<ExtractResponse> {
+  return asExtract(await postWithSavedCode('/v1/extract', req, 180_000, opts))
+}
+
+export async function research(req: ResearchRequest, opts: CallOptions = {}): Promise<ResearchResponse> {
+  return asResearch(await postWithSavedCode('/v1/research', req, 90_000, opts))
+}

@@ -1,0 +1,28 @@
+import { useEffect } from 'react'
+import { render } from '@testing-library/react'
+import { DocProvider, useDoc } from '../../shared/DocContext'
+import type { FillResponse } from '../../shared/aiService'
+import type { AiField } from './describeFields'
+import { AiFillButton } from './AiFillButton'
+
+export const fields: AiField[] = [
+  { name: 'name', type: 'text', page: 1, label: 'Full name' },
+  { name: 'agree', type: 'checkbox', page: 1, label: 'I agree' },
+  { name: 'state', type: 'choice', page: 1, label: 'State', options: [{ value: 'nj', label: 'New Jersey' }, { value: 'ny', label: 'New York' }] },
+  { name: 'ssn', type: 'text', page: 2, label: 'Social Security number' },
+  { name: 'county', type: 'text', page: 2, label: 'County' },
+]
+
+export const reply = (p: Partial<FillResponse> = {}): FillResponse => ({ values: {}, sources: {}, unsure: [], questions: [], ...p })
+
+/** What the open document's form values are, as last rendered. */
+export const seen: { fields: Record<string, unknown> } = { fields: {} }
+
+function Harness() {
+  const { state, dispatch } = useDoc()
+  useEffect(() => { dispatch({ type: 'open', name: 'a.pdf', bytes: new Uint8Array([1]), pageCount: 2 }) }, [dispatch])
+  seen.fields = state.doc?.fields ?? {}
+  return state.doc ? <AiFillButton /> : null
+}
+
+export const setup = () => render(<DocProvider><Harness /></DocProvider>)

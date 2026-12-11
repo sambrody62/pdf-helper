@@ -1,0 +1,53 @@
+import { describe, it, expect } from 'vitest'
+import type { FillField } from './aiFillPrompt'
+import { readServiceAnswer } from './aiServiceAnswer'
+
+const fields: FillField[] = [
+  { name: 'total', type: 'text', page: 1, readOnly: true },
+  { name: 'case', type: 'text', page: 1 },
+  { name: 'ssn', type: 'text', page: 1 },
+  { name: 'county', type: 'text', page: 1 },
+  { name: 'agree', type: 'checkbox', page: 1 },
+]
+const facts = [{ id: 'doc1-3', text: 'Case number: 1', source: 'Notice' }]
+
+describe('readServiceAnswer', () => {
+  it('maps values, sources and unsure boxes back to box names and fact ids', () => {
+    const out = readServiceAnswer({
+      answers: [
+        { id: 'f1', value: '2025FA1', source: 'k1' },
+        { id: 'f2', value: '[SSN]', source: 'details' },
+        { id: 'f3', value: 'Mercer', source: 'answer' },
+        { id: 'f4', value: 'maybe', source: 'k1' },
+      ],
+      unsure: ['f3'],
+      questions: [],
+    }, fields, facts)
+    expect(out.values).toEqual({ case: '2025FA1', ssn: '[SSN]', county: 'Mercer' })
+    expect(out.sources).toEqual({ case: 'doc1-3', ssn: 'details', county: 'answer' })
+    expect(out.unsure).toEqual(['county'])
+  })
+
+  it('drops a source that names no known fact', () => {
+    const out = readServiceAnswer({ answers: [{ id: 'f1', value: 'x', source: 'k9' }], unsure: [], questions: [] }, fields, facts)
+    expect(out.values).toEqual({ case: 'x' })
+    expect(out.sources).toEqual({})
+  })
+
+  it('reads at most five questions, numbers them and maps their boxes', () => {
+    const q = (n: number) => ({ text: `Question ${n}?`, boxes: ['f3', 'f9'], help: 'Look on the notice.', researchable: n === 1 })
+    const out = readServiceAnswer({ answers: [], unsure: [], questions: [1, 2, 3, 4, 5, 6].map(q) }, fields, facts)
+    expect(out.questions).toHaveLength(5)
+    expect(out.questions[0]).toEqual({ id: 'q1', text: 'Question 1?', fields: ['county'], help: 'Look on the notice.', researchable: true })
+    expect(out.questions[1].researchable).toBe(false)
+  })
+
+  it('skips questions with no words', () => {
+    const out = readServiceAnswer({ answers: [], unsure: [], questions: [{ text: ' ', boxes: [], help: '', researchable: false }] }, fields, facts)
+    expect(out.questions).toEqual([])
+  })
+
+  it('returns an empty result for the wrong shape', () => {
+    expect(readServiceAnswer('nope', fields, facts)).toEqual({ values: {}, sources: {}, unsure: [], questions: [] })
+  })
+})

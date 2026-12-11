@@ -1,18 +1,11 @@
-import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MyDetailsButton } from './MyDetailsButton'
 import { loadDetails } from './details'
-import * as client from './helperClient'
-
-vi.mock('./helperClient', () => ({ isHelperUp: vi.fn() }))
-const HELPER_OFF = /Fill with AI.*needs the AI helper/
 
 describe('MyDetailsButton', () => {
-  beforeEach(() => {
-    localStorage.clear()
-    vi.mocked(client.isHelperUp).mockResolvedValue(true)
-  })
+  beforeEach(() => localStorage.clear())
   afterEach(cleanup)
 
   it('opens a form, saves the details and closes', async () => {
@@ -36,7 +29,7 @@ describe('MyDetailsButton', () => {
     const user = userEvent.setup()
     render(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
-    expect(screen.getByText('Kept only on this Chromebook. Never sent anywhere.')).toBeInTheDocument()
+    expect(screen.getByText('Kept only on this computer. Never sent anywhere.')).toBeInTheDocument()
     expect(screen.getByText('•••-••-6789')).toBeInTheDocument()
     expect(screen.queryByDisplayValue('123-45-6789')).not.toBeInTheDocument()
     screen.getByRole('button', { name: 'Show Social Security number' }).focus()
@@ -76,21 +69,5 @@ describe('MyDetailsButton', () => {
     await user.click(screen.getByRole('button', { name: 'My details' }))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-
-  it('says in one line that Fill with AI needs the helper when it is off', async () => {
-    vi.mocked(client.isHelperUp).mockResolvedValue(false)
-    const user = userEvent.setup()
-    render(<MyDetailsButton />)
-    await user.click(screen.getByRole('button', { name: 'My details' }))
-    expect(await screen.findByText(HELPER_OFF)).toBeInTheDocument()
-  })
-
-  it('does not show that line while the helper is on', async () => {
-    const user = userEvent.setup()
-    render(<MyDetailsButton />)
-    await user.click(screen.getByRole('button', { name: 'My details' }))
-    await waitFor(() => expect(client.isHelperUp).toHaveBeenCalled())
-    expect(screen.queryByText(HELPER_OFF)).not.toBeInTheDocument()
   })
 })

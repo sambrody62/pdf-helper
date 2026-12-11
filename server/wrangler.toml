@@ -1,0 +1,21 @@
+name = "pdf-helper-ai"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# Daily spend total, per-address request counts and wrong-code counts, in one Durable Object
+# so requests at the same moment can't race past the cap. Nothing to create by hand.
+[[durable_objects.bindings]]
+name = "GUARD"
+class_name = "GuardObject"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["GuardObject"]
+
+[vars]
+DAILY_CAP_USD = "2"
+ALLOWED_ORIGINS = "https://sambrody62.github.io,http://localhost:5173"
+
+# Secrets (never in this file): ANTHROPIC_API_KEY, PERPLEXITY_API_KEY, ACCESS_CODE_HASH
+# Set with `npx wrangler secret put <NAME>`; for local dev put them in .dev.vars.

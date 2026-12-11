@@ -1,4 +1,4 @@
-/** A signature kept on this Chromebook. */
+/** A signature kept on this computer. */
 export interface SavedSignature {
   id: string
   name: string

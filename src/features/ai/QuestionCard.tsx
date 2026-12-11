@@ -1,0 +1,79 @@
+import { useId, useState } from 'react'
+import { AiServiceError, research } from '../../shared/aiService'
+import { DONT_KNOW, NOT_APPLY, type Draft } from './drafts'
+import { loadDetails } from './details'
+import type { Question } from './fillClient'
+import { hideNumbers } from './privateNumbers'
+
+interface Props {
+  question: Question
+  draft: Draft
+  onChange: (d: Draft) => void
+  onFocus: () => void
+  /** Words about the related boxes, sent with a look-up so it knows what is asked. */
+  context: string
+}
+
+export const LOOKED_UP = 'Looked up online. It can be wrong — check it.'
+const CANT_LOOK = "We couldn't look that up right now. Try again, or type the answer yourself."
+const OUT_FOR_TODAY = 'The AI has done all it can for today. Type the answer yourself, or try again tomorrow.'
+
+function Found({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
+  const found = draft.found!
+  return (
+    <div className="ai-found">
+      <p className="ai-found-answer" role="status">{found.answer}</p>
+      {found.sources.length > 0 && (
+        <ul className="ai-sources">
+          {found.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title || s.url}</a></li>)}
+        </ul>
+      )}
+      <p className="ai-check">{LOOKED_UP}</p>
+      <label className="ai-use">
+        <input type="checkbox" checked={!!draft.useFound} onChange={e => onChange({ ...draft, useFound: e.target.checked, pick: e.target.checked ? undefined : draft.pick })} />
+        <span>Use this answer</span>
+      </label>
+    </div>
+  )
+}
+
+/** One question: an answer box, "I don't know", "Doesn't apply", "What does this mean?" and, for public facts, "Look it up". */
+export function QuestionCard({ question, draft, onChange, onFocus, context }: Props) {
+  const helpId = useId()
+  const [help, setHelp] = useState(false)
+  const [looking, setLooking] = useState(false)
+  const [lookError, setLookError] = useState('')
+  const pick = (p: Draft['pick']) => onChange({ ...draft, pick: draft.pick === p ? undefined : p })
+  const lookUp = async () => {
+    setLooking(true)
+    setLookError('')
+    try {
+      const d = loadDetails()
+      const ask = { question: hideNumbers(question.text, d), context: hideNumbers(context, d) }
+      onChange({ ...draft, found: await research(ask), useFound: false })
+    } catch (e) {
+      setLookError(e instanceof AiServiceError && e.code === 'cap' ? OUT_FOR_TODAY : CANT_LOOK)
+    }
+    setLooking(false)
+  }
+  return (
+    <fieldset className="ai-group ai-question" onFocus={onFocus}>
+      <legend>{question.text}</legend>
+      <input type="text" aria-label={`Answer: ${question.text}`} value={draft.text}
+        onChange={e => onChange({ ...draft, text: e.target.value, pick: undefined })} />
+      <div className="ai-question-buttons">
+        <button type="button" aria-pressed={draft.pick === DONT_KNOW} onClick={() => pick(DONT_KNOW)}>{DONT_KNOW}</button>
+        <button type="button" aria-pressed={draft.pick === NOT_APPLY} onClick={() => pick(NOT_APPLY)}>{NOT_APPLY}</button>
+        {question.help && (
+          <button type="button" aria-expanded={help} aria-controls={helpId} onClick={() => setHelp(!help)}>What does this mean?</button>
+        )}
+        {question.researchable && (
+          <button type="button" disabled={looking} onClick={() => void lookUp()}>{looking ? 'Looking…' : 'Look it up'}</button>
+        )}
+      </div>
+      {help && <p id={helpId} className="ai-note">{question.help} <small>This is not legal advice.</small></p>}
+      {lookError && <p className="ai-error" role="alert">{lookError}</p>}
+      {draft.found && <Found draft={draft} onChange={onChange} />}
+    </fieldset>
+  )
+}
