@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:perf": "PERF=1 vitest run src/features/signatures/inkAttack.test.ts"
   },
   "dependencies": {
     "docx": "^9.16.2",
