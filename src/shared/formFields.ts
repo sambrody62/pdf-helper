@@ -1,5 +1,6 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import { boxLabel, choiceLabels, textBits, type TextBit } from './fieldLabels'
+import { boxInfo, choiceLabels, textBits, type BoxInfo, type TextBit } from './fieldLabels'
+import { pageHeadings, sectionOf, type Heading } from './fieldSections'
 import { pageText } from './pageText'
 import type { Box, FieldValues, FormField } from './types'
 
@@ -27,13 +28,15 @@ interface Viewport {
   convertToViewportPoint(x: number, y: number): number[]
 }
 
-/** A usable widget with the page it sits on. */
+/** A usable widget with the page it sits on: its words, every box on it and its headings. */
 interface Placed {
   w: Widget
   type: FormField['type']
   source: number
   vp: Viewport
   texts: TextBit[]
+  rects: number[][]
+  headings: Heading[]
 }
 
 export interface FormData {
@@ -67,9 +70,12 @@ const onValue = (p: Placed) => (p.type === 'radio' ? p.w.buttonValue : p.w.expor
 /** Several checkboxes with one name and different on-values work like radio buttons. */
 const isGroup = (ps: Placed[]) => ps[0].type === 'checkbox' && new Set(ps.map(onValue)).size > 1
 
-function toField(p: Placed, label: string): FormField {
+function toField(p: Placed, info: BoxInfo & { label: string }): FormField {
   const { w, type, source, vp } = p
-  const field: FormField = { name: w.fieldName!, type, source, box: toBox(w.rect, vp), label }
+  const field: FormField = { name: w.fieldName!, type, source, box: toBox(w.rect, vp), label: info.label }
+  const section = sectionOf(w.rect, p.headings)
+  if (section) field.section = section
+  if (info.row) field.row = info.row
   if (type === 'text' && w.multiLine) field.multiline = true
   if (type === 'choice') {
     field.options = (w.options ?? []).map(o => ({ value: o.exportValue, label: o.displayValue || o.exportValue }))
@@ -99,10 +105,12 @@ function valueOf(ps: Placed[], group: boolean): string | boolean | undefined {
 /** One field per widget, all sharing the group's label; buttons get their own words. */
 function groupFields(ps: Placed[], fallback: string): FormField[] {
   const group = isGroup(ps)
-  const label = boxLabel(ps[0].w, ps[0].type === 'checkbox' && !group, ps[0].texts) ?? fallback
-  if (ps[0].type !== 'radio' && !group) return ps.map(p => toField(p, label))
-  const words = choiceLabels(ps.map(p => ({ value: onValue(p), rect: p.w.rect, texts: p.texts })))
-  return ps.map((p, i) => ({ ...toField(p, label), exportValue: onValue(p), exportLabel: words[i] }))
+  const { w, type, texts, rects } = ps[0]
+  const found = boxInfo(w, type === 'checkbox' && !group, texts, rects)
+  const info = { ...found, label: found.label ?? fallback }
+  if (type !== 'radio' && !group) return ps.map(p => toField(p, info))
+  const words = choiceLabels(ps.map(p => ({ value: onValue(p), rect: p.w.rect, texts: p.texts, rects: p.rects })))
+  return ps.map((p, i) => ({ ...toField(p, info), exportValue: onValue(p), exportLabel: words[i] }))
 }
 
 /** Every usable widget in the PDF, grouped by field name in the order first seen. */
@@ -111,13 +119,16 @@ async function readGroups(pdf: PDFDocumentProxy): Promise<Map<string, Placed[]>>
   for (let source = 0; source < pdf.numPages; source++) {
     const page = await pdf.getPage(source + 1)
     const vp = page.getViewport({ scale: 1 }) as Viewport
-    const widgets = ((await page.getAnnotations()) as Widget[])
-      .filter(w => w.subtype === 'Widget' && w.fieldName && !w.hidden && fieldType(w))
+    const shown = ((await page.getAnnotations()) as Widget[]).filter(w => w.subtype === 'Widget' && !w.hidden)
+    const widgets = shown.filter(w => w.fieldName && fieldType(w))
     if (widgets.length === 0) continue
-    const texts = textBits((await pageText(pdf, source)).items)
+    const { items, styles } = await pageText(pdf, source)
+    const texts = textBits(items, styles)
+    const rects = shown.map(w => w.rect)
+    const headings = pageHeadings(texts, rects)
     for (const w of widgets) {
       const list = groups.get(w.fieldName!) ?? []
-      list.push({ w, type: fieldType(w)!, source, vp, texts })
+      list.push({ w, type: fieldType(w)!, source, vp, texts, rects, headings })
       groups.set(w.fieldName!, list)
     }
   }
