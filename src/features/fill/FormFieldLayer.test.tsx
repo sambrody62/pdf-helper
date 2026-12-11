@@ -127,4 +127,19 @@ describe('FormFieldLayer', () => {
     expect(size).toBeGreaterThan(10)
     expect(size).toBeLessThanOrEqual(40)
   })
+
+  it('shows blank lines as typing boxes in reading order, and her words count as a change', async () => {
+    const blanks: FormField[] = [
+      { name: 'blank:p0:1@1000,1000,2000,200', label: 'Petitioner A', type: 'text', source: 0, box: { x: 0.1, y: 0.1, w: 0.2, h: 0.02 } },
+      { name: 'blank:p0:2@4000,1000,2000,200', label: 'Case No.', type: 'text', source: 0, box: { x: 0.4, y: 0.1, w: 0.2, h: 0.02 } },
+    ]
+    const { current } = setup(blanks)
+    expect(screen.getAllByRole('textbox').map(t => t.getAttribute('aria-label'))).toEqual(['Petitioner A', 'Case No.'])
+    await userEvent.click(screen.getByRole('textbox', { name: 'Petitioner A' }))
+    await userEvent.tab()
+    expect(screen.getByRole('textbox', { name: 'Case No.' })).toHaveFocus()
+    await userEvent.keyboard('FA-123')
+    expect(current().doc!.fields['blank:p0:2@4000,1000,2000,200']).toBe('FA-123')
+    expect(current().dirty).toBe(true)
+  })
 })
