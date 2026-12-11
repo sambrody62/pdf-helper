@@ -1,0 +1,79 @@
+import { describe, it, expect } from 'vitest'
+import { PDFDocument, StandardFonts } from 'pdf-lib'
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs'
+import type { PDFDocumentProxy } from '../../shared/pdfjs'
+import { readAiFields } from './describeFields'
+import { askForFill } from './helperClient'
+import { fillFields } from '../../shared/buildPdfForm'
+import { addStateDropdown, addYesNoCheckboxes } from '../../shared/formPdf.testUtils'
+
+// The Node build of pdf.js (no worker file needed in tests).
+const load = async (bytes: Uint8Array) =>
+  (await getDocument({ data: bytes }).promise) as unknown as PDFDocumentProxy
+
+async function makeForm(): Promise<Uint8Array> {
+  const doc = await PDFDocument.create()
+  const font = await doc.embedFont(StandardFonts.Helvetica)
+  const page = doc.addPage([600, 800])
+  page.drawText('First name', { x: 40, y: 705, size: 12, font })
+  const form = doc.getForm()
+  form.createTextField('first').addToPage(page, { x: 150, y: 700, width: 200, height: 20 })
+  form.createCheckBox('agree').addToPage(page, { x: 150, y: 650, width: 15, height: 15 })
+  const dd = form.createDropdown('state')
+  dd.addOptions(['NJ', 'NY'])
+  dd.addToPage(page, { x: 150, y: 600, width: 100, height: 20 })
+  doc.addPage([600, 800])
+  return doc.save()
+}
+
+describe('readAiFields', () => {
+  it('reads real form boxes and their labels from a PDF', async () => {
+    const pdf = await load(await makeForm())
+    const fields = await readAiFields(pdf, [0, 1])
+    expect(fields).toEqual(expect.arrayContaining([
+      { name: 'first', type: 'text', page: 1, label: 'First name' },
+      expect.objectContaining({ name: 'agree', type: 'checkbox', page: 1 }),
+      expect.objectContaining({ name: 'state', type: 'choice', options: [{ value: 'NJ', label: 'NJ' }, { value: 'NY', label: 'NY' }] }),
+    ]))
+    expect(fields).toHaveLength(3)
+  })
+
+  it('numbers pages the way they are shown now, after moving pages', async () => {
+    const pdf = await load(await makeForm())
+    const fields = await readAiFields(pdf, [1, 0])
+    expect(fields.find(f => f.name === 'first')?.page).toBe(2)
+  })
+
+  it('round-trips AI picks for a checkbox group, a paired dropdown and a radio into the saved file', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    const page = doc.addPage([600, 800])
+    await addYesNoCheckboxes(doc, page, 'married', 700)
+    addStateDropdown(doc.getForm(), page, 'state', 500)
+    page.drawText('Single', { x: 120, y: 303, size: 10, font })
+    page.drawText('Married', { x: 220, y: 303, size: 10, font })
+    const radio = doc.getForm().createRadioGroup('status')
+    radio.addOptionToPage('0', page, { x: 100, y: 300, width: 15, height: 15 })
+    radio.addOptionToPage('1', page, { x: 200, y: 300, width: 15, height: 15 })
+    const bytes = await doc.save()
+
+    const fields = await readAiFields(await load(bytes.slice()), [0])
+    const answer = { married: 'No', state: 'California', status: 'Married' }
+    const values = await askForFill(fields, {}, () => Promise.resolve(Response.json({ values: answer })))
+    expect(values).toEqual({ married: 'No', state: 'CA', status: '1' })
+
+    const out = await PDFDocument.load(bytes)
+    fillFields(out.getForm(), values, await out.embedFont(StandardFonts.Helvetica))
+    const form = out.getForm()
+    expect(form.getCheckBox('married').acroField.getWidgets().map(w => w.getAppearanceState()?.decodeText())).toEqual(['Off', 'No'])
+    expect(form.getDropdown('state').getSelected()).toEqual(['California'])
+    expect(form.getRadioGroup('status').getSelected()).toBe('1')
+  })
+
+  it('finds nothing in a PDF without boxes', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage()
+    const pdf = await load(await doc.save())
+    expect(await readAiFields(pdf, [0])).toEqual([])
+  })
+})

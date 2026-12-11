@@ -1,0 +1,50 @@
+import { DocProvider, useDoc } from './shared/DocContext'
+import { OpenScreen, OpenFileButton, CloseFileButton, PageList } from './features/viewer'
+import { FillTools, FormFieldLayer, OverlayLayer } from './features/fill'
+import { SignButton } from './features/signatures'
+import { PageSidebar } from './features/pages'
+import { SaveButton } from './features/export'
+import { EmailButton } from './features/email'
+import { AiFillButton, MyDetailsButton } from './features/ai'
+
+function Workspace() {
+  const { state } = useDoc()
+  if (!state.doc) return <OpenScreen />
+  return (
+    <div className="app">
+      <header className="toolbar" role="toolbar" aria-label="Tools">
+        <OpenFileButton />
+        <CloseFileButton />
+        <span className="toolbar-gap" />
+        <FillTools />
+        <SignButton />
+        <AiFillButton />
+        <MyDetailsButton />
+        <span className="toolbar-gap" />
+        <SaveButton />
+        <EmailButton />
+      </header>
+      <div className="workspace">
+        <PageSidebar />
+        <main className="pages">
+          <PageList
+            renderLayers={(page, size) => (
+              <>
+                <FormFieldLayer page={page} size={size} />
+                <OverlayLayer page={page} size={size} />
+              </>
+            )}
+          />
+        </main>
+      </div>
+    </div>
+  )
+}
+
+export default function App() {
+  return (
+    <DocProvider>
+      <Workspace />
+    </DocProvider>
+  )
+}

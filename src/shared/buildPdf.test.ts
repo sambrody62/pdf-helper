@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest'
+import { PDFDocument, PDFName, degrees } from 'pdf-lib'
+import { buildPdf } from './buildPdf'
+import { TINY_PNG, hex, numberedPdf, openDoc, overlay, pageContent, pageRef } from './buildPdf.testUtils'
+
+const widths = async (bytes: Uint8Array) =>
+  (await PDFDocument.load(bytes)).getPages().map(p => p.getWidth() - 100)
+
+describe('buildPdf pages', () => {
+  it('keeps pages in the order she chose and drops deleted ones', async () => {
+    const src = await numberedPdf(4)
+    const out = await buildPdf(openDoc(src, [pageRef(2), pageRef(0), pageRef(3)]))
+    expect(await widths(out)).toEqual([3, 1, 4])
+  })
+
+  it('adds her turn on top of the page’s own rotation', async () => {
+    const d = await PDFDocument.create()
+    d.addPage([200, 300])
+    d.addPage([200, 300]).setRotation(degrees(90))
+    const src = await d.save()
+    const out = await PDFDocument.load(await buildPdf(openDoc(src, [pageRef(0, 90), pageRef(1, 270)])))
+    expect(out.getPages().map(p => p.getRotation().angle)).toEqual([90, 0])
+  })
+})
+
+describe('buildPdf overlays', () => {
+  it('writes typed text where she put it', async () => {
+    const d = await PDFDocument.create()
+    d.addPage([200, 400])
+    const doc = openDoc(await d.save(), [pageRef(0)], {
+      overlays: [overlay({ kind: 'text', text: 'Hello', fontSize: 0.05, box: { x: 0.1, y: 0.5, w: 0.5, h: 0.07 } })],
+    })
+    const page = (await PDFDocument.load(await buildPdf(doc))).getPage(0)
+    const ops = pageContent(page)
+    expect(ops).toContain(`<${hex('Hello')}> Tj`)
+    // size 0.05 * 400 = 20; baseline 200 + 0.95*20 = 219 from top → y = 181
+    expect(ops).toMatch(/1 0 0 1 20 181 Tm/)
+    expect(ops).toMatch(/ 20 Tf/)
+  })
+
+  it('does not fail on letters the font cannot draw, like emoji', async () => {
+    const src = await numberedPdf(1)
+    const doc = openDoc(src, [pageRef(0)], { overlays: [overlay({ kind: 'text', text: 'Hi 😀 there ✓' })] })
+    const page = (await PDFDocument.load(await buildPdf(doc))).getPage(0)
+    expect(pageContent(page)).toContain(hex('Hi ? there ?'))
+  })
+
+  it('draws a checkmark as lines', async () => {
+    const src = await numberedPdf(1)
+    const doc = openDoc(src, [pageRef(0)], { overlays: [overlay({ kind: 'check' })] })
+    const ops = pageContent((await PDFDocument.load(await buildPdf(doc))).getPage(0))
+    expect((ops.match(/ l\n/g) ?? []).length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('puts the signature picture into the file', async () => {
+    const src = await numberedPdf(1)
+    const doc = openDoc(src, [pageRef(0)], { overlays: [overlay({ kind: 'signature', dataUrl: TINY_PNG })] })
+    const page = (await PDFDocument.load(await buildPdf(doc))).getPage(0)
+    const xobjects = page.node.Resources()?.lookup(PDFName.of('XObject'))
+    expect(xobjects?.toString()).toMatch(/Image/)
+    expect(pageContent(page)).toMatch(/ Do/)
+  })
+
+  it('skips marks on deleted pages', async () => {
+    const src = await numberedPdf(2)
+    const doc = openDoc(src, [pageRef(1)], { overlays: [overlay({ kind: 'text', text: 'Gone', pageId: 'p0' })] })
+    const page = (await PDFDocument.load(await buildPdf(doc))).getPage(0)
+    expect(pageContent(page)).not.toContain(hex('Gone'))
+  })
+
+  it('lands marks where she saw them on a page that was already turned', async () => {
+    const d = await PDFDocument.create()
+    d.addPage([200, 400]).setRotation(degrees(90)) // shown 400 wide, 200 tall
+    const doc = openDoc(await d.save(), [pageRef(0, 90)], {
+      overlays: [overlay({ kind: 'signature', box: { x: 0, y: 0.5, w: 0.25, h: 0.5 } })],
+    })
+    const ops = pageContent((await PDFDocument.load(await buildPdf(doc))).getPage(0))
+    // bottom-left of the box as seen = (0, 200) → PDF (200, 0), turned 90°
+    expect(ops).toMatch(/1 0 0 1 200 0 cm\n0\.0+\d* 1 -1 0\.0+\d* 0 0 cm\n100 0 0 100 0 0 cm/)
+  })
+
+  it('accounts for a crop box that does not start at zero', async () => {
+    const d = await PDFDocument.create()
+    const p = d.addPage([600, 800])
+    p.setCropBox(50, 100, 200, 400)
+    const doc = openDoc(await d.save(), [pageRef(0)], {
+      overlays: [overlay({ kind: 'signature', box: { x: 0.5, y: 0.5, w: 0.25, h: 0.25 } })],
+    })
+    const ops = pageContent((await PDFDocument.load(await buildPdf(doc))).getPage(0))
+    // box bottom-left as seen = (100, 300) of 200×400 → PDF (150, 100+100)
+    expect(ops).toMatch(/1 0 0 1 150 200 cm/)
+  })
+})

@@ -1,0 +1,87 @@
+import type { CSSProperties } from 'react'
+import type { FormField } from '../../shared/types'
+
+interface Props {
+  field: FormField
+  value: string | boolean | undefined
+  size: { width: number; height: number }
+  onChange: (value: string | boolean) => void
+}
+
+/** Smallest tap area for a finger, in screen pixels. */
+const HIT = 44
+
+function place(field: FormField, size: Props['size']): CSSProperties {
+  const { x, y, w, h } = field.box
+  const boxPx = h * size.height
+  const font = field.multiline ? size.height * 0.014 : boxPx * 0.65
+  return {
+    left: `${x * size.width}px`,
+    top: `${y * size.height}px`,
+    width: `${w * size.width}px`,
+    height: `${boxPx}px`,
+    fontSize: `${Math.max(6, Math.min(font, 32))}px`,
+  }
+}
+
+/** A tap area at least HIT × HIT, centred on the box. */
+function hitArea(field: FormField, size: Props['size']): CSSProperties {
+  const { x, y, w, h } = field.box
+  const [bw, bh] = [w * size.width, h * size.height]
+  const [hw, hh] = [Math.max(HIT, bw), Math.max(HIT, bh)]
+  return {
+    left: `${x * size.width + bw / 2 - hw / 2}px`,
+    top: `${y * size.height + bh / 2 - hh / 2}px`,
+    width: `${hw}px`,
+    height: `${hh}px`,
+  }
+}
+
+/**
+ * Checkbox or radio button, drawn at its real size inside a bigger tap area.
+ * A lone checkbox saves true/false; a radio or a box in a checkbox group saves
+ * its own value ('' when a group box is unticked).
+ */
+function ButtonInput({ field, value, size, onChange }: Props) {
+  const { width, height } = place(field, size)
+  const own = field.exportValue
+  const name = own === undefined ? field.label : `${field.label}: ${field.exportLabel ?? own}`
+  const checked = own === undefined ? value === true : value === own
+  const pick = (on: boolean) => onChange(own === undefined ? on : on ? own : '')
+  return (
+    <label className="fill-hit" style={hitArea(field, size)}>
+      <input type={field.type === 'radio' ? 'radio' : 'checkbox'} className="fill-field" style={{ width, height }}
+        name={field.type === 'radio' ? `fill-${field.name}` : undefined} aria-label={name}
+        checked={checked} onChange={e => pick(e.target.checked)} />
+    </label>
+  )
+}
+
+/** One real form box drawn as a real input. */
+export function FieldInput(props: Props) {
+  const { field, value, size, onChange } = props
+  const style = place(field, size)
+  const label = field.label
+  switch (field.type) {
+    case 'checkbox':
+    case 'radio':
+      return <ButtonInput {...props} />
+    case 'choice':
+      return (
+        <select className="fill-field" style={style} aria-label={label}
+          value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)}>
+          <option value="" />
+          {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </select>
+      )
+    case 'text': {
+      const text = typeof value === 'string' ? value : ''
+      if (field.multiline) {
+        return <textarea className="fill-field" style={style} aria-label={label}
+          value={text} onChange={e => onChange(e.target.value)} />
+      }
+      return <input type="text" className="fill-field" style={style} aria-label={label}
+        value={text} onChange={e => onChange(e.target.value)} />
+    }
+  }
+}

@@ -1,0 +1,30 @@
+.open-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px; border: 3px dashed transparent; }
+.open-screen.is-over { border-color: var(--accent); background: var(--accent-soft); }
+.open-title { margin: 0; font-size: 28px; }
+.open-big { min-height: 64px; padding: 0 40px; font-size: 22px; }
+.open-hint { margin: 0; color: var(--muted); }
+.open-small { display: inline-flex; align-items: center; gap: 8px; }
+.viewer-error { color: var(--danger); margin: 0; max-width: 32em; }
+
+.unsaved-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(15 23 42 / 0.4); }
+.unsaved-dialog { width: min(480px, 100%); padding: 20px 24px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 30px rgb(15 23 42 / 0.2); }
+.unsaved-dialog h2 { margin: 0 0 8px; font-size: 1.35rem; }
+.unsaved-dialog p { margin: 0 0 16px; }
+.unsaved-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tool-hint { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 0 16px; font-weight: 600; }
+.tool-hint:not(:empty) { padding: 8px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--border); }
+
+.page-list { height: 100%; overflow: auto; }
+.page-loading { padding: 24px; color: var(--muted); text-align: center; }
+.page-top { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+.zoom-bar { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--border); }
+.zoom-bar button[aria-label] { min-width: 44px; font-size: 22px; padding: 0; }
+.zoom-value { min-width: 4em; text-align: center; font-variant-numeric: tabular-nums; }
+.page-stack { display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 16px; width: max-content; min-width: 100%; }
+.page-outer { position: relative; flex: none; }
+.page-sheet { position: absolute; transform-origin: center center; background: #fff; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.18); }
+.page-outer.is-placing .page-sheet, .page-outer.is-placing .page-layer { cursor: crosshair; }
+.page-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.page-layer { position: absolute; inset: 0; }
+.page-failed { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; color: var(--danger); text-align: center; padding: 16px; }
