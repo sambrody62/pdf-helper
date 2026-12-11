@@ -6,6 +6,7 @@ import { PageSidebar } from './features/pages'
 import { SaveButton } from './features/export'
 import { EmailButton } from './features/email'
 import { AiFillButton, FillDetailsButton, MyDetailsButton } from './features/ai'
+import { DocumentsButton } from './features/documents'
 
 function Workspace() {
   const { state } = useDoc()
@@ -21,6 +22,7 @@ function Workspace() {
         <AiFillButton />
         <FillDetailsButton />
         <MyDetailsButton />
+        <DocumentsButton />
         <span className="toolbar-gap" />
         <SaveButton />
         <EmailButton />

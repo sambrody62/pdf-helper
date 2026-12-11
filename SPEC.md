@@ -224,5 +224,24 @@ scroll to it with `scrollIntoView`.
   a `systemd --user` service so the helper starts by itself.
 - `docs/AI_SETUP.md`: plain steps (turn on Linux, paste one command, sign in).
 
+### documents — `DocumentsButton` ("My documents")
+- Her papers (PDFs, photos, camera pictures) saved in IndexedDB
+  (`src/shared/factDb.ts`, database `pdf-helper-documents`), never uploaded.
+  `src/shared/factStore.ts` holds documents and facts `{id, docId|null, text,
+  page?, source, edited}` with change events; `useFactStore`/`useFacts` read
+  them; AI fill sends `factsForAi(facts)`.
+- "Read this document" sends the paper to the hosted AI service once
+  (`POST /v1/extract`, `src/shared/aiService.ts`): a typed PDF as its text
+  (pdf.js), a scan or photo as up to 8 JPEG pages ~1200px wide. Social
+  Security numbers are replaced by "[SSN on file]" in the text before it
+  is sent and in every fact that comes back. She ticks, fixes or unticks the
+  facts before they are saved. Facts can also be typed in by hand
+  ("You told us"), changed and deleted. Deleting a paper asks first and
+  deletes its facts.
+- Backup: one .json file with papers (base64) and facts; loading it twice
+  makes no copies.
+- Access code: `AccessCodeDialog` checks it with `POST /v1/check`, then keeps
+  it in localStorage (`pdf-helper.ai-code`). A refused code is forgotten.
+
 ## Not in this version
 Certified digital signatures, editing the PDF's own text, OCR, cloud storage.
