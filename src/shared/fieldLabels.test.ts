@@ -1,45 +1,45 @@
 import { describe, it, expect } from 'vitest'
-import { boxLabel, choiceLabels, nearbyLabel, rightLabel, type TextBit } from './fieldLabels'
+import { boxLabel, choiceLabels, rightLabel, type TextBit } from './fieldLabels'
 
-describe('nearbyLabel', () => {
+describe('boxLabel from the words around a box', () => {
   const texts: TextBit[] = [
-    { str: 'Full name:', x: 20, y: 705 },
+    { str: 'Full name:', x: 50, y: 705 },
     { str: 'Far away', x: 400, y: 100 },
     { str: 'Above words', x: 100, y: 730 },
   ]
 
-  it('picks the words just left of the box on the same line', () => {
-    expect(nearbyLabel([100, 700, 300, 720], texts)).toBe('Full name:')
+  it('picks the words just left of the box on the same line, without the colon', () => {
+    expect(boxLabel({ rect: [100, 700, 300, 720] }, false, texts)).toBe('Full name')
   })
 
   it('falls back to the words just above the box', () => {
-    expect(nearbyLabel([100, 700, 300, 720], texts.filter(t => t.x !== 20))).toBe('Above words')
+    expect(boxLabel({ rect: [100, 700, 300, 720] }, false, texts.filter(t => t.x !== 50))).toBe('Above words')
   })
 
-  it('skips line numbers and marks with no letters, like the W-9 "2" and "–"', () => {
+  it('puts a line number like the W-9 "2" in front and drops marks with no letters', () => {
     const marks: TextBit[] = [
-      { str: 'Business name', x: 40, y: 705 },
-      { str: '2', x: 90, y: 705 },
-      { str: '–', x: 95, y: 705 },
+      { str: 'Business name', x: 20, y: 705 },
+      { str: '2', x: 88, y: 705 },
+      { str: '–', x: 93, y: 705 },
     ]
-    expect(nearbyLabel([100, 700, 300, 720], marks)).toBe('Business name')
+    expect(boxLabel({ rect: [100, 700, 300, 720] }, false, marks)).toBe('2 Business name')
     expect(rightLabel([20, 700, 35, 715], [{ str: '.', x: 37, y: 703 }, { str: 'Yes', x: 50, y: 703 }])).toBe('Yes')
   })
 
-  it('is undefined when nothing is close', () => {
-    expect(nearbyLabel([100, 700, 300, 720], [{ str: 'Far away', x: 400, y: 100 }])).toBeUndefined()
+  it('is undefined when nothing is close and the inside name is code', () => {
+    expect(boxLabel({ rect: [100, 700, 300, 720], fieldName: 'Text7' }, false, [{ str: 'Far away', x: 400, y: 100 }])).toBeUndefined()
   })
 })
 
 describe('rightLabel', () => {
-  it('picks the words just right of the box', () => {
+  it('picks the words just right of the box, stopping at the next box', () => {
     const texts = [{ str: 'Yes', x: 120, y: 703 }, { str: 'No', x: 180, y: 703 }]
-    expect(rightLabel([100, 700, 115, 715], texts)).toBe('Yes')
+    expect(rightLabel([100, 700, 115, 715], texts, [[100, 700, 115, 715], [160, 700, 175, 715]])).toBe('Yes')
   })
 })
 
 describe('boxLabel', () => {
-  const texts: TextBit[] = [{ str: 'Name', x: 20, y: 703 }, { str: 'I agree', x: 120, y: 703 }]
+  const texts: TextBit[] = [{ str: 'Name', x: 70, y: 703 }, { str: 'I agree', x: 120, y: 703 }]
 
   it('uses the tooltip first', () => {
     expect(boxLabel({ alternativeText: ' Your name ', rect: [100, 700, 115, 715] }, false, texts)).toBe('Your name')
