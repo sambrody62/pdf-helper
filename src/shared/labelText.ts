@@ -10,6 +10,8 @@ export function clean(s: string): string {
     .replace(/_{2,}/g, ' ')
     .replace(LEADERS, ' ')
     .replace(/\s+/g, ' ')
+    .replace(/\(\s/g, '(')
+    .replace(/\s([),.])/g, '$1')
     .replace(/^[\s)\]:;,\-–—$*•]+/, '')
     .replace(/[\s([:;,\-–—$*]+$/, '')
     .trim()
@@ -46,7 +48,8 @@ export function tidyPassage(s: string): string {
   const bare = (w: string) => w.replace(/[().]/g, '').toLowerCase()
   const letter = last.match(/([a-z])\)?\.?$/i)?.[1]?.toLowerCase()
   const lead = bare(rest[0])
-  if (lead === bare(last) || (letter && lead === letter)) rest = rest.slice(1)
+  if (rest.length > 2 && bare(rest[0] + rest[1]) === bare(last)) rest = rest.slice(2)
+  else if (lead === bare(last) || (letter && lead === letter)) rest = rest.slice(1)
   return `${last} ${firstSentence(rest.join(' '))}`
 }
 

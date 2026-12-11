@@ -170,6 +170,33 @@ describe('table rows', () => {
   })
 })
 
+describe('more table and split-box rules', () => {
+  it('names table rows by a bare number and joins heading marks like "(a)"', async () => {
+    const fields = await build((page, form, text) => {
+      text('(a)', 127, 687, 7)
+      text('Amount', 137, 687, 7)
+      text('due', 138, 678, 7)
+      for (const [i, y] of [636, 612].entries()) {
+        text(`${i + 1}`, 60, y + 3, 9)
+        box(form, page, `amt${i}`, 108, y, 71, 12)
+      }
+    })
+    expect(fields.map(f => f.label)).toEqual(['1 – (a) Amount due', '2 – (a) Amount due'])
+  })
+
+  it('numbers the parts of a long split box and skips the caption of the row below', async () => {
+    const fields = await build((page, form, text) => {
+      text('VEHICLE IDENTIFICATION NUMBER', 42, 680, 6)
+      for (let i = 0; i < 10; i++) box(form, page, `vin${i}`, 42 + i * 16, 664, 14, 14)
+      text('MODEL OR SERIES', 202, 657, 6)
+      box(form, page, 'model', 200, 636, 90, 18)
+    })
+    expect(fields.slice(0, 2).map(f => f.label)).toEqual(['VEHICLE IDENTIFICATION NUMBER', 'VEHICLE IDENTIFICATION NUMBER (part 2)'])
+    expect(fields[9].label).toBe('VEHICLE IDENTIFICATION NUMBER (part 10)')
+    expect(fields[10].label).toBe('MODEL OR SERIES')
+  })
+})
+
 describe('section headings', () => {
   it('gives each box the nearest heading above it: capitals, bigger words or a margin heading', async () => {
     const fields = await build((page, form, text) => {

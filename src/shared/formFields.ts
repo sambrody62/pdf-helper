@@ -106,7 +106,7 @@ function valueOf(ps: Placed[], group: boolean): string | boolean | undefined {
 function groupFields(ps: Placed[], fallback: string): FormField[] {
   const group = isGroup(ps)
   const { w, type, texts, rects } = ps[0]
-  const found = boxInfo(w, type === 'checkbox' && !group, texts, rects)
+  const found = boxInfo(w, type === 'checkbox' && !group, texts, rects, type === 'radio' || group)
   const info = { ...found, label: found.label ?? fallback }
   if (type !== 'radio' && !group) return ps.map(p => toField(p, info))
   const words = choiceLabels(ps.map(p => ({ value: onValue(p), rect: p.w.rect, texts: p.texts, rects: p.rects })))

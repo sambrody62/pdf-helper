@@ -125,6 +125,8 @@ export function captionAbove(rect: number[], s: Scene, tight: boolean): string |
   const starts = s.texts
     .filter(b => b.y >= y2 - 0.5 * b.h && b.y - y2 <= (tight ? 0.8 : 2.2) * b.h)
     .filter(b => b.x >= x1 - (tight ? 6 : 20) && b.x <= x1 + reach)
+    // Words that start over the box to the left on this row are that box's caption.
+    .filter(b => !s.others.some(o => sameRow(o, rect) && bounds(o)[2] <= x1 + 1 && bounds(o)[0] <= b.x + 6 && bounds(o)[2] > b.x))
     .sort((a, b) => a.y - b.y || a.x - b.x)
   for (const b of starts) {
     const p = phraseFrom(b, s, x2)
@@ -140,9 +142,14 @@ export function captionBelow(rect: number[], s: Scene): string | undefined {
     .filter(b => b.y + b.h <= y1 + 2 && y1 - (b.y + b.h) <= 1.5 * b.h)
     .filter(b => b.x >= x1 - 6 && b.x <= x1 + Math.min(0.6 * (x2 - x1), 120))
     .sort((a, b) => b.y - a.y || a.x - b.x)
+  // Words sitting right on top of another box are that box's caption ("MODEL OR SERIES" over the next row).
+  const capsOther = (p: Line) => s.others.some(o => {
+    const [ox1, , , oy2] = bounds(o)
+    return p.y >= oy2 - 0.5 * p.h && p.y - oy2 <= p.h && p.x1 >= ox1 - 6 && p.x1 <= ox1 + 10
+  })
   for (const b of starts) {
     const p = phraseFrom(b, s, x2)
-    if (meaningful(p.str) && !labelsOther(p, s) && !boxBetween(p, rect, s, false)) return p.str
+    if (meaningful(p.str) && !labelsOther(p, s) && !capsOther(p) && !boxBetween(p, rect, s, false)) return p.str
   }
   return undefined
 }

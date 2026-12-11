@@ -1,6 +1,6 @@
 // Boxes in a table: the row's words at the left ("5a. Salary or wages") and the
 // column's heading above ("Last month").
-import { clean, isLineNo, meaningful, sameWords } from './labelText'
+import { clean, meaningful, sameWords } from './labelText'
 import { passageLead, sameRow, type Scene } from './labelFinders'
 import { bounds, inRow, rightEdge, type Bit } from './textLines'
 
@@ -18,7 +18,7 @@ function stacked(rect: number[], s: Scene): boolean {
     const gap = Math.max(oy1 - y2, y1 - oy2)
     const lined = Math.abs(ox1 - x1) <= 0.25 * w || Math.abs(ox2 - x2) <= 0.25 * w
     const alike = (ox2 - ox1) / w > 0.67 && (ox2 - ox1) / w < 1.5
-    if (!lined || !alike || gap < -1 || gap > 0.6 * (y2 - y1) + 4) return false
+    if (!lined || !alike || gap < -1 || gap > (y2 - y1) + 4) return false
     const [lo, hi] = oy1 >= y2 ? [y2, oy1] : [oy2, y1]
     return !s.texts.some(t => t.x < x2 && rightEdge(t) > x1 && t.y + 0.3 * t.h > lo && t.y + 0.3 * t.h < hi && meaningful(t.str))
   })
@@ -37,12 +37,13 @@ export function columnHeading(rect: number[], s: Scene): { text: string; y: numb
   const above = s.texts
     .filter(b => {
       const overlap = Math.min(x2, rightEdge(b)) - Math.max(x1, b.x)
-      return b.y > y2 - 1 && (overlap >= 0.3 * (x2 - x1) || (overlap > 0 && fits(b))) && meaningful(clean(b.str))
+      return b.y > y2 - 1 && (overlap >= 0.3 * (x2 - x1) || (overlap > 0 && fits(b)))
     })
     .sort((a, b) => a.y - b.y)
-  const first = above[0]
+  const first = above.find(b => meaningful(clean(b.str)))
   if (!first || !fits(first) || s.others.some(o => inRow(o, first))) return undefined
-  const inside = above.filter(fits)
+  // Marks like "(a)" and ")" belong to the heading's lines too.
+  const inside = above.filter(b => fits(b) && b.y >= first.y - 0.3 * b.h)
   const parts = [lineIn(inside, first.y)]
   for (const b of inside) {
     const top = parts[0][0]
@@ -91,7 +92,8 @@ export function rowCaption(rect: number[], s: Scene, inTable = false): string | 
     .filter(l => l.y > first.y && l.y - first.y <= 1.7 * lead.length * first.h && l.bits[0].x < first.x - 2 && ITEM.test(`${l.str} `))
     .sort((a, b) => a.y - b.y)[0]
   const numbered = withItemNumber(words, start?.bits[0] ?? first, s)
-  return meaningful(numbered) || (inTable && isLineNo(numbered)) ? numbered : undefined
+  // In a table a row may be named by a number or date alone ("b.", "1 4/15/2026").
+  return meaningful(numbered) || (inTable && /\w/.test(numbered) && numbered.length <= 30) ? numbered : undefined
 }
 
 /**
