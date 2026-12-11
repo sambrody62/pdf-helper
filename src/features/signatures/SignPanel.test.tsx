@@ -80,4 +80,13 @@ describe('SignPanel', () => {
     await user.click(screen.getByRole('button', { name: 'Use it anyway' }))
     expect(onPick).toHaveBeenCalledWith({ dataUrl: 'data:image/png;base64,DRAWN', aspect: 4 })
   })
+
+  it('gets wider for the camera so the picture is bigger', async () => {
+    resetMemoryDb([])
+    const { user } = setup()
+    const dialog = await screen.findByRole('dialog')
+    expect(dialog).not.toHaveClass('sig-panel-wide')
+    await user.click(await screen.findByRole('button', { name: 'Use the camera' }))
+    expect(dialog).toHaveClass('sig-panel-wide')
+  })
 })

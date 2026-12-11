@@ -83,4 +83,10 @@ describe('CameraCapture', () => {
     await user.click(await screen.findByRole('button', { name: 'Take picture' }))
     expect(screen.getByRole('alert')).toHaveTextContent(/couldn't see a signature/i)
   })
+
+  it('tells the person to fill the blue box with the paper', async () => {
+    fakeCamera(() => Promise.resolve(fakeStream().stream))
+    render(<CameraCapture onDone={vi.fn()} onBack={vi.fn()} />)
+    expect(await screen.findByText(/paper fills the blue box/i)).toBeInTheDocument()
+  })
 })

@@ -9,6 +9,7 @@
   width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto;
   padding: 16px 20px 20px; box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
 }
+.sig-panel-wide { width: min(960px, 100%); }
 .sig-panel:focus { outline: none; }
 .sig-head { display: flex; align-items: center; justify-content: space-between; }
 .sig-head h2 { margin: 0; font-size: 1.4rem; }
@@ -46,7 +47,8 @@
 
 /* The box hugs the video exactly, so the guide covers the part of the picture that gets kept. */
 .sig-camera { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; background: #000; border-radius: var(--radius); overflow: hidden; }
-.sig-camera video { display: block; max-width: 100%; max-height: 55vh; }
+/* Tall as the screen allows while the words and buttons still fit (1366x768 Chromebook). */
+.sig-camera video { display: block; max-width: 100%; max-height: max(200px, calc(100vh - 250px)); }
 .sig-guide { position: absolute; border: 3px solid var(--accent); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); }
 
 .sig-file-button {

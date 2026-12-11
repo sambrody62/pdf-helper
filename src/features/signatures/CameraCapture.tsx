@@ -47,7 +47,7 @@ export function CameraCapture({ onDone, onBack }: Props) {
     <div className="sig-step">
       {error ? <p role="alert" className="sig-error">{error}</p> : (
         <>
-          <p>Sign on white paper. Hold it so your signature fits inside the box.</p>
+          <p>Sign on white paper. Hold it close so the paper fills the blue box, with your signature inside.</p>
           <div className="sig-camera">
             <video ref={attach} autoPlay muted playsInline aria-label="Camera" />
             <div className="sig-guide" style={guideStyle} aria-hidden="true" />
