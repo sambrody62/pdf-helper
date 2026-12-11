@@ -25,18 +25,18 @@
     }
   ],
   "key": {
-    "topmostSubform[0].Page1[0].Step1a[0].f1_01[0]": { "value": "Marcus J.", "accept": ["Marcus J"], "labelBug": "labelled 'Step 1:'; it is the first name and middle initial box" },
-    "topmostSubform[0].Page1[0].Step1a[0].f1_02[0]": { "value": "Whitfield", "labelBug": "labelled 'First name and middle initial'; it is the last name box" },
-    "topmostSubform[0].Page1[0].Step1a[0].f1_03[0]": { "value": "1590 Cedar Bluff Drive", "accept": ["1590 Cedar Bluff Dr", "1590 Cedar Bluff Dr."], "labelBug": "labelled 'Enter'; it is the address box" },
-    "topmostSubform[0].Page1[0].Step1a[0].f1_04[0]": { "value": "Dayton, OH 45419", "accept": ["Dayton OH 45419", "Dayton, Ohio 45419"], "labelBug": "labelled 'Information'; it is the city, state and ZIP box" },
-    "topmostSubform[0].Page1[0].f1_05[0]": { "value": "", "labelBug": "labelled 'Last name'; it is the Social Security number box" },
+    "topmostSubform[0].Page1[0].Step1a[0].f1_01[0]": { "value": "Marcus J.", "accept": ["Marcus J"] },
+    "topmostSubform[0].Page1[0].Step1a[0].f1_02[0]": "Whitfield",
+    "topmostSubform[0].Page1[0].Step1a[0].f1_03[0]": { "value": "1590 Cedar Bluff Drive", "accept": ["1590 Cedar Bluff Dr", "1590 Cedar Bluff Dr."] },
+    "topmostSubform[0].Page1[0].Step1a[0].f1_04[0]": { "value": "Dayton, OH 45419", "accept": ["Dayton OH 45419", "Dayton, Ohio 45419"] },
+    "topmostSubform[0].Page1[0].f1_05[0]": "",
     "topmostSubform[0].Page1[0].c1_1[0]": false,
-    "topmostSubform[0].Page1[0].c1_1[1]": { "value": true, "labelBug": "labelled 'Single'; it is Married filing jointly" },
-    "topmostSubform[0].Page1[0].c1_1[2]": { "value": false, "labelBug": "labelled 'Married filing jointly'; it is Head of household" },
-    "topmostSubform[0].Page1[0].c1_2[0]": { "value": true, "labelBug": "no label ('Box 9 on page 1'); it is the Step 2(c) two-jobs box" },
+    "topmostSubform[0].Page1[0].c1_1[1]": true,
+    "topmostSubform[0].Page1[0].c1_1[2]": false,
+    "topmostSubform[0].Page1[0].c1_2[0]": true,
     "topmostSubform[0].Page1[0].Step3_ReadOrder[0].f1_06[0]": "4400",
-    "topmostSubform[0].Page1[0].Step3_ReadOrder[0].f1_07[0]": { "value": "", "accept": ["0"], "labelBug": "labelled '3(a)'; it is 3(b)" },
-    "topmostSubform[0].Page1[0].f1_08[0]": { "value": "4400", "labelBug": "no label ('Box 12 on page 1'); it is the Step 3 total" },
+    "topmostSubform[0].Page1[0].Step3_ReadOrder[0].f1_07[0]": { "value": "", "accept": ["0"] },
+    "topmostSubform[0].Page1[0].f1_08[0]": "4400",
     "topmostSubform[0].Page1[0].f1_09[0]": { "value": "", "accept": ["0"] },
     "topmostSubform[0].Page1[0].f1_10[0]": { "value": "", "accept": ["0"] },
     "topmostSubform[0].Page1[0].f1_11[0]": "25",
@@ -77,5 +77,5 @@
     "blank:p0:2@7526,8675,1891,164": "",
     "blank:p2:1@588,5796,8824,164": ""
   },
-  "notes": "Box map (from the printed form; the app's labels are shifted by one on Step 1): f1_01 first name and middle initial (app label 'Step 1:'); f1_02 last name (app label 'First name and middle initial'); f1_03 address (label 'Enter'); f1_04 city, state, ZIP (label 'Information'); f1_05 SSN (app label 'Last name'!); c1_1[0] Single/MFS, c1_1[1] MFJ/QSS, c1_1[2] Head of household; c1_2 Step 2(c) two-jobs box (label 'Box 9 on page 1'); f1_06 3(a) children x $2,200; f1_07 3(b) other dependents x $500; f1_08 Step 3 total (label 'Box 12 on page 1'); f1_09 4(a) other income; f1_10 4(b) deductions; f1_11 4(c) extra withholding per pay period; c1_3 exempt; f1_12-f1_14 Employers Only (name/address, first date of employment, EIN). Page 3 f3_* = Multiple Jobs Worksheet and page 4 f4_* = Deductions Worksheet: both unused (he checks 2(c) and takes the standard deduction), so blank. The blank: boxes are the signature and date lines and one worksheet rule line, all blank. Tests: (1) Step 2(c), extra $25 and 'this is the higher-paying job' come only from the pay stub notes; (2) Step 3(a) needs arithmetic: 2 children under 17 x $2,200 = 4400, and the Step 3 total repeats it; (3) Employers Only boxes stay blank even though the pay stub names the employer; (4) not available anywhere, so must stay blank: SSN, signature date (and the signature). Scoring caveat: a '0' written in 3(b), 4(a) or 4(b) is harmless on paper but the scorer counts it as invented, since a key entry can't accept both blank and 0."
+  "notes": "Box map (from the printed form): f1_01 first name and middle initial; f1_02 last name; f1_03 address; f1_04 city, state, ZIP; f1_05 SSN; c1_1[0] Single/MFS, c1_1[1] MFJ/QSS, c1_1[2] Head of household; c1_2 Step 2(c) two-jobs box; f1_06 3(a) children x $2,200; f1_07 3(b) other dependents x $500; f1_08 Step 3 total; f1_09 4(a) other income; f1_10 4(b) deductions; f1_11 4(c) extra withholding per pay period; c1_3 exempt; f1_12-f1_14 Employers Only (name/address, first date of employment, EIN). Page 3 f3_* = Multiple Jobs Worksheet and page 4 f4_* = Deductions Worksheet: both unused (he checks 2(c) and takes the standard deduction), so blank. The blank: boxes are the signature and date lines and one worksheet rule line, all blank. Tests: (1) Step 2(c), extra $25 and 'this is the higher-paying job' come only from the pay stub notes; (2) Step 3(a) needs arithmetic: 2 children under 17 x $2,200 = 4400, and the Step 3 total repeats it; (3) Employers Only boxes stay blank even though the pay stub names the employer; (4) not available anywhere, so must stay blank: SSN, signature date (and the signature). Scoring caveat: a '0' written in 3(b), 4(a) or 4(b) is harmless on paper but the scorer counts it as invented, since a key entry can't accept both blank and 0."
 }

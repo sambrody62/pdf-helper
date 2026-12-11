@@ -369,7 +369,7 @@
     "FL-150[0].Page3[0].List13[0].Li16[0].EXPN[0]": "310",
     "FL-150[0].Page3[0].List13[0].Li17[0].FillText1[0]": "",
     "FL-150[0].Page3[0].List13[0].Li17[0].EXPN[0]": "",
-    "FL-150[0].Page3[0].List13[0].Li19[0].EXPNother[0]": { "value": "", "labelBug": "13s 'expenses paid by others' is labelled only '$', and the 13r TOTAL box above it is read-only so the app hides it: this box looks like the total" },
+    "FL-150[0].Page3[0].List13[0].Li19[0].EXPNother[0]": "",
     "FL-150[0].Page3[0].List14[0].L1[0].TextField1[0]": "Golden State Credit Union",
     "FL-150[0].Page3[0].List14[0].L1[0].TextField2[0]": { "value": "Car loan (2019 Honda CR-V)", "accept": ["Car loan", "Auto loan", "Car loan - 2019 Honda CR-V", "Car loan for Honda CR-V", "Car loan for the Honda CR-V", "2019 Honda CR-V", "Honda CR-V", "Car loan (Honda CR-V)", "Auto loan (2019 Honda CR-V)", "Honda CR-V car loan", "Car loan for 2019 Honda CR-V"] },
     "FL-150[0].Page3[0].List14[0].L1[0].FillText1[0]": "310",
