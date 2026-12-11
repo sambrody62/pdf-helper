@@ -50,3 +50,5 @@ select.fill-field { cursor: pointer; }
 .fill-resize::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--accent); }
 .fill-text-size { position: absolute; top: -50px; left: 46px; display: flex; gap: 4px; }
 .fill-text-size button { position: static; }
+/* Text boxes: × sits after A− A+ so short boxes (like a date) never stack it on A+. */
+.fill-item-text .fill-delete { right: auto; left: 144px; }
