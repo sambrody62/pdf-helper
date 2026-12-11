@@ -7,7 +7,7 @@ import { readAiFields, type AiField } from './describeFields'
 import { loadDetails } from './details'
 import { askForFill, plainError, type Question } from './fillClient'
 import { mergeRows, type Suggestion } from './fillRows'
-import { detailsForService, putBackPrivate } from './privateNumbers'
+import { detailsForService, hideNumbers, putBackPrivate } from './privateNumbers'
 
 export type { Suggestion } from './fillRows'
 
@@ -53,10 +53,22 @@ function useRun(setState: (s: AiFillState) => void): () => Run {
   }, [setState])
 }
 
+/** What this round sends: no private number in details, facts or answers. */
+function request(s: Session) {
+  const d = loadDetails()
+  const hide = (t: string) => hideNumbers(t, d)
+  return {
+    fields: s.fields,
+    details: detailsForService(d),
+    facts: factsForAi(s.facts).map(f => ({ ...f, text: hide(f.text), source: hide(f.source) })),
+    answers: s.answers.map(a => ({ question: hide(a.question), answer: hide(a.answer) })),
+  }
+}
+
 /** One round with the AI: new rows over the old ones, and its next questions. */
 async function ask(old: Suggestion[], s: Session, { stop, show }: Run) {
   try {
-    const result = await askForFill({ fields: s.fields, details: detailsForService(loadDetails()), facts: factsForAi(s.facts), answers: s.answers }, stop.signal)
+    const result = await askForFill(request(s), stop.signal)
     const rows = mergeRows(old, result, s.fields, s.facts)
     show(rows.length || result.questions.length
       ? { step: 'review', rows, questions: result.questions }

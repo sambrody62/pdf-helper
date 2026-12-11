@@ -51,6 +51,21 @@ describe('AiFillButton', () => {
     expect(body.answers).toEqual([])
   })
 
+  it('hides private numbers inside saved facts before they are sent', async () => {
+    vi.mocked(facts.listFacts).mockResolvedValue([
+      { id: 'k1', docId: null, edited: true, text: 'My SSN is 123 45 6789', source: 'You told us' },
+      { id: 'k2', docId: 'd1', edited: false, text: 'Child SSN: 987-65-4321', source: 'Tax form 111-22-3333' },
+    ])
+    const user = userEvent.setup()
+    await open(user)
+    await screen.findByRole('textbox', { name: 'Answer for Full name' })
+    const body = vi.mocked(service.fillForm).mock.calls[0][0]
+    expect(body.facts).toEqual([
+      { id: 'k1', text: 'My SSN is [SSN]', source: 'You told us' },
+      { id: 'k2', text: 'Child SSN: [SSN on file]', source: 'Tax form [SSN on file]' },
+    ])
+  })
+
   it('shows where each answer came from, with its page', async () => {
     const user = userEvent.setup()
     await open(user)

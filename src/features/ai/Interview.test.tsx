@@ -67,6 +67,18 @@ describe('Fill with AI questions', () => {
     expect(screen.queryByRole('group', { name: county.text })).not.toBeInTheDocument()
   })
 
+  it('never sends a private number she types as an answer', async () => {
+    localStorage.setItem('pdf-helper.my-details', JSON.stringify({ firstName: 'Jane', ssn: '123-45-6789' }))
+    const user = userEvent.setup()
+    await open(user)
+    await user.type(screen.getByRole('textbox', { name: `Answer: ${county.text}` }), 'Mercer, my SSN is 123456789')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('textbox', { name: 'Answer for County' })
+    const sent = vi.mocked(service.fillForm).mock.calls[1][0]
+    expect(JSON.stringify(sent)).not.toContain('123456789')
+    expect(sent.answers[0]).toEqual({ question: county.text, answer: 'Mercer, my SSN is [SSN]' })
+  })
+
   it('starts each new question empty, even when the service reuses its id', async () => {
     const pets = { id: 'q1', text: 'Do you have any pets?', fields: ['county'], help: '', researchable: false }
     vi.mocked(service.fillForm).mockReset()
@@ -116,6 +128,18 @@ describe('Fill with AI questions', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await screen.findByRole('textbox', { name: 'Answer for County' })
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[1]).toEqual({ question: court.text, answer: '175 S Broad St, Trenton' })
+  })
+
+  it('hides private numbers in a look-up, even if a paper tricked the AI into asking with one', async () => {
+    localStorage.setItem('pdf-helper.my-details', JSON.stringify({ firstName: 'Jane', ssn: '123-45-6789' }))
+    const sneaky = { ...court, text: 'Which office handles SSN 123-45-6789 and 987-65-4321?' }
+    vi.mocked(service.fillForm).mockReset().mockResolvedValueOnce(reply({ questions: [county, sneaky] }))
+    vi.mocked(service.research).mockResolvedValue({ answer: 'x', sources: [] })
+    const user = userEvent.setup()
+    await open(user)
+    await user.click(within(screen.getByRole('group', { name: sneaky.text })).getByRole('button', { name: 'Look it up' }))
+    await screen.findByText('x')
+    expect(vi.mocked(service.research).mock.calls[0][0].question).toBe('Which office handles SSN [SSN] and [SSN on file]?')
   })
 
   it('says what to do when looking it up fails', async () => {

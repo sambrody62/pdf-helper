@@ -1,7 +1,9 @@
 import { useId, useState } from 'react'
 import { AiServiceError, research } from '../../shared/aiService'
 import { DONT_KNOW, NOT_APPLY, type Draft } from './drafts'
+import { loadDetails } from './details'
 import type { Question } from './fillClient'
+import { hideNumbers } from './privateNumbers'
 
 interface Props {
   question: Question
@@ -46,7 +48,9 @@ export function QuestionCard({ question, draft, onChange, onFocus, context }: Pr
     setLooking(true)
     setLookError('')
     try {
-      onChange({ ...draft, found: await research({ question: question.text, context }), useFound: false })
+      const d = loadDetails()
+      const ask = { question: hideNumbers(question.text, d), context: hideNumbers(context, d) }
+      onChange({ ...draft, found: await research(ask), useFound: false })
     } catch (e) {
       setLookError(e instanceof AiServiceError && e.code === 'cap' ? OUT_FOR_TODAY : CANT_LOOK)
     }
