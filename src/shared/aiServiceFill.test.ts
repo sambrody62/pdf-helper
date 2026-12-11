@@ -33,6 +33,11 @@ describe('buildServiceFillRequest', () => {
     expect(system).toMatch(/researchable.*public/is)
   })
 
+  it('keeps the help sentence to what a question means, never legal advice', () => {
+    const { system } = buildServiceFillRequest(input)
+    expect(system).toMatch(/help:[^\n]*what the question means[^\n]*Never[^\n]*legal advice/)
+  })
+
   it('lists boxes like the plain fill, then details, facts with short ids, and answers', () => {
     const { user } = buildServiceFillRequest(input)
     expect(user).toContain('f1 | text | p1 | - | Case number\n')

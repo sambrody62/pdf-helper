@@ -22,7 +22,7 @@ function Found({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
   const found = draft.found!
   return (
     <div className="ai-found">
-      <p className="ai-found-answer">{found.answer}</p>
+      <p className="ai-found-answer" role="status">{found.answer}</p>
       {found.sources.length > 0 && (
         <ul className="ai-sources">
           {found.sources.map(s => <li key={s.url}><a href={s.url} target="_blank" rel="noopener noreferrer">{s.title || s.url}</a></li>)}
@@ -30,7 +30,7 @@ function Found({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
       )}
       <p className="ai-check">{LOOKED_UP}</p>
       <label className="ai-use">
-        <input type="checkbox" checked={!!draft.useFound} onChange={e => onChange({ ...draft, useFound: e.target.checked })} />
+        <input type="checkbox" checked={!!draft.useFound} onChange={e => onChange({ ...draft, useFound: e.target.checked, pick: e.target.checked ? undefined : draft.pick })} />
         <span>Use this answer</span>
       </label>
     </div>
@@ -71,7 +71,7 @@ export function QuestionCard({ question, draft, onChange, onFocus, context }: Pr
           <button type="button" disabled={looking} onClick={() => void lookUp()}>{looking ? 'Looking…' : 'Look it up'}</button>
         )}
       </div>
-      {help && <p id={helpId} className="ai-note">{question.help}</p>}
+      {help && <p id={helpId} className="ai-note">{question.help} <small>This is not legal advice.</small></p>}
       {lookError && <p className="ai-error" role="alert">{lookError}</p>}
       {draft.found && <Found draft={draft} onChange={onChange} />}
     </fieldset>
