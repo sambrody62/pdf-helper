@@ -41,6 +41,26 @@ export function leftGroups(rect: number[], s: Scene): { groups: Bit[][]; wall?: 
   return { groups, wall }
 }
 
+/** A small, nearly square box: a checkbox. */
+export function isTick(r: number[]): boolean {
+  const [x1, y1, x2, y2] = bounds(r)
+  return x2 - x1 <= 2.5 * (y2 - y1)
+}
+
+/**
+ * The checkbox's words when the box comes right after them on its row: "[ ] plaintiff (name): [    ]".
+ * Words split by a wide gap are two things ("[ ] Child's number   (including area code): [   ]").
+ */
+export function afterCheckbox(rect: number[], s: Scene): string | undefined {
+  const { groups, wall } = leftGroups(rect, s)
+  if (!wall || !isTick(wall) || groups.length !== 1) return undefined
+  const near = groups[0]
+  const last = near[near.length - 1]
+  if (bounds(rect)[0] - rightEdge(last) > 3 * last.h) return undefined
+  const words = clean(join(near))
+  return meaningful(words) ? words : undefined
+}
+
 /**
  * The words right before the box ("Name: [   ]"), when they sit close to it, with the start of their passage.
  * A checkbox's own short word ends the question before it: "Any pets? Yes [ ]" → "Yes".

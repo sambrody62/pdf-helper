@@ -28,7 +28,7 @@ describe('readBlanks', () => {
     const { bytes, helv, times } = await courtPdf()
     const fields = await readBlanks(await loadPdfjs(bytes))
     expect(fields.map(f => f.label)).toEqual([
-      'Petitioner A', 'Petitioner/Joint Petitioner A', 'Blank 3 on page 1', '20', 'affects real estate in', 'Case No.',
+      'Petitioner A', 'Petitioner/Joint Petitioner A', 'Blank 3 on page 1', '20', 'affects real estate in ___ county', 'Case No.',
     ])
     const first = fields[0].box
     expect(first.x * 600).toBeCloseTo(50 + width(helv, 'Petitioner A: ', 10), 0)
@@ -89,6 +89,25 @@ describe('readBlanks', () => {
     ]))
     const fields = await readBlanks(await loadPdfjs(await doc.save()))
     expect(fields.map(f => f.label)).toEqual(['City'])
+  })
+
+  it('gives repeated address blocks their own sections and leaves out the signature line', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    const page = doc.addPage([600, 800])
+    const text = (s: string, x: number, y: number, size = 10) => page.drawText(s, { x, y, size, font })
+    for (const [title, top] of [['Petitioner:', 700], ['Respondent:', 600]] as const) {
+      text(title, 50, top)
+      text('Name: ______________________', 60, top - 16)
+      text('Address: ____________________', 60, top - 32)
+    }
+    text('____________________', 60, 450)
+    text('Signature of Petitioner', 60, 440, 8)
+    text('Date: __________', 300, 450)
+    const fields = await readBlanks(await loadPdfjs(await doc.save()))
+    expect(fields.map(f => [f.label, f.section])).toEqual([
+      ['Name', 'Petitioner'], ['Address', 'Petitioner'], ['Name', 'Respondent'], ['Address', 'Respondent'], ['Date', undefined],
+    ])
   })
 
   it('reads each PDF once', async () => {

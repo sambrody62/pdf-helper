@@ -2,7 +2,8 @@
 // typed underscores and drawn lines become text boxes she can type in.
 // A blank's name carries its page and box, so building the PDF can draw
 // her words on it without reading the page again.
-import { blankLabel, captionsUnder, lineLabel, type Spot } from './blankLabels'
+import { blankLabel, captionsUnder, forSigning, lineLabel, type Spot } from './blankLabels'
+import { blankSections } from './blankSections'
 import type { Piece } from './blankText'
 import type { Rule, Wall } from './blankRules'
 import type { Box, FormField } from './types'
@@ -195,13 +196,20 @@ function labels(spots: Spot[], scan: PageScan): (string | undefined)[] {
   return out.map(o => (o.text && o.line > 1 ? `${o.text} (line ${o.line})` : o.text))
 }
 
-/** The page's blank lines as text boxes, in reading order. */
+/**
+ * The page's blank lines as text boxes, in reading order, each with the section it sits in.
+ * Lines to sign on are left out (the Sign tool does that); the others keep their numbers.
+ */
 export function blankFields(scan: PageScan): FormField[] {
   const spots = readingOrder(spotsOf(scan).filter(s => !isCovered(s, scan.covered)))
   const named = labels(spots, scan)
-  return spots.map((s, i) => {
+  const sections = blankSections(spots, scan.words, named, scan.walls)
+  return spots.flatMap((s, i) => {
+    if (forSigning(s, spots, scan.words, named[i])) return []
     const box = toBox(s, scan.width, scan.height)
     const label = named[i] ?? `Blank ${i + 1} on page ${scan.source + 1}`
-    return { name: blankName(scan.source, i + 1, box), type: 'text', source: scan.source, box, label }
+    const field: FormField = { name: blankName(scan.source, i + 1, box), type: 'text', source: scan.source, box, label }
+    if (sections[i]) field.section = sections[i]
+    return [field]
   })
 }

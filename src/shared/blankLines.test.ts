@@ -129,6 +129,60 @@ describe('blankFields', () => {
   })
 })
 
+describe('signature lines', () => {
+  it('skips a line for signing, by its own words or the caption under it, and keeps the date beside it', () => {
+    const words = [
+      word('(SIGNATURE OF DECLARANT)', 330, 450, 588, 7), word('Date', 60, 80, 600),
+      word('Signature of Applicant', 60, 160, 488, 9), word('Printed Name of Applicant', 260, 380, 488, 9),
+      word("Employee's signature:", 60, 150, 400),
+    ]
+    const rules = [
+      { x1: 85, x2: 200, y: 598 }, { x1: 320, x2: 560, y: 598 },
+      { x1: 60, x2: 220, y: 498 }, { x1: 260, x2: 440, y: 498 }, { x1: 155, x2: 400, y: 398 },
+    ]
+    const fields = blankFields(scan({ rules, words }))
+    expect(fields.map(f => f.label)).toEqual(['Date', 'Printed Name of Applicant'])
+    expect(fields.map(f => f.name.split('@')[0])).toEqual(['blank:p0:1', 'blank:p0:4'])
+  })
+})
+
+describe('sections of blank lines', () => {
+  it('tells two address blocks apart by the caption above each block', () => {
+    const block = (y: number) => [word('Name', 60, 85, y), word('Address', 60, 95, y - 16), word('City', 60, 80, y - 32), word('State', 410, 435, y - 32)]
+    const words = [
+      word('the current physical', 5, 45, 716, 9), word('Party requesting mediation:', 55, 180, 716), ...block(700),
+      word('Other Party(ies):', 55, 130, 596), ...block(580),
+    ]
+    const rows = (y: number) => [{ x1: 110, x2: 500, y }, { x1: 110, x2: 500, y: y - 16 }, { x1: 110, x2: 400, y: y - 32 }, { x1: 440, x2: 500, y: y - 32 }]
+    const fields = blankFields(scan({ rules: [...rows(699), ...rows(579)], words, walls: [{ x: 50, y1: 500, y2: 750 }] }))
+    const one = ['Party requesting mediation', 'Other Party(ies)'].flatMap(s => ['Name', 'Address', 'City', 'State'].map(l => [l, s]))
+    expect(fields.map(f => [f.label, f.section])).toEqual(one)
+  })
+
+  it('does not take the caption under the blank above, a choice\'s words or a title off to the right as a section', () => {
+    const words = [
+      word('Print or Type Name', 300, 380, 588, 7), word('Address', 250, 290, 570),
+      word('does exist.', 60, 110, 500), word('Type of Case:', 60, 120, 484),
+      word('Abridgement of Title', 330, 450, 420, 12), word('Petitioner A', 60, 110, 380, 8),
+      word('Signature', 60, 100, 300), word('Name Printed or Typed:', 60, 160, 284),
+    ]
+    const rules = [
+      { x1: 300, x2: 500, y: 598 }, { x1: 300, x2: 500, y: 569 }, { x1: 130, x2: 400, y: 483 }, { x1: 60, x2: 340, y: 390 },
+      { x1: 165, x2: 400, y: 283 },
+    ]
+    expect(blankFields(scan({ rules, words })).map(f => f.section)).toEqual([undefined, undefined, undefined, undefined, undefined])
+  })
+
+  it('leaves the section out when the words above are its own label or a long sentence', () => {
+    const words = [
+      word('I ask the court to help with these problems with custody and/or physical placement:', 60, 500, 700),
+      word('Name', 60, 85, 500), word('and', 60, 75, 516),
+    ]
+    const rules = [{ x1: 60, x2: 500, y: 680 }, { x1: 110, x2: 500, y: 499 }]
+    expect(blankFields(scan({ rules, words })).map(f => f.section)).toEqual([undefined, undefined])
+  })
+})
+
 describe('parseBlankName', () => {
   it('reads back the page and box, and refuses other names', () => {
     expect(parseBlankName('blank:p4:2@1000,2000,3000,250')).toEqual({ source: 4, box: { x: 0.1, y: 0.2, w: 0.3, h: 0.025 } })
