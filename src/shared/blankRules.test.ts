@@ -1,18 +1,22 @@
 import { describe, it, expect } from 'vitest'
 import { PDFDocument, concatTransformationMatrix, popGraphicsState, pushGraphicsState, rgb, type PDFPage } from 'pdf-lib'
-import { findRules } from './blankRules'
+import { findLines } from './blankRules'
 import { loadPdfjs } from './formPdf.testUtils'
 
-async function rulesOf(draw: (page: PDFPage) => void) {
+async function linesOf(draw: (page: PDFPage) => void) {
   const doc = await PDFDocument.create()
   draw(doc.addPage([600, 800]))
   const pdf = await loadPdfjs(await doc.save())
-  return findRules(await (await pdf.getPage(1)).getOperatorList())
+  return findLines(await (await pdf.getPage(1)).getOperatorList())
+}
+
+async function rulesOf(draw: (page: PDFPage) => void) {
+  return (await linesOf(draw)).rules
 }
 
 const black = rgb(0, 0, 0)
 
-describe('findRules', () => {
+describe('findLines', () => {
   it('finds a thin filled bar, the way Word draws a blank line', async () => {
     const rules = await rulesOf(page => page.drawRectangle({ x: 160, y: 572, width: 80, height: 0.5, color: black }))
     expect(rules).toHaveLength(1)
@@ -73,5 +77,16 @@ describe('findRules', () => {
     })
     expect(rules).toHaveLength(1)
     expect(rules[0].x2).toBeCloseTo(180.5)
+  })
+
+  it('gives the up-and-down lines too, so labels never reach across a table wall', async () => {
+    const { walls } = await linesOf(page => {
+      page.drawRectangle({ x: 138, y: 400, width: 0.5, height: 100, color: black })
+      page.drawLine({ start: { x: 300, y: 400 }, end: { x: 300, y: 404 }, thickness: 1, color: black })
+    })
+    expect(walls).toHaveLength(1)
+    expect(walls[0].x).toBeCloseTo(138.25)
+    expect(walls[0].y1).toBeCloseTo(400)
+    expect(walls[0].y2).toBeCloseTo(500)
   })
 })
