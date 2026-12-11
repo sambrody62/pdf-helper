@@ -59,7 +59,7 @@ export function SignPanel({ onPick, onClose }: Props) {
 
   return (
     <div className="sig-backdrop">
-      <div ref={box} className="sig-panel" role="dialog" aria-modal="true" aria-labelledby="sig-title" tabIndex={-1}>
+      <div ref={box} className={view === 'camera' ? 'sig-panel sig-panel-wide' : 'sig-panel'} role="dialog" aria-modal="true" aria-labelledby="sig-title" tabIndex={-1}>
         <div className="sig-head">
           <h2 id="sig-title">Sign</h2>
           <button type="button" onClick={onClose}>Close</button>

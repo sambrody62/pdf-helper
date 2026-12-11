@@ -1,5 +1,5 @@
 /** Part of the camera picture inside the guide box (fractions of the frame). */
-export const GUIDE = { x: 0.1, y: 0.3, w: 0.8, h: 0.4 }
+export const GUIDE = { x: 0.05, y: 0.15, w: 0.9, h: 0.7 }
 
 const pct = (n: number) => `${n * 100}%`
 
