@@ -1,5 +1,5 @@
 import { dropNonInk } from './blobs'
-import { paperLight } from './paper'
+import { clearShadowedPaper, paperLight } from './paper'
 
 /** Same shape as the browser's ImageData (RGBA, row by row). */
 export interface InkImage {
@@ -28,7 +28,7 @@ function greyOf(img: InkImage): Float32Array {
 /** How see-through each pixel should be, after dividing out the paper's light. */
 function inkAlpha(grey: Float32Array, light: Float32Array): Uint8Array {
   let brightest = 0
-  for (const v of light) if (v > brightest) brightest = v
+  for (let i = 0; i < light.length; i++) if (light[i] > brightest) brightest = light[i]
   const alpha = new Uint8Array(grey.length)
   for (let i = 0; i < grey.length; i++) {
     if (light[i] < brightest * OFF_PAPER) { alpha[i] = 255; continue }
@@ -47,8 +47,9 @@ export function extractInk(img: InkImage): InkImage {
   const { width, height } = img
   const longSide = Math.max(width, height)
   const grey = greyOf(img)
-  const light = paperLight(grey, width, height, Math.max(4, Math.round(longSide / 50)))
-  const alpha = inkAlpha(grey, light)
+  const r = Math.max(4, Math.round(longSide / 50))
+  const alpha = inkAlpha(grey, paperLight(grey, width, height, r))
+  clearShadowedPaper(alpha, grey, width, height, r)
   dropNonInk(alpha, width, height, Math.max(4, Math.round(longSide / 120)))
   const out = new Uint8ClampedArray(img.data.length)
   for (let i = 0; i < alpha.length; i++) {

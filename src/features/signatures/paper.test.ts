@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { boxBlur, maxFilter, paperLight } from './paper'
+import { clearShadowedPaper, maxFilter, minFilter, paperLight } from './paper'
 
 function slowMax(src: number[], w: number, h: number, r: number): number[] {
   const out: number[] = []
@@ -24,10 +24,12 @@ describe('maxFilter', () => {
   })
 })
 
-describe('boxBlur', () => {
-  it('averages the square around each pixel, clipped at the edges', () => {
-    const out = boxBlur(new Float32Array([1, 2, 3, 4]), 4, 1, 1)
-    expect(Array.from(out)).toEqual([1.5, 2, 3, 3.5])
+describe('minFilter', () => {
+  it('matches a slow square-by-square check', () => {
+    const flip = (a: number[]) => a.map((v) => -v)
+    for (const r of [0, 1, 2]) {
+      expect(Array.from(minFilter(new Float32Array(values), 7, 5, r))).toEqual(flip(slowMax(flip(values), 7, 5, r)))
+    }
   })
 })
 
@@ -36,5 +38,19 @@ describe('paperLight', () => {
     const row = [200, 200, 200, 20, 200, 200, 200]
     const out = paperLight(new Float32Array(row), 7, 1, 2)
     for (const v of out) expect(v).toBe(200)
+  })
+
+  it('keeps a sharp shadow edge sharp, so no grey line is left along it', () => {
+    const row = [200, 200, 200, 200, 200, 100, 100, 100, 100, 100]
+    expect(Array.from(paperLight(new Float32Array(row), 10, 1, 2))).toEqual(row)
+  })
+})
+
+describe('clearShadowedPaper', () => {
+  it('clears "ink" that is no darker than paper right next to it, and keeps real ink', () => {
+    const grey = new Float32Array([200, 200, 40, 200, 200, 110, 110, 100, 100, 100])
+    const alpha = new Uint8Array([0, 0, 255, 0, 0, 180, 180, 0, 0, 0])
+    clearShadowedPaper(alpha, grey, 10, 1, 3)
+    expect(Array.from(alpha)).toEqual([0, 0, 255, 0, 0, 0, 0, 0, 0, 0])
   })
 })
