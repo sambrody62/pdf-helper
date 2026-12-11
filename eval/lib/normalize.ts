@@ -43,11 +43,18 @@ function money(s: string): number | null {
   return Number(t.replace(/[$,\s]/g, ''))
 }
 
+/** "Sampleton, Jamie Lee" → "jamie lee sampleton". Null unless there is exactly one comma. */
+function unswapped(s: string): string | null {
+  const parts = s.split(',')
+  return parts.length === 2 ? plain(`${parts[1]} ${parts[0]}`) : null
+}
+
 /** True when two answers say the same thing. */
 export function sameAnswer(a: string | boolean, b: string | boolean): boolean {
   const x = plain(String(a))
   const y = plain(String(b))
   if (x === y) return true
+  if (unswapped(x) === y || unswapped(y) === x) return true
   const dx = toIsoDate(x)
   if (dx && dx === toIsoDate(y)) return true
   const px = phoneDigits(x)

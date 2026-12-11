@@ -40,6 +40,14 @@ describe('sameAnswer', () => {
     expect(sameAnswer('$1,250', '125')).toBe(false)
   })
 
+  it('treats "Last, First Middle" as the same name as "First Middle Last"', () => {
+    expect(sameAnswer('Jamie Lee Sampleton', 'Sampleton, Jamie Lee')).toBe(true)
+    expect(sameAnswer('Sampleton, Jamie Lee', 'Jamie Lee Sampleton')).toBe(true)
+    expect(sameAnswer('Jamie Lee Sampleton', 'Sampleton, Jamie')).toBe(false)
+    expect(sameAnswer('Dayton, OH 45419', 'OH 45419 Dayton')).toBe(true)
+    expect(sameAnswer('a, b, c', 'b c a')).toBe(false)
+  })
+
   it('compares ticks with true/false words', () => {
     expect(sameAnswer(true, 'true')).toBe(true)
     expect(sameAnswer(true, false)).toBe(false)

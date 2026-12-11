@@ -37,9 +37,16 @@ eval/cases/<id>/case.json   the person's facts and the answer key
   - radio and checkbox group: the picked option value (the part before `=` in `listFields`).
   - `""` for boxes that should stay blank: preparer-only, office-use, signatures, facts not given.
   - `{ "value": ..., "accept": [...] }` to accept other spellings, e.g. `NJ` vs `New Jersey`.
+  - `"blankOk": true` when leaving the box blank is also fine (e.g. "ATTORNEY FOR" for a self-represented person).
+    A blank then scores "ok-blank" instead of "missed".
+  - For a must-stay-blank box (`"value": ""`), `accept` lists harmless fillers that count as blank, e.g. `["0"]`.
+  - `"labelBug": "why"` when the app's label for the box is wrong, missing, or the box is not a real answer
+    space. The box is still scored, and also left out of the "Fair accuracy" column (what the model would get
+    with right labels).
 
 Scoring already treats these as equal: case, extra spaces, the same date in different formats
-(`03/03/2025`, `March 3, 2025`, `2025-03-03`), phone numbers by digits, money by amount (`$1,250.00` = `1250`).
+(`03/03/2025`, `March 3, 2025`, `2025-03-03`), phone numbers by digits, money by amount (`$1,250.00` = `1250`),
+and "Last, First" names (`Sampleton, Jamie Lee` = `Jamie Lee Sampleton`).
 
 ## Writing a key
 
@@ -55,6 +62,12 @@ The run warns about boxes missing from a key and scores them as "should stay bla
 ```
 npx tsx eval/run.ts --models haiku,sonnet,cascade --cases all --budget 3
 npx tsx eval/run.ts --models haiku --cases smoke --budget 0.05 --no-low
+```
+
+After changing a key, score a saved run again without calling the API:
+
+```
+npx tsx eval/rescore.ts eval/results/<timestamp>.json
 ```
 
 Results: `eval/results/latest.md` (committed) and `eval/results/<timestamp>.json` (ignored by git).

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { scoreCase, scoreField, sumScores } from './score'
+import { fairScore, scoreCase, scoreField, sumScores } from './score'
 
 describe('scoreField', () => {
   it('sorts each answer into correct, wrong, missed, invented or ok-blank', () => {
@@ -23,6 +23,20 @@ describe('scoreField', () => {
     expect(scoreField(key, 'new jersey')).toBe('correct')
     expect(scoreField(key, 'NY')).toBe('wrong')
   })
+
+  it('lets a blankOk box stay blank without counting it as missed', () => {
+    const key = { value: 'Self-represented', blankOk: true }
+    expect(scoreField(key, undefined)).toBe('ok-blank')
+    expect(scoreField(key, 'self-represented')).toBe('correct')
+    expect(scoreField(key, 'Jane')).toBe('wrong')
+  })
+
+  it('treats an accepted filler in a must-stay-blank box as blank, anything else as invented', () => {
+    const key = { value: '', accept: ['0'] }
+    expect(scoreField(key, '0.00')).toBe('ok-blank')
+    expect(scoreField(key, undefined)).toBe('ok-blank')
+    expect(scoreField(key, '500')).toBe('invented')
+  })
 })
 
 describe('scoreCase', () => {
@@ -44,5 +58,14 @@ describe('scoreCase', () => {
     const one = scoreCase({ a: 'x', b: 'y' }, { a: 'x' })
     const two = scoreCase({ a: 'x' }, { a: 'x' })
     expect(sumScores([one, two])).toMatchObject({ keyed: 3, correct: 2, missed: 1, accuracy: 2 / 3 })
+  })
+})
+
+describe('fairScore', () => {
+  it('leaves out boxes whose app label is known to be wrong', () => {
+    const key = { a: 'x', b: { value: 'y', labelBug: 'label is one box off' }, c: { value: '', labelBug: 'spurious box' } }
+    const s = scoreCase(key, { a: 'x', b: 'z', c: 'oops' })
+    expect(s).toMatchObject({ keyed: 2, correct: 1, wrong: 1, invented: 1 })
+    expect(fairScore(key, s)).toMatchObject({ keyed: 1, correct: 1, wrong: 0, invented: 0, accuracy: 1 })
   })
 })
