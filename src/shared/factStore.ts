@@ -79,7 +79,8 @@ export async function addFacts(facts: NewFact[]): Promise<Fact[]> {
 export async function changeFact(id: string, text: string): Promise<void> {
   const fact = (await listFacts()).find(f => f.id === id)
   if (!fact) return
-  await db.putMany('facts', [{ ...fact, text, edited: true }])
+  const next: Fact = { ...fact, text, edited: true }
+  await db.putMany('facts', [next])
   changed()
 }
 
