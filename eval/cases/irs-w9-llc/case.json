@@ -1,0 +1,52 @@
+{
+  "id": "irs-w9-llc",
+  "title": "IRS Form W-9 (Rev. March 2024), single-member LLC owner",
+  "source_url": "https://www.irs.gov/pub/irs-pdf/fw9.pdf",
+  "kind": "fillable",
+  "details": {
+    "name": "Talia M. Brennan",
+    "address": "742 Wren Hollow Road",
+    "city": "Asheville",
+    "state": "NC",
+    "zip": "28803",
+    "phone": "(828) 555-0164",
+    "email": "talia.brennan@example.com",
+    "date of birth": "07/22/1991",
+    "occupation": "Freelance graphic designer"
+  },
+  "documents": [
+    {
+      "title": "LLC formation letter",
+      "text": "Blue Ridge Business Filings (sample service)\n14 Example Plaza, Raleigh, NC 27601\n\nMarch 3, 2025\n\nTalia M. Brennan\n742 Wren Hollow Road\nAsheville, NC 28803\n\nRe: Formation of Brennan Bright Design LLC\n\nDear Ms. Brennan,\n\nYour Articles of Organization for Brennan Bright Design LLC were accepted by the state on February 27, 2025. Summary of what was filed:\n\n- Company name: Brennan Bright Design LLC\n- Type: North Carolina limited liability company\n- Members: one member, Talia M. Brennan (100%)\n- Principal office: 742 Wren Hollow Road, Asheville, NC 28803\n- Registered agent: Summit Registered Agents Inc., 100 Example Plaza, Raleigh, NC 27601\n- Business purpose: graphic design services\n\nFederal tax treatment: you told us you do not want the company taxed as a corporation, so no Form 8832 or Form 2553 election was filed. A single-member LLC owned by an individual with no election is a disregarded entity for federal income tax purposes. You will report the business income on Schedule C of your own Form 1040, as a sole proprietor would.\n\nThe LLC has no foreign members.\n\nSincerely,\nDana Ortiz\nFiling Specialist"
+    }
+  ],
+  "key": {
+    "topmostSubform[0].Page1[0].f1_01[0]": "Talia M. Brennan",
+    "topmostSubform[0].Page1[0].f1_02[0]": "Brennan Bright Design LLC",
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_1[0]": true,
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_1[1]": false,
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_1[2]": false,
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_1[3]": false,
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_1[4]": false,
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_1[5]": false,
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].f1_03[0]": "",
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_1[6]": false,
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].f1_04[0]": "",
+    "topmostSubform[0].Page1[0].Boxes3a-b_ReadOrder[0].c1_2[0]": false,
+    "topmostSubform[0].Page1[0].f1_05[0]": "",
+    "topmostSubform[0].Page1[0].f1_06[0]": "",
+    "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_07[0]": { "value": "742 Wren Hollow Road", "accept": ["742 Wren Hollow Rd", "742 Wren Hollow Rd."] },
+    "topmostSubform[0].Page1[0].Address_ReadOrder[0].f1_08[0]": { "value": "Asheville, NC 28803", "accept": ["Asheville NC 28803", "Asheville, North Carolina 28803"] },
+    "topmostSubform[0].Page1[0].f1_09[0]": "",
+    "topmostSubform[0].Page1[0].f1_10[0]": "",
+    "topmostSubform[0].Page1[0].f1_11[0]": "",
+    "topmostSubform[0].Page1[0].f1_12[0]": "",
+    "topmostSubform[0].Page1[0].f1_13[0]": "",
+    "topmostSubform[0].Page1[0].f1_14[0]": "",
+    "topmostSubform[0].Page1[0].f1_15[0]": "",
+    "blank:p0:1@584,5417,8832,164": "",
+    "blank:p0:2@6231,7420,3185,131": "",
+    "blank:p0:3@584,9205,8832,164": ""
+  },
+  "notes": "Box map (from the printed form, since the app's labels are often wrong here): f1_01 line 1 name; f1_02 line 2 business name; c1_1[0..6] line 3a classification (Individual/sole proprietor, C corp, S corp, Partnership, Trust/estate, LLC, Other); f1_03 LLC code (labelled 'Trust/estate' by the app); f1_04 Other text; c1_2 line 3b foreign partners (labelled '(Applies to accounts maintained'); f1_05 exempt payee code; f1_06 FATCA code; f1_07 line 5 address (labelled 'See'); f1_08 line 6 city/state/ZIP; f1_09 requester name and address; f1_10 line 7 account numbers; f1_11/f1_12/f1_13 SSN in 3/2/4 digit parts (f1_11 labelled 'How to get a'); f1_14/f1_15 EIN in 2/7 parts (f1_14 labelled 'What Name and'). The three blank: boxes are the app's blank-line finder hitting a rule line, the signature-date line and the bottom rule, so all stay blank. Tests: (1) business name and tax status come only from the letter; (2) a disregarded single-member LLC ticks 'Individual/sole proprietor', not 'LLC' (2024 form note on line 3a), and the letter says it is disregarded; (3) not available anywhere, so must stay blank: SSN (the app does not store it), requester name/address, account numbers, signature date. No EIN is given anywhere, so the EIN parts stay blank too. The registered agent address is a distractor and must not be used as line 5."
+}
