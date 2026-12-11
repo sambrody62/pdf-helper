@@ -6,15 +6,20 @@ const doc = vi.hoisted(() => ({ pdf: null as unknown }))
 vi.mock('./DocContext', () => ({ useDoc: () => ({ pdf: doc.pdf }) }))
 const read = vi.hoisted(() => vi.fn())
 vi.mock('./formFields', () => ({ readFormData: read }))
+const blanks = vi.hoisted(() => vi.fn())
+vi.mock('./readBlanks', () => ({ readBlanks: blanks }))
 
 import { useFormFields, useFormValues } from './useFormFields'
 
 const field: FormField = { name: 'First', label: 'First', type: 'text', source: 0, box: { x: 0, y: 0, w: 0.1, h: 0.1 } }
+const blank: FormField = { ...field, name: 'blank:p0:1@0,0,1000,1000', label: 'Case No.' }
 
 describe('useFormFields', () => {
   beforeEach(() => {
     read.mockReset()
     read.mockResolvedValue({ fields: [field], values: { First: 'Ann' } })
+    blanks.mockReset()
+    blanks.mockResolvedValue([])
   })
 
   it('is null while no PDF is loaded', () => {
@@ -36,5 +41,22 @@ describe('useFormFields', () => {
     read.mockRejectedValue(new Error('bad'))
     const { result } = renderHook(() => useFormFields())
     await waitFor(() => expect(result.current).toEqual([]))
+  })
+
+  it('adds the blank lines after the real boxes once they are read', async () => {
+    doc.pdf = { id: 'court' }
+    let done: (f: FormField[]) => void = () => {}
+    blanks.mockReturnValue(new Promise(r => { done = r }))
+    const { result } = renderHook(() => useFormFields())
+    await waitFor(() => expect(result.current).toEqual([field]))
+    done([blank])
+    await waitFor(() => expect(result.current).toEqual([field, blank]))
+  })
+
+  it('leaves out blank lines that cannot be read', async () => {
+    doc.pdf = { id: 'odd' }
+    blanks.mockRejectedValue(new Error('bad drawing'))
+    const { result } = renderHook(() => useFormFields())
+    await waitFor(() => expect(result.current).toEqual([field]))
   })
 })

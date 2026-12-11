@@ -1,21 +1,27 @@
 import { PDFDocument, StandardFonts, degrees } from 'pdf-lib'
-import { drawOverlays, makeDrawKit } from './buildPdfOverlays'
+import { displaySize, drawOverlays, frameOf, makeDrawKit } from './buildPdfOverlays'
+import { blankTexts } from './buildPdfBlanks'
 import { fillFields, flattenFields } from './buildPdfForm'
-import type { OpenDoc } from './types'
+import { isBlankName } from './blankLines'
+import type { FieldValues, OpenDoc } from './types'
+
+/** Answers for the PDF's real form boxes (blank lines are drawn, not filled). */
+const realFieldValues = (values: FieldValues): FieldValues =>
+  Object.fromEntries(Object.entries(values).filter(([name]) => !isBlankName(name)))
 
 async function filledSource(doc: OpenDoc): Promise<PDFDocument> {
   const src = await PDFDocument.load(doc.bytes, { ignoreEncryption: true })
   const form = src.getForm()
   if (form.getFields().length === 0) return src
   const font = await src.embedFont(StandardFonts.Helvetica)
-  fillFields(form, doc.fields, font)
+  fillFields(form, realFieldValues(doc.fields), font)
   flattenFields(form)
   return src
 }
 
 /**
- * The finished PDF: form boxes filled and flattened, pages in her order
- * (deleted ones gone), her marks drawn on, and her turns applied.
+ * The finished PDF: form boxes filled and flattened, answers written on blank
+ * lines, pages in her order (deleted ones gone), her marks drawn on, and her turns applied.
  */
 export async function buildPdf(doc: OpenDoc): Promise<Uint8Array> {
   const src = await filledSource(doc)
@@ -24,7 +30,8 @@ export async function buildPdf(doc: OpenDoc): Promise<Uint8Array> {
   const kit = makeDrawKit(out, await out.embedFont(StandardFonts.Helvetica))
   for (const [i, ref] of doc.pages.entries()) {
     const page = out.addPage(copies[i])
-    await drawOverlays(page, doc.overlays.filter(o => o.pageId === ref.id), kit)
+    const blanks = blankTexts(doc.fields, ref.source, ref.id, displaySize(frameOf(page)), kit)
+    await drawOverlays(page, [...blanks, ...doc.overlays.filter(o => o.pageId === ref.id)], kit)
     page.setRotation(degrees((page.getRotation().angle + ref.rotation) % 360))
   }
   return out.save()

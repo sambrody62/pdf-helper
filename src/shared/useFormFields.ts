@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useDoc } from './DocContext'
 import { readFormData, type FormData } from './formFields'
 import type { PDFDocumentProxy } from './pdfjs'
+import { readBlanks } from './readBlanks'
 import type { FieldValues, FormField } from './types'
 
 const EMPTY: FormData = { fields: [], values: {} }
@@ -17,24 +18,33 @@ function formData(pdf: PDFDocumentProxy): Promise<FormData> {
   return p
 }
 
-function useFormData(): FormData | null {
+// A PDF whose blank lines can't be read is treated as having none.
+const blankLines = (pdf: PDFDocumentProxy) => readBlanks(pdf).catch((): FormField[] => [])
+
+/** What `read` gives for the open PDF; null while it is still reading. */
+function useRead<T>(read: (pdf: PDFDocumentProxy) => Promise<T>): T | null {
   const { pdf } = useDoc()
-  const [data, setData] = useState<{ pdf: PDFDocumentProxy; data: FormData } | null>(null)
+  const [data, setData] = useState<{ pdf: PDFDocumentProxy; data: T } | null>(null)
   useEffect(() => {
     if (!pdf) return
     let alive = true
-    formData(pdf).then(d => { if (alive) setData({ pdf, data: d }) })
+    read(pdf).then(d => { if (alive) setData({ pdf, data: d }) })
     return () => { alive = false }
-  }, [pdf])
+  }, [pdf, read])
   return pdf && data?.pdf === pdf ? data.data : null
 }
 
-/** Real form boxes of the open PDF; null while loading. */
+/**
+ * Form boxes of the open PDF: the real ones, then blank lines to write on
+ * (added when found, which can take longer). Null while the real ones load.
+ */
 export function useFormFields(): FormField[] | null {
-  return useFormData()?.fields ?? null
+  const real = useRead(formData)?.fields
+  const blanks = useRead(blankLines)
+  return useMemo(() => (real ? [...real, ...(blanks ?? [])] : null), [real, blanks])
 }
 
 /** Values already saved in the open PDF's form boxes; null while loading. */
 export function useFormValues(): FieldValues | null {
-  return useFormData()?.values ?? null
+  return useRead(formData)?.values ?? null
 }

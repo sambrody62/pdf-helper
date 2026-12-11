@@ -13,7 +13,8 @@ export interface PageFrame {
 const INK = rgb(0.06, 0.09, 0.16)
 /** Must match how the fill feature lays out a text box (line-height 1.4). */
 const LINE_HEIGHT = 1.4
-const BASELINE = 0.95
+/** Where a text mark's first baseline sits below its top, in font sizes. */
+export const BASELINE = 0.95
 
 export function frameOf(page: PDFPage): PageFrame {
   const crop = page.getCropBox()
