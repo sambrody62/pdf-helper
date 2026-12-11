@@ -1,6 +1,7 @@
 // Blank lines drawn as lines, not typed: Word saves "Case No. ____" and
 // underlined spaces as thin filled bars. Read from pdf.js's list of drawing
 // steps. Lines that meet an up-and-down line are table borders, not blanks.
+// The up-and-down lines are kept too: a label never reaches across one.
 import { OPS } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { IDENTITY, apply, times, type Matrix } from './matrix'
 
@@ -111,27 +112,38 @@ function paintedShapes(list: OpList, frame: Matrix): Bounds[] {
   return out
 }
 
-/** Bars on one line that touch end to end become one; top to bottom, left to right. */
-function join(rules: Rule[]): Rule[] {
-  const out: Rule[] = []
-  for (const r of [...rules].sort((a, b) => b.y - a.y || a.x1 - b.x1)) {
+/**
+ * Bars on one line that touch end to end become one; top to bottom, left to right.
+ * Joined before the border test, so a piece of a table border that only touches
+ * the rest of the border end to end is a border too.
+ */
+function join(bars: Bounds[]): Bounds[] {
+  const out: Bounds[] = []
+  for (const b of [...bars].sort((p, q) => q.y2 - p.y2 || p.x1 - q.x1)) {
     const prev = out[out.length - 1]
-    if (prev && Math.abs(prev.y - r.y) < 1 && r.x1 <= prev.x2 + 2) prev.x2 = Math.max(prev.x2, r.x2)
-    else out.push({ ...r })
+    if (prev && Math.abs(prev.y2 - b.y2) < 1 && b.x1 <= prev.x2 + 2) {
+      out[out.length - 1] = { x1: prev.x1, x2: Math.max(prev.x2, b.x2), y1: Math.min(prev.y1, b.y1), y2: prev.y2 }
+    } else out.push(b)
   }
   return out
 }
 
+/** An up-and-down line: a table wall or a checkbox side, at x from y1 to y2 (y goes up). */
+export interface Wall { x: number; y1: number; y2: number }
+
 /**
- * Thin lines across that could be blanks to write on, in reading order.
+ * Thin lines across that could be blanks to write on, in reading order, and the
+ * up-and-down lines that split the page into cells.
  * `frame` turns PDF units into the units wanted (see matrix.ts shownFrame).
  */
-export function findRules(list: OpList, frame: Matrix = IDENTITY): Rule[] {
+export function findLines(list: OpList, frame: Matrix = IDENTITY): { rules: Rule[]; walls: Wall[] } {
   const all = paintedShapes(list, frame)
-  const across = all.filter(b => b.y2 - b.y1 <= THIN && b.x2 - b.x1 >= MIN_LONG)
+  const across = join(all.filter(b => b.y2 - b.y1 <= THIN && b.x2 - b.x1 >= MIN_LONG))
   const down = all.filter(b => b.x2 - b.x1 <= THIN && b.y2 - b.y1 >= MIN_TALL)
   const meets = (a: Bounds, d: Bounds) =>
     d.x2 >= a.x1 - TOUCH && d.x1 <= a.x2 + TOUCH && a.y2 >= d.y1 - TOUCH && a.y1 <= d.y2 + TOUCH
-  const free = across.filter(a => !down.some(d => meets(a, d)))
-  return join(free.map(b => ({ x1: b.x1, x2: b.x2, y: b.y2 })))
+  return {
+    rules: across.filter(a => !down.some(d => meets(a, d))).map(b => ({ x1: b.x1, x2: b.x2, y: b.y2 })),
+    walls: down.map(d => ({ x: (d.x1 + d.x2) / 2, y1: d.y1, y2: d.y2 })),
+  }
 }

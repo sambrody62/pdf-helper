@@ -1,6 +1,6 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { blankFields } from './blankLines'
-import { findRules } from './blankRules'
+import { findLines } from './blankRules'
 import { splitText } from './blankText'
 import { apply, shownFrame, type Matrix } from './matrix'
 import { pageText } from './pageText'
@@ -34,7 +34,7 @@ async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<FormFi
   const covered = coveredRects((await page.getAnnotations()) as Annot[], frame)
   // A page whose drawing pdf.js can't read still has its typed blanks.
   const drawing = await page.getOperatorList().catch(() => NO_DRAWING)
-  return blankFields({ source, words, runs, rules: findRules(drawing, frame), covered, width, height })
+  return blankFields({ source, words, runs, ...findLines(drawing, frame), covered, width, height })
 }
 
 async function readAll(pdf: PDFDocumentProxy): Promise<FormField[]> {

@@ -2,9 +2,9 @@
 // typed underscores and drawn lines become text boxes she can type in.
 // A blank's name carries its page and box, so building the PDF can draw
 // her words on it without reading the page again.
-import { blankLabel, type Spot } from './blankLabels'
+import { blankLabel, captionsUnder, lineLabel, type Spot } from './blankLabels'
 import type { Piece } from './blankText'
-import type { Rule } from './blankRules'
+import type { Rule, Wall } from './blankRules'
 import type { Box, FormField } from './types'
 
 /** What one page holds, in the page as shown with y going up (matrix.ts shownFrame). */
@@ -16,6 +16,8 @@ export interface PageScan {
   runs: Piece[]
   /** Drawn lines. */
   rules: Rule[]
+  /** Up-and-down lines (table walls); a label never reaches across one. */
+  walls?: Wall[]
   /** Rectangles of real form boxes and of notes or stamps on the page, [x1, y1, x2, y2]. */
   covered: number[][]
   /** Size of the page as shown. */
@@ -62,12 +64,82 @@ function sizeNear(r: Rule, words: Piece[]): number {
   return Math.min(14, Math.max(8, near?.size ?? DEFAULT_SIZE))
 }
 
+/** Room left between the boxes of a line split under two captions. */
+const SPLIT_PAD = 2
+
+/**
+ * A line with two or more captions under it ("Email Address      Telephone Number")
+ * is one blank per caption. Captions set at the line's start mark where each blank
+ * starts; captions set anywhere else (centred) split it halfway between them.
+ */
+function splitByCaptions(s: Spot, blanks: Spot[], words: Piece[]): Spot[] {
+  const groups = captionsUnder(s, blanks, words)
+  if (groups.length < 2) return [s]
+  const spans = groups.map(g => [Math.min(...g.map(w => w.x1)), Math.max(...g.map(w => w.x2))])
+  const leftSet = spans[0][0] - s.x1 <= 2 * s.size
+  const cuts = spans.slice(1).map(([x1], i) => (leftSet ? x1 : (spans[i][1] + x1) / 2))
+  const edges = [s.x1, ...cuts, s.x2]
+  return groups.map((_, i) => ({
+    ...s,
+    x1: i === 0 ? s.x1 : edges[i] + SPLIT_PAD / 2,
+    x2: i === groups.length - 1 ? s.x2 : edges[i + 1] - SPLIT_PAD / 2,
+  }))
+}
+
+/** Nothing is printed this close to the page's edge (PDF units, a quarter inch). */
+const EDGE = 18
+
+const atEdge = (s: Spot, width: number, height: number) =>
+  s.x1 < EDGE || s.x2 > width - EDGE || s.line < EDGE || s.y > height - EDGE
+
+/** Share of the page height at its top and at its bottom that holds the page header and footer. */
+const BAND = 0.12
+
+/**
+ * A drawn line across the whole text column is a divider, not a blank, when words
+ * set apart sit under it ("FL-300 [Rev.]     REQUEST FOR ORDER     Page 1 of 4"),
+ * or when it sits alone in the page header or footer band.
+ */
+function isDivider(s: Spot, blanks: Spot[], words: Piece[], height: number): boolean {
+  if (words.length === 0) return false
+  const left = Math.min(...words.map(w => w.x1))
+  const right = Math.max(...words.map(w => w.x2))
+  if (s.x1 > left + s.size || s.x2 < right - s.size) return false
+  const alone = !words.some(w => Math.abs(w.y - s.y) <= s.size)
+  const inBand = s.line < BAND * height || s.line > (1 - BAND) * height
+  return (alone && inBand) || captionsUnder(s, blanks, words).length >= 2
+}
+
+/** Words printed just over a line, inside the room her writing needs: the line is no blank. */
+function crowded(s: Spot, words: Piece[]): boolean {
+  return words.some(w => {
+    const rise = w.y - s.line
+    return rise > 0.35 * w.size + 1 && rise < RISE + w.size && overlap(w.x1, w.x2, s.x1, s.x2) > 0.5 * (w.x2 - w.x1)
+  })
+}
+
+/**
+ * Lines closer together than a line of writing (a box's top and bottom edge, a
+ * doubled rule) are one blank: the lowest, where the writing sits.
+ */
+function onePerLine(spots: Spot[]): Spot[] {
+  const kept: Spot[] = []
+  for (const s of [...spots].sort((a, b) => a.line - b.line)) {
+    const twin = kept.some(k => s.line - k.line < 0.6 * s.size
+      && overlap(s.x1, s.x2, k.x1, k.x2) > 0.5 * Math.min(s.x2 - s.x1, k.x2 - k.x1))
+    if (!twin) kept.push(s)
+  }
+  return kept
+}
+
 function spotsOf(scan: PageScan): Spot[] {
   const typed = scan.runs.map(r => ({ x1: r.x1, x2: r.x2, y: r.y, line: r.y - UNDERSCORE_DROP * r.size, size: r.size }))
   const drawn = scan.rules
     .filter(r => ![...scan.words, ...scan.runs].some(w => underlines(r, w)))
     .map(r => ({ x1: r.x1, x2: r.x2, y: r.y + RISE, line: r.y, size: sizeNear(r, scan.words) }))
-  return [...typed, ...drawn]
+  const all = [...typed, ...drawn].filter(s => !atEdge(s, scan.width, scan.height) && !crowded(s, scan.words))
+  const kept = onePerLine(all.filter(s => !(drawn.includes(s) && isDivider(s, all, scan.words, scan.height))))
+  return kept.flatMap(s => splitByCaptions(s, kept, scan.words))
 }
 
 const rectOf = (s: Spot) => [s.x1, s.y, s.x2, s.y + TALL * s.size]
@@ -98,12 +170,38 @@ function readingOrder(spots: Spot[]): Spot[] {
   return lines.flatMap(line => line.sort((a, b) => a.x1 - b.x1))
 }
 
+/**
+ * The index of the blank just above, lined up with this one (same start, or same end with
+ * this one starting further left, under the label): lines stacked for one long answer.
+ */
+function stackedOn(s: Spot, spots: Spot[], i: number): number {
+  for (let j = i - 1; j >= 0; j--) {
+    const b = spots[j]
+    const aligned = Math.abs(b.x1 - s.x1) <= 2 || (Math.abs(b.x2 - s.x2) <= 2 && s.x1 < b.x1)
+    if (aligned && b.line > s.line && b.line - s.line <= 2.5 * s.size) return j
+  }
+  return -1
+}
+
+/** Labels in reading order; an unlabelled line stacked under a labelled one is that answer's next line. */
+function labels(spots: Spot[], scan: PageScan): (string | undefined)[] {
+  const out: { text?: string; line: number }[] = []
+  spots.forEach((s, i) => {
+    const own = lineLabel(s, spots, scan.words, scan.walls)
+    const above = own ? undefined : out[stackedOn(s, spots, i)]
+    if (above?.text) out.push({ text: above.text, line: above.line + 1 })
+    else out.push({ text: own ?? blankLabel(s, spots, scan.words, scan.walls), line: 1 })
+  })
+  return out.map(o => (o.text && o.line > 1 ? `${o.text} (line ${o.line})` : o.text))
+}
+
 /** The page's blank lines as text boxes, in reading order. */
 export function blankFields(scan: PageScan): FormField[] {
   const spots = readingOrder(spotsOf(scan).filter(s => !isCovered(s, scan.covered)))
+  const named = labels(spots, scan)
   return spots.map((s, i) => {
     const box = toBox(s, scan.width, scan.height)
-    const label = blankLabel(s, spots, scan.words) ?? `Blank ${i + 1} on page ${scan.source + 1}`
+    const label = named[i] ?? `Blank ${i + 1} on page ${scan.source + 1}`
     return { name: blankName(scan.source, i + 1, box), type: 'text', source: scan.source, box, label }
   })
 }
