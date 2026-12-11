@@ -54,7 +54,7 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
       )}
       {state.error && <p className="ai-error" role="alert">{state.error}</p>}
       {state.questions.length > 0 && (
-        <Interview key={state.questions.map(q => q.id).join('|')} questions={state.questions} busy={state.busy}
+        <Interview key={state.questions.map(q => q.text).join('\n')} questions={state.questions} busy={state.busy}
           onNext={r => void next(r)} onDone={finish} onFocusQuestion={showBox}
           contextOf={q => related(q).map(f => f.label ?? f.name).join('; ')} />
       )}

@@ -67,6 +67,19 @@ describe('Fill with AI questions', () => {
     expect(screen.queryByRole('group', { name: county.text })).not.toBeInTheDocument()
   })
 
+  it('starts each new question empty, even when the service reuses its id', async () => {
+    const pets = { id: 'q1', text: 'Do you have any pets?', fields: ['county'], help: '', researchable: false }
+    vi.mocked(service.fillForm).mockReset()
+      .mockResolvedValueOnce(reply({ questions: [county] }))
+      .mockResolvedValueOnce(reply({ questions: [pets] }))
+    const user = userEvent.setup()
+    await open(user)
+    await user.type(screen.getByRole('textbox', { name: `Answer: ${county.text}` }), 'Mercer')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    expect(await screen.findByRole('textbox', { name: `Answer: ${pets.text}` })).toHaveValue('')
+    expect(screen.getByText('1 question left')).toBeInTheDocument()
+  })
+
   it('sends "I don\'t know" for a question she can\'t answer', async () => {
     const user = userEvent.setup()
     const card = await open(user)
