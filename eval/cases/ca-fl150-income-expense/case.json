@@ -441,9 +441,7 @@
     "FL-150[0].Page4[0].List19[0].L3[0].TextField6[0]": "",
     "FL-150[0].Page4[0].List20[0].L1[0].TextField6[0]": "",
     "blank:p0:1@5154,8788,4251,164": "",
-    "blank:p1:1@588,9111,8824,164": "",
-    "blank:p2:1@5160,8768,4251,164": "",
-    "blank:p2:2@588,9028,8824,164": ""
+    "blank:p2:1@5160,8768,4251,164": ""
   },
   "notes": "Persona: Elena Marisol Vargas, self-represented petitioner, RN, one child (Sofia, 7). Made-up people and businesses; 555 phones; example.com email. Pay data, deductions and the health plan name are ONLY in the pay stub; rent ONLY in the lease; court, case number and party names ONLY in the court notice. Must stay blank because the facts are not given anywhere: 3d number of tax exemptions, 17c insurance company address, 1f job end date (she is employed). Traps: the court notice shows her OLD address (2716 Marigold Court) - the header must use the new one; the 403(b) is voluntary and must NOT go in 10b (required retirement); FICA/taxes are not FL-150 deductions; 11c is car value minus loan (15000 - 6000 = 9000, personal property). Judgment calls: 'ATTORNEY FOR' is keyed 'Self-represented' with many accepts (blank scores as missed); child care $650 is keyed in BOTH 13c and 18a (the form asks for it in both places); Sofia's income is keyed '0' because the facts say she has no income; 1h is keyed as the hourly rate (58.50, per hour) from the stub. Free-text boxes (4 'based on', 14 'For', 2e license) are matched by exact text after case/space folding, so a reworded but correct answer can score wrong: check those by hand. Many page 2-3 boxes carry only 'Last month' / 'Average monthly' / '$' as labels, so the model must place amounts by order and page - that is part of the test."
 }

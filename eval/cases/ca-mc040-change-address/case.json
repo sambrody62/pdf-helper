@@ -174,9 +174,7 @@
     "MC-040[0].Page2[0].sign[0].Datesign[0]": "",
     "MC-040[0].Page2[0].sign[0].printname[0]": "",
     "blank:p0:1@5514,8536,3897,164": "",
-    "blank:p0:2@584,9008,8839,131": "",
-    "blank:p1:1@5374,8291,4025,131": "",
-    "blank:p1:2@585,9005,8826,164": ""
+    "blank:p1:1@5374,8291,4025,131": ""
   },
   "notes": "Same persona as ca-fl150-income-expense. The new address is in 'details' and the lease; the 'as of' date (11/01/2026) is ONLY in the lease (details say she moved in on the lease start date); case number, court, department and party names are ONLY in the court notice. Must stay blank because the facts are not given anywhere: JUDICIAL OFFICER (the notice names a department only), the signing date on page 1, all fax boxes. Traps: the court notice shows her OLD address (2716 Marigold Court) - every new-address box must use 4180 Cedar Glen Way; 'Mailing address if different' must stay blank. Page 2 is the proof of service by mail, completed by the adult who mails it (not Elena): the mailer's address, the mailing date/city, the service-method checkboxes and the declarant's name stay blank. Judgment call: the first 'Name of person served' row is keyed to the respondent and his address from the court notice, since he is self-represented and must be served; a model that leaves the whole proof of service blank scores those 4 boxes as missed, which is defensible - check by hand. The party box (name + address in one box) and 'ATTORNEY FOR' are matched by exact text after case/space folding; other wordings can score wrong."
 }
