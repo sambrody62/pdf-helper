@@ -23,7 +23,11 @@ export interface FillRequest {
   answers: ServiceAnswer[]
 }
 
-export interface ServiceQuestion { id: string; text: string; fields: string[]; help: string; researchable: boolean }
+export interface ServiceQuestion {
+  id: string; text: string; fields: string[]; help: string; researchable: boolean
+  /** For a researchable question: a web search with public details only (place or office names). */
+  search?: string
+}
 
 export interface FillResponse {
   values: Record<string, string | boolean>
@@ -149,6 +153,7 @@ const isStringList = (v: unknown) => Array.isArray(v) && v.every(s => typeof s =
 function isQuestion(v: unknown): v is ServiceQuestion {
   return isObject(v) && typeof v.id === 'string' && typeof v.text === 'string'
     && isStringList(v.fields) && typeof v.help === 'string' && typeof v.researchable === 'boolean'
+    && (v.search === undefined || typeof v.search === 'string')
 }
 
 function asFill(v: unknown): FillResponse {

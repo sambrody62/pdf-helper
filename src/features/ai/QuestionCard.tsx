@@ -49,7 +49,8 @@ export function QuestionCard({ question, draft, onChange, onFocus, context }: Pr
     setLookError('')
     try {
       const d = loadDetails()
-      const ask = { question: hideNumbers(question.text, d), context: hideNumbers(context, d) }
+      // The search words hold only public details; the question itself may mention her own facts.
+      const ask = { question: hideNumbers(question.search ?? question.text, d), context: hideNumbers(context, d) }
       onChange({ ...draft, found: await research(ask), useFound: false })
     } catch (e) {
       setLookError(e instanceof AiServiceError && e.code === 'cap' ? OUT_FOR_TODAY : CANT_LOOK)

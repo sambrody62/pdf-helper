@@ -42,6 +42,16 @@ describe('readServiceAnswer', () => {
     expect(out.questions[1].researchable).toBe(false)
   })
 
+  it('keeps a lookup question\'s public search words, only when it can be looked up', () => {
+    const qs = [
+      { text: 'Which county is your house in?', boxes: ['f3'], help: '', researchable: true, search: ' Which county is Sun Prairie, Wisconsin in? ' },
+      { text: 'What is your case number?', boxes: ['f3'], help: '', researchable: false, search: 'case 2025FA001234' },
+    ]
+    const out = readServiceAnswer({ answers: [], unsure: [], questions: qs }, fields, facts)
+    expect(out.questions[0].search).toBe('Which county is Sun Prairie, Wisconsin in?')
+    expect(out.questions[1].search).toBeUndefined()
+  })
+
   it('skips questions with no words', () => {
     const out = readServiceAnswer({ answers: [], unsure: [], questions: [{ text: ' ', boxes: [], help: '', researchable: false }] }, fields, facts)
     expect(out.questions).toEqual([])

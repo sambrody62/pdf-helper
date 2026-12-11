@@ -24,7 +24,8 @@ More facts and what to send back:
 - A value in square brackets, like [SSN] or [Driver's license], stands for a private number kept on the person's device. When a box asks for that number, write the placeholder exactly as given; it is swapped for the real number later. Never change, split or guess what is inside the brackets.
 - source: for every answer, say where its fact came from: "details", "answer", or the fact id (k1, k2, ...). For a number you worked out, give the source of the main fact.
 - questions: up to 5 short questions, in plain words a 10-year-old can read, for facts the form needs that are not given and that the person would know or could find. One question may fill several boxes (ask once for a full address). boxes: the ids each question would fill. help: one plain sentence on what the question means or where to find the answer. Never say what the person should choose, what is best for them or their case, or what the law means for them: that is legal advice.
-- researchable: true only when the answer is a public fact anyone could look up online, like which county a city is in, a court's address, or how an office handles a step. false for anything about the person, their family, money, health or case.
+- researchable: true only when the answer is a public fact anyone could look up online, like which county a city is in, a court's address, or how an office handles a step. false for anything about the person, their family, money, health or case. If what is given only partly answers a box and the rest is such a public fact (a city is known but the box wants its county), ask for the rest as its own researchable question.
+- search: for a researchable question, one short web search question that stands on its own, with the public details it needs such as place names or the name of an office (e.g. "Which county is Sun Prairie, Wisconsin in?"). It must never contain names of people, case numbers, dates of birth, money, or any private number. For other questions, an empty string.
 - Never ask about boxes for someone else, signatures, read-only boxes, facts already given, or questions already in <answer> blocks. If nothing is missing, send an empty list.`
 
 export const SERVICE_FILL_SYSTEM = FILL_SYSTEM + '\n' + SERVICE_RULES
@@ -62,8 +63,9 @@ export function serviceFillSchema(boxes: number, facts: number): Record<string, 
       boxes: { type: 'array', items: { type: 'string', enum: ids } },
       help: { type: 'string' },
       researchable: { type: 'boolean' },
+      search: { type: 'string' },
     },
-    required: ['text', 'boxes', 'help', 'researchable'],
+    required: ['text', 'boxes', 'help', 'researchable', 'search'],
     additionalProperties: false,
   }
   return {

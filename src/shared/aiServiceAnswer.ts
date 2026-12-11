@@ -4,7 +4,11 @@ import { factId, type FillFact } from './aiServiceFill'
 import type { FieldValues } from './types'
 
 /** A question for a fact the form needs. `fields` are box names. */
-export interface ServiceQuestion { id: string; text: string; fields: string[]; help: string; researchable: boolean }
+export interface ServiceQuestion {
+  id: string; text: string; fields: string[]; help: string; researchable: boolean
+  /** For a researchable question: a web search with public details only (place or office names). */
+  search?: string
+}
 
 /** What /v1/fill sends back. A source is 'details', 'answer' or the client's fact id. */
 export interface ServiceFillResult {
@@ -42,7 +46,12 @@ function readQuestions(raw: Raw, fields: FillField[]): ServiceQuestion[] {
     if (!text || out.length >= MAX_QUESTIONS) continue
     const boxes = Array.isArray(q.boxes) ? q.boxes : []
     const names = boxes.map((b: unknown) => byId.get(str(b))).filter((n: string | undefined): n is string => !!n)
-    out.push({ id: `q${out.length + 1}`, text, fields: [...new Set<string>(names)], help: str(q.help).trim(), researchable: q.researchable === true })
+    const researchable = q.researchable === true
+    const search = researchable ? str(q.search).trim() : ''
+    out.push({
+      id: `q${out.length + 1}`, text, fields: [...new Set<string>(names)], help: str(q.help).trim(), researchable,
+      ...(search ? { search } : {}),
+    })
   }
   return out
 }

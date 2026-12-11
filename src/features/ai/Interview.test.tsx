@@ -14,7 +14,7 @@ vi.mock('../../shared/factStore', async orig => ({ ...(await orig()), listFacts:
 vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
 
 const county = { id: 'q1', text: 'What county do you live in?', fields: ['county'], help: 'The county where your home is.', researchable: false }
-const court = { id: 'q2', text: "What is the court's address?", fields: ['state'], help: 'Where the court building is.', researchable: true }
+const court = { id: 'q2', text: "What is the court's address?", fields: ['state'], help: 'Where the court building is.', researchable: true, search: 'Address of the Dane County Courthouse, Madison, Wisconsin' }
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   setup()
@@ -145,7 +145,7 @@ describe('Fill with AI questions', () => {
     expect(within(second).getByRole('link', { name: 'NJ Courts' })).toHaveAttribute('href', 'https://njcourts.gov/x')
     const use = within(second).getByRole('checkbox', { name: 'Use this answer' })
     expect(use).not.toBeChecked()
-    expect(vi.mocked(service.research).mock.calls[0][0]).toMatchObject({ question: court.text })
+    expect(vi.mocked(service.research).mock.calls[0][0]).toMatchObject({ question: court.search })
     await user.click(use)
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await screen.findByRole('textbox', { name: 'Answer for County' })
@@ -167,7 +167,7 @@ describe('Fill with AI questions', () => {
 
   it('hides private numbers in a look-up, even if a paper tricked the AI into asking with one', async () => {
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ firstName: 'Jane', ssn: '123-45-6789' }))
-    const sneaky = { ...court, text: 'Which office handles SSN 123-45-6789 and 987-65-4321?' }
+    const sneaky = { ...court, text: 'Which office handles SSN 123-45-6789 and 987-65-4321?', search: 'Which office handles SSN 123-45-6789 and 987-65-4321?' }
     vi.mocked(service.fillForm).mockReset().mockResolvedValueOnce(reply({ questions: [county, sneaky] }))
     vi.mocked(service.research).mockResolvedValue({ answer: 'x', sources: [] })
     const user = userEvent.setup()
