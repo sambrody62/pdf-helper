@@ -1,5 +1,6 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import { boxLabel, choiceLabels, textBits, type TextBit } from './fieldLabels'
+import { pageText } from './pageText'
 import type { Box, FieldValues, FormField } from './types'
 
 /** The parts of a pdf.js widget annotation we use. */
@@ -113,7 +114,7 @@ async function readGroups(pdf: PDFDocumentProxy): Promise<Map<string, Placed[]>>
     const widgets = ((await page.getAnnotations()) as Widget[])
       .filter(w => w.subtype === 'Widget' && w.fieldName && !w.hidden && fieldType(w))
     if (widgets.length === 0) continue
-    const texts = textBits((await page.getTextContent()).items)
+    const texts = textBits((await pageText(pdf, source)).items)
     for (const w of widgets) {
       const list = groups.get(w.fieldName!) ?? []
       list.push({ w, type: fieldType(w)!, source, vp, texts })
