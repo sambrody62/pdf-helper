@@ -37,6 +37,16 @@ function Found({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
   )
 }
 
+/**
+ * When the help opens, the panel scrolls so the whole card shows (moving it up if needed),
+ * then the help itself, so it is never cut off below the panel's edge.
+ */
+function showWhole(help: HTMLParagraphElement | null) {
+  if (!help) return
+  help.closest('fieldset')?.scrollIntoView?.({ block: 'nearest' })
+  help.scrollIntoView?.({ block: 'nearest' })
+}
+
 /** A required choice: one big button per option. Tapping the picked one again clears it. */
 function Choices({ choices, draft, onChange }: { choices: string[] } & Pick<Props, 'draft' | 'onChange'>) {
   return (
@@ -90,7 +100,7 @@ export function QuestionCard({ question, draft, onChange, onFocus, context }: Pr
           <button type="button" disabled={looking} onClick={() => void lookUp()}>{looking ? 'Looking…' : 'Look it up'}</button>
         )}
       </div>
-      {help && <p id={helpId} className="ai-note">{question.help} <small>This is not legal advice.</small></p>}
+      {help && <p id={helpId} ref={showWhole} className="ai-note">{question.help} <small>This is not legal advice.</small></p>}
       {lookError && <p className="ai-error" role="alert">{lookError}</p>}
       {draft.found && <Found draft={draft} onChange={onChange} />}
     </fieldset>

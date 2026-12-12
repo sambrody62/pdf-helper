@@ -51,6 +51,18 @@ describe('Fill with AI questions', () => {
     expect(within(card).getByText(/not legal advice/i)).toBeInTheDocument()
   })
 
+  it('moves the card up so the whole help shows, never cut off below the panel', async () => {
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    const user = userEvent.setup()
+    const card = await open(user)
+    scroll.mockClear()
+    await user.click(within(card).getByRole('button', { name: 'What does this mean?' }))
+    const help = screen.getByText(county.help)
+    expect(scroll.mock.contexts).toEqual([card, help])
+    expect(scroll.mock.calls).toEqual([[{ block: 'nearest' }], [{ block: 'nearest' }]])
+  })
+
   it('moves focus to the new questions after Next, so the keyboard is not lost', async () => {
     const pets = { id: 'q1', text: 'Do you have any pets?', fields: ['county'], help: '', researchable: false }
     vi.mocked(service.fillForm).mockReset()
