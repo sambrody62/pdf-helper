@@ -34,6 +34,14 @@ describe('Fill with AI: Add instructions', () => {
     expect(screen.queryByRole('region', { name: 'Instructions for this form' })).not.toBeInTheDocument()
   })
 
+  it('moves the keyboard into the box when it opens, and back to its button when it closes', async () => {
+    const user = await open()
+    await user.click(await screen.findByRole('button', { name: 'Add instructions' }))
+    expect(screen.getByLabelText('Add a PDF or photo')).toHaveFocus()
+    await user.click(screen.getByRole('button', { name: 'Close instructions' }))
+    expect(screen.getByRole('button', { name: 'Add instructions' })).toHaveFocus()
+  })
+
   it('keeps a typed note for this form and fills again with it', async () => {
     const user = await open()
     await user.click(await screen.findByRole('button', { name: 'Add instructions' }))
