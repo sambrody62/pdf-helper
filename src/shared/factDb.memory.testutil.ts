@@ -1,12 +1,13 @@
 // In-memory stand-in for factDb.ts, used by tests (jsdom has no IndexedDB).
 import type { FactStoreName } from './factDb'
 
-const tables: Record<FactStoreName, Map<string, { id: string }>> = { documents: new Map(), facts: new Map() }
+const tables: Record<FactStoreName, Map<string, { id: string }>> = {
+  documents: new Map(), facts: new Map(), pages: new Map(), formNotes: new Map(),
+}
 let failWrites = false
 
 export function resetFactDb() {
-  tables.documents.clear()
-  tables.facts.clear()
+  for (const t of Object.values(tables)) t.clear()
   failWrites = false
 }
 

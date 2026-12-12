@@ -6,7 +6,13 @@ import { FactReview, type Reviewed } from './FactReview'
 import { useReadDocument } from './useReadDocument'
 import type { Change } from './types'
 
-interface Props { doc: StoredDocument; facts: Fact[]; change: Change }
+interface Props {
+  doc: StoredDocument
+  facts: Fact[]
+  change: Change
+  /** False for a paper read before its words were kept: reading it again makes it searchable. */
+  searchable: boolean
+}
 
 function ConfirmDelete({ title, onYes, onNo }: { title: string; onYes: () => void; onNo: () => void }) {
   const no = useRef<HTMLButtonElement>(null)
@@ -22,7 +28,7 @@ function ConfirmDelete({ title, onYes, onNo }: { title: string; onYes: () => voi
 }
 
 /** One saved paper: its facts, "Read this document" and Delete. */
-export function DocumentCard({ doc, facts, change }: Props) {
+export function DocumentCard({ doc, facts, change, searchable }: Props) {
   const { state, read, reset } = useReadDocument(doc)
   const [asking, setAsking] = useState(false)
   const busy = state.step === 'reading' || state.step === 'review'
@@ -46,6 +52,7 @@ export function DocumentCard({ doc, facts, change }: Props) {
         <span className="doc-kind">{doc.kind === 'pdf' ? 'PDF' : 'Photo'}</span>
       </div>
       <FactList facts={facts} change={change} />
+      {facts.length > 0 && !searchable && <p className="doc-hint">Tap "Read it again" so you can search this paper.</p>}
       {state.step === 'reading' && <p role="status">Reading… This can take a minute.</p>}
       {state.step === 'error' && <p className="dlg-error" role="alert">{state.message}</p>}
       {state.step === 'review' && (

@@ -1,4 +1,11 @@
-// Pure helpers for turning a saved paper into what the AI service reads.
+// Pure helpers for turning a paper (saved paper or form instructions) into what the AI service reads.
+
+import type { ExtractResponse } from './aiService'
+
+/** What a paper becomes before it goes to the AI: a typed PDF's words (all, and page by page), or pictures. */
+export type DocInput =
+  | { text: string; pages: string[]; skippedPages: 0 }
+  | { images: string[]; skippedPages: number }
 
 /** The service reads at most this many pages as pictures. */
 export const MAX_PAGES = 8
@@ -39,4 +46,12 @@ export function fileKind(file: { type: string; name: string }): 'pdf' | 'image' 
 
 export function titleFor(fileName: string): string {
   return fileName.replace(/\.[^.]+$/, '').trim() || 'Paper'
+}
+
+/** Each page's words to keep for searching: a typed PDF's own words, or what the AI wrote out from the pictures. */
+export function pageTexts(input: DocInput, extracted?: ExtractResponse): { page: number; text: string }[] {
+  const pages = 'pages' in input
+    ? input.pages.map((text, i) => ({ page: i + 1, text }))
+    : (extracted?.pages ?? []).map(p => ({ page: p.page, text: hidePrivate(p.text) }))
+  return pages.map(p => ({ ...p, text: p.text.trim() })).filter(p => p.text)
 }

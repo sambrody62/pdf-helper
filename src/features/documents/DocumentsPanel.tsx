@@ -1,16 +1,20 @@
 import { useState } from 'react'
 import { useFactStore } from '../../shared/useFactStore'
+import { usePaperPages } from '../../shared/usePaperPages'
 import { YOU_TOLD_US, addFacts } from '../../shared/factStore'
 import { AddDocument } from './AddDocument'
 import { AddFact } from './AddFact'
 import { DocBackupButtons } from './DocBackupButtons'
 import { DocumentCard } from './DocumentCard'
 import { FactList } from './FactList'
+import { PaperSearch } from './PaperSearch'
 
 interface Message { text: string; isError: boolean }
 
 export function DocumentsPanel({ onClose }: { onClose: () => void }) {
   const store = useFactStore()
+  const pages = usePaperPages() ?? []
+  const searchable = new Set(pages.map(p => p.docId))
   const [message, setMessage] = useState<Message | null>(null)
   const say = (text: string, isError: boolean) => setMessage({ text, isError })
   const facts = store.facts ?? []
@@ -30,6 +34,7 @@ export function DocumentsPanel({ onClose }: { onClose: () => void }) {
         private numbers before you take a picture.
       </p>
       <AddDocument change={store.change} onMessage={say} />
+      <PaperSearch pages={pages} />
       {(store.error || message) && (
         <p className={store.error || message?.isError ? 'dlg-error' : 'doc-ok'} role={store.error || message?.isError ? 'alert' : 'status'}>
           {store.error ?? message?.text}
@@ -38,7 +43,8 @@ export function DocumentsPanel({ onClose }: { onClose: () => void }) {
       {store.documents === null ? <p>Loading…</p>
         : store.documents.length === 0 ? <p className="doc-empty">No papers yet. Add one to get started.</p>
         : store.documents.map(d => (
-          <DocumentCard key={d.id} doc={d} facts={facts.filter(f => f.docId === d.id)} change={store.change} />
+          <DocumentCard key={d.id} doc={d} facts={facts.filter(f => f.docId === d.id)} change={store.change}
+            searchable={searchable.has(d.id)} />
         ))}
       <section className="doc-card" aria-labelledby="doc-yours">
         <h3 id="doc-yours">Facts you told us</h3>

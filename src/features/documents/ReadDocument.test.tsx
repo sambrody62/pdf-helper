@@ -2,18 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { fetchMock, openWithPdf, reply, resetAll, sentBody } from './testHarness'
 import { memoryTable } from '../../shared/factDb.memory.testutil'
-import { readDocumentInput } from './readGlue'
+import { readDocumentInput } from '../../shared/paperInput'
 import { getAccessCode, setAccessCode } from '../../shared/aiService'
 
 vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil'))
-vi.mock('./readGlue', () => ({ readDocumentInput: vi.fn() }))
+vi.mock('../../shared/paperInput', () => ({ readDocumentInput: vi.fn() }))
 
 const readInput = vi.mocked(readDocumentInput)
 
 beforeEach(() => {
   resetAll()
   readInput.mockReset()
-  readInput.mockResolvedValue({ text: 'Case number: 2025FA001234', skippedPages: 0 })
+  readInput.mockResolvedValue({ text: 'Case number: 2025FA001234', pages: ['Case number: 2025FA001234'], skippedPages: 0 })
 })
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
 
@@ -68,6 +68,21 @@ describe('Read this document', () => {
     await user.click(screen.getByRole('button', { name: 'Read this document' }))
     expect(await screen.findByText(/only read the first 8 pages/i)).toBeInTheDocument()
     expect(sentBody()).toEqual({ title: 'Scan', images: ['AAA', 'BBB'] })
+  })
+
+  it('keeps the words of each page of a typed PDF so she can search it', async () => {
+    fetchMock.mockReturnValueOnce(extracted([]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    await waitFor(() => expect(memoryTable('pages')).toMatchObject([{ page: 1, text: 'Case number: 2025FA001234' }]))
+  })
+
+  it('keeps the words the AI wrote out for a photo or scan', async () => {
+    readInput.mockResolvedValue({ images: ['AAA'], skippedPages: 0 })
+    fetchMock.mockReturnValueOnce(reply(200, { facts: [], pages: [{ page: 1, text: 'Judge: Lee' }] }))
+    const user = await openWithPdf('Scan.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    await waitFor(() => expect(memoryTable('pages')).toMatchObject([{ page: 1, text: 'Judge: Lee' }]))
   })
 
   it('asks for the access code first when none is saved, then reads', async () => {

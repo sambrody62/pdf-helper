@@ -5,7 +5,7 @@ import { memoryTable } from '../../shared/factDb.memory.testutil'
 import { makeFactBackup } from '../../shared/factBackup'
 
 vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil'))
-vi.mock('./readGlue', () => ({ readDocumentInput: vi.fn() }))
+vi.mock('../../shared/paperInput', () => ({ readDocumentInput: vi.fn() }))
 
 beforeEach(resetAll)
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
