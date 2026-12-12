@@ -35,4 +35,8 @@
 }
 .dlg-note { margin: 0 0 12px; color: var(--muted); }
 .dlg-error { margin: 0; color: var(--danger); }
+.dlg-boxes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.dlg-boxes button { width: 100%; text-align: left; }
+/* A box on the page being pointed to: by a question, or from "boxes are still empty". */
+.ai-highlight { outline: 4px solid #f59e0b !important; outline-offset: 2px; }
 .dlg-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 16px; }

@@ -81,4 +81,3 @@
 .ai-found-answer { font-weight: 600; }
 .ai-sources { margin: 0; padding-left: 20px; }
 .ai-sources a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); }
-.ai-highlight { outline: 4px solid #f59e0b !important; outline-offset: 2px; }

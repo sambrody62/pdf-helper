@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import type { Question } from './fillClient'
-import { focusBox } from './focusBox'
+import { focusBox } from '../../shared/focusBox'
 import { focusLost, Interview } from './Interview'
 import { SuggestionList } from './SuggestionList'
 import { chosenValues, useAiFill } from './useAiFill'

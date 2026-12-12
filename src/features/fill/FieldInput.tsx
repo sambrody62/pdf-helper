@@ -6,7 +6,11 @@ interface Props {
   value: string | boolean | undefined
   size: { width: number; height: number }
   onChange: (value: string | boolean) => void
+  /** She said she'd find this answer later: the box gets a gentle mark. */
+  later?: boolean
 }
+
+const fieldClass = (later?: boolean) => (later ? 'fill-field fill-later' : 'fill-field')
 
 /** Smallest tap area for a finger, in screen pixels. */
 const HIT = 44
@@ -42,7 +46,7 @@ function hitArea(field: FormField, size: Props['size']): CSSProperties {
  * A lone checkbox saves true/false; a radio or a box in a checkbox group saves
  * its own value ('' when a group box is unticked).
  */
-function ButtonInput({ field, value, size, onChange }: Props) {
+function ButtonInput({ field, value, size, onChange, later }: Props) {
   const { width, height } = place(field, size)
   const own = field.exportValue
   const name = own === undefined ? field.label : `${field.label}: ${field.exportLabel ?? own}`
@@ -50,7 +54,7 @@ function ButtonInput({ field, value, size, onChange }: Props) {
   const pick = (on: boolean) => onChange(own === undefined ? on : on ? own : '')
   return (
     <label className="fill-hit" style={hitArea(field, size)}>
-      <input type={field.type === 'radio' ? 'radio' : 'checkbox'} className="fill-field" style={{ width, height }}
+      <input type={field.type === 'radio' ? 'radio' : 'checkbox'} className={fieldClass(later)} style={{ width, height }}
         name={field.type === 'radio' ? `fill-${field.name}` : undefined} aria-label={name} data-field={field.name}
         checked={checked} onChange={e => pick(e.target.checked)} />
     </label>
@@ -60,6 +64,7 @@ function ButtonInput({ field, value, size, onChange }: Props) {
 /** One real form box drawn as a real input. */
 export function FieldInput(props: Props) {
   const { field, value, size, onChange } = props
+  const className = fieldClass(props.later)
   const style = place(field, size)
   const label = field.label
   switch (field.type) {
@@ -68,7 +73,7 @@ export function FieldInput(props: Props) {
       return <ButtonInput {...props} />
     case 'choice':
       return (
-        <select className="fill-field" style={style} aria-label={label} data-field={field.name}
+        <select className={className} style={style} aria-label={label} data-field={field.name}
           value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)}>
           <option value="" />
           {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -77,10 +82,10 @@ export function FieldInput(props: Props) {
     case 'text': {
       const text = typeof value === 'string' ? value : ''
       if (field.multiline) {
-        return <textarea className="fill-field" style={style} aria-label={label} data-field={field.name}
+        return <textarea className={className} style={style} aria-label={label} data-field={field.name}
           value={text} onChange={e => onChange(e.target.value)} />
       }
-      return <input type="text" className="fill-field" style={style} aria-label={label} data-field={field.name}
+      return <input type="text" className={className} style={style} aria-label={label} data-field={field.name}
         value={text} onChange={e => onChange(e.target.value)} />
     }
   }
