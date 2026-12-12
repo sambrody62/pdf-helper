@@ -36,6 +36,7 @@ describe('Add instructions', () => {
     const box = screen.getByRole('region', { name: 'Instructions for this form' })
     expect(box).toHaveTextContent(
       "Add the form's instructions, a letter about it, or a note. The AI reads them before it fills this form.")
+    expect(box).toHaveTextContent('They are kept on this computer. Photos and scans are sent to the AI once to read the words.')
     expect(await within(box).findByText('Nothing added yet.')).toBeInTheDocument()
   })
 

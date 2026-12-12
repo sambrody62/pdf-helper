@@ -66,7 +66,7 @@ export function FormInstructions({ formBytes }: { formBytes: Uint8Array }) {
       <p className="fi-note-text">
         Add the form's instructions, a letter about it, or a note. The AI reads them before it fills this form.
       </p>
-      <p className="fi-note-text">They stay on this computer. Photos are sent to the AI once to read the words.</p>
+      <p className="fi-note-text">They are kept on this computer. Photos and scans are sent to the AI once to read the words.</p>
       {notes === null ? <p>Loading…</p> : <NoteList notes={notes} onRemove={id => void remove(id)} />}
       {state.step === 'reading' && <p role="status">Reading… This can take a minute.</p>}
       {(error || state.step === 'error') && (

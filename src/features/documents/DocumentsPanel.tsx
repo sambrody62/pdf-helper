@@ -26,7 +26,8 @@ export function DocumentsPanel({ onClose }: { onClose: () => void }) {
   return (
     <div className="doc-panel">
       <p className="dlg-note">
-        The AI reads your papers once and makes a list of facts. Check the list. Only the list is used to fill forms.
+        The AI reads your papers once and makes a list of facts. Check the list. When you fill a form, the AI gets
+        the list and a few short parts of your papers that fit the form.
       </p>
       <p className="dlg-note">
         Your papers stay on this computer. Reading a paper sends its words or pictures to the AI one time.
