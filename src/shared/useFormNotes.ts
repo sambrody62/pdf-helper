@@ -3,6 +3,8 @@ import { AiServiceError, extractFacts, getAccessCode } from './aiService'
 import { addFormNote, deleteFormNote, formKeyFor, listFormNotes, subscribeFormNotes, type FormNote } from './formNotes'
 import { readDocumentInput } from './paperInput'
 import { fileKind, pageTexts, titleFor } from './paperRules'
+import { loadDetails } from './myDetails'
+import { hideOnPaper } from './privateNumbers'
 
 export type AddState =
   | { step: 'idle' }
@@ -15,6 +17,9 @@ const CANT_OPEN = "We couldn't open this file. Try a different PDF or photo, or 
 const NO_WORDS = "We couldn't find any words in this file. Try a clearer picture, or write a note."
 const CANT_SAVE = "We couldn't save that. Try again."
 const CANT_LOAD = "We couldn't open this form's instructions. Close the app and open it again."
+
+/** Her saved numbers (any format) and any other SSN, hidden before words are sent or kept. */
+const hideHers = (text: string) => hideOnPaper(text, loadDetails())
 
 /** This form's saved notes (null while loading), kept up to date. */
 function useNotesFor(formBytes: Uint8Array) {
@@ -62,7 +67,8 @@ export function useFormNotes(formBytes: Uint8Array) {
   const save = useCallback(async (note: Omit<FormNote, 'id' | 'addedAt' | 'formKey'>) => {
     try {
       if (!formKey) throw new Error('form not ready')
-      await addFormNote({ ...note, formKey })
+      const pages = note.pages.map(p => ({ ...p, text: hideHers(p.text) }))
+      await addFormNote({ ...note, title: hideHers(note.title), pages, formKey })
       setState({ step: 'idle' })
       return true
     } catch {
@@ -76,7 +82,7 @@ export function useFormNotes(formBytes: Uint8Array) {
     if (!kind) { setState({ step: 'error', message: NOT_A_PAPER }); return }
     if (kind === 'image' && !getAccessCode()) { setState({ step: 'needCode', file }); return }
     setState({ step: 'reading' })
-    const title = titleFor(file.name)
+    const title = hideHers(titleFor(file.name))
     try {
       const pages = await pagesOf(file, kind, title)
       if (!pages.length) { setState({ step: 'error', message: NO_WORDS }); return }

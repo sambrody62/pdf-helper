@@ -6,6 +6,7 @@ import { memoryTable, resetFactDb } from './factDb.memory.testutil'
 import { readDocumentInput } from './paperInput'
 import { setAccessCode } from './aiService'
 import { instructionsFor } from './formNotes'
+import { EMPTY_DETAILS, saveDetails } from './myDetails'
 
 vi.mock('./factDb', () => import('./factDb.memory.testutil'))
 vi.mock('./paperInput', () => ({ readDocumentInput: vi.fn() }))
@@ -96,6 +97,43 @@ describe('Add instructions', () => {
     render(<FormInstructions formBytes={form} />)
     await user.upload(screen.getByLabelText('Add a PDF or photo'), new File(['x'], 'a.txt', { type: 'text/plain' }))
     expect(await screen.findByRole('alert')).toHaveTextContent("That file isn't a PDF or a picture. Pick a PDF or a photo.")
+  })
+
+  describe('her own private numbers from My details', () => {
+    const HER_DIGITS = ['123456789', '6789', '987654321', '7654321', 'D1234567', '4567']
+    const words = 'Your SSN 123456789. EIN 98-7654321 or 987654321. License D1234567. Child 555-12-3456.'
+    const expectHidden = (s: string) => { for (const n of HER_DIGITS) expect(s).not.toContain(n) }
+    beforeEach(() => saveDetails({ ...EMPTY_DETAILS, ssn: '123-45-6789', ein: '98-7654321', licenseNumber: 'D1234567' }))
+
+    it('are not kept in the words of a typed PDF', async () => {
+      readInput.mockResolvedValue({ text: words, pages: [words], skippedPages: 0 })
+      const user = show()
+      await user.upload(screen.getByLabelText('Add a PDF or photo'), pdfFile())
+      await screen.findByRole('list', { name: 'Added for this form' })
+      const kept = JSON.stringify(memoryTable('formNotes'))
+      expectHidden(kept)
+      expect(kept).toContain('Child [SSN on file]')
+    })
+
+    it('are not sent in a photo\'s name or kept in the words the AI writes out', async () => {
+      readInput.mockResolvedValue({ images: ['AAA'], skippedPages: 0 })
+      fetchMock.mockReturnValueOnce(reply(200, { facts: [], pages: [{ page: 1, text: words }] }))
+      const user = show()
+      await user.upload(screen.getByLabelText('Add a PDF or photo'),
+        new File(['jpg'], 'EIN 987654321.jpg', { type: 'image/jpeg' }))
+      await screen.findByRole('list', { name: 'Added for this form' })
+      expectHidden(String(fetchMock.mock.calls[0][1].body))
+      expectHidden(JSON.stringify(memoryTable('formNotes')))
+    })
+
+    it('are not kept in a typed note', async () => {
+      const user = show()
+      await user.click(screen.getByRole('button', { name: 'Write a note' }))
+      await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'My EIN is 987654321')
+      await user.click(screen.getByRole('button', { name: 'Save note' }))
+      await screen.findByRole('list', { name: 'Added for this form' })
+      expect(await instructionsFor(form)).toEqual([{ title: 'Your note', text: 'My EIN is [EIN on file]' }])
+    })
   })
 
   it('removes an item', async () => {

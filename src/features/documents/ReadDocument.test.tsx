@@ -87,6 +87,15 @@ describe('Read this document', () => {
       expectHidden(JSON.stringify(memoryTable('facts')))
     })
 
+    it('are not sent in the paper\'s name', async () => {
+      saveHer()
+      fetchMock.mockReturnValueOnce(extracted([]))
+      const user = await openWithPdf('W-2 123-45-6789 EIN 987654321.pdf')
+      await user.click(screen.getByRole('button', { name: 'Read this document' }))
+      await waitFor(() => expect(fetchMock).toHaveBeenCalled())
+      expectHidden(JSON.stringify(sentBody()))
+    })
+
     it('are hidden in the words the AI wrote out for a scan', async () => {
       saveHer()
       readInput.mockResolvedValue({ images: ['AAA'], skippedPages: 0 })

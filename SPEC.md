@@ -269,7 +269,9 @@ scroll to it with `scrollIntoView`.
   file]" and "[Driver's license on file]", and anyone else's dashed or
   spaced SSN becomes "[SSN on file]", in the text before it is sent, in the
   page words kept and in every fact that comes back
-  (`hideOnPaper` in `src/shared/privateNumbers.ts`). Case numbers are left as they are. She ticks, fixes or unticks the
+  (`hideOnPaper` in `src/shared/privateNumbers.ts`; also the paper's title in
+  the request; a gap of up to 3 spaces, dots or dashes between digits still
+  matches, as on boxed forms). Case numbers are left as they are. She ticks, fixes or unticks the
   facts before they are saved. Facts can also be typed in by hand
   ("You told us"), changed and deleted. Deleting a paper asks first and
   deletes its facts.
@@ -288,7 +290,9 @@ scroll to it with `scrollIntoView`.
 - Form instructions (`src/shared/FormInstructions.tsx`, `formNotes.ts`):
   per form (keyed by SHA-256 of the form's original bytes, store
   `formNotes`), she adds the form's instructions or a letter (PDF or photo,
-  read into page words the same way) or types a note. `instructionsFor(bytes,
+  read into page words the same way) or types a note. Before a photo is sent
+  and before anything is kept, her own SSN, EIN and license number and any
+  other SSN are hidden in the title and words (`hideOnPaper`). `instructionsFor(bytes,
   hide)` gives the `/v1/fill` `instructions` passages: notes first, then
   file pages, at most 40, each at most 1500 letters, SSNs hidden by default.
 - Backup: one .json file with papers (base64) and facts; loading it twice

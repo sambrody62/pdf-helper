@@ -42,7 +42,8 @@ export function useReadDocument(doc: StoredDocument) {
       return
     }
     try {
-      const req = 'text' in input ? { title: doc.title, text: input.text } : { title: doc.title, images: input.images }
+      const title = hide(doc.title)
+      const req = 'text' in input ? { title, text: input.text } : { title, images: input.images }
       extracted = await extractFacts(req)
     } catch (e) {
       const err = e instanceof AiServiceError ? e : new AiServiceError('upstream')

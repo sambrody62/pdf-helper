@@ -107,6 +107,13 @@ describe('hideOnPaper', () => {
     expect(putBackPrivate({ a: out }, her)).toEqual({ a: out })
   })
 
+  it('hides her numbers printed in boxes, with wide gaps or long dashes', () => {
+    const text = 'SSN 1 2 3 - 4 5 - 6 7 8 9 | 123  45  6789 | 123 – 45 – 6789. EIN 9 8 - 7 6 5 4 3 2 1 or 98—7654321. DL D 123 4567.'
+    expect(hideOnPaper(text, her)).toBe(
+      `SSN ${SSN_ON_FILE} | ${SSN_ON_FILE} | ${SSN_ON_FILE}. EIN ${EIN_ON_FILE} or ${EIN_ON_FILE}. DL ${LICENSE_ON_FILE}.`)
+    expect(hideNumbers('My SSN: 1 2 3 - 4 5 - 6 7 8 9', her)).toBe(`My SSN: ${SSN}`)
+  })
+
   it('leaves case numbers and phone numbers alone', () => {
     const text = 'Case number: 2025FA001234. Call 555-123-4567.'
     expect(hideOnPaper(text, her)).toBe(text)

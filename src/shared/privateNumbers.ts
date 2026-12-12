@@ -13,11 +13,14 @@ export const SSN_ON_FILE = '[SSN on file]'
 // 123-45-6789 or 123 45 6789, not part of a longer number. Phone numbers (3-3-4) and dates don't match.
 const ANY_SSN = /(?<![\d-])\d{3}[- ]\d{2}[- ]\d{4}(?![\d-])/g
 
+/** Between two of her characters: nothing, or a short run of spaces, dots and dashes (boxed forms print "3 - 4"). */
+const GAP = '[\\s.\\-\u2013\u2014]{0,3}'
+
 /** Her saved number as a pattern that matches it with or without dashes, dots or spaces. */
 function looseNumber(saved: string, minLength: number): RegExp | null {
   const chars = saved.replace(/[^a-z0-9]/gi, '')
   if (chars.length < minLength) return null
-  return new RegExp(`(?<![a-z0-9])${chars.split('').join('[-. ]?')}(?![a-z0-9])`, 'gi')
+  return new RegExp(`(?<![a-z0-9])${chars.split('').join(GAP)}(?![a-z0-9])`, 'gi')
 }
 
 /** Her numbers on a saved paper: hidden for good, never put back. */
