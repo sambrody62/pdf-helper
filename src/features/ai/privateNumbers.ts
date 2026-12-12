@@ -1,9 +1,12 @@
+import { readLabel } from '../../shared/detailKinds'
+import { splitDigits, type TaxIdKind } from '../../shared/privateDigits'
 import type { FieldValues } from '../../shared/types'
 import { detailsForAi, type MyDetails } from './details'
 
 /** What the AI sees in place of her private numbers. The real ones never leave this device. */
 export const SSN = '[SSN]'
 export const LICENSE = "[Driver's license]"
+export const EIN = '[EIN]'
 /** Someone's SSN that is not hers: hidden, and never swapped for hers. */
 export const SSN_ON_FILE = '[SSN on file]'
 
@@ -17,11 +20,13 @@ function looseNumber(saved: string, minLength: number): RegExp | null {
   return new RegExp(`(?<![a-z0-9])${chars.split('').join('[-. ]?')}(?![a-z0-9])`, 'gi')
 }
 
-/** Text for the AI: her own SSN and license become the placeholders put back later; any other SSN is hidden. */
+/** Text for the AI: her own SSN, EIN and license become the placeholders put back later; any other SSN is hidden. */
 export function hideNumbers(text: string, d: MyDetails): string {
   let out = text
   const ssn = d.ssn.replace(/\D/g, '').length === 9 ? looseNumber(d.ssn, 9) : null
   if (ssn) out = out.replace(ssn, SSN)
+  const ein = d.ein.replace(/\D/g, '').length === 9 ? looseNumber(d.ein, 9) : null
+  if (ein) out = out.replace(ein, EIN)
   const license = looseNumber(d.licenseNumber, 4)
   if (license) out = out.replace(license, LICENSE)
   return out.replace(ANY_SSN, SSN_ON_FILE)
@@ -32,17 +37,53 @@ export function detailsForService(d: MyDetails): Record<string, string> {
   const out: Record<string, string> = {}
   for (const [k, v] of Object.entries(detailsForAi(d))) out[k] = hideNumbers(v, d)
   if (d.ssn.trim()) out.ssn = SSN
+  if (d.ein.trim()) out.ein = EIN
   if (d.licenseNumber.trim()) out["driver's license"] = LICENSE
   if (d.licenseState.trim()) out["driver's license state"] = d.licenseState.trim()
   return out
 }
 
-/** Put her real numbers back where the AI wrote a placeholder. A box needing a number she hasn't saved is dropped. */
-export function putBackPrivate(values: FieldValues, d: MyDetails): FieldValues {
-  const real: [string, string][] = [[SSN, d.ssn.trim()], [LICENSE, d.licenseNumber.trim()]]
+/** A box the AI sees: its label says "(part N)" when one number is split over several boxes. */
+export interface LabelledBox { name: string; label?: string; page?: number }
+
+/** Each part box: its place (1-based) and how many parts its number has. Parts out of order are left out. */
+function partsOf(boxes: LabelledBox[]): Map<string, { part: number; count: number }> {
+  const groups = new Map<string, { name: string; part: number }[]>()
+  for (const b of boxes) {
+    const read = readLabel(b.label ?? '')
+    if (!read.part) continue
+    const key = `${b.page ?? ''}|${read.base}`
+    groups.set(key, [...(groups.get(key) ?? []), { name: b.name, part: read.part }])
+  }
+  const out = new Map<string, { part: number; count: number }>()
+  for (const g of groups.values()) {
+    const sorted = [...g].sort((a, b) => a.part - b.part)
+    if (sorted.every((x, i) => x.part === i + 1)) for (const x of sorted) out.set(x.name, { part: x.part, count: sorted.length })
+  }
+  return out
+}
+
+const TAX_IDS: [string, TaxIdKind][] = [[SSN, 'ssn'], [EIN, 'ein']]
+
+/** A part box holding only an SSN or EIN placeholder: its digits, '' when they don't fit, or null for any other box. */
+function partDigits(text: string, place: { part: number; count: number } | undefined, d: MyDetails): string | null {
+  const kind = TAX_IDS.find(([mark]) => mark === text.trim())?.[1]
+  if (!place || !kind) return null
+  return splitDigits(kind, d[kind], place.count)?.[place.part - 1] ?? ''
+}
+
+/**
+ * Put her real numbers back where the AI wrote a placeholder. A box needing a number she hasn't saved is dropped.
+ * A number split over part boxes (SSN 3-2-4, EIN 2-7) gets the right digits in each part.
+ */
+export function putBackPrivate(values: FieldValues, d: MyDetails, boxes: LabelledBox[] = []): FieldValues {
+  const real: [string, string][] = [[SSN, d.ssn.trim()], [EIN, d.ein.trim()], [LICENSE, d.licenseNumber.trim()]]
+  const parts = partsOf(boxes)
   const out: FieldValues = {}
   for (const [name, v] of Object.entries(values)) {
     if (typeof v !== 'string') { out[name] = v; continue }
+    const digits = partDigits(v, parts.get(name), d)
+    if (digits !== null) { if (digits) out[name] = digits; continue }
     let text = v
     let missing = false
     for (const [mark, value] of real) {

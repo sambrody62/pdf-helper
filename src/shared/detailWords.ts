@@ -16,6 +16,9 @@ const OTHER_IN_LABEL = ['court', 'business', 'company', 'school', 'bank', 'owner
 const USE_ONLY = /\b(office|staff|official|court|clerk|agency|department|preparer|internal|administrative)\s+use\b/
 const OTHER_PHRASES = /\b(other party|person served|co applicant|co signer|next of kin)\b/
 
+/** "Employer identification number" is a business's tax ID (EIN), not a box about an employer. */
+export const EIN_PHRASE = /\b(employer|federal) (identification|id) (number|no)\b/g
+
 /** "party without attorney" and "self-represented" mean the box is hers, not a lawyer's. */
 export const SELF_PHRASES = /\b(attorney or )?party without (an )?attorney\b|\bself represented\b|\bpro se\b/g
 
@@ -28,7 +31,7 @@ export function plainWords(s: string): string {
 }
 
 function mentionsOther(text: string, words: Set<string>): boolean {
-  const t = plainWords(text).replace(SELF_PHRASES, ' ')
+  const t = plainWords(text).replace(SELF_PHRASES, ' ').replace(EIN_PHRASE, ' ein ')
   return USE_ONLY.test(t) || OTHER_PHRASES.test(t) || t.split(' ').some(w => words.has(w))
 }
 
@@ -77,6 +80,9 @@ export const SYNONYM: Record<string, string> = {
 export const PHRASES: [RegExp, string][] = [
   [/\be ?mail\b/g, 'email'],
   [/\bsocial security\b/g, 'ssn'],
+  [EIN_PHRASE, 'ein'],
+  // W-9 line 1, "Name of entity/individual": the name of whoever fills it in.
+  [/\bentity individual\b/g, ' '],
   [/\bdrivers? licen[cs]e\b/g, 'dl'],
   [/\bzip code\b/g, 'zip'],
   [/\bfamily name\b/g, 'last'],

@@ -132,13 +132,22 @@ function dropPageBreakRepeats(boxes: Box[], pool: Box[], all: Box[]): { kept: Bo
   return { kept, repeats: kept.length < boxes.length }
 }
 
-/** Her SSN or license goes only on a page where a name box is hers: else it may be someone else's number. */
-const PRIVATE = new Set<DetailKind>(['ssn', 'license', 'licenseState'])
+/** Her SSN, EIN or license goes only on a page where a name box is hers: else it may be someone else's number. */
+const PRIVATE = new Set<DetailKind>(['ssn', 'ein', 'license', 'licenseState'])
 const NAMES = new Set<DetailKind>(['fullName', 'fullNameInitial', 'lastFirst', 'lastFirstInitial', 'firstName', 'middleName', 'middleInitial', 'firstMiddleInitial', 'lastName', 'nameAddress'])
 
 function privateBesideName(boxes: Box[]): Box[] {
   const named = new Set(boxes.filter(b => NAMES.has(b.read.kind!)).map(b => b.page))
   return boxes.filter(b => !PRIVATE.has(b.read.kind!) || named.has(b.page))
+}
+
+/** A page that asks for an SSN and an EIN wants one of them (W-9 Part I): with both saved, she picks. */
+function oneTaxId(boxes: Box[], p: PersonDetails): Box[] {
+  if (!p.ssn.trim() || !p.ein.trim()) return boxes
+  const pagesOf = (kind: DetailKind) => new Set(boxes.filter(b => b.read.kind === kind).map(b => b.page))
+  const ssn = pagesOf('ssn')
+  const ein = pagesOf('ein')
+  return boxes.filter(b => !(b.read.kind === 'ssn' && ein.has(b.page)) && !(b.read.kind === 'ein' && ssn.has(b.page)))
 }
 
 /** The kinds beside this box: its block, and her other boxes on the page (a State box after an unread one). */
@@ -190,7 +199,7 @@ export function matchDetails(fields: MatchField[], person: PersonDetails, today 
   const { kept: once, repeats: carried } = dropPageBreakRepeats(unique, pool, all)
   const kept = party ? onlySure(once, all) : once
   const hasPhone = kept.some(b => b.read.kind === 'phone')
-  const usable = privateBesideName(kept.filter(b => !(b.read.kind === 'homePhone' && hasPhone)))
+  const usable = oneTaxId(privateBesideName(kept.filter(b => !(b.read.kind === 'homePhone' && hasPhone))), person)
   const split = splitProposals(usable, all, person, today)
   const proposals: Proposal[] = []
   for (const b of usable) {

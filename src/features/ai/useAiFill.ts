@@ -168,5 +168,5 @@ export function useAiFill(pdf: PDFDocumentProxy | null, sources: number[], bytes
 export function chosenValues(rows: Suggestion[]): FieldValues {
   const values: FieldValues = {}
   for (const r of rows) if (r.use) values[r.field.name] = r.value
-  return putBackPrivate(values, loadDetails())
+  return putBackPrivate(values, loadDetails(), rows.map(r => r.field))
 }

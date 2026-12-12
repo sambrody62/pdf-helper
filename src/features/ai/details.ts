@@ -5,7 +5,7 @@ import {
 
 /**
  * Her saved info, in parts, plus free "Other things to know". Kept on this device only.
- * The SSN and driver's license are used only by "Fill my details" and are never sent anywhere.
+ * The SSN, EIN and driver's license never leave this device: the AI gets placeholders (see privateNumbers).
  */
 export interface MyDetails extends PersonDetails {
   other: string
@@ -62,7 +62,7 @@ export function saveDetails(d: MyDetails): boolean {
 export const hasDetails = (d: MyDetails) =>
   (Object.keys(EMPTY_PERSON) as (keyof PersonDetails)[]).some(k => d[k].trim())
 
-/** What the AI helper gets: name and address joined, the birthday as MM/DD/YYYY. Never the SSN or license. */
+/** What the AI helper gets: name and address joined, the birthday as MM/DD/YYYY. Never the SSN, EIN or license. */
 export function detailsForAi(d: MyDetails): Record<string, string> {
   const birthday = ISO.test(d.birthday) ? formatDate(d.birthday, '') : d.birthday
   const all = { name: fullName(d), address: fullAddress(d), phone: d.phone, email: d.email, birthday, other: d.other }

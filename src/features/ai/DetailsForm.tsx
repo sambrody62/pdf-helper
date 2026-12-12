@@ -38,6 +38,7 @@ function PrivateNumbers({ d, set }: { d: MyDetails; set: Set }) {
       <legend>Private numbers (you can leave these empty)</legend>
       <p className="ai-note">Kept only on this computer. Never sent anywhere.</p>
       <SecretInput label="Social Security number" value={d.ssn} onChange={v => set('ssn', v)} />
+      <SecretInput label="EIN (business tax ID)" value={d.ein} onChange={v => set('ein', v)} />
       <SecretInput label="Driver's license number" value={d.licenseNumber} onChange={v => set('licenseNumber', v)} />
       <StatePicker label="Driver's license state" value={d.licenseState} onChange={v => set('licenseState', v)} />
     </fieldset>

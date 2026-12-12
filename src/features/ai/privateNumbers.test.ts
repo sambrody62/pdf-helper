@@ -1,14 +1,17 @@
 import { describe, it, expect } from 'vitest'
 import { EMPTY_DETAILS } from './details'
-import { LICENSE, SSN, SSN_ON_FILE, detailsForService, hideNumbers, putBackPrivate } from './privateNumbers'
+import { W9, W9_FIELDS } from '../../shared/w9Fields.testUtils'
+import { EIN, LICENSE, SSN, SSN_ON_FILE, detailsForService, hideNumbers, putBackPrivate } from './privateNumbers'
 
-const me = { ...EMPTY_DETAILS, firstName: 'Jane', lastName: 'Doe', ssn: '123-45-6789', licenseNumber: 'D123', licenseState: 'NJ' }
+const me = { ...EMPTY_DETAILS, firstName: 'Jane', lastName: 'Doe', ssn: '123-45-6789', ein: '45-1112223', licenseNumber: 'D123', licenseState: 'NJ' }
 
 describe('detailsForService', () => {
   it('sends placeholders, never the real private numbers', () => {
     const out = detailsForService(me)
-    expect(out).toMatchObject({ name: 'Jane Doe', ssn: SSN, "driver's license": LICENSE, "driver's license state": 'NJ' })
+    expect(out).toMatchObject({ name: 'Jane Doe', ssn: SSN, ein: EIN, "driver's license": LICENSE, "driver's license state": 'NJ' })
+    expect(EIN).toBe('[EIN]')
     expect(JSON.stringify(out)).not.toContain('6789')
+    expect(JSON.stringify(out)).not.toContain('2223')
     expect(JSON.stringify(out)).not.toContain('D123')
   })
 
@@ -31,6 +34,34 @@ describe('putBackPrivate', () => {
 
   it('drops a box whose number she has not saved', () => {
     expect(putBackPrivate({ a: SSN, b: 'x' }, { ...me, ssn: '' })).toEqual({ b: 'x' })
+    expect(putBackPrivate({ a: EIN, b: 'x' }, { ...me, ein: '' })).toEqual({ b: 'x' })
+  })
+
+  it('swaps her EIN back in a whole box', () => {
+    expect(putBackPrivate({ a: EIN }, me)).toEqual({ a: '45-1112223' })
+  })
+})
+
+describe('putBackPrivate on boxes split into parts (the real W-9)', () => {
+  const values = (names: string[], mark: string) => Object.fromEntries(names.map(n => [n, mark]))
+
+  it('puts 3, 2 and 4 digits of her SSN in the three SSN parts', () => {
+    const out = putBackPrivate(values(W9.ssn, SSN), me, W9_FIELDS)
+    expect(W9.ssn.map(n => out[n])).toEqual(['123', '45', '6789'])
+  })
+
+  it('puts 2 and 7 digits of her EIN in the two EIN parts, however she typed it', () => {
+    const out = putBackPrivate(values(W9.ein, EIN), { ...me, ein: '123456789' }, W9_FIELDS)
+    expect(W9.ein.map(n => out[n])).toEqual(['12', '3456789'])
+  })
+
+  it('drops the parts when her saved number does not fit them', () => {
+    const out = putBackPrivate({ ...values(W9.ein, EIN), [W9.name]: 'Jane' }, { ...me, ein: '1234' }, W9_FIELDS)
+    expect(out).toEqual({ [W9.name]: 'Jane' })
+  })
+
+  it('keeps the whole number when the box is not split', () => {
+    expect(putBackPrivate({ [W9.name]: SSN }, me, W9_FIELDS)).toEqual({ [W9.name]: '123-45-6789' })
   })
 })
 
@@ -39,6 +70,10 @@ describe('hideNumbers', () => {
   it('swaps her own numbers, in any spacing, for the placeholders that get put back', () => {
     expect(hideNumbers('SSN 123 45 6789 or 123.45.6789 or 123456789', her)).toBe(`SSN ${SSN} or ${SSN} or ${SSN}`)
     expect(hideNumbers('License: s12345678901.', her)).toBe(`License: ${LICENSE}.`)
+  })
+
+  it('swaps her EIN, with or without the dash, for its placeholder', () => {
+    expect(hideNumbers('EIN 45-1112223 or 451112223 or 45 1112223', her)).toBe(`EIN ${EIN} or ${EIN} or ${EIN}`)
   })
 
   it('hides anyone else\'s SSN without putting hers in its place', () => {

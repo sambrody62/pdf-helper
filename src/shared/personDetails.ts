@@ -2,7 +2,7 @@ import { stateCode, US_STATES } from './usStates'
 
 /**
  * The person's own facts, split into the parts forms ask for.
- * `birthday` is YYYY-MM-DD. `ssn` and the driver's license stay on this device.
+ * `birthday` is YYYY-MM-DD. `ssn`, `ein` and the driver's license stay on this device.
  */
 export interface PersonDetails {
   firstName: string
@@ -18,13 +18,15 @@ export interface PersonDetails {
   email: string
   birthday: string
   ssn: string
+  /** EIN (business tax ID). */
+  ein: string
   licenseNumber: string
   licenseState: string
 }
 
 export const EMPTY_PERSON: PersonDetails = {
   firstName: '', middleName: '', lastName: '', street: '', apt: '', city: '', state: '', zip: '',
-  phone: '', email: '', birthday: '', ssn: '', licenseNumber: '', licenseState: '',
+  phone: '', email: '', birthday: '', ssn: '', ein: '', licenseNumber: '', licenseState: '',
 }
 
 const SUFFIX = /^(jr|sr|ii|iii|iv|v)\.?$/i
