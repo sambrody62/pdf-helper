@@ -295,6 +295,10 @@ scroll to it with `scrollIntoView`.
   other SSN are hidden in the title and words (`hideOnPaper`). `instructionsFor(bytes,
   hide)` gives the `/v1/fill` `instructions` passages: notes first, then
   file pages, at most 40, each at most 1500 letters, SSNs hidden by default.
+  Typed notes carry `kind: 'note'`; the service sends them in their own
+  `<notes>` block as her wishes: followed when the facts allow, and a
+  missing fact a note needs (a maiden name) is asked for. Notes never
+  override the no-guessing or private-number rules.
 - Backup: one .json file with papers (base64) and facts; loading it twice
   makes no copies. Page words are not in the backup: "Read it again" makes
   them.

@@ -66,8 +66,14 @@ function page(v: unknown): { page?: number } {
   return Number.isInteger(v) && (v as number) >= 1 ? { page: v as number } : bad()
 }
 
+/** An optional mark that a passage is a note the person typed. */
+function kind(v: unknown): { kind?: 'note' } {
+  if (v === undefined) return {}
+  return v === 'note' ? { kind: 'note' } : bad()
+}
+
 const instruction = (v: unknown): FormInstruction => isObj(v)
-  ? { title: str(v.title, LIMITS.title)!, text: str(v.text, LIMITS.instructionText)!, ...page(v.page) }
+  ? { title: str(v.title, LIMITS.title)!, text: str(v.text, LIMITS.instructionText)!, ...page(v.page), ...kind(v.kind) }
   : bad()
 
 const excerpt = (v: unknown): FillExcerpt => isObj(v)

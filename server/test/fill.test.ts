@@ -176,9 +176,19 @@ describe('/v1/fill with form instructions and paper excerpts', () => {
     expect(user).toContain('<excerpt id=\\"e1\\" source=\\"Court order\\" page=\\"3\\">')
   })
 
+  it("sends the person's typed notes in their own notes block", async () => {
+    const f = fakeFetch(claudeReply(reply))
+    const notes = [{ title: 'Your note', text: 'Use my maiden name.', kind: 'note' }, ...more.instructions]
+    expect((await call(await makeEnv(), request('/v1/fill', { ...more, instructions: notes }), f.fn)).status).toBe(200)
+    const user = JSON.stringify(f.calls[0].body.messages)
+    expect(user).toContain('<notes>\\n<note title=\\"Your note\\">Use my maiden name.</note>\\n</notes>')
+    expect(user).toContain('<instruction title=\\"Form instructions\\" page=\\"2\\">')
+  })
+
   it('400s bad instructions or excerpts, and passages that are too long', async () => {
     const env = await makeEnv()
     const bad = [
+      { ...more, instructions: [{ title: 'x', text: 'y', kind: 'rules' }] },
       { ...more, instructions: 'no' },
       { ...more, instructions: [{ title: 'x' }] },
       { ...more, instructions: [{ title: 'x', text: 'y', page: 0 }] },

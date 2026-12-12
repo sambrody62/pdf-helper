@@ -18,8 +18,8 @@ export interface FormNote {
 
 export type NewFormNote = Omit<FormNote, 'id' | 'addedAt'>
 
-/** One passage for /v1/fill `instructions`. */
-export interface InstructionPassage { title: string; text: string; page?: number }
+/** One passage for /v1/fill `instructions`; kind 'note' marks a note she typed. */
+export interface InstructionPassage { title: string; text: string; page?: number; kind?: 'note' }
 
 /** The service takes at most this many passages, each at most this long. */
 export const MAX_INSTRUCTIONS = 40
@@ -82,7 +82,7 @@ export function instructionPassages(notes: FormNote[], hide: (text: string) => s
   for (const n of ordered) {
     for (const p of n.pages) {
       for (const text of cut(hide(p.text), INSTRUCTION_CHARS)) {
-        out.push(n.kind === 'note' ? { title: n.title, text } : { title: n.title, text, page: p.page })
+        out.push(n.kind === 'note' ? { title: n.title, text, kind: 'note' } : { title: n.title, text, page: p.page })
       }
     }
   }

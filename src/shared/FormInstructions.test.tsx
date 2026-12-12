@@ -48,7 +48,7 @@ describe('Add instructions', () => {
     await user.click(screen.getByRole('button', { name: 'Save note' }))
     const list = await screen.findByRole('list', { name: 'Added for this form' })
     expect(list).toHaveTextContent('Use my maiden name')
-    expect(await instructionsFor(form)).toEqual([{ title: 'Your note', text: 'Use my maiden name' }])
+    expect(await instructionsFor(form)).toEqual([{ title: 'Your note', text: 'Use my maiden name', kind: 'note' }])
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
@@ -132,7 +132,7 @@ describe('Add instructions', () => {
       await user.type(screen.getByRole('textbox', { name: 'Your note' }), 'My EIN is 987654321')
       await user.click(screen.getByRole('button', { name: 'Save note' }))
       await screen.findByRole('list', { name: 'Added for this form' })
-      expect(await instructionsFor(form)).toEqual([{ title: 'Your note', text: 'My EIN is [EIN on file]' }])
+      expect(await instructionsFor(form)).toEqual([{ title: 'Your note', text: 'My EIN is [EIN on file]', kind: 'note' }])
     })
   })
 
