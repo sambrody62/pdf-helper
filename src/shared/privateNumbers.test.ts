@@ -82,6 +82,11 @@ describe('hideNumbers', () => {
     expect(hideNumbers('Child SSN: 987-65-4321', her)).toBe(`Child SSN: ${SSN_ON_FILE}`)
   })
 
+  it('hides an SSN typed with no dashes and an EIN she never saved, without putting hers in their place', () => {
+    expect(hideNumbers('my SSN is 987654321, his EIN 98-7654320.', her)).toBe(`my SSN is ${SSN_ON_FILE}, his EIN ${EIN_ON_FILE}.`)
+    expect(hideNumbers('SSN:987654321', { ...EMPTY_DETAILS })).toBe(`SSN:${SSN_ON_FILE}`)
+  })
+
   it('leaves phone numbers, dates, case numbers and longer numbers alone', () => {
     const text = 'Call 609-555-1234 on 03/04/2015, case 2025FA001234, account 1234567890'
     expect(hideNumbers(text, her)).toBe(text)

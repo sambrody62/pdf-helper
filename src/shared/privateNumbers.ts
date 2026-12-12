@@ -12,6 +12,10 @@ export const SSN_ON_FILE = '[SSN on file]'
 
 // 123-45-6789 or 123 45 6789, not part of a longer number. Phone numbers (3-3-4) and dates don't match.
 const ANY_SSN = /(?<![\d-])\d{3}[- ]\d{2}[- ]\d{4}(?![\d-])/g
+// 123456789 with no dashes: could be an SSN or an EIN, so it is hidden too.
+const BARE_NINE = /(?<![\d-])\d{9}(?![\d-])/g
+// 12-3456789, the way an EIN is written.
+const ANY_EIN = /(?<![\d-])\d{2}-\d{7}(?![\d-])/g
 
 /** Between two of her characters: nothing, or a short run of spaces, dots and dashes (boxed forms print "3 - 4"). */
 const GAP = '[\\s.\\-\u2013\u2014]{0,3}'
@@ -39,7 +43,7 @@ function hideHers(text: string, d: MyDetails, [ssnMark, einMark, licenseMark]: M
   if (ein) out = out.replace(ein, einMark)
   const license = looseNumber(d.licenseNumber, 4)
   if (license) out = out.replace(license, licenseMark)
-  return out.replace(ANY_SSN, SSN_ON_FILE)
+  return out.replace(ANY_SSN, SSN_ON_FILE).replace(BARE_NINE, SSN_ON_FILE).replace(ANY_EIN, EIN_ON_FILE)
 }
 
 /** Text for the AI: her own SSN, EIN and license become the placeholders put back later; any other SSN is hidden. */
