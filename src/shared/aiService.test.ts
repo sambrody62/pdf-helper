@@ -89,6 +89,13 @@ describe('fillForm', () => {
     expect(sent(f).body).toEqual(more)
   })
 
+  it('keeps the choices of a choice question, and treats choices that are not words as a failure', async () => {
+    const withChoices = { ...reply, questions: [{ ...reply.questions[0], choices: ['Petitioner', 'Respondent'] }] }
+    expect(await fillForm(req, { fetch: fakeFetch(json(200, withChoices)) })).toEqual(withChoices)
+    const bad = { ...reply, questions: [{ ...reply.questions[0], choices: [1, 2] }] }
+    expect((await errorOf(fillForm(req, { fetch: fakeFetch(json(200, bad)) }))).code).toBe('upstream')
+  })
+
   it('treats a question whose section is not words as a failure', async () => {
     const bad = { ...reply, questions: [{ ...reply.questions[0], section: 4 }] }
     expect((await errorOf(fillForm(req, { fetch: fakeFetch(json(200, bad)) }))).code).toBe('upstream')

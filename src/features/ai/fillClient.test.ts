@@ -54,6 +54,16 @@ describe('askForFill', () => {
     expect(out.questions[0].fields).toEqual(['name'])
   })
 
+  it('keeps the choices of a choice question, only when there are two or more words', async () => {
+    const q = { id: '1', text: 'Which side?', fields: ['name'], help: '', researchable: false }
+    vi.mocked(service.fillForm).mockResolvedValue(reply({
+      questions: [{ ...q, choices: [' Petitioner ', 'Respondent', ''] }, { ...q, id: '2', choices: ['Only'] }],
+    }))
+    const out = await askForFill(input)
+    expect(out.questions[0].choices).toEqual(['Petitioner', 'Respondent'])
+    expect(out.questions[1]).not.toHaveProperty('choices')
+  })
+
   it('keeps the section the service gave a question, when it gave one', async () => {
     const q = { id: '1', text: 'Q?', fields: ['name'], help: '', researchable: false }
     vi.mocked(service.fillForm).mockResolvedValue(reply({ questions: [{ ...q, section: ' Part 2 ' }, { ...q, id: '2', section: ' ' }] }))

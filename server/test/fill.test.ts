@@ -48,6 +48,14 @@ describe('/v1/fill', () => {
     expect(user).toContain('Case number: 2025FA1')
   })
 
+  it('sends back the options of a required choice as plain choices, cleaned', async () => {
+    const choice = { text: 'Which side are you on?', boxes: ['f3'], help: '', researchable: false, search: '', choices: [' Petitioner ', 'Respondent', 'Respondent', 3] }
+    const r = await call(await makeEnv(), request('/v1/fill', body), fakeFetch(claudeReply({ ...answer, questions: [choice] })).fn)
+    expect((r.body as { questions: unknown[] }).questions).toEqual([
+      { id: 'q1', text: 'Which side are you on?', fields: ['county'], help: '', researchable: false, choices: ['Petitioner', 'Respondent'] },
+    ])
+  })
+
   it('adds the cost of the call to the day total', async () => {
     const env = await makeEnv()
     await call(env, request('/v1/fill', body), fakeFetch(claudeReply(answer)).fn)

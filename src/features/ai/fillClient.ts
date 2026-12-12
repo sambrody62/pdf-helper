@@ -3,6 +3,7 @@ import {
   type ServiceInstruction, type ServiceQuestion,
 } from '../../shared/aiService'
 import { answerable } from '../../shared/aiFillPrompt'
+import { cleanChoices } from '../../shared/aiServiceAnswer'
 import type { FieldValues } from '../../shared/types'
 import type { AiField } from './describeFields'
 
@@ -43,6 +44,11 @@ const isQuestion = (q: unknown): q is Question => {
   return !!x && typeof x.id === 'string' && typeof x.text === 'string' && !!x.text.trim() && Array.isArray(x.fields)
 }
 
+function withChoices(v: unknown): { choices?: string[] } {
+  const choices = cleanChoices(v)
+  return choices ? { choices } : {}
+}
+
 function readQuestions(raw: unknown, known: Set<string>): Question[] {
   if (!Array.isArray(raw)) return []
   return raw.filter(isQuestion).slice(0, MAX_QUESTIONS).map(q => ({
@@ -53,6 +59,7 @@ function readQuestions(raw: unknown, known: Set<string>): Question[] {
     researchable: q.researchable === true,
     ...(q.researchable === true && typeof q.search === 'string' && q.search.trim() ? { search: q.search.trim() } : {}),
     ...(typeof q.section === 'string' && q.section.trim() ? { section: q.section.trim() } : {}),
+    ...withChoices(q.choices),
   }))
 }
 

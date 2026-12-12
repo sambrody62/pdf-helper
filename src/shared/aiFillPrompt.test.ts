@@ -76,6 +76,18 @@ describe('buildFillRequest', () => {
     expect(FILL_SYSTEM).toMatch(/read-only/i)
   })
 
+  it('never skips a required choice: answer it when the facts decide, else leave the whole group and mark it unsure', () => {
+    expect(FILL_SYSTEM).toMatch(/required choice[^\n]*exactly one[^\n]*Petitioner[^\n]*facts decide[^\n]*never guess[^\n]*unsure/i)
+  })
+
+  it('says how a tax ID form picks the kind of taxpayer and the number', () => {
+    expect(FILL_SYSTEM).toMatch(/W-9[^\n]*no business facts[^\n]*Individual\/sole proprietor[^\n]*\[SSN\][^\n]*LLC[^\n]*letter[^\n]*\[EIN\]/)
+  })
+
+  it('writes a private-number placeholder exactly, in every part of a split box', () => {
+    expect(FILL_SYSTEM).toMatch(/\[SSN\], \[EIN\] or \[Driver's license\][^\n]*exactly[^\n]*\(part 1\)[^\n]*same placeholder in every part/)
+  })
+
   it('limits answers and unsure ids to the boxes it was given', () => {
     const { schema } = buildFillRequest({ fields, details: {} })
     const ids = ['f1', 'f2', 'f3', 'f4']

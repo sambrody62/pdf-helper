@@ -38,6 +38,8 @@ export interface ServiceQuestion {
   search?: string
   /** The section of the form its first box is in. */
   section?: string
+  /** A required choice: the options she picks from, shown as big buttons. */
+  choices?: string[]
 }
 
 export interface FillResponse {
@@ -171,6 +173,7 @@ function isQuestion(v: unknown): v is ServiceQuestion {
     && isStringList(v.fields) && typeof v.help === 'string' && typeof v.researchable === 'boolean'
     && (v.search === undefined || typeof v.search === 'string')
     && (v.section === undefined || typeof v.section === 'string')
+    && (v.choices === undefined || isStringList(v.choices))
 }
 
 function asFill(v: unknown): FillResponse {

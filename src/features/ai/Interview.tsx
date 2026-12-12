@@ -33,7 +33,7 @@ export function Interview({ questions, fields, busy, onNext, onDone, onFocusQues
   const heading = useRef<HTMLHeadingElement>(null)
   const cards = useRef<HTMLDivElement>(null)
   useEffect(() => { if (focusLost()) heading.current?.focus() }, [])
-  useEffect(() => { if (at > 0) cards.current?.querySelector('input')?.focus() }, [at])
+  useEffect(() => { if (at > 0) cards.current?.querySelector<HTMLElement>('input, .ai-choice')?.focus() }, [at])
   const part = parts[at] ?? { questions: [] }
   const open = questions.filter(q => !isAnswered(drafts[q.id])).length
   const seenSoFar = parts.slice(0, at + 1).flatMap(p => p.questions)

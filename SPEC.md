@@ -191,8 +191,8 @@ scroll to it with `scrollIntoView`.
   (first, middle, last name; street, apartment, city, state, ZIP; phone; email;
   date of birth; free "Other things to know"), stored in localStorage. Details
   saved the old one-line way are read into the parts. Optional private numbers
-  (Social Security number, driver's license number and state) are shown as
-  •••-••-1234 with a "Show" button, are never sent to the AI (it gets placeholders like "[SSN]"), and say
+  (Social Security number, EIN (business tax ID), driver's license number and state) are shown as
+  •••-••-1234 with a "Show" button, are never sent to the AI (it gets placeholders like "[SSN]" and "[EIN]"), and say
   "Kept only on this computer. Never sent anywhere." Shown always.
 - `FillDetailsButton`: "Fill my details" — no AI, works offline. Matches the
   form's boxes to her saved details with `src/shared/matchDetails.ts` (pure,
@@ -203,7 +203,9 @@ scroll to it with `scrollIntoView`.
   marked "if different" or "only if", or a block that repeats over a page
   break (job history); on a two-sided form (Petitioner/Respondent) only the filer block
   before the sides and the block she signs. Her private numbers go only on a
-  page where a name box is hers. A box whose PDF name says a different thing
+  page where a name box is hers. A number split over part boxes gets the right
+  digits in each part (SSN 3-2-4, EIN 2-7, or one digit a box). A page that asks for
+  an SSN and an EIN (W-9 Part I) gets neither when she saved both: she picks. A box whose PDF name says a different thing
   than its label ("First name" labelled "Name") is skipped. Prefers missing over wrong. Shown
   always. Score it on the eval cases with `npx tsx eval/details.ts` (no API).
 - `AiFillButton`: "Fill with AI". Always in the toolbar. The first time (or
@@ -211,7 +213,7 @@ scroll to it with `scrollIntoView`.
   (`src/shared/`) and then carries on.
   1. Reads the boxes (`readAiFields`: labels, sections, table rows).
   2. Sends `POST /v1/fill` `{ fields, details, facts, answers }`. `details` is
-     My details with her private numbers replaced by `"[SSN]"` and
+     My details with her private numbers replaced by `"[SSN]"`, `"[EIN]"` and
      `"[Driver's license]"`; `facts` come from `src/shared/factStore.ts`
      (facts read from her papers, and answers she gave before).
   3. Review list: each answer with its box label, page and where it came from
@@ -230,7 +232,11 @@ scroll to it with `scrollIntoView`.
      this mean?" (explains what the box asks; never advises what to choose)
      and, only for public facts, "Look it up" (`/v1/research`: the answer with
      its sources and "Looked up online. It can be wrong — check it.", unticked
-     until she ticks "Use this answer"). While she is on a question, its box is
+     until she ticks "Use this answer"). A required choice (a group where exactly
+     one must be picked, like W-9 line 3a or Petitioner/Respondent) is never left
+     blank in silence: the AI picks it when the facts decide it, else asks, and
+     the question's `choices` (2 to 8 options) show as big buttons in place of
+     the answer box; the one she taps is her answer. While she is on a question, its box is
      outlined and scrolled into view on the page. "Next" goes to the next part;
      after the last it sends the answers back to `/v1/fill` for more answers and
      the next questions; "That's all" stops. Answers she types are saved as
@@ -242,7 +248,9 @@ scroll to it with `scrollIntoView`.
      empty" with each box (tap to go to it), "Go back" and "Save anyway" /
      "Send anyway".
   5. "Put these in": her real private numbers are swapped back in on this
-     device, then `setFields`.
+     device, then `setFields`. The AI writes the same placeholder in every part
+     of a split box; the device puts the right digits in each part (SSN 3-2-4,
+     EIN 2-7, or one digit a box), and drops the parts if her number doesn't fit.
   Plain messages for no access code, the daily limit ("Try again tomorrow"),
   busy, too big, offline and other failures. Only for form boxes; if the PDF
   has none, say "This PDF has no boxes to fill. Use Type text instead."

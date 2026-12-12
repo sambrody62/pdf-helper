@@ -20,7 +20,7 @@ const input: ServiceFillInput = {
 
 type Schema = {
   required: string[]
-  properties: Record<string, { items: { required?: string[]; enum?: string[]; properties: Record<string, { enum?: string[]; type?: string; items?: { enum: string[] } }> } }>
+  properties: Record<string, { items: { required?: string[]; enum?: string[]; properties: Record<string, { enum?: string[]; type?: string; items?: { enum?: string[]; type?: string } }> } }>
 }
 
 describe('buildServiceFillRequest', () => {
@@ -32,6 +32,7 @@ describe('buildServiceFillRequest', () => {
     expect(system).toMatch(/\[SSN\].*exactly/is)
     expect(system).toMatch(/researchable.*public/is)
     expect(system).toMatch(/search:.*place names.*never.*names of people.*case numbers/is)
+    expect(system).toMatch(/choices:[^\n]*required choice[^\n]*MUST be asked[^\n]*options[^\n]*every box of the group[^\n]*empty list/)
   })
 
   it('keeps the help sentence to what a question means, never legal advice', () => {
@@ -68,7 +69,8 @@ describe('buildServiceFillRequest', () => {
     expect(answer.properties.id.enum).toEqual(['f1', 'f2'])
     expect(answer.properties.source.enum).toEqual(['details', 'answer', 'k1', 'k2'])
     const q = s.properties.questions.items
-    expect(q.required).toEqual(['text', 'boxes', 'help', 'researchable', 'search'])
+    expect(q.required).toEqual(['text', 'boxes', 'help', 'researchable', 'search', 'choices'])
+    expect(q.properties.choices.items).toEqual({ type: 'string' })
     expect(q.properties.search.type).toBe('string')
     expect(q.properties.boxes.items?.enum).toEqual(['f1', 'f2'])
     expect(q.properties.researchable.type).toBe('boolean')

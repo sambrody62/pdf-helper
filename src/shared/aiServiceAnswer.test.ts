@@ -52,6 +52,21 @@ describe('readServiceAnswer', () => {
     expect(out.questions[1].search).toBeUndefined()
   })
 
+  it('keeps the plain choices of a choice question: trimmed, no repeats, at most 8, only when there are two or more', () => {
+    const many = Array.from({ length: 10 }, (_, i) => `Pick ${i}`)
+    const qs = [
+      { text: 'Which one fits you?', boxes: ['f4'], help: '', researchable: false, search: '', choices: [' Individual ', 'LLC', 'LLC', '', 7] },
+      { text: 'Which side are you on?', boxes: ['f4'], help: '', researchable: false, search: '', choices: many },
+      { text: 'Only one?', boxes: ['f4'], help: '', researchable: false, search: '', choices: ['Yes'] },
+      { text: 'No list?', boxes: ['f4'], help: '', researchable: false, search: '', choices: 'Yes' },
+    ]
+    const out = readServiceAnswer({ answers: [], unsure: [], questions: qs }, fields, facts)
+    expect(out.questions[0].choices).toEqual(['Individual', 'LLC'])
+    expect(out.questions[1].choices).toEqual(many.slice(0, 8))
+    expect(out.questions[2]).not.toHaveProperty('choices')
+    expect(out.questions[3]).not.toHaveProperty('choices')
+  })
+
   it('skips questions with no words', () => {
     const out = readServiceAnswer({ answers: [], unsure: [], questions: [{ text: ' ', boxes: [], help: '', researchable: false }] }, fields, facts)
     expect(out.questions).toEqual([])

@@ -10,6 +10,8 @@ export interface ServiceQuestion {
   search?: string
   /** The form section of the question's first box. */
   section?: string
+  /** A required choice: the options she picks from, shown as buttons. Two or more when set. */
+  choices?: string[]
 }
 
 /** What /v1/fill sends back. A source is 'details', 'answer', 'instructions', or the client's fact or excerpt id. */
@@ -21,6 +23,16 @@ export interface ServiceFillResult {
 }
 
 export const MAX_QUESTIONS = 5
+export const MAX_CHOICES = 8
+const CHOICE_LENGTH = 100
+
+/** Plain, different choices (at most 8 short ones); none unless there are two to pick from. */
+export function cleanChoices(v: unknown): string[] | undefined {
+  if (!Array.isArray(v)) return undefined
+  const words = v.filter((c): c is string => typeof c === 'string').map(c => c.trim().slice(0, CHOICE_LENGTH)).filter(Boolean)
+  const list = [...new Set(words)].slice(0, MAX_CHOICES)
+  return list.length >= 2 ? list : undefined
+}
 
 type Raw = { answers?: unknown; questions?: unknown }
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -55,10 +67,12 @@ function readQuestions(raw: Raw, fields: FillField[]): ServiceQuestion[] {
     const researchable = q.researchable === true
     const search = researchable ? str(q.search).trim() : ''
     const section = found[0]?.section?.trim()
+    const choices = cleanChoices(q.choices)
     out.push({
       id: `q${out.length + 1}`, text, fields: [...new Set<string>(found.map((f: FillField) => f.name))], help: str(q.help).trim(), researchable,
       ...(search ? { search } : {}),
       ...(section ? { section } : {}),
+      ...(choices ? { choices } : {}),
     })
   }
   return out
