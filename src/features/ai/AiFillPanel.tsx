@@ -29,13 +29,24 @@ function Message({ text, onClose, onRetry }: { text: string; onClose: () => void
   )
 }
 
-/** Remember the boxes she was asked about (with their words and page), so Save and Email can say which are still empty. */
-function rememberBoxes({ asked, later, settled }: BoxMarks, fields: AiField[], pages: PageRef[]): DocAction[] {
+/** Each box named by the question that asked about it; a box's own label can be as little as "20". */
+function questionLabels(questions: Question[]): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const q of questions) {
+    q.fields.forEach((name, i) => out.set(name, q.fields.length > 1 ? `${q.text} (box ${i + 1} of ${q.fields.length})` : q.text))
+  }
+  return out
+}
+
+/** Remember the boxes she was asked about (with words and page), so Save and Email can say which are still empty. */
+function rememberBoxes(marks: BoxMarks, questions: Question[], fields: AiField[], pages: PageRef[]): DocAction[] {
+  const { asked, later, settled } = marks
   const byName = new Map(fields.map(f => [f.name, f]))
+  const labels = questionLabels(questions)
   const boxes = asked.flatMap((name): AskedBox[] => {
     const f = byName.get(name)
     const pageId = f && pages[f.page - 1]?.id
-    return f ? [{ name, label: f.label ?? name, ...(pageId ? { pageId } : {}) }] : []
+    return f ? [{ name, label: labels.get(name) ?? f.label ?? name, ...(pageId ? { pageId } : {}) }] : []
   })
   return [{ type: 'markAsked', boxes }, { type: 'clearLater', names: settled }, { type: 'markLater', names: later }]
 }
@@ -63,7 +74,7 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   if (!state.rows.length && !state.questions.length && !state.busy) return <>{instructions}<Message text={state.error ?? NOTHING_YET} onClose={onClose} /></>
   const related = (q: Question) => fields().filter(f => q.fields.includes(f.name))
   const showBox = (q: Question) => { const f = related(q)[0]; focusBox(f?.name, f && pages?.[f.page - 1]?.id) }
-  const remember = (marks: BoxMarks) => rememberBoxes(marks, fields(), pages ?? []).forEach(dispatch)
+  const remember = (marks: BoxMarks) => rememberBoxes(marks, state.questions, fields(), pages ?? []).forEach(dispatch)
   const putIn = () => {
     dispatch({ type: 'setFields', values: chosenValues(state.rows) })
     onClose()

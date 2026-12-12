@@ -147,11 +147,13 @@ export function useAiFill(pdf: PDFDocumentProxy | null, sources: number[], bytes
   /** Send her answers; `later` boxes are not asked about again in this fill. */
   const next = useCallback(async (replies: Reply[], later: string[] = []) => {
     if (state.step !== 'review') return
+    const s = session.current
+    later.forEach(f => s.later.add(f))
+    // Everything left for later: nothing new to tell the AI, so don't pay for another round.
+    if (!replies.length) return setState({ step: 'review', rows: state.rows, questions: [] })
     const run = start()
     const rows = state.rows
     run.show({ step: 'review', rows, questions: state.questions, busy: true })
-    const s = session.current
-    later.forEach(f => s.later.add(f))
     s.answers = [...s.answers, ...replies.map(({ question, answer }) => ({ question, answer }))]
     await saveReplies(replies, s)
     await ask(rows, s, run)

@@ -80,16 +80,40 @@ describe('Fill with AI questions, one part at a time', () => {
 
   it('sends nothing for "I\'ll find it later", marks the box, and does not ask about it again this time', async () => {
     vi.mocked(service.fillForm).mockReset()
-      .mockResolvedValueOnce(reply({ questions: [phone] }))
-      .mockResolvedValueOnce(reply({ questions: [{ ...phone, id: 'q9' }, court] }))
+      .mockResolvedValueOnce(reply({ questions: [phone, court] }))
+      .mockResolvedValueOnce(reply({ values: { court: 'Dane County' }, questions: [{ ...phone, id: 'q9' }] }))
     const user = await open()
     await user.click(within(screen.getByRole('group', { name: phone.text })).getByRole('button', { name: "I'll find it later" }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('group', { name: court.text })
-    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([])
+    await user.type(screen.getByRole('textbox', { name: `Answer: ${court.text}` }), 'Dane')
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await screen.findByRole('textbox', { name: 'Answer for Court' })
+    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([{ question: court.text, answer: 'Dane' }])
     expect(screen.queryByRole('group', { name: phone.text })).not.toBeInTheDocument()
     expect(seen.doc?.laterFields).toEqual(['phone'])
-    expect(seen.doc?.askedFields).toEqual([{ name: 'phone', label: 'Phone', pageId: seen.doc?.pages[0].id }])
+  })
+
+  it('does not ask the AI again when every question was left for later', async () => {
+    vi.mocked(service.fillForm).mockReset().mockResolvedValueOnce(reply({ values: { name: 'Jane' }, questions: [phone] }))
+    const user = await open()
+    await user.click(screen.getByRole('button', { name: "I'll find it later" }))
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await waitFor(() => expect(screen.queryByRole('heading', { name: 'A few questions' })).not.toBeInTheDocument())
+    expect(service.fillForm).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('button', { name: 'Put these in' })).toBeEnabled()
+    expect(seen.doc?.laterFields).toEqual(['phone'])
+  })
+
+  it('names each empty box by the question asked, so the list makes sense', async () => {
+    const both = ask('q5', 'When was the judgment dated?', ['kid', 'school'])
+    vi.mocked(service.fillForm).mockReset().mockResolvedValueOnce(reply({ values: { name: 'Jane' }, questions: [phone, both] }))
+    const user = await open()
+    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: "That's all" }))
+    expect(seen.doc?.askedFields.map(b => b.label)).toEqual([
+      phone.text, 'When was the judgment dated? (box 1 of 2)', 'When was the judgment dated? (box 2 of 2)',
+    ])
+    expect(seen.doc?.askedFields[0].pageId).toBe(seen.doc?.pages[0].id)
   })
 
   it('does not remember a "Not for me" box as asked, and clears an old later mark', async () => {
