@@ -61,3 +61,35 @@ describe('readServiceAnswer', () => {
     expect(readServiceAnswer('nope', fields, facts)).toEqual({ values: {}, sources: {}, unsure: [], questions: [] })
   })
 })
+
+describe('readServiceAnswer with instructions, excerpts and sections', () => {
+  const excerpts = [{ id: 'order-p3-1', text: 'Father pays $400.', source: 'Court order', page: 3 }]
+
+  it('maps the instructions source and excerpt ids back to the client', () => {
+    const out = readServiceAnswer({
+      answers: [
+        { id: 'f1', value: '2025FA1', source: 'instructions' },
+        { id: 'f3', value: '400', source: 'e1' },
+        { id: 'f4', value: 'x', source: 'e2' },
+      ],
+      unsure: [],
+      questions: [],
+    }, fields, facts, excerpts)
+    expect(out.sources).toEqual({ case: 'instructions', county: 'order-p3-1' })
+  })
+
+  it('gives each question the section of its first box', () => {
+    const inSections: FillField[] = [
+      { name: 'a', type: 'text', page: 1, section: 'Part 1. About you' },
+      { name: 'b', type: 'text', page: 2, section: 'Part 2. Your income' },
+      { name: 'c', type: 'text', page: 2 },
+    ]
+    const qs = [
+      { text: 'Where do you work?', boxes: ['f2', 'f1'], help: '', researchable: false, search: '' },
+      { text: 'What else?', boxes: ['f3'], help: '', researchable: false, search: '' },
+    ]
+    const out = readServiceAnswer({ answers: [], unsure: [], questions: qs }, inSections, [])
+    expect(out.questions[0].section).toBe('Part 2. Your income')
+    expect(out.questions[1]).not.toHaveProperty('section')
+  })
+})

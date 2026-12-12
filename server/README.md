@@ -8,8 +8,8 @@ papers, and their answers. Papers themselves stay on the device.
 | Route | What it does | Model |
 | --- | --- | --- |
 | `POST /v1/check` | Is the access code good? | none |
-| `POST /v1/fill` | Fill boxes; say where each answer came from; ask up to 5 questions for missing facts | `claude-sonnet-5-5` |
-| `POST /v1/extract` | Short facts from one paper (text, or up to 8 JPEG page images) | `claude-sonnet-5-5` |
+| `POST /v1/fill` | Fill boxes using saved details, facts, the form's instructions and passages from papers; say where each answer came from; ask up to 5 questions for missing facts | `claude-sonnet-5-5` |
+| `POST /v1/extract` | Short facts from one paper (text, or up to 8 JPEG page images); for images, also the text of each page | `claude-sonnet-5-5` |
 | `POST /v1/research` | Short answer to a public question, with sources | Perplexity `perplexity/sonar` + web search |
 
 The fill prompt is shared with the app and the AI checks
@@ -20,9 +20,14 @@ The fill prompt is shared with the app and the AI checks
 All requests are `POST` with JSON and `X-Access-Code`.
 
 - `/v1/check` `{}` → `{ ok: true }`
-- `/v1/fill` `{ fields: AiField[], details: Record<string,string>, facts: {id,text,source}[], answers: {question,answer}[] }`
-  → `{ values: Record<name, string|boolean>, sources: Record<name, 'details'|'answer'|factId>, unsure: name[], questions: {id,text,fields,help,researchable}[] }`
-- `/v1/extract` `{ title, text?, images?: base64 JPEG[] }` → `{ facts: {text, page?}[] }`
+- `/v1/fill` `{ fields: AiField[], details: Record<string,string>, facts: {id,text,source}[], answers: {question,answer}[], instructions?: {title,text,page?}[], excerpts?: {id,text,source,page?}[] }`
+  → `{ values: Record<name, string|boolean>, sources: Record<name, 'details'|'answer'|'instructions'|factId|excerptId>, unsure: name[], questions: {id,text,fields,help,researchable,search?,section?}[] }`
+  - `instructions`: passages from the form's own instructions, a letter about the form, or notes the person typed ("leave section 4 blank"). They are about the form. The model uses them to read the boxes and in help sentences, and may give `'instructions'` as a source.
+  - `excerpts`: short passages the app found by searching the person's papers on the device, with private numbers already hidden. They are about the person and are used like facts; a source can be the excerpt's id.
+  - Both go into the prompt as data blocks (`<instructions>`, `<excerpts>`), never as rules. When there are none, the blocks are left out.
+  - `section` on a question is the form section of its first box, so the app can ask one section at a time.
+- `/v1/extract` `{ title, text?, images?: base64 JPEG[] }` → `{ facts: {text, page?}[], pages?: {page, text}[] }`
+  - `pages` comes back only when images were sent: what each page says, for searching on the device. Private numbers are written as `[SSN on file]` and the like, and the worker also swaps out anything shaped like a Social Security number.
 - `/v1/research` `{ question, context? }` → `{ answer, sources: {title,url}[] }`
 
 Every request needs the header `X-Access-Code`. Errors come back as
@@ -38,7 +43,7 @@ Every request needs the header `X-Access-Code`. Errors come back as
   - The totals live in one Durable Object (`GuardObject`) that handles one change at a time, so requests at the same moment cannot race past the cap.
 - **Rate limit**: 30 requests per address per 10 minutes (`429 busy`). Wrong codes count too. A whole IPv6 /64 counts as one address.
 - **Wrong codes**: after 10 wrong codes in an hour, an address gets `429 busy` for the rest of that hour, even with the right code.
-- **Size limits**: up to 600 boxes, 300 facts, 50 answers; 8 images of up to 1.5 MB each; 200k characters of paper text; a 500-character research question.
+- **Size limits**: up to 600 boxes, 300 facts, 50 answers, 40 instruction passages of up to 1,500 characters, 20 excerpts of up to 800 characters; 8 images of up to 1.5 MB each; 200k characters of paper text; a 500-character research question.
 - **Origins**: only `ALLOWED_ORIGINS` may call from a browser. Requests with no `Origin` (curl) are allowed; the access code is the real lock.
 - **Logs**: only the route and a short error code. Never bodies, codes or keys.
 

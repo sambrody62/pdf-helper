@@ -133,3 +133,60 @@ describe('/v1/fill', () => {
     expect((await call(env, request('/v1/fill', { ...body, facts }))).status).toBe(413)
   })
 })
+
+describe('/v1/fill with form instructions and paper excerpts', () => {
+  const sectioned = [
+    { name: 'case', type: 'text', page: 1, label: 'Case number', section: 'Part 1. The case' },
+    { name: 'support', type: 'text', page: 2, label: 'Support paid', section: 'Part 2. Money' },
+  ]
+  const more = {
+    fields: sectioned,
+    details: {},
+    facts: [],
+    answers: [],
+    instructions: [{ title: 'Form instructions', text: 'Write the case number from your court papers.', page: 2 }],
+    excerpts: [{ id: 'order-p3-1', text: 'Father pays $400 a month.', source: 'Court order', page: 3 }],
+  }
+  const reply = {
+    answers: [{ id: 'f1', value: 'N/A', source: 'instructions' }, { id: 'f2', value: '400', source: 'e1' }],
+    unsure: [],
+    questions: [{ text: 'How often is it paid?', boxes: ['f2'], help: '', researchable: false, search: '' }],
+  }
+
+  it('sends them as data blocks and maps sources and question sections back', async () => {
+    const f = fakeFetch(claudeReply(reply))
+    const r = await call(await makeEnv(), request('/v1/fill', more), f.fn)
+    expect(r.status).toBe(200)
+    expect(r.body).toEqual({
+      values: { case: 'N/A', support: '400' },
+      sources: { case: 'instructions', support: 'order-p3-1' },
+      unsure: [],
+      questions: [{ id: 'q1', text: 'How often is it paid?', fields: ['support'], help: '', researchable: false, section: 'Part 2. Money' }],
+    })
+    const user = JSON.stringify(f.calls[0].body.messages)
+    expect(user).toContain('<instruction title=\\"Form instructions\\" page=\\"2\\">')
+    expect(user).toContain('<excerpt id=\\"e1\\" source=\\"Court order\\" page=\\"3\\">')
+  })
+
+  it('400s bad instructions or excerpts, and passages that are too long', async () => {
+    const env = await makeEnv()
+    const bad = [
+      { ...more, instructions: 'no' },
+      { ...more, instructions: [{ title: 'x' }] },
+      { ...more, instructions: [{ title: 'x', text: 'y', page: 0 }] },
+      { ...more, instructions: [{ title: 'x', text: 'y'.repeat(1501) }] },
+      { ...more, excerpts: [{ id: 'a', text: 'y', source: 's', page: 1.5 }] },
+      { ...more, excerpts: [{ id: 'a', text: 'y'.repeat(801), source: 's' }] },
+      { ...more, excerpts: [{ text: 'y', source: 's' }] },
+    ]
+    for (const b of bad) expect((await call(env, request('/v1/fill', b))).body).toEqual({ error: 'bad_request' })
+  })
+
+  it('413s more than 40 instruction passages or 20 excerpts', async () => {
+    const env = await makeEnv()
+    const instructions = Array.from({ length: 41 }, () => ({ title: 't', text: 'x' }))
+    expect((await call(env, request('/v1/fill', { ...more, instructions }))).status).toBe(413)
+    const excerpts = Array.from({ length: 21 }, (_, i) => ({ id: `x${i}`, text: 't', source: 's' }))
+    expect((await call(env, request('/v1/fill', { ...more, excerpts }))).status).toBe(413)
+  })
+})
