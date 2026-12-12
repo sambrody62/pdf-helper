@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PAGES, fileKind, hidePrivate, joinPageText, looksScanned, titleFor } from './readInput'
+import { MAX_PAGES, fileKind, hidePrivate, joinPageText, looksScanned, titleFor } from './paperRules'
 
 describe('hidePrivate', () => {
   it('hides Social Security numbers, written any common way', () => {

@@ -1,8 +1,8 @@
 // Browser glue (pdf.js and canvas) for reading a saved paper. Not unit tested: jsdom has
 // neither. The decisions it makes live in readInput.ts, which is tested.
-import { loadPdf, renderPage, type PDFDocumentProxy } from '../../shared/pdfjs'
-import type { StoredDocument } from '../../shared/factStore'
-import { MAX_PAGES, hidePrivate, joinPageText, looksScanned } from './readInput'
+import { loadPdf, renderPage, type PDFDocumentProxy } from './pdfjs'
+import type { StoredDocument } from './factStore'
+import { MAX_PAGES, hidePrivate, joinPageText, looksScanned } from './paperRules'
 
 export type DocInput =
   | { text: string; skippedPages: 0 }

@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor, within } from '@testing-library/react'
 import { fetchMock, openWithPdf, reply, resetAll, sentBody } from './testHarness'
 import { memoryTable } from '../../shared/factDb.memory.testutil'
-import { readDocumentInput } from './readGlue'
+import { readDocumentInput } from '../../shared/paperInput'
 import { getAccessCode, setAccessCode } from '../../shared/aiService'
 
 vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil'))
-vi.mock('./readGlue', () => ({ readDocumentInput: vi.fn() }))
+vi.mock('../../shared/paperInput', () => ({ readDocumentInput: vi.fn() }))
 
 const readInput = vi.mocked(readDocumentInput)
 

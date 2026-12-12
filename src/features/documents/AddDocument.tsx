@@ -1,6 +1,6 @@
 import type { ChangeEvent } from 'react'
 import { addDocument } from '../../shared/factStore'
-import { fileKind, titleFor } from './readInput'
+import { fileKind, titleFor } from '../../shared/paperRules'
 import type { Change, OnMessage } from './types'
 
 const NOT_A_PAPER = "That file isn't a PDF or a picture. Pick a PDF or a photo."

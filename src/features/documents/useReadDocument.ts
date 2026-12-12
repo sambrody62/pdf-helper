@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react'
 import { AiServiceError, extractFacts, getAccessCode } from '../../shared/aiService'
 import type { StoredDocument } from '../../shared/factStore'
-import { readDocumentInput } from './readGlue'
-import { hidePrivate } from './readInput'
+import { readDocumentInput } from '../../shared/paperInput'
+import { hidePrivate } from '../../shared/paperRules'
 
 /** A fact the AI found, before she checks it. */
 export interface Found { text: string; page?: number }

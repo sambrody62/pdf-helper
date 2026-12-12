@@ -1,4 +1,4 @@
-// Pure helpers for turning a saved paper into what the AI service reads.
+// Pure helpers for turning a paper (saved paper or form instructions) into what the AI service reads.
 
 /** The service reads at most this many pages as pictures. */
 export const MAX_PAGES = 8
