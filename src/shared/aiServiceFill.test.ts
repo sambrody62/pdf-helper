@@ -147,9 +147,16 @@ describe('buildServiceFillRequest with the person\'s own notes', () => {
     expect(rule).toMatch(/follow/i)
     expect(rule).toMatch(/maiden name/)
     expect(rule).toMatch(/not given[^.]*ask/i)
-    expect(rule).toMatch(/never ignore a note/i)
+    expect(rule).toMatch(/never skip a note about filling this form without asking/i)
+    expect(rule).not.toMatch(/never ignore a note/i)
+    expect(rule).toMatch(/anything else in a note[^.]*without asking about it/i)
     expect(rule).toMatch(/never[^.]*guess/i)
     expect(rule).toMatch(/private number/i)
+  })
+
+  it('never asks for a private number, whatever a note says', () => {
+    const never = SERVICE_FILL_SYSTEM.split('\n').find(l => l.startsWith('- Never ask about')) ?? ''
+    expect(never).toMatch(/never ask for[^.]*Social Security number[^.]*EIN[^.]*driver's license number/i)
   })
 })
 
@@ -157,6 +164,7 @@ describe('a one-owner LLC', () => {
   it('offers "It\'s just me (taxed as me)" when asking how an LLC is taxed', () => {
     const choices = SERVICE_FILL_SYSTEM.split('\n').find(l => l.startsWith('- choices:')) ?? ''
     expect(choices).toMatch(/LLC[^\n]*"It's just me \(taxed as me\)"[^\n]*C corporation[^\n]*S corporation[^\n]*Partnership/)
+    expect(choices).toMatch(/Individual\/sole proprietor box, line 1, line 2 and both taxpayer number groups in its boxes/)
   })
 
   it('files a one-owner LLC taxed as its owner under the owner: sole proprietor box, owner on line 1, business on line 2, owner\'s SSN', () => {
@@ -165,5 +173,7 @@ describe('a one-owner LLC', () => {
     expect(rule).toMatch(/owner's name on line 1[^.]*business name on line 2/)
     expect(rule).toMatch(/owner's \[SSN\]/)
     expect(rule).toMatch(/not how it is taxed[^.]*never guess[^.]*one owner/i)
+    expect(rule).toMatch(/not how it is taxed[^\n]*leave out[^.]*line 1, line 2 and the taxpayer number/i)
+    expect(rule).toMatch(/both \[SSN\] and \[EIN\] are given[^.]*use \[SSN\]/)
   })
 })
