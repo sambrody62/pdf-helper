@@ -16,21 +16,33 @@ export interface ServiceField {
 export interface ServiceFact { id: string; text: string; source: string }
 export interface ServiceAnswer { question: string; answer: string }
 
+/** A passage of the form's own instructions, or a note she typed about this form. */
+export interface ServiceInstruction { title: string; text: string; page?: number }
+/** A short passage found in her papers on this device. Private numbers are already hidden. */
+export interface ServiceExcerpt { id: string; text: string; source: string; page?: number }
+
 export interface FillRequest {
   fields: ServiceField[]
   details: Record<string, string>
   facts: ServiceFact[]
   answers: ServiceAnswer[]
+  /** At most 40, each at most 1500 characters. */
+  instructions?: ServiceInstruction[]
+  /** At most 20, each at most 800 characters. */
+  excerpts?: ServiceExcerpt[]
 }
 
 export interface ServiceQuestion {
   id: string; text: string; fields: string[]; help: string; researchable: boolean
   /** For a researchable question: a web search with public details only (place or office names). */
   search?: string
+  /** The section of the form its first box is in. */
+  section?: string
 }
 
 export interface FillResponse {
   values: Record<string, string | boolean>
+  /** Per box: 'details', 'answer', 'instructions', a fact id or an excerpt id. */
   sources: Record<string, string>
   unsure: string[]
   questions: ServiceQuestion[]
@@ -154,6 +166,7 @@ function isQuestion(v: unknown): v is ServiceQuestion {
   return isObject(v) && typeof v.id === 'string' && typeof v.text === 'string'
     && isStringList(v.fields) && typeof v.help === 'string' && typeof v.researchable === 'boolean'
     && (v.search === undefined || typeof v.search === 'string')
+    && (v.section === undefined || typeof v.section === 'string')
 }
 
 function asFill(v: unknown): FillResponse {

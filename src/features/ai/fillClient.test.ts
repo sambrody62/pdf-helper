@@ -54,6 +54,26 @@ describe('askForFill', () => {
     expect(out.questions[0].fields).toEqual(['name'])
   })
 
+  it('keeps the section the service gave a question, when it gave one', async () => {
+    const q = { id: '1', text: 'Q?', fields: ['name'], help: '', researchable: false }
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ questions: [{ ...q, section: ' Part 2 ' }, { ...q, id: '2', section: ' ' }] }))
+    const out = await askForFill(input)
+    expect(out.questions[0].section).toBe('Part 2')
+    expect(out.questions[1]).not.toHaveProperty('section')
+  })
+
+  it('sends instructions and passages from her papers, cut down to what the service takes', async () => {
+    vi.mocked(service.fillForm).mockResolvedValue(reply({}))
+    const instructions = Array.from({ length: 45 }, (_, i) => ({ title: 'Help', text: 'a'.repeat(2000), page: i + 1 }))
+    const excerpts = Array.from({ length: 25 }, (_, i) => ({ id: `x${i}`, text: 'b'.repeat(900), source: 'Order' }))
+    await askForFill({ ...input, instructions, excerpts })
+    const sent = vi.mocked(service.fillForm).mock.calls[0][0]
+    expect(sent.instructions).toHaveLength(40)
+    expect(sent.instructions![0]).toEqual({ title: 'Help', text: 'a'.repeat(1500), page: 1 })
+    expect(sent.excerpts).toHaveLength(20)
+    expect(sent.excerpts![0].text).toHaveLength(800)
+  })
+
   it('copes with a reply that is missing parts', async () => {
     vi.mocked(service.fillForm).mockResolvedValue({} as service.FillResponse)
     expect(await askForFill(input)).toEqual({ values: {}, sources: {}, unsure: [], questions: [] })
