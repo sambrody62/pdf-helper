@@ -1,5 +1,6 @@
 import type { DetailKind } from './detailKinds'
 import { cityStateZip, fullAddress, fullName, streetLine, type PersonDetails } from './personDetails'
+import { einText, splitDigits } from './privateDigits'
 import type { FieldChoice } from './types'
 import { stateCode, US_STATES } from './usStates'
 
@@ -105,6 +106,7 @@ export function valueFor(kind: DetailKind, p: PersonDetails, ctx: ValueContext):
     case 'birthday': return validIso(p.birthday) && formatDate(p.birthday, ctx.hint)
     case 'age': return ageOn(p.birthday, ctx.today)
     case 'ssn': return ssnText(p.ssn)
+    case 'ein': return einText(p.ein)
     case 'license': return p.licenseNumber.trim()
     case 'licenseState': { const c = stateCode(p.licenseState); return ctx.options ? stateChoice(c, ctx.options) : c }
     case 'today': return formatDate(isoOf(ctx.today), ctx.hint)
@@ -112,11 +114,10 @@ export function valueFor(kind: DetailKind, p: PersonDetails, ctx: ValueContext):
   }
 }
 
-/** Values for a box split into n parts (SSN 3-2-4, phone, a date), or null when it can't be split. */
+/** Values for a box split into n parts (SSN 3-2-4, EIN 2-7, phone, a date), or null when it can't be split. */
 export function splitValue(kind: DetailKind, p: PersonDetails, n: number, ctx: ValueContext): string[] | null {
-  const ssn = digits(p.ssn)
   const phone = phoneDigits(p.phone)
-  if (kind === 'ssn' && n === 3 && ssn.length === 9) return [ssn.slice(0, 3), ssn.slice(3, 5), ssn.slice(5)]
+  if (kind === 'ssn' || kind === 'ein') return splitDigits(kind, p[kind], n)
   if ((kind === 'phone' || kind === 'homePhone') && phone && n === 3) return [phone.slice(0, 3), phone.slice(3, 6), phone.slice(6)]
   if ((kind === 'phone' || kind === 'homePhone') && phone && n === 2) return [phone.slice(0, 3), `${phone.slice(3, 6)}-${phone.slice(6)}`]
   if (kind === 'birthday' && n === 3 && validIso(p.birthday)) return formatDate(p.birthday, ctx.hint || 'mm/dd/yyyy').split(/[/.-]/)

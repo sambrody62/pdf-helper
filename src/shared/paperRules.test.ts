@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PAGES, fileKind, hidePrivate, joinPageText, looksScanned, titleFor } from './readInput'
+import { MAX_PAGES, fileKind, hidePrivate, joinPageText, looksScanned, pageTexts, titleFor } from './paperRules'
 
 describe('hidePrivate', () => {
   it('hides Social Security numbers, written any common way', () => {
@@ -53,3 +53,17 @@ describe('titleFor', () => {
 })
 
 it('reads at most 8 pages as pictures', () => expect(MAX_PAGES).toBe(8))
+
+describe('pageTexts', () => {
+  it('keeps the words of each page of a typed PDF, skipping empty pages', () => {
+    expect(pageTexts({ text: 'x', pages: ['one', '  ', 'three'], skippedPages: 0 }))
+      .toEqual([{ page: 1, text: 'one' }, { page: 3, text: 'three' }])
+  })
+
+  it('uses the words the AI wrote out for pictures, with SSNs hidden', () => {
+    const input = { images: ['A'], skippedPages: 0 }
+    expect(pageTexts(input, { facts: [], pages: [{ page: 1, text: 'SSN 123-45-6789' }] }))
+      .toEqual([{ page: 1, text: 'SSN [SSN on file]' }])
+    expect(pageTexts(input, { facts: [] })).toEqual([])
+  })
+})

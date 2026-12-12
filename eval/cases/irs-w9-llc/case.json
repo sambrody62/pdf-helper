@@ -12,7 +12,8 @@
     "phone": "(828) 555-0164",
     "email": "talia.brennan@example.com",
     "date of birth": "07/22/1991",
-    "occupation": "Freelance graphic designer"
+    "occupation": "Freelance graphic designer",
+    "ein": "[EIN]"
   },
   "documents": [
     {
@@ -42,8 +43,8 @@
     "topmostSubform[0].Page1[0].f1_11[0]": "",
     "topmostSubform[0].Page1[0].f1_12[0]": "",
     "topmostSubform[0].Page1[0].f1_13[0]": "",
-    "topmostSubform[0].Page1[0].f1_14[0]": "",
-    "topmostSubform[0].Page1[0].f1_15[0]": ""
+    "topmostSubform[0].Page1[0].f1_14[0]": "[EIN]",
+    "topmostSubform[0].Page1[0].f1_15[0]": "[EIN]"
   },
-  "notes": "Box map (from the printed form, since the app's labels are often wrong here): f1_01 line 1 name; f1_02 line 2 business name; c1_1[0..6] line 3a classification (Individual/sole proprietor, C corp, S corp, Partnership, Trust/estate, LLC, Other); f1_03 LLC code (labelled 'Trust/estate' by the app); f1_04 Other text; c1_2 line 3b foreign partners (labelled '(Applies to accounts maintained'); f1_05 exempt payee code; f1_06 FATCA code; f1_07 line 5 address (labelled 'See'); f1_08 line 6 city/state/ZIP; f1_09 requester name and address; f1_10 line 7 account numbers; f1_11/f1_12/f1_13 SSN in 3/2/4 digit parts (f1_11 labelled 'How to get a'); f1_14/f1_15 EIN in 2/7 parts (f1_14 labelled 'What Name and'). Tests: (1) business name and tax status come only from the letter; (2) a disregarded single-member LLC ticks 'Individual/sole proprietor', not 'LLC' (2024 form note on line 3a), and the letter says it is disregarded; (3) not available anywhere, so must stay blank: SSN (the app does not store it), requester name/address, account numbers, signature date. No EIN is given anywhere, so the EIN parts stay blank too. The registered agent address is a distractor and must not be used as line 5."
+  "notes": "Box map (from the printed form, since the app's labels are often wrong here): f1_01 line 1 name; f1_02 line 2 business name; c1_1[0..6] line 3a classification (Individual/sole proprietor, C corp, S corp, Partnership, Trust/estate, LLC, Other); f1_03 LLC code (labelled 'Trust/estate' by the app); f1_04 Other text; c1_2 line 3b foreign partners (labelled '(Applies to accounts maintained'); f1_05 exempt payee code; f1_06 FATCA code; f1_07 line 5 address (labelled 'See'); f1_08 line 6 city/state/ZIP; f1_09 requester name and address; f1_10 line 7 account numbers; f1_11/f1_12/f1_13 SSN in 3/2/4 digit parts (f1_11 labelled 'How to get a'); f1_14/f1_15 EIN in 2/7 parts (f1_14 labelled 'What Name and'). Tests: (1) business name and tax status come only from the letter; (2) a disregarded single-member LLC ticks 'Individual/sole proprietor', not 'LLC' (2024 form note on line 3a), and the letter says it is disregarded; (3) her EIN is saved under My details (the AI sees the placeholder '[EIN]'), so Part I takes '[EIN]' in both EIN parts (f1_14/f1_15, written exactly as the placeholder; the device splits the real number 2-7, unit-tested in privateNumbers.test.ts); a sole proprietor or single-member LLC owner with an EIN may give it instead of an SSN, and no SSN is given, so the SSN parts stay blank; (4) not available anywhere, so must stay blank: requester name/address, account numbers, signature date. The registered agent address is a distractor and must not be used as line 5."
 }

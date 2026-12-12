@@ -53,6 +53,7 @@
 .ai-status { margin: 8px 0 16px; font-size: 1.05rem; }
 .ai-error { margin: 0; color: var(--danger); }
 .ai-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+.ai-add-instructions { justify-content: flex-start; margin: 0 0 12px; }
 .ai-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .ai-row {
   display: grid;
@@ -74,11 +75,15 @@
 .ai-interview { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
 .ai-interview h3 { margin: 0; font-size: 1.15rem; }
 .ai-interview .ai-note, .ai-interview .ai-status { margin: 0; }
+.ai-interview h4.ai-part { margin: 0; font-size: 1.05rem; }
+.ai-done { margin: 0; color: var(--muted); font-size: 0.95rem; }
 .ai-question legend { font-weight: 600; }
 .ai-question-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.ai-choices { display: flex; flex-direction: column; gap: 8px; }
+.ai-choice { min-height: 52px; padding: 12px 16px; font-size: 1.05rem; text-align: left; }
+.ai-choice[aria-pressed="true"] { font-weight: 600; }
 .ai-found { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius); background: var(--accent-soft); }
 .ai-found p { margin: 0; }
 .ai-found-answer { font-weight: 600; }
 .ai-sources { margin: 0; padding-left: 20px; }
 .ai-sources a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); }
-.ai-highlight { outline: 4px solid #f59e0b !important; outline-offset: 2px; }

@@ -26,9 +26,9 @@ const FIELDS: FormField[] = [
   { name: 'Other page', label: 'Other page', type: 'text', source: 1, box },
 ]
 
-function setup(fields = FIELDS) {
+function setup(fields = FIELDS, later: string[] = []) {
   form.fields = fields
-  const state = makeState([], 2)
+  const state = makeState([{ type: 'markLater', names: later }], 2)
   const page = state.doc!.pages[0]
   return renderWithDoc(<FormFieldLayer page={page} size={{ width: 600, height: 800 }} />, state)
 }
@@ -51,6 +51,16 @@ describe('FormFieldLayer', () => {
     expect(screen.queryByRole('textbox', { name: 'Other page' })).toBeNull()
     await userEvent.type(first, 'Jane')
     expect(current().doc!.fields['topmostSubform[0].Page1[0].f1_01[0]']).toBe('Jane')
+  })
+
+  it('gently marks a box she will find later, until it has an answer', async () => {
+    setup(FIELDS, ['Notes', 'State'])
+    const notes = screen.getByRole('textbox', { name: 'Notes' })
+    expect(notes).toHaveClass('fill-later')
+    expect(screen.getByRole('combobox', { name: 'State' })).toHaveClass('fill-later')
+    expect(screen.getByRole('textbox', { name: 'first name' })).not.toHaveClass('fill-later')
+    await userEvent.type(notes, 'x')
+    expect(notes).not.toHaveClass('fill-later')
   })
 
   it('uses a many-line box for multi-line fields', async () => {

@@ -2,18 +2,26 @@
 // Its own database, so it never has to share version numbers with the signatures one.
 const DB_NAME = 'pdf-helper-documents'
 
-export type FactStoreName = 'documents' | 'facts'
+export type FactStoreName = 'documents' | 'facts' | 'pages' | 'formNotes'
+
+/** 1: documents, facts. 2: adds pages (each paper's words) and formNotes (a form's instructions). */
+export const DB_VERSION = 2
+const STORES: FactStoreName[] = ['documents', 'facts', 'pages', 'formNotes']
+
+/** Make the stores this computer doesn't have yet. Saved rows in the others are kept. */
+export function upgradeStores(db: IDBDatabase): void {
+  for (const name of STORES) {
+    if (!db.objectStoreNames.contains(name)) db.createObjectStore(name, { keyPath: 'id' })
+  }
+}
 
 let dbPromise: Promise<IDBDatabase> | null = null
 
 function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise
   dbPromise = new Promise((resolve, reject) => {
-    const req = indexedDB.open(DB_NAME, 1)
-    req.onupgradeneeded = () => {
-      req.result.createObjectStore('documents', { keyPath: 'id' })
-      req.result.createObjectStore('facts', { keyPath: 'id' })
-    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION)
+    req.onupgradeneeded = () => upgradeStores(req.result)
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => { dbPromise = null; reject(req.error) }
   })

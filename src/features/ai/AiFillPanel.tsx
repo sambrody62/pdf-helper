@@ -1,7 +1,12 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useDoc } from '../../shared/DocContext'
+import type { DocAction } from '../../shared/docReducer'
+import { focusBox } from '../../shared/focusBox'
+import type { AskedBox, PageRef } from '../../shared/types'
+import { AddInstructions } from './AddInstructions'
+import type { AiField } from './describeFields'
+import type { BoxMarks } from './drafts'
 import type { Question } from './fillClient'
-import { focusBox } from './focusBox'
 import { focusLost, Interview } from './Interview'
 import { SuggestionList } from './SuggestionList'
 import { chosenValues, useAiFill } from './useAiFill'
@@ -24,12 +29,35 @@ function Message({ text, onClose, onRetry }: { text: string; onClose: () => void
   )
 }
 
+/** Each box named by the question that asked about it; a box's own label can be as little as "20". */
+function questionLabels(questions: Question[]): Map<string, string> {
+  const out = new Map<string, string>()
+  for (const q of questions) {
+    q.fields.forEach((name, i) => out.set(name, q.fields.length > 1 ? `${q.text} (box ${i + 1} of ${q.fields.length})` : q.text))
+  }
+  return out
+}
+
+/** Remember the boxes she was asked about (with words and page), so Save and Email can say which are still empty. */
+function rememberBoxes(marks: BoxMarks, questions: Question[], fields: AiField[], pages: PageRef[]): DocAction[] {
+  const { asked, later, settled } = marks
+  const byName = new Map(fields.map(f => [f.name, f]))
+  const labels = questionLabels(questions)
+  const boxes = asked.flatMap((name): AskedBox[] => {
+    const f = byName.get(name)
+    const pageId = f && pages[f.page - 1]?.id
+    return f ? [{ name, label: labels.get(name) ?? f.label ?? name, ...(pageId ? { pageId } : {}) }] : []
+  })
+  return [{ type: 'markAsked', boxes }, { type: 'clearLater', names: settled }, { type: 'markLater', names: later }]
+}
+
 /** Reads the form, asks the AI, shows its answers and questions, then puts the ticked answers in. */
 export function AiFillPanel({ onClose, onNeedCode }: Props) {
   const { state: doc, dispatch, pdf } = useDoc()
   const pages = doc.doc?.pages
   const sources = useMemo(() => [...new Set((pages ?? []).map(p => p.source))], [pages])
-  const { state, run, next, finish, setRows, fields } = useAiFill(pdf, sources)
+  const bytes = doc.doc?.bytes ?? null
+  const { state, run, next, finish, setRows, fields } = useAiFill(pdf, sources, bytes)
 
   useEffect(() => { void run() }, [run])
   useEffect(() => { if (state.step === 'code') onNeedCode() }, [state.step, onNeedCode])
@@ -41,19 +69,19 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   if (state.step === 'working' || state.step === 'code') {
     return <p className="ai-status" role="status">{state.step === 'working' ? state.text : ''}</p>
   }
-  if (state.step === 'message') return <Message text={state.text} onClose={onClose} onRetry={state.canRetry ? () => void run() : undefined} />
-  if (!state.rows.length && !state.questions.length && !state.busy) return <Message text={state.error ?? NOTHING_YET} onClose={onClose} />
+  const instructions = <AddInstructions formBytes={bytes} onFillAgain={() => void run()} />
+  if (state.step === 'message') return <>{instructions}<Message text={state.text} onClose={onClose} onRetry={state.canRetry ? () => void run() : undefined} /></>
+  if (!state.rows.length && !state.questions.length && !state.busy) return <>{instructions}<Message text={state.error ?? NOTHING_YET} onClose={onClose} /></>
   const related = (q: Question) => fields().filter(f => q.fields.includes(f.name))
-  const showBox = (q: Question) => {
-    const f = related(q)[0]
-    focusBox(f?.name, f && pages?.[f.page - 1]?.id)
-  }
+  const showBox = (q: Question) => { const f = related(q)[0]; focusBox(f?.name, f && pages?.[f.page - 1]?.id) }
+  const remember = (marks: BoxMarks) => rememberBoxes(marks, state.questions, fields(), pages ?? []).forEach(dispatch)
   const putIn = () => {
     dispatch({ type: 'setFields', values: chosenValues(state.rows) })
     onClose()
   }
   return (
     <>
+      {instructions}
       {state.rows.length > 0 && (
         <>
           <p ref={note} tabIndex={-1} className="ai-note">Check the answers. Untick any you don't want, or change them.</p>
@@ -62,8 +90,10 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
       )}
       {state.error && <p className="ai-error" role="alert">{state.error}</p>}
       {state.questions.length > 0 && (
-        <Interview key={state.questions.map(q => q.text).join('\n')} questions={state.questions} busy={state.busy}
-          onNext={r => void next(r)} onDone={finish} onFocusQuestion={showBox}
+        <Interview key={state.questions.map(q => q.text).join('\n')} questions={state.questions} fields={fields()}
+          busy={state.busy} onFocusQuestion={showBox}
+          onNext={(r, marks) => { remember(marks); void next(r, marks.later) }}
+          onDone={marks => { remember(marks); finish() }}
           contextOf={q => related(q).map(f => f.label ?? f.name).join('; ')} />
       )}
       <div className="ai-actions">

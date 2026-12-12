@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MyDetailsButton } from './MyDetailsButton'
-import { loadDetails } from './details'
+import { loadDetails } from '../../shared/myDetails'
 
 describe('MyDetailsButton', () => {
   beforeEach(() => localStorage.clear())
@@ -40,6 +40,21 @@ describe('MyDetailsButton', () => {
     await user.type(ssn, '987-65-4321')
     await user.click(screen.getByRole('button', { name: 'Save' }))
     expect(loadDetails().ssn).toBe('987-65-4321')
+  })
+
+  it('keeps an EIN (business tax ID) with the private numbers, hidden like the SSN', async () => {
+    localStorage.setItem('pdf-helper.my-details', JSON.stringify({ ein: '12-3456789' }))
+    const user = userEvent.setup()
+    render(<MyDetailsButton />)
+    await user.click(screen.getByRole('button', { name: 'My details' }))
+    expect(screen.getByText('••-•••6789')).toBeInTheDocument()
+    expect(screen.queryByDisplayValue('12-3456789')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Show EIN (business tax ID)' }))
+    const ein = screen.getByRole('textbox', { name: 'EIN (business tax ID)' })
+    await user.clear(ein)
+    await user.type(ein, '98-7654321')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(loadDetails().ein).toBe('98-7654321')
   })
 
   it('reads details saved the old way into the new boxes', async () => {

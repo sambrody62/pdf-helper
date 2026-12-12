@@ -7,7 +7,8 @@ import { sendPdfEmail } from './send'
 import { EmailError } from './errors'
 import type { OpenDoc } from '../../shared/types'
 
-const doc: OpenDoc = { name: 'lease.pdf', bytes: new Uint8Array([9]), pages: [], overlays: [], fields: {} }
+const blank: OpenDoc = { name: 'lease.pdf', bytes: new Uint8Array([9]), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [] }
+let doc = blank
 
 vi.mock('../../shared/DocContext', () => ({
   useDoc: () => ({ state: { doc, tool: { kind: 'select' }, selectedOverlayId: null }, dispatch: vi.fn(), pdf: null }),
@@ -25,6 +26,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  doc = blank
   cleanup()
   vi.clearAllMocks()
   vi.unstubAllEnvs()
@@ -46,6 +48,17 @@ describe('EmailButton', () => {
     expect(screen.getByRole('textbox', { name: 'Subject' })).toHaveValue('lease')
     expect(screen.getByRole('textbox', { name: 'Note' })).toHaveValue('')
     expect(finishedPdf).toHaveBeenCalledWith(doc)
+  })
+
+  it('says which boxes are still empty first, and goes on with "Send anyway"', async () => {
+    doc = { ...blank, askedFields: [{ name: 'county', label: 'County' }, { name: 'zip', label: 'ZIP' }] }
+    const user = userEvent.setup()
+    render(<EmailButton />)
+    await user.click(screen.getByRole('button', { name: 'Email' }))
+    expect(screen.getByRole('dialog', { name: '2 boxes are still empty' })).toBeInTheDocument()
+    expect(finishedPdf).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Send anyway' }))
+    expect(await screen.findByRole('dialog', { name: 'Email this PDF' })).toBeInTheDocument()
   })
 
   it('asks who to send it to when To is empty', async () => {

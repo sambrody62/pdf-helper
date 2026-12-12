@@ -32,6 +32,8 @@ export function installFakeObserver() {
   return {
     roots,
     show(el: Element, on = true) { watched.get(el)?.([{ isIntersecting: on, target: el }]) },
+    /** React sets watchers up just after drawing the page boxes; tests wait for this. */
+    isWatched(el: Element) { return watched.has(el) },
   }
 }
 

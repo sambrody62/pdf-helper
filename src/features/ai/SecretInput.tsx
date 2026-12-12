@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { maskNumber } from './details'
+import { maskNumber } from '../../shared/myDetails'
 
 interface Props {
   label: string

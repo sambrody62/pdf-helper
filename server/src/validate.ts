@@ -1,5 +1,5 @@
 import type { FillField } from '../../src/shared/aiFillPrompt'
-import type { FillFact, GivenAnswer, ServiceFillInput } from '../../src/shared/aiServiceFill'
+import type { FillExcerpt, FillFact, FormInstruction, GivenAnswer, ServiceFillInput } from '../../src/shared/aiServiceFill'
 import { ServiceError } from './env'
 
 export const LIMITS = {
@@ -7,6 +7,7 @@ export const LIMITS = {
   text: 2000, factText: 1000, title: 200,
   docText: 200_000, images: 8, imageBytes: 1_500_000,
   question: 500, context: 1000,
+  instructions: 40, instructionText: 1500, excerpts: 20, excerptText: 800,
 }
 
 const bad = (): never => { throw new ServiceError('bad_request') }
@@ -59,6 +60,20 @@ const given = (v: unknown): GivenAnswer => isObj(v)
   ? { question: str(v.question, LIMITS.text)!, answer: str(v.answer, LIMITS.text)! }
   : bad()
 
+/** An optional 1-based page number. */
+function page(v: unknown): { page?: number } {
+  if (v === undefined) return {}
+  return Number.isInteger(v) && (v as number) >= 1 ? { page: v as number } : bad()
+}
+
+const instruction = (v: unknown): FormInstruction => isObj(v)
+  ? { title: str(v.title, LIMITS.title)!, text: str(v.text, LIMITS.instructionText)!, ...page(v.page) }
+  : bad()
+
+const excerpt = (v: unknown): FillExcerpt => isObj(v)
+  ? { id: str(v.id, 100)!, text: str(v.text, LIMITS.excerptText)!, source: str(v.source, LIMITS.title)!, ...page(v.page) }
+  : bad()
+
 export function readFillBody(b: unknown): ServiceFillInput {
   if (!isObj(b)) return bad()
   const fields = list(b.fields, LIMITS.fields).map(field)
@@ -68,6 +83,8 @@ export function readFillBody(b: unknown): ServiceFillInput {
     details: details(b.details ?? {}),
     facts: list(b.facts ?? [], LIMITS.facts).map(fact),
     answers: list(b.answers ?? [], LIMITS.answers).map(given),
+    instructions: list(b.instructions ?? [], LIMITS.instructions).map(instruction),
+    excerpts: list(b.excerpts ?? [], LIMITS.excerpts).map(excerpt),
   }
 }
 

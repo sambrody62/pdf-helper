@@ -76,6 +76,30 @@ describe('fillForm', () => {
     const e = await errorOf(fillForm(req, { fetch: fakeFetch(json(200, { values: 'nope' })) }))
     expect(e.code).toBe('upstream')
   })
+
+  it('sends the form\'s instructions and short passages from her papers, and keeps a question\'s section', async () => {
+    const withSection = { ...reply, questions: [{ ...reply.questions[0], section: 'Part 2. Children' }] }
+    const f = fakeFetch(json(200, withSection))
+    const more = {
+      ...req,
+      instructions: [{ title: 'Form instructions', text: 'Leave section 4 blank.', page: 2 }],
+      excerpts: [{ id: 'x1', text: 'Case No. 22-FA-1', source: 'Court order', page: 3 }],
+    }
+    expect(await fillForm(more, { fetch: f })).toEqual(withSection)
+    expect(sent(f).body).toEqual(more)
+  })
+
+  it('keeps the choices of a choice question, and treats choices that are not words as a failure', async () => {
+    const withChoices = { ...reply, questions: [{ ...reply.questions[0], choices: ['Petitioner', 'Respondent'] }] }
+    expect(await fillForm(req, { fetch: fakeFetch(json(200, withChoices)) })).toEqual(withChoices)
+    const bad = { ...reply, questions: [{ ...reply.questions[0], choices: [1, 2] }] }
+    expect((await errorOf(fillForm(req, { fetch: fakeFetch(json(200, bad)) }))).code).toBe('upstream')
+  })
+
+  it('treats a question whose section is not words as a failure', async () => {
+    const bad = { ...reply, questions: [{ ...reply.questions[0], section: 4 }] }
+    expect((await errorOf(fillForm(req, { fetch: fakeFetch(json(200, bad)) }))).code).toBe('upstream')
+  })
 })
 
 describe('errors', () => {
@@ -148,6 +172,18 @@ describe('extractFacts', () => {
     expect(out.facts).toEqual([{ text: 'Case number: 1', page: 2 }])
     expect(sent(f).url).toBe(`${BASE}/v1/extract`)
     expect(sent(f).body).toEqual({ title: 'Order', images: ['AAA'] })
+  })
+
+  it('returns the words of each picture page when the service sends them, dropping bad ones', async () => {
+    const pages = [{ page: 1, text: 'Case number: 1' }, { page: 'x', text: 'bad' }, { page: 2 }]
+    const f = fakeFetch(json(200, { facts: [], pages }))
+    const out = await extractFacts({ title: 'Order', images: ['AAA'] }, { fetch: f })
+    expect(out).toEqual({ facts: [], pages: [{ page: 1, text: 'Case number: 1' }] })
+  })
+
+  it('leaves pages out when the service sends none', async () => {
+    const f = fakeFetch(json(200, { facts: [] }))
+    expect(await extractFacts({ title: 'Order', text: 'hi' }, { fetch: f })).toEqual({ facts: [] })
   })
 })
 

@@ -26,6 +26,38 @@ describe('/v1/extract', () => {
     expect(images[0].source).toEqual({ type: 'base64', media_type: 'image/jpeg', data: img })
   })
 
+  it('asks for no page transcription when there are no images', async () => {
+    const f = fakeFetch(claudeReply(facts))
+    const r = await call(await makeEnv(), request('/v1/extract', { title: 'Notice', text: 'Case number 2025FA1' }), f.fn)
+    expect(r.body).not.toHaveProperty('pages')
+    const schema = (f.calls[0].body.output_config as { format: { schema: { required: string[] } } }).format.schema
+    expect(schema.required).toEqual(['facts'])
+  })
+
+  it('returns a plain transcription of each image page, with private numbers hidden', async () => {
+    const pages = [
+      { page: 1, text: 'Pay stub. Employee SSN: [SSN on file]' },
+      { page: 2, text: 'Old card 123-45-6789 and 123 45 6789' },
+      { page: 0, text: 'no page' },
+      { page: 3, text: '  ' },
+    ]
+    const f = fakeFetch(claudeReply({ facts: [], pages }))
+    const img = btoa('fake-jpeg-bytes')
+    const r = await call(await makeEnv(), request('/v1/extract', { title: 'Scan', images: [img, img] }), f.fn)
+    expect(r.body).toEqual({
+      facts: [],
+      pages: [
+        { page: 1, text: 'Pay stub. Employee SSN: [SSN on file]' },
+        { page: 2, text: 'Old card [SSN on file] and [SSN on file]' },
+      ],
+    })
+    const sent = f.calls[0].body
+    const schema = (sent.output_config as { format: { schema: { required: string[] } } }).format.schema
+    expect(schema.required).toEqual(['facts', 'pages'])
+    expect(JSON.stringify(sent.system)).toMatch(/- pages[^"]*transcription/i)
+    expect(JSON.stringify(sent.messages)).toMatch(/write out each page/i)
+  })
+
   it('400s with no text and no images, or a bad image', async () => {
     const env = await makeEnv()
     expect((await call(env, request('/v1/extract', { title: 'x' }))).body).toEqual({ error: 'bad_request' })

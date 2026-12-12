@@ -5,7 +5,7 @@ import { memoryTable } from '../../shared/factDb.memory.testutil'
 import { makeFactBackup } from '../../shared/factBackup'
 
 vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil'))
-vi.mock('./readGlue', () => ({ readDocumentInput: vi.fn() }))
+vi.mock('../../shared/paperInput', () => ({ readDocumentInput: vi.fn() }))
 
 beforeEach(resetAll)
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals() })
@@ -15,7 +15,9 @@ describe('My documents window', () => {
     await openPanel()
     const dialog = screen.getByRole('dialog', { name: 'My documents' })
     expect(dialog).toHaveTextContent(
-      'The AI reads your papers once and makes a list of facts. Check the list. Only the list is used to fill forms.')
+      'The AI reads your papers once and makes a list of facts. Check the list. '
+      + 'When you fill a form, the AI gets the list and a few short parts of your papers that fit the form.')
+    expect(dialog).not.toHaveTextContent(/only the list is used/i)
     expect(dialog).toHaveTextContent(/reading a paper sends its words or pictures to the AI one time/i)
     expect(dialog).toHaveTextContent(/photos are sent just as they look/i)
     expect(dialog).not.toHaveTextContent(/Social Security numbers are hidden\./)

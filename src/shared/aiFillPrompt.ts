@@ -48,6 +48,9 @@ Rules:
 - Do arithmetic carefully, using the amounts printed on the form (e.g. its per-child credit times the number of children). Write only the final number.
 - checkbox: "true" to tick it, "false" if the facts say it must not be ticked.
 - radio and choice: exactly one of the option values in quotes, never the words after "=".
+- Required choices: a required choice is a group of boxes where exactly one must be picked (radio buttons, or checkboxes that answer one question, like a tax classification or Petitioner/Respondent). When the facts decide it, pick that one; never leave it blank. When they don't, never guess: leave the whole group out and list every box of the group in unsure.
+- Taxpayer ID forms, for example IRS Form W-9: a person with no business facts is an individual, so tick Individual/sole proprietor and use [SSN] for the taxpayer number. When the facts say the person's LLC is taxed as a C corporation, S corporation or partnership, tick LLC and write its letter (C, S or P); a single-member LLC with no such election follows its owner. Use [EIN] for a business whose EIN is given, and fill only one of the two numbers.
+- A value in square brackets, like [SSN], [EIN] or [Driver's license], stands for a private number kept on the person's device. When a box asks for that number, write the placeholder exactly as given; it is swapped for the real number later. Never change, split or guess what is inside the brackets. When one number is split over several boxes ("(part 1)", "(part 2)", ...), write the same placeholder in every part; the device puts the right digits in each.
 - unsure: list the id of every box where you are not confident: an answer you had to interpret or work out. Any box the facts might cover but you left empty MUST be in unsure. Do not list boxes the facts plainly do not cover.`
 
 export const fieldId = (i: number) => `f${i + 1}`

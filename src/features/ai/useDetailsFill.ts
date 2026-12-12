@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { matchDetails } from '../../shared/matchDetails'
 import type { PDFDocumentProxy } from '../../shared/pdfjs'
 import { readAiFields, type AiField } from './describeFields'
-import { hasDetails, loadDetails } from './details'
+import { hasDetails, loadDetails } from '../../shared/myDetails'
 import { CANT_READ, NO_BOXES, NOT_READY, type Suggestion } from './useAiFill'
 
 export type DetailsFillState =

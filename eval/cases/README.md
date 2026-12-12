@@ -45,6 +45,12 @@ eval/cases/<id>/case.json   the person's facts and the answer key
     space. The box is still scored, and also left out of the "Fair accuracy" column (what the model would get
     with right labels).
 
+Private numbers: the app never sends real ones, so a case puts the placeholder in `details` the way the app
+sends it (`"ssn": "[SSN]"`, `"ein": "[EIN]"`, `"driver's license": "[Driver's license]"`) and the key expects that
+placeholder, exactly, in every box that takes the number, including each part of a split box (W-9 SSN parts all
+`"[SSN]"`). The scorer compares placeholders, not digits: the device's split into parts (SSN 3-2-4, EIN 2-7) is
+covered by unit tests (`src/features/ai/privateNumbers.test.ts`, `src/shared/matchDetails.w9.test.ts`).
+
 Scoring already treats these as equal: case, extra spaces, the same date in different formats
 (`03/03/2025`, `March 3, 2025`, `2025-03-03`), phone numbers by digits, money by amount (`$1,250.00` = `1250`),
 and "Last, First" names (`Sampleton, Jamie Lee` = `Jamie Lee Sampleton`).

@@ -7,7 +7,7 @@ export type DetailKind =
   | 'fullName' | 'fullNameInitial' | 'lastFirst' | 'lastFirstInitial' | 'firstName' | 'middleName' | 'middleInitial' | 'firstMiddleInitial' | 'lastName'
   | 'nameAddress' | 'address' | 'street' | 'fullAddress' | 'apt'
   | 'city' | 'state' | 'zip' | 'cityState' | 'cityZip' | 'stateZip' | 'cityStateZip'
-  | 'phone' | 'homePhone' | 'areaCode' | 'email' | 'birthday' | 'age' | 'ssn' | 'license' | 'licenseState' | 'today'
+  | 'phone' | 'homePhone' | 'areaCode' | 'email' | 'birthday' | 'age' | 'ssn' | 'ein' | 'license' | 'licenseState' | 'today'
 
 export interface LabelRead {
   kind: DetailKind | null
@@ -63,7 +63,7 @@ const PLACE_KINDS: Record<string, DetailKind> = {
 }
 const SINGLE: Record<string, DetailKind> = {
   apt: 'apt', street: 'street', 'address street': 'street', 'address email': 'email', email: 'email', areacode: 'areaCode',
-  'areacode phone': 'areaCode', birth: 'birthday', 'birth date': 'birthday', age: 'age', ssn: 'ssn', dl: 'license',
+  'areacode phone': 'areaCode', birth: 'birthday', 'birth date': 'birthday', age: 'age', ssn: 'ssn', ein: 'ein', dl: 'license',
   'dl state': 'licenseState', date: 'today', today: 'today', 'date today': 'today', 'date signed': 'today',
   'date signed today': 'today',
 }

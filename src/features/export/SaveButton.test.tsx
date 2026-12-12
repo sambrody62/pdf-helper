@@ -40,12 +40,13 @@ vi.mock('./pageImages', () => ({
   })),
 }))
 
-function Opener({ bytes }: { bytes: Uint8Array }) {
+function Opener({ bytes, later }: { bytes: Uint8Array; later?: string[] }) {
   const { state, dispatch } = useDoc()
   useEffect(() => {
     dispatch({ type: 'open', name: 'lease.pdf', bytes, pageCount: 2 })
     dispatch({ type: 'setField', name: 'Name', value: 'Jane' })
-  }, [dispatch, bytes])
+    if (later) dispatch({ type: 'markLater', names: later })
+  }, [dispatch, bytes, later])
   return <><SaveButton /><output aria-label="changed">{String(state.dirty)}</output></>
 }
 
@@ -113,6 +114,23 @@ describe('SaveButton', () => {
     await screen.findByRole('button', { name: 'Save' })
     act(() => requestSave())
     expect(await screen.findByRole('dialog', { name: 'Check before saving' })).toBeInTheDocument()
+  })
+
+  it('says which boxes are still empty first, and goes on with "Save anyway"', async () => {
+    const user = userEvent.setup()
+    render(<DocProvider><Opener bytes={await numberedPdf(2)} later={['County']} /></DocProvider>)
+    await user.click(await screen.findByRole('button', { name: 'Save' }))
+    const check = screen.getByRole('dialog', { name: '1 box is still empty' })
+    expect(screen.queryByRole('dialog', { name: 'Check before saving' })).not.toBeInTheDocument()
+    await user.click(within(check).getByRole('button', { name: 'Save anyway' }))
+    expect(await screen.findByRole('dialog', { name: 'Check before saving' })).toBeInTheDocument()
+  })
+
+  it('checks for empty boxes when another part of the app asks to save, too', async () => {
+    render(<DocProvider><Opener bytes={await numberedPdf(2)} later={['County']} /></DocProvider>)
+    await screen.findByRole('button', { name: 'Save' })
+    act(() => requestSave())
+    expect(await screen.findByRole('dialog', { name: '1 box is still empty' })).toBeInTheDocument()
   })
 
   it('stays open and makes nothing if she cancels the save window', async () => {

@@ -15,7 +15,7 @@ export function FormFieldLayer({ page, size }: Props) {
   const fields = useFormFields()
   const saved = useFormValues()
   if (!fields || !state.doc) return null
-  const values = state.doc.fields
+  const { fields: values, laterFields } = state.doc
   const mine = fields.filter(f => f.source === page.source)
   if (mine.length === 0) return null
   return (
@@ -27,6 +27,7 @@ export function FormFieldLayer({ page, size }: Props) {
           size={size}
           value={f.name in values ? values[f.name] : saved?.[f.name]}
           onChange={value => dispatch({ type: 'setField', name: f.name, value })}
+          later={laterFields.includes(f.name)}
         />
       ))}
     </div>

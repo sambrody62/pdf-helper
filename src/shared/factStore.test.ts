@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   YOU_TOLD_US, addDocument, addFacts, changeFact, deleteDocument, deleteFact, factsForAi, listDocuments, listFacts,
-  restore, subscribe,
+  listPages, restore, savePages, subscribe,
 } from './factStore'
 import { memoryTable, resetFactDb } from './factDb.memory.testutil'
 
@@ -78,5 +78,30 @@ describe('restore', () => {
     await restore([doc], [fact])
     expect(memoryTable('documents')).toHaveLength(1)
     expect((await listFacts()).map(f => f.id)).toEqual(['f1'])
+  })
+})
+
+describe('page words', () => {
+  it('keeps each page of a paper, sorted, and replaces them when read again', async () => {
+    const d = await addDocument({ title: 'Order', kind: 'pdf', blob: pdf() })
+    await savePages(d.id, [{ page: 2, text: 'two' }, { page: 1, text: 'one' }, { page: 3, text: 'three' }])
+    await savePages(d.id, [{ page: 2, text: 'two again' }, { page: 1, text: 'one again' }])
+    expect((await listPages()).map(p => [p.docId, p.page, p.text])).toEqual([[d.id, 1, 'one again'], [d.id, 2, 'two again']])
+  })
+
+  it('tells listeners when pages are saved', async () => {
+    const heard = vi.fn()
+    subscribe(heard)
+    await savePages('d1', [{ page: 1, text: 'x' }])
+    expect(heard).toHaveBeenCalledTimes(1)
+  })
+
+  it('deleting a paper deletes its pages and keeps other papers\' pages', async () => {
+    const a = await addDocument({ title: 'A', kind: 'pdf', blob: pdf() })
+    const b = await addDocument({ title: 'B', kind: 'pdf', blob: pdf() })
+    await savePages(a.id, [{ page: 1, text: 'a' }])
+    await savePages(b.id, [{ page: 1, text: 'b' }])
+    await deleteDocument(a.id)
+    expect((await listPages()).map(p => p.text)).toEqual(['b'])
   })
 })

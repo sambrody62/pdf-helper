@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { loadDetails, saveDetails, detailsForAi, hasDetails, maskNumber, EMPTY_DETAILS } from './details'
+import { loadDetails, saveDetails, detailsForAi, hasDetails, maskNumber, EMPTY_DETAILS } from './myDetails'
 
 const KEY = 'pdf-helper.my-details'
 
@@ -63,6 +63,7 @@ describe('maskNumber', () => {
   it('shows only the last four', () => {
     expect(maskNumber('123-45-6789')).toBe('•••-••-6789')
     expect(maskNumber('D1234567')).toBe('••••4567')
+    expect(maskNumber('12-3456789')).toBe('••-•••6789')
     expect(maskNumber('')).toBe('')
   })
 })
