@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { useSaveRequest } from '../../shared/saveRequest'
+import { useStillEmpty } from '../../shared/StillEmpty'
 import { SaveDialog } from './SaveDialog'
 import './export.css'
 
@@ -9,7 +10,8 @@ export function SaveButton() {
   const { state } = useDoc()
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
-  useSaveRequest(() => setOpen(true))
+  const gate = useStillEmpty('Save anyway', () => setOpen(true))
+  useSaveRequest(gate.check)
   if (!state.doc) return null
 
   function close() {
@@ -19,7 +21,8 @@ export function SaveButton() {
 
   return (
     <>
-      <button ref={button} type="button" className="primary" onClick={() => setOpen(true)}>Save</button>
+      <button ref={button} type="button" className="primary" onClick={gate.check}>Save</button>
+      {gate.dialog}
       {open && <SaveDialog doc={state.doc} onClose={close} />}
     </>
   )

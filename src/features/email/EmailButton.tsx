@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { fileName } from '../../shared/saveFile'
+import { useStillEmpty } from '../../shared/StillEmpty'
 import { EmailDialog, type PdfState } from './EmailDialog'
 import { messageFor } from './errors'
 import { finishedPdf } from './finishedPdf'
@@ -29,6 +30,8 @@ export function EmailButton() {
     if (clientId()) loadGis().catch(() => undefined)
   }
 
+  const gate = useStillEmpty('Send anyway', open)
+
   function close() {
     setPdf(null)
     button.current?.focus()
@@ -36,7 +39,8 @@ export function EmailButton() {
 
   return (
     <>
-      <button ref={button} type="button" onClick={open} disabled={!doc}>Email</button>
+      <button ref={button} type="button" onClick={gate.check} disabled={!doc}>Email</button>
+      {gate.dialog}
       {doc && pdf && (
         <EmailDialog
           filename={fileName(doc.name, '', 'pdf')}

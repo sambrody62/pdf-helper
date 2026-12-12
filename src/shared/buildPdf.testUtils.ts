@@ -14,7 +14,7 @@ export async function numberedPdf(count: number): Promise<Uint8Array> {
 }
 
 export function openDoc(bytes: Uint8Array, pages: PageRef[], extra: Partial<OpenDoc> = {}): OpenDoc {
-  return { name: 'test.pdf', bytes, pages, overlays: [], fields: {}, ...extra }
+  return { name: 'test.pdf', bytes, pages, overlays: [], fields: {}, askedFields: [], laterFields: [], ...extra }
 }
 
 export function pageRef(source: number, rotation: PageRef['rotation'] = 0, id = `p${source}`): PageRef {

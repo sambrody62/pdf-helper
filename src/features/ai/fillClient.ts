@@ -1,4 +1,7 @@
-import { AiServiceError, fillForm, type ServiceAnswer, type ServiceFact, type ServiceQuestion } from '../../shared/aiService'
+import {
+  AiServiceError, fillForm, type FillRequest, type ServiceAnswer, type ServiceExcerpt, type ServiceFact,
+  type ServiceInstruction, type ServiceQuestion,
+} from '../../shared/aiService'
 import { answerable } from '../../shared/aiFillPrompt'
 import type { FieldValues } from '../../shared/types'
 import type { AiField } from './describeFields'
@@ -10,18 +13,22 @@ export interface FillInput {
   details: Record<string, string>
   facts: ServiceFact[]
   answers: ServiceAnswer[]
+  instructions?: ServiceInstruction[]
+  excerpts?: ServiceExcerpt[]
 }
 
 /** The service's answer, checked: only boxes on this form, only values that fit them. */
 export interface FillResult {
   values: FieldValues
-  /** Per box: 'details', 'answer', or the id of the fact it came from. */
+  /** Per box: 'details', 'answer', 'instructions', or the id of the fact or passage it came from. */
   sources: Record<string, string>
   unsure: string[]
   questions: Question[]
 }
 
 const MAX_QUESTIONS = 5
+/** What the service takes: see SPEC.md "AI service". */
+const LIMITS = { instructions: 40, instructionText: 1500, excerpts: 20, excerptText: 800 }
 
 function fitValue(field: AiField, v: unknown): string | boolean | undefined {
   if (typeof v !== 'string' && typeof v !== 'boolean') return undefined
@@ -45,6 +52,7 @@ function readQuestions(raw: unknown, known: Set<string>): Question[] {
     help: typeof q.help === 'string' ? q.help : '',
     researchable: q.researchable === true,
     ...(q.researchable === true && typeof q.search === 'string' && q.search.trim() ? { search: q.search.trim() } : {}),
+    ...(typeof q.section === 'string' && q.section.trim() ? { section: q.section.trim() } : {}),
   }))
 }
 
@@ -64,10 +72,21 @@ function readReply(raw: Partial<FillResult> | null | undefined, fields: AiField[
   return out
 }
 
+/** The request, with the instructions and passages cut down to what the service takes. */
+function toRequest({ fields, details, facts, answers, instructions, excerpts }: FillInput): FillRequest {
+  const req: FillRequest = { fields, details, facts, answers }
+  if (instructions?.length) {
+    req.instructions = instructions.slice(0, LIMITS.instructions).map(x => ({ ...x, text: x.text.slice(0, LIMITS.instructionText) }))
+  }
+  if (excerpts?.length) {
+    req.excerpts = excerpts.slice(0, LIMITS.excerpts).map(x => ({ ...x, text: x.text.slice(0, LIMITS.excerptText) }))
+  }
+  return req
+}
+
 /** Ask the hosted AI to fill the form. Throws AiServiceError (see plainError). */
 export async function askForFill(input: FillInput, signal?: AbortSignal): Promise<FillResult> {
-  const raw = await fillForm({ fields: input.fields, details: input.details, facts: input.facts, answers: input.answers }, { signal })
-  return readReply(raw, input.fields)
+  return readReply(await fillForm(toRequest(input), { signal }), input.fields)
 }
 
 const FAILED = "The AI couldn't fill this form right now. Wait a minute and try again."

@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
-import { EMPTY_DRAFT, isAnswered, toReplies, type Draft } from './drafts'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { AiField } from './describeFields'
+import { EMPTY_DRAFT, boxMarks, isAnswered, toReplies, type BoxMarks, type Draft } from './drafts'
 import type { Question } from './fillClient'
 import { QuestionCard } from './QuestionCard'
+import { toParts } from './sections'
 import type { Reply } from './useAiFill'
 
 interface Props {
   questions: Question[]
+  /** The form's boxes, for each question's section and place on the form. */
+  fields: AiField[]
   busy?: boolean
-  onNext: (replies: Reply[]) => void
-  onDone: () => void
+  onNext: (replies: Reply[], marks: BoxMarks) => void
+  onDone: (marks: BoxMarks) => void
   onFocusQuestion: (q: Question) => void
   contextOf: (q: Question) => string
 }
@@ -16,26 +20,43 @@ interface Props {
 /** True when the focused button went away (it was removed or turned off), so the keyboard has no place. */
 export const focusLost = () => !document.activeElement || document.activeElement === document.body
 
-const left = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'} left`
+const count = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
 
-/** The AI's questions for facts the form needs. "Next" sends the answers back for another round. */
-export function Interview({ questions, busy, onNext, onDone, onFocusQuestion, contextOf }: Props) {
+/**
+ * The AI's questions for facts the form needs, one section of the form at a time.
+ * "Next" goes to the next part; after the last, it sends the answers back for another round.
+ */
+export function Interview({ questions, fields, busy, onNext, onDone, onFocusQuestion, contextOf }: Props) {
   const [drafts, setDrafts] = useState<Record<string, Draft>>({})
+  const [at, setAt] = useState(0)
+  const parts = useMemo(() => toParts(questions, fields), [questions, fields])
   const heading = useRef<HTMLHeadingElement>(null)
+  const cards = useRef<HTMLDivElement>(null)
   useEffect(() => { if (focusLost()) heading.current?.focus() }, [])
+  useEffect(() => { if (at > 0) cards.current?.querySelector('input')?.focus() }, [at])
+  const part = parts[at] ?? { questions: [] }
   const open = questions.filter(q => !isAnswered(drafts[q.id])).length
+  const seenSoFar = parts.slice(0, at + 1).flatMap(p => p.questions)
+  const next = () => (at < parts.length - 1 ? setAt(at + 1) : onNext(toReplies(questions, drafts), boxMarks(questions, drafts)))
   return (
     <section className="ai-interview" aria-label="Questions">
       <h3 ref={heading} tabIndex={-1}>A few questions</h3>
       <p className="ai-note">Answer what you can. The AI uses your answers to fill more boxes.</p>
-      <p className="ai-status" role="status">{busy ? 'The AI is filling in more of your answers…' : left(open)}</p>
-      {questions.map(q => (
-        <QuestionCard key={q.id} question={q} draft={drafts[q.id] ?? EMPTY_DRAFT} context={contextOf(q)}
-          onFocus={() => onFocusQuestion(q)} onChange={d => setDrafts(prev => ({ ...prev, [q.id]: d }))} />
-      ))}
+      {at > 0 && <p className="ai-done">Part {at} done</p>}
+      <p className="ai-status" role="status">
+        {busy ? 'The AI is filling in more of your answers…'
+          : parts.length > 1 ? `Part ${at + 1} of ${parts.length} · ${count(part.questions.length)}` : `${count(open)} left`}
+      </p>
+      {part.title && <h4 className="ai-part">{part.title}</h4>}
+      <div ref={cards}>
+        {part.questions.map(q => (
+          <QuestionCard key={q.id} question={q} draft={drafts[q.id] ?? EMPTY_DRAFT} context={contextOf(q)}
+            onFocus={() => onFocusQuestion(q)} onChange={d => setDrafts(prev => ({ ...prev, [q.id]: d }))} />
+        ))}
+      </div>
       <div className="ai-actions">
-        <button type="button" disabled={busy} onClick={onDone}>That's all</button>
-        <button type="button" className="primary" disabled={busy} onClick={() => onNext(toReplies(questions, drafts))}>Next</button>
+        <button type="button" disabled={busy} onClick={() => onDone(boxMarks(seenSoFar, drafts))}>That's all</button>
+        <button type="button" className="primary" disabled={busy} onClick={next}>Next</button>
       </div>
     </section>
   )

@@ -63,6 +63,15 @@ export type Tool =
   | { kind: 'date' }
   | { kind: 'signature'; dataUrl: string; aspect: number }
 
+/** A box the AI asked about, kept so Save and Email can say it is still empty. */
+export interface AskedBox {
+  name: string
+  /** Plain words for the box, e.g. "County". */
+  label: string
+  /** The page it is on, to scroll to when the box isn't drawn yet. */
+  pageId?: string
+}
+
 export interface OpenDoc {
   name: string
   /** Original file bytes. Never mutated. */
@@ -70,6 +79,10 @@ export interface OpenDoc {
   pages: PageRef[]
   overlays: Overlay[]
   fields: FieldValues
+  /** Boxes the AI asked her about. */
+  askedFields: AskedBox[]
+  /** Boxes she said "I'll find it later" for, until they get an answer. */
+  laterFields: string[]
 }
 
 export interface DocState {

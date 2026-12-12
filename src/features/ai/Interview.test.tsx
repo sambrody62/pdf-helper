@@ -77,12 +77,12 @@ describe('Fill with AI questions', () => {
     await open(user)
     await user.type(screen.getByRole('textbox', { name: `Answer: ${county.text}` }), 'Mercer')
     const second = screen.getByRole('group', { name: court.text })
-    await user.click(within(second).getByRole('button', { name: "Doesn't apply" }))
+    await user.click(within(second).getByRole('button', { name: 'Not for me' }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
     expect(await screen.findByRole('textbox', { name: 'Answer for County' })).toHaveValue('Mercer')
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([
       { question: county.text, answer: 'Mercer' },
-      { question: court.text, answer: "Doesn't apply" },
+      { question: court.text, answer: 'Not for me' },
     ])
     expect(facts.addFacts).toHaveBeenCalledWith([{ docId: null, text: `${county.text} Mercer`, source: 'You told us', edited: false }])
     expect(facts.addFacts).toHaveBeenCalledTimes(1)

@@ -76,6 +76,23 @@ describe('fillForm', () => {
     const e = await errorOf(fillForm(req, { fetch: fakeFetch(json(200, { values: 'nope' })) }))
     expect(e.code).toBe('upstream')
   })
+
+  it('sends the form\'s instructions and short passages from her papers, and keeps a question\'s section', async () => {
+    const withSection = { ...reply, questions: [{ ...reply.questions[0], section: 'Part 2. Children' }] }
+    const f = fakeFetch(json(200, withSection))
+    const more = {
+      ...req,
+      instructions: [{ title: 'Form instructions', text: 'Leave section 4 blank.', page: 2 }],
+      excerpts: [{ id: 'x1', text: 'Case No. 22-FA-1', source: 'Court order', page: 3 }],
+    }
+    expect(await fillForm(more, { fetch: f })).toEqual(withSection)
+    expect(sent(f).body).toEqual(more)
+  })
+
+  it('treats a question whose section is not words as a failure', async () => {
+    const bad = { ...reply, questions: [{ ...reply.questions[0], section: 4 }] }
+    expect((await errorOf(fillForm(req, { fetch: fakeFetch(json(200, bad)) }))).code).toBe('upstream')
+  })
 })
 
 describe('errors', () => {

@@ -15,4 +15,12 @@ describe('sourceLabel', () => {
   it('calls a fact she told us "your answer", not "You told us"', () => {
     expect(sourceLabel('f2', [fact('f2', YOU_TOLD_US)])).toBe('your answer')
   })
+
+  it('names the form\'s instructions, or the paper and page a passage came from', () => {
+    const excerpts = [{ id: 'x1', text: 't', source: 'Court order', page: 3 }, { id: 'x2', text: 't', source: 'Lease' }]
+    expect(sourceLabel('instructions', [], excerpts)).toBe("the form's instructions")
+    expect(sourceLabel('x1', [], excerpts)).toBe('Court order, page 3')
+    expect(sourceLabel('x2', [], excerpts)).toBe('Lease')
+    expect(sourceLabel('x9', [], excerpts)).toBeUndefined()
+  })
 })
