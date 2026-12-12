@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { EMPTY_DETAILS } from './details'
-import { W9, W9_FIELDS } from '../../shared/w9Fields.testUtils'
+import { EMPTY_DETAILS } from './myDetails'
+import { W9, W9_FIELDS } from './w9Fields.testUtils'
 import { EIN, LICENSE, SSN, SSN_ON_FILE, detailsForService, hideNumbers, putBackPrivate } from './privateNumbers'
 
 const me = { ...EMPTY_DETAILS, firstName: 'Jane', lastName: 'Doe', ssn: '123-45-6789', ein: '45-1112223', licenseNumber: 'D123', licenseState: 'NJ' }

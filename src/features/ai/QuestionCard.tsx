@@ -1,9 +1,9 @@
 import { useId, useState } from 'react'
 import { AiServiceError, research } from '../../shared/aiService'
 import { DONT_KNOW, LATER, NOT_FOR_ME, type Draft } from './drafts'
-import { loadDetails } from './details'
+import { loadDetails } from '../../shared/myDetails'
 import type { Question } from './fillClient'
-import { hideNumbers } from './privateNumbers'
+import { hideNumbers } from '../../shared/privateNumbers'
 
 interface Props {
   question: Question

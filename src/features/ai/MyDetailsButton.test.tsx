@@ -2,7 +2,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MyDetailsButton } from './MyDetailsButton'
-import { loadDetails } from './details'
+import { loadDetails } from '../../shared/myDetails'
 
 describe('MyDetailsButton', () => {
   beforeEach(() => localStorage.clear())

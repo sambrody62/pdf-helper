@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { US_STATES } from '../../shared/usStates'
-import { loadDetails, saveDetails, type MyDetails } from './details'
+import { loadDetails, saveDetails, type MyDetails } from '../../shared/myDetails'
 import { SecretInput } from './SecretInput'
 
 type Key = keyof MyDetails

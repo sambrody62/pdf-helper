@@ -1,7 +1,7 @@
-import { formatDate } from '../../shared/detailValues'
+import { formatDate } from './detailValues'
 import {
   EMPTY_PERSON, fullAddress, fullName, parseAddress, parseBirthday, splitName, type PersonDetails,
-} from '../../shared/personDetails'
+} from './personDetails'
 
 /**
  * Her saved info, in parts, plus free "Other things to know". Kept on this device only.

@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { loadDetails, saveDetails, detailsForAi, hasDetails, maskNumber, EMPTY_DETAILS } from './details'
+import { loadDetails, saveDetails, detailsForAi, hasDetails, maskNumber, EMPTY_DETAILS } from './myDetails'
 
 const KEY = 'pdf-helper.my-details'
 

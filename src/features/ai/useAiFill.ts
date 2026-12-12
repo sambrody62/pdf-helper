@@ -7,10 +7,10 @@ import { selectExcerpts, type SearchPage } from '../../shared/paperSearch'
 import type { PDFDocumentProxy } from '../../shared/pdfjs'
 import type { FieldValues } from '../../shared/types'
 import { readAiFields, type AiField } from './describeFields'
-import { loadDetails } from './details'
+import { loadDetails } from '../../shared/myDetails'
 import { askForFill, plainError, type Question } from './fillClient'
 import { mergeRows, type Suggestion } from './fillRows'
-import { detailsForService, hideInFields, hideNumbers, putBackPrivate } from './privateNumbers'
+import { detailsForService, hideInFields, hideNumbers, putBackPrivate } from '../../shared/privateNumbers'
 
 export type { Suggestion } from './fillRows'
 

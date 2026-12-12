@@ -1,8 +1,7 @@
-import { readLabel } from '../../shared/detailKinds'
-import { splitDigits, type TaxIdKind } from '../../shared/privateDigits'
-import type { FieldValues } from '../../shared/types'
-import type { AiField } from './describeFields'
-import { detailsForAi, type MyDetails } from './details'
+import { readLabel } from './detailKinds'
+import { splitDigits, type TaxIdKind } from './privateDigits'
+import type { FieldValues } from './types'
+import { detailsForAi, type MyDetails } from './myDetails'
 
 /** What the AI sees in place of her private numbers. The real ones never leave this device. */
 export const SSN = '[SSN]'
@@ -44,8 +43,11 @@ export function detailsForService(d: MyDetails): Record<string, string> {
   return out
 }
 
+/** The page words of a box that can print her numbers. */
+interface WordyField { label?: string; section?: string; row?: string; options?: { label: string }[] }
+
 /** Boxes for the AI: page words next to a box (label, section, row, option names) can print her numbers too. */
-export function hideInFields(fields: AiField[], d: MyDetails): AiField[] {
+export function hideInFields<F extends WordyField>(fields: F[], d: MyDetails): F[] {
   const hide = (t: string) => hideNumbers(t, d)
   return fields.map(f => ({
     ...f,
