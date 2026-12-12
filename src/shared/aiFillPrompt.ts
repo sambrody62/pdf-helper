@@ -58,16 +58,20 @@ export const fieldId = (i: number) => `f${i + 1}`
 /** The boxes the model may answer, in order; box i of these is sent as id f(i+1). */
 export const answerable = (fields: FillField[]) => fields.filter(f => !f.readOnly)
 
+/** Stop words from a form, a paper or the person from closing or opening our blocks. */
+export const fence = (s: string) =>
+  s.replace(/<(\/?)(fact|answer|details|document|facts|answers|instructions?|excerpts?|notes?)\b/gi, '‹$1$2')
+
 /** Section and table row, leaving out a row the label already starts with. */
 function place(f: FillField): string {
   const row = f.row && !f.label?.startsWith(f.row) ? f.row : undefined
-  return [f.section, row].filter(Boolean).join(' > ') || '-'
+  return fence([f.section, row].filter(Boolean).join(' > ') || '-')
 }
 
 function fieldLine(f: FillField, id: string): string {
-  const parts = [id, f.type, `p${f.page}`, place(f), f.label ?? '']
+  const parts = [id, f.type, `p${f.page}`, place(f), fence(f.label ?? '')]
   if (f.readOnly) parts.push('read-only')
-  else if (f.options?.length) parts.push(`options: ${f.options.map(o => `"${o.value}"=${o.label}`).join('; ')}`)
+  else if (f.options?.length) parts.push(`options: ${f.options.map(o => `"${o.value}"=${fence(o.label)}`).join('; ')}`)
   return parts.join(' | ')
 }
 
@@ -78,7 +82,7 @@ export function fieldLines(fields: FillField[]): string[] {
 }
 
 export function detailsBlock(details: Record<string, string>): string {
-  const lines = Object.entries(details).map(([k, v]) => `${k}: ${v}`)
+  const lines = Object.entries(details).map(([k, v]) => `${fence(k)}: ${fence(v)}`)
   return `<details>\n${lines.length ? lines.join('\n') : '(none)'}\n</details>`
 }
 

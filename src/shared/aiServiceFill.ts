@@ -1,5 +1,5 @@
 import {
-  answerable, detailsBlock, fieldId, fieldLines, fillSchema, FILL_SYSTEM,
+  answerable, detailsBlock, fence, fieldId, fieldLines, fillSchema, FILL_SYSTEM,
   type FillField, type FillRequest,
 } from './aiFillPrompt'
 
@@ -53,8 +53,6 @@ export const INSTRUCTIONS_SOURCE = 'instructions'
 
 const SOURCES = ['details', 'answer'] as const
 
-/** Stop data from closing or opening our blocks. */
-const fence = (s: string) => s.replace(/<(\/?)(fact|answer|details|document|facts|answers|instructions?|excerpts?|notes?)\b/gi, '‹$1$2')
 const attr = (s: string) => fence(s).replace(/"/g, "'")
 const pageAttr = (page?: number) => (page ? ` page="${page}"` : '')
 
