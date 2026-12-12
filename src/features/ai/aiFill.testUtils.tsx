@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { render } from '@testing-library/react'
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import type { FillResponse } from '../../shared/aiService'
+import type { OpenDoc } from '../../shared/types'
 import type { AiField } from './describeFields'
 import { AiFillButton } from './AiFillButton'
 
@@ -15,13 +16,14 @@ export const fields: AiField[] = [
 
 export const reply = (p: Partial<FillResponse> = {}): FillResponse => ({ values: {}, sources: {}, unsure: [], questions: [], ...p })
 
-/** What the open document's form values are, as last rendered. */
-export const seen: { fields: Record<string, unknown> } = { fields: {} }
+/** What the open document's form values (and the whole document) are, as last rendered. */
+export const seen: { fields: Record<string, unknown>; doc: OpenDoc | null } = { fields: {}, doc: null }
 
 function Harness() {
   const { state, dispatch } = useDoc()
   useEffect(() => { dispatch({ type: 'open', name: 'a.pdf', bytes: new Uint8Array([1]), pageCount: 2 }) }, [dispatch])
   seen.fields = state.doc?.fields ?? {}
+  seen.doc = state.doc
   return state.doc ? <AiFillButton /> : null
 }
 

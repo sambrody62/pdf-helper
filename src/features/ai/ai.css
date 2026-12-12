@@ -74,6 +74,8 @@
 .ai-interview { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
 .ai-interview h3 { margin: 0; font-size: 1.15rem; }
 .ai-interview .ai-note, .ai-interview .ai-status { margin: 0; }
+.ai-interview h4.ai-part { margin: 0; font-size: 1.05rem; }
+.ai-done { margin: 0; color: var(--muted); font-size: 0.95rem; }
 .ai-question legend { font-weight: 600; }
 .ai-question-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .ai-found { display: flex; flex-direction: column; gap: 6px; padding: 10px; border-radius: var(--radius); background: var(--accent-soft); }

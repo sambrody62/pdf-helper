@@ -215,18 +215,32 @@ scroll to it with `scrollIntoView`.
      `"[Driver's license]"`; `facts` come from `src/shared/factStore.ts`
      (facts read from her papers, and answers she gave before).
   3. Review list: each answer with its box label, page and where it came from
-     ("From My details", "From your answer", or the paper's title). Tick,
-     untick, change. Answers the AI was unsure of say "Please check this one."
-  4. Questions: up to 5 at a time for facts the form needs, with
-     "N questions left". Each has an answer box, "I don't know", "Doesn't
-     apply", "What does this mean?" (explains what the box asks; never advises
-     what to choose) and, only for public facts, "Look it up" (`/v1/research`:
-     the answer with its sources and "Looked up online. It can be wrong —
-     check it.", unticked until she ticks "Use this answer"). While she is on a
-     question, its box is outlined and scrolled into view on the page.
-     "Next" sends the answers back to `/v1/fill` for more answers and the next
-     questions; "That's all" stops. Answers she types are saved as facts with
-     source "You told us".
+     ("From My details", "From your answer", "From the form's instructions",
+     the paper's title, or "From <paper>, page N" for a passage found in her
+     papers). Tick, untick, change. Answers the AI was unsure of say "Please
+     check this one." The request also carries the form's instructions
+     (`instructionsFor(form bytes)`) and the best short passages from her papers
+     (`selectExcerpts`, searched on this device for the boxes' words, sections
+     and the questions asked), private numbers hidden.
+  4. Questions: up to 5 at a time for facts the form needs, grouped by the
+     form's sections in reading order (page, then the box's place on the form)
+     and shown one section at a time: "Part 2 of 3 · 2 questions", and a quiet
+     "Part 1 done" after a part. One part: "N questions left". Each has an
+     answer box, "I don't know", "I'll find it later", "Not for me", "What does
+     this mean?" (explains what the box asks; never advises what to choose)
+     and, only for public facts, "Look it up" (`/v1/research`: the answer with
+     its sources and "Looked up online. It can be wrong — check it.", unticked
+     until she ticks "Use this answer"). While she is on a question, its box is
+     outlined and scrolled into view on the page. "Next" goes to the next part;
+     after the last it sends the answers back to `/v1/fill` for more answers and
+     the next questions; "That's all" stops. Answers she types are saved as
+     facts with source "You told us". "I'll find it later" sends nothing, is not
+     asked again in that fill, and gives the box a gentle dashed mark until it
+     has an answer; a new fill asks again. The boxes asked about (not "Not for
+     me") are kept on the open document (`askedFields`, `laterFields`).
+     Before Save or Email, if any of them is still empty: "3 boxes are still
+     empty" with each box (tap to go to it), "Go back" and "Save anyway" /
+     "Send anyway".
   5. "Put these in": her real private numbers are swapped back in on this
      device, then `setFields`.
   Plain messages for no access code, the daily limit ("Try again tomorrow"),

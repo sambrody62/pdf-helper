@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import { AiServiceError, research } from '../../shared/aiService'
-import { DONT_KNOW, NOT_APPLY, type Draft } from './drafts'
+import { DONT_KNOW, LATER, NOT_FOR_ME, type Draft } from './drafts'
 import { loadDetails } from './details'
 import type { Question } from './fillClient'
 import { hideNumbers } from './privateNumbers'
@@ -37,7 +37,7 @@ function Found({ draft, onChange }: Pick<Props, 'draft' | 'onChange'>) {
   )
 }
 
-/** One question: an answer box, "I don't know", "Doesn't apply", "What does this mean?" and, for public facts, "Look it up". */
+/** One question: an answer box, "I don't know", "I'll find it later", "Not for me", "What does this mean?" and, for public facts, "Look it up". */
 export function QuestionCard({ question, draft, onChange, onFocus, context }: Props) {
   const helpId = useId()
   const [help, setHelp] = useState(false)
@@ -63,8 +63,9 @@ export function QuestionCard({ question, draft, onChange, onFocus, context }: Pr
       <input type="text" aria-label={`Answer: ${question.text}`} value={draft.text}
         onChange={e => onChange({ ...draft, text: e.target.value, pick: undefined })} />
       <div className="ai-question-buttons">
-        <button type="button" aria-pressed={draft.pick === DONT_KNOW} onClick={() => pick(DONT_KNOW)}>{DONT_KNOW}</button>
-        <button type="button" aria-pressed={draft.pick === NOT_APPLY} onClick={() => pick(NOT_APPLY)}>{NOT_APPLY}</button>
+        {([DONT_KNOW, LATER, NOT_FOR_ME] as const).map(p => (
+          <button key={p} type="button" aria-pressed={draft.pick === p} onClick={() => pick(p)}>{p}</button>
+        ))}
         {question.help && (
           <button type="button" aria-expanded={help} aria-controls={helpId} onClick={() => setHelp(!help)}>What does this mean?</button>
         )}
