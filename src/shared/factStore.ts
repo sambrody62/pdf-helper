@@ -24,6 +24,15 @@ export interface Fact {
   edited: boolean
 }
 
+/** The words on one page of a saved paper, kept so she can search her papers. */
+export interface PageText {
+  id: string
+  docId: string
+  /** 1-based. */
+  page: number
+  text: string
+}
+
 export type NewDocument = Omit<StoredDocument, 'id' | 'addedAt'>
 export type NewFact = Omit<Fact, 'id'>
 
@@ -61,11 +70,25 @@ export async function addDocument(doc: NewDocument): Promise<StoredDocument> {
   return saved
 }
 
-/** Delete a document and every fact read from it. */
+const pageIdsOf = async (docId: string) => (await listPages()).filter(p => p.docId === docId).map(p => p.id)
+
+/** Delete a document with every fact and page read from it. */
 export async function deleteDocument(id: string): Promise<void> {
   const facts = (await listFacts()).filter(f => f.docId === id)
   await db.deleteMany('facts', facts.map(f => f.id))
+  await db.deleteMany('pages', await pageIdsOf(id))
   await db.deleteMany('documents', [id])
+  changed()
+}
+
+export async function listPages(): Promise<PageText[]> {
+  return (await db.getAll<PageText>('pages')).sort((a, b) => a.docId.localeCompare(b.docId) || a.page - b.page)
+}
+
+/** Keep a paper's page words, replacing any kept from reading it before. */
+export async function savePages(docId: string, pages: { page: number; text: string }[]): Promise<void> {
+  await db.deleteMany('pages', await pageIdsOf(docId))
+  await db.putMany('pages', pages.map(p => ({ id: `${docId}:${p.page}`, docId, page: p.page, text: p.text })))
   changed()
 }
 
