@@ -149,6 +149,18 @@ describe('extractFacts', () => {
     expect(sent(f).url).toBe(`${BASE}/v1/extract`)
     expect(sent(f).body).toEqual({ title: 'Order', images: ['AAA'] })
   })
+
+  it('returns the words of each picture page when the service sends them, dropping bad ones', async () => {
+    const pages = [{ page: 1, text: 'Case number: 1' }, { page: 'x', text: 'bad' }, { page: 2 }]
+    const f = fakeFetch(json(200, { facts: [], pages }))
+    const out = await extractFacts({ title: 'Order', images: ['AAA'] }, { fetch: f })
+    expect(out).toEqual({ facts: [], pages: [{ page: 1, text: 'Case number: 1' }] })
+  })
+
+  it('leaves pages out when the service sends none', async () => {
+    const f = fakeFetch(json(200, { facts: [] }))
+    expect(await extractFacts({ title: 'Order', text: 'hi' }, { fetch: f })).toEqual({ facts: [] })
+  })
 })
 
 describe('research', () => {

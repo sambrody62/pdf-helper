@@ -37,7 +37,11 @@ export interface FillResponse {
 }
 
 export interface ExtractRequest { title: string; text?: string; images?: string[] }
-export interface ExtractResponse { facts: { text: string; page?: number }[] }
+export interface ExtractResponse {
+  facts: { text: string; page?: number }[]
+  /** Words of each picture page (only when pictures were sent), private numbers already replaced. */
+  pages?: { page: number; text: string }[]
+}
 
 export interface ResearchRequest { question: string; context?: string }
 export interface ResearchResponse { answer: string; sources: { title: string; url: string }[] }
@@ -166,7 +170,12 @@ function asExtract(v: unknown): ExtractResponse {
   if (!isObject(v) || !Array.isArray(v.facts)) throw new AiServiceError('upstream')
   const facts = v.facts.filter((f): f is { text: string; page?: number } =>
     isObject(f) && typeof f.text === 'string' && (f.page === undefined || typeof f.page === 'number'))
-  return { facts: facts.map(f => (f.page === undefined ? { text: f.text } : { text: f.text, page: f.page })) }
+  const out: ExtractResponse = { facts: facts.map(f => (f.page === undefined ? { text: f.text } : { text: f.text, page: f.page })) }
+  if (Array.isArray(v.pages)) {
+    out.pages = v.pages.filter((p): p is { page: number; text: string } =>
+      isObject(p) && typeof p.page === 'number' && typeof p.text === 'string').map(({ page, text }) => ({ page, text }))
+  }
+  return out
 }
 
 function asResearch(v: unknown): ResearchResponse {

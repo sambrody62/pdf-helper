@@ -1,12 +1,10 @@
-// Browser glue (pdf.js and canvas) for reading a saved paper. Not unit tested: jsdom has
-// neither. The decisions it makes live in readInput.ts, which is tested.
+// Browser glue (pdf.js and canvas) for reading a paper: a saved paper or a form's instructions.
+// Not unit tested: jsdom has neither. The decisions it makes live in paperRules.ts, which is tested.
 import { loadPdf, renderPage, type PDFDocumentProxy } from './pdfjs'
 import type { StoredDocument } from './factStore'
-import { MAX_PAGES, hidePrivate, joinPageText, looksScanned } from './paperRules'
+import { MAX_PAGES, hidePrivate, joinPageText, looksScanned, type DocInput } from './paperRules'
 
-export type DocInput =
-  | { text: string; skippedPages: 0 }
-  | { images: string[]; skippedPages: number }
+export type { DocInput }
 
 const WIDTH = 1200
 const MAX_BYTES = 1_400_000
@@ -27,7 +25,8 @@ async function pdfInput(pdf: PDFDocumentProxy): Promise<DocInput> {
     pages.push(joinPageText((await (await pdf.getPage(i)).getTextContent()).items))
   }
   if (!looksScanned(pages)) {
-    return { text: hidePrivate(pages.map((t, i) => `Page ${i + 1}:\n${t}`).join('\n\n')), skippedPages: 0 }
+    const hidden = pages.map(hidePrivate)
+    return { text: hidden.map((t, i) => `Page ${i + 1}:\n${t}`).join('\n\n'), pages: hidden, skippedPages: 0 }
   }
   const images: string[] = []
   const count = Math.min(pdf.numPages, MAX_PAGES)
@@ -51,7 +50,7 @@ async function imageInput(blob: Blob): Promise<DocInput> {
 }
 
 /** What to send the service for this paper: its words for a typed PDF, else pictures of its pages. */
-export async function readDocumentInput(doc: StoredDocument): Promise<DocInput> {
+export async function readDocumentInput(doc: Pick<StoredDocument, 'kind' | 'blob'>): Promise<DocInput> {
   if (doc.kind === 'image') return imageInput(doc.blob)
   const task = loadPdf(new Uint8Array(await doc.blob.arrayBuffer()))
   try {
