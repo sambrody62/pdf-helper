@@ -1,0 +1,22 @@
+.fi-box {
+  display: flex; flex-direction: column; gap: 10px;
+  padding: 12px; border: 1px solid var(--border); border-radius: var(--radius);
+}
+.fi-box h3 { margin: 0; font-size: 1.1rem; }
+.fi-note-text, .fi-empty { margin: 0; }
+.fi-empty { color: var(--muted); }
+.fi-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.fi-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.fi-item { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.fi-text { flex: 1 1 200px; overflow-wrap: anywhere; }
+.fi-text small { color: var(--muted); }
+.fi-note { display: flex; flex-direction: column; gap: 6px; }
+.fi-note label { font-weight: 600; }
+.fi-note textarea { font: inherit; padding: 8px; border: 1px solid var(--border); border-radius: var(--radius); }
+.fi-file-button {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; position: relative;
+  border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer;
+}
+.fi-file-button:hover { border-color: var(--accent); }
+.fi-file-button:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fi-hidden-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }

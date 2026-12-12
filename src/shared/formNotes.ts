@@ -48,7 +48,8 @@ export async function listFormNotes(formKey: string): Promise<FormNote[]> {
 let seq = 0
 
 export async function addFormNote(note: NewFormNote): Promise<FormNote> {
-  const id = `${Date.now().toString(36)}-${seq++}-${crypto.randomUUID().slice(0, 8)}`
+  const id = [Date.now().toString(36).padStart(9, '0'), (seq++).toString(36).padStart(6, '0'), crypto.randomUUID().slice(0, 8)]
+    .join('-')
   const saved: FormNote = { ...note, id, addedAt: new Date().toISOString() }
   await db.putMany('formNotes', [saved])
   changed()

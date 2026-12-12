@@ -247,8 +247,27 @@ scroll to it with `scrollIntoView`.
   facts before they are saved. Facts can also be typed in by hand
   ("You told us"), changed and deleted. Deleting a paper asks first and
   deletes its facts.
+- Page words: reading a paper also keeps its words page by page on this
+  device (store `pages`, database version 2; moving up keeps documents and
+  facts). A typed PDF's words come from pdf.js; a scan or photo's from the
+  `pages` the service writes out in `/v1/extract` (SSNs as "[SSN on file]").
+  A paper read before this says 'Tap "Read it again" so you can search this
+  paper.'
+- "Search your papers": a search box that finds passages (~600 letters) in
+  the kept page words on this device (`src/shared/paperSearch.ts`: folded
+  words, rare words count more, words side by side count more), shown with
+  the paper's title and page and the words marked. `selectExcerpts` picks up
+  to 20 short passages for AI fill, hiding private numbers with a callback.
+  `usePaperPages()` gives every kept page with its paper's title.
+- Form instructions (`src/shared/FormInstructions.tsx`, `formNotes.ts`):
+  per form (keyed by SHA-256 of the form's original bytes, store
+  `formNotes`), she adds the form's instructions or a letter (PDF or photo,
+  read into page words the same way) or types a note. `instructionsFor(bytes,
+  hide)` gives the `/v1/fill` `instructions` passages: notes first, then
+  file pages, at most 40, each at most 1500 letters, SSNs hidden by default.
 - Backup: one .json file with papers (base64) and facts; loading it twice
-  makes no copies.
+  makes no copies. Page words are not in the backup: "Read it again" makes
+  them.
 - Access code: `AccessCodeDialog` checks it with `POST /v1/check`, then keeps
   it in localStorage (`pdf-helper.ai-code`). A refused code is forgotten.
 
