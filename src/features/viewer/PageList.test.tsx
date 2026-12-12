@@ -30,7 +30,9 @@ async function setup(pages = 2) {
       )} />
     </DocProvider>,
   )
-  return screen.findAllByRole('group', { name: /^Page \d+$/ })
+  const groups = await screen.findAllByRole('group', { name: /^Page \d+$/ })
+  await waitFor(() => expect(groups.every(g => io.isWatched(g))).toBe(true))
+  return groups
 }
 
 beforeEach(() => {
