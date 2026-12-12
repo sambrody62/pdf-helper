@@ -28,7 +28,7 @@ export interface FillResult {
 
 const MAX_QUESTIONS = 5
 /** What the service takes: see SPEC.md "AI service". */
-const LIMITS = { instructions: 40, instructionText: 1500, excerpts: 20, excerptText: 800 }
+const LIMITS = { instructions: 40, instructionText: 1500, excerpts: 20, excerptText: 800, title: 200 }
 
 function fitValue(field: AiField, v: unknown): string | boolean | undefined {
   if (typeof v !== 'string' && typeof v !== 'boolean') return undefined
@@ -76,10 +76,10 @@ function readReply(raw: Partial<FillResult> | null | undefined, fields: AiField[
 function toRequest({ fields, details, facts, answers, instructions, excerpts }: FillInput): FillRequest {
   const req: FillRequest = { fields, details, facts, answers }
   if (instructions?.length) {
-    req.instructions = instructions.slice(0, LIMITS.instructions).map(x => ({ ...x, text: x.text.slice(0, LIMITS.instructionText) }))
+    req.instructions = instructions.slice(0, LIMITS.instructions).map(x => ({ ...x, title: x.title.slice(0, LIMITS.title), text: x.text.slice(0, LIMITS.instructionText) }))
   }
   if (excerpts?.length) {
-    req.excerpts = excerpts.slice(0, LIMITS.excerpts).map(x => ({ ...x, text: x.text.slice(0, LIMITS.excerptText) }))
+    req.excerpts = excerpts.slice(0, LIMITS.excerpts).map(x => ({ ...x, source: x.source.slice(0, LIMITS.title), text: x.text.slice(0, LIMITS.excerptText) }))
   }
   return req
 }

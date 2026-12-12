@@ -74,6 +74,15 @@ describe('askForFill', () => {
     expect(sent.excerpts![0].text).toHaveLength(800)
   })
 
+  it('cuts long paper and instruction titles to what the service takes, so a long file name never stops a fill', async () => {
+    vi.mocked(service.fillForm).mockResolvedValue(reply({}))
+    const long = 'n'.repeat(260)
+    await askForFill({ ...input, instructions: [{ title: long, text: 'Use blue ink.' }], excerpts: [{ id: 'x1', text: 'Rent $900', source: long }] })
+    const sent = vi.mocked(service.fillForm).mock.calls[0][0]
+    expect(sent.instructions![0].title).toHaveLength(200)
+    expect(sent.excerpts![0].source).toHaveLength(200)
+  })
+
   it('copes with a reply that is missing parts', async () => {
     vi.mocked(service.fillForm).mockResolvedValue({} as service.FillResponse)
     expect(await askForFill(input)).toEqual({ values: {}, sources: {}, unsure: [], questions: [] })
