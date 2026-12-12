@@ -3,6 +3,7 @@ import { useDoc } from '../../shared/DocContext'
 import type { DocAction } from '../../shared/docReducer'
 import { focusBox } from '../../shared/focusBox'
 import type { AskedBox, PageRef } from '../../shared/types'
+import { AddInstructions } from './AddInstructions'
 import type { AiField } from './describeFields'
 import type { BoxMarks } from './drafts'
 import type { Question } from './fillClient'
@@ -44,7 +45,8 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   const { state: doc, dispatch, pdf } = useDoc()
   const pages = doc.doc?.pages
   const sources = useMemo(() => [...new Set((pages ?? []).map(p => p.source))], [pages])
-  const { state, run, next, finish, setRows, fields } = useAiFill(pdf, sources, doc.doc?.bytes ?? null)
+  const bytes = doc.doc?.bytes ?? null
+  const { state, run, next, finish, setRows, fields } = useAiFill(pdf, sources, bytes)
 
   useEffect(() => { void run() }, [run])
   useEffect(() => { if (state.step === 'code') onNeedCode() }, [state.step, onNeedCode])
@@ -56,8 +58,9 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   if (state.step === 'working' || state.step === 'code') {
     return <p className="ai-status" role="status">{state.step === 'working' ? state.text : ''}</p>
   }
-  if (state.step === 'message') return <Message text={state.text} onClose={onClose} onRetry={state.canRetry ? () => void run() : undefined} />
-  if (!state.rows.length && !state.questions.length && !state.busy) return <Message text={state.error ?? NOTHING_YET} onClose={onClose} />
+  const instructions = <AddInstructions formBytes={bytes} onFillAgain={() => void run()} />
+  if (state.step === 'message') return <>{instructions}<Message text={state.text} onClose={onClose} onRetry={state.canRetry ? () => void run() : undefined} /></>
+  if (!state.rows.length && !state.questions.length && !state.busy) return <>{instructions}<Message text={state.error ?? NOTHING_YET} onClose={onClose} /></>
   const related = (q: Question) => fields().filter(f => q.fields.includes(f.name))
   const showBox = (q: Question) => { const f = related(q)[0]; focusBox(f?.name, f && pages?.[f.page - 1]?.id) }
   const remember = (marks: BoxMarks) => rememberBoxes(marks, fields(), pages ?? []).forEach(dispatch)
@@ -67,6 +70,7 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   }
   return (
     <>
+      {instructions}
       {state.rows.length > 0 && (
         <>
           <p ref={note} tabIndex={-1} className="ai-note">Check the answers. Untick any you don't want, or change them.</p>
