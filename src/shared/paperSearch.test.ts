@@ -76,6 +76,15 @@ describe('selectExcerpts', () => {
     expect(e.text).toBe("Your license [Driver's license] expires in May.")
   })
 
+  it('hides a private number before cutting pages into passages, so no passage holds part of one', () => {
+    // The first passage ends near letter 600: right between "123 45" and "6789".
+    const text = `${'pad '.repeat(146)}ab SSN 123 45 6789 is on file. ${filler(120)}`
+    const hide = (t: string) => t.replace(/\d{3} \d{2} \d{4}/g, '[SSN on file]')
+    const out = selectExcerpts(['SSN'], [{ title: 'Order', page: 1, text }], hide)
+    expect(out.length).toBeGreaterThan(0)
+    for (const e of out) expect(e.text).not.toMatch(/123|6789/)
+  })
+
   it('needs most of the words of a long label, so one common word is not enough', () => {
     const page = { title: 'Letter', page: 1, text: 'Print your name here.' }
     expect(selectExcerpts(['Name of the court clerk'], [page], keep)).toEqual([])

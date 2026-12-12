@@ -126,8 +126,10 @@ export function searchPapers(query: string, pages: SearchPage[], limit = 10): Pa
  * Short passages for AI fill: the best ones for each thing the form needs (box labels, sections, questions),
  * taken in turn so every need gets a chance. `hide` hides private numbers before anything leaves the device.
  */
-export function selectExcerpts(needs: string[], pages: SearchPage[], hide: (text: string) => string, max = 20): Excerpt[] {
+export function selectExcerpts(needs: string[], papers: SearchPage[], hide: (text: string) => string, max = 20): Excerpt[] {
   const keys = new Set<string>()
+  // Hidden whole, before cutting: a number split between two passages would not be found.
+  const pages = papers.map(p => ({ ...p, text: hide(p.text) }))
   const index = indexOf(pages)
   const lists = needs.filter(n => { const k = wordsOf(n).join(' '); return k && !keys.has(k) && keys.add(k) })
     .map(n => bestChunks(n, index, max, true))
@@ -140,7 +142,7 @@ export function selectExcerpts(needs: string[], pages: SearchPage[], hide: (text
   }
   return chosen.map((c, i) => {
     const page = pages[c.pageIndex]
-    const text = hide(page.text.slice(c.start, c.end).replace(/\s+/g, ' ').trim()).slice(0, EXCERPT_MAX)
+    const text = page.text.slice(c.start, c.end).replace(/\s+/g, ' ').trim().slice(0, EXCERPT_MAX)
     return { id: `x${i + 1}`, text, source: page.title, page: page.page }
   })
 }
