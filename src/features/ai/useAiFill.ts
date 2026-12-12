@@ -10,7 +10,7 @@ import { readAiFields, type AiField } from './describeFields'
 import { loadDetails } from './details'
 import { askForFill, plainError, type Question } from './fillClient'
 import { mergeRows, type Suggestion } from './fillRows'
-import { detailsForService, hideNumbers, putBackPrivate } from './privateNumbers'
+import { detailsForService, hideInFields, hideNumbers, putBackPrivate } from './privateNumbers'
 
 export type { Suggestion } from './fillRows'
 
@@ -82,7 +82,7 @@ function useRun(setState: (s: AiFillState) => void): () => Run {
 const needs = (s: Session) => [...new Set([...s.fields.flatMap(f => [f.label ?? '', f.section ?? '']), ...s.asked])].filter(Boolean)
 
 /**
- * What this round sends: no private number in details, facts, answers, instructions or passages.
+ * What this round sends: no private number in boxes, details, facts, answers, instructions or passages.
  * This round's passages stay on the session, with their papers' real titles, to say where answers came from.
  */
 function request(s: Session) {
@@ -90,7 +90,7 @@ function request(s: Session) {
   const hide = (t: string) => hideNumbers(t, d)
   s.excerpts = selectExcerpts(needs(s), s.pages, hide)
   return {
-    fields: s.fields,
+    fields: hideInFields(s.fields, d),
     details: detailsForService(d),
     facts: factsForAi(s.facts).map(f => ({ ...f, text: hide(f.text), source: hide(f.source) })),
     answers: s.answers.map(a => ({ question: hide(a.question), answer: hide(a.answer) })),

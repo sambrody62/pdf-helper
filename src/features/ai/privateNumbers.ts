@@ -1,6 +1,7 @@
 import { readLabel } from '../../shared/detailKinds'
 import { splitDigits, type TaxIdKind } from '../../shared/privateDigits'
 import type { FieldValues } from '../../shared/types'
+import type { AiField } from './describeFields'
 import { detailsForAi, type MyDetails } from './details'
 
 /** What the AI sees in place of her private numbers. The real ones never leave this device. */
@@ -41,6 +42,18 @@ export function detailsForService(d: MyDetails): Record<string, string> {
   if (d.licenseNumber.trim()) out["driver's license"] = LICENSE
   if (d.licenseState.trim()) out["driver's license state"] = d.licenseState.trim()
   return out
+}
+
+/** Boxes for the AI: page words next to a box (label, section, row, option names) can print her numbers too. */
+export function hideInFields(fields: AiField[], d: MyDetails): AiField[] {
+  const hide = (t: string) => hideNumbers(t, d)
+  return fields.map(f => ({
+    ...f,
+    ...(f.label !== undefined && { label: hide(f.label) }),
+    ...(f.section !== undefined && { section: hide(f.section) }),
+    ...(f.row !== undefined && { row: hide(f.row) }),
+    ...(f.options && { options: f.options.map(o => ({ ...o, label: hide(o.label) })) }),
+  }))
 }
 
 /** A box the AI sees: its label says "(part N)" when one number is split over several boxes. */
