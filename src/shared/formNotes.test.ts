@@ -50,9 +50,9 @@ describe('instructionPassages', () => {
   })
   const typed: FormNote = { id: 'n', formKey: 'k', kind: 'note', title: 'Your note', addedAt: '', pages: [{ page: 1, text: 'Use my maiden name' }] }
 
-  it('puts her typed notes first, then each page of a file with its page number', () => {
+  it('puts her typed notes first, marked as her own notes, then each page of a file with its page number', () => {
     expect(instructionPassages([file(['Page one words', 'Page two words']), typed], t => t)).toEqual([
-      { title: 'Your note', text: 'Use my maiden name' },
+      { title: 'Your note', text: 'Use my maiden name', kind: 'note' },
       { title: 'Instructions', text: 'Page one words', page: 1 },
       { title: 'Instructions', text: 'Page two words', page: 2 },
     ])
@@ -78,9 +78,9 @@ describe('instructionsFor', () => {
     const key = await formKeyFor(form)
     await addFormNote(note(key, 'My SSN 123-45-6789 goes in box 2'))
     await addFormNote(note(await formKeyFor(other), 'other'))
-    expect(await instructionsFor(form)).toEqual([{ title: 'Your note', text: 'My SSN [SSN on file] goes in box 2' }])
+    expect(await instructionsFor(form)).toEqual([{ title: 'Your note', text: 'My SSN [SSN on file] goes in box 2', kind: 'note' }])
     expect(await instructionsFor(form, t => t.replace('123-45-6789', '[SSN]'))).toEqual([
-      { title: 'Your note', text: 'My SSN [SSN] goes in box 2' },
+      { title: 'Your note', text: 'My SSN [SSN] goes in box 2', kind: 'note' },
     ])
   })
 })

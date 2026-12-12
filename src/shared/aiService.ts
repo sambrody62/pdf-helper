@@ -1,4 +1,4 @@
-// Client for the hosted AI service (Cloudflare Worker). See SPEC.md "AI service".
+// Client for the hosted AI service (Cloudflare Worker). See docs/SPEC_AI.md "AI service".
 // Private numbers never go in a request: callers send placeholders like "[SSN]".
 
 /** A form box as the service sees it (same shape as features/ai AiField). */
@@ -16,8 +16,8 @@ export interface ServiceField {
 export interface ServiceFact { id: string; text: string; source: string }
 export interface ServiceAnswer { question: string; answer: string }
 
-/** A passage of the form's own instructions, or a note she typed about this form. */
-export interface ServiceInstruction { title: string; text: string; page?: number }
+/** A passage of the form's own instructions, or (kind 'note') a note she typed about this form. */
+export interface ServiceInstruction { title: string; text: string; page?: number; kind?: 'note' }
 /** A short passage found in her papers on this device. Private numbers are already hidden. */
 export interface ServiceExcerpt { id: string; text: string; source: string; page?: number }
 

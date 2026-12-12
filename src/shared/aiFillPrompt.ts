@@ -49,7 +49,7 @@ Rules:
 - checkbox: "true" to tick it, "false" if the facts say it must not be ticked.
 - radio and choice: exactly one of the option values in quotes, never the words after "=".
 - Required choices: a required choice is a group of boxes where exactly one must be picked (radio buttons, or checkboxes that answer one question, like a tax classification or Petitioner/Respondent). When the facts decide it, pick that one; never leave it blank. When they don't, never guess: leave the whole group out and list every box of the group in unsure.
-- Taxpayer ID forms, for example IRS Form W-9: a person with no business facts is an individual, so tick Individual/sole proprietor and use [SSN] for the taxpayer number. When the facts say the person's LLC is taxed as a C corporation, S corporation or partnership, tick LLC and write its letter (C, S or P); a single-member LLC with no such election follows its owner. Use [EIN] for a business whose EIN is given, and fill only one of the two numbers.
+- Taxpayer ID forms, for example IRS Form W-9: a person with no business facts is an individual, so tick Individual/sole proprietor and use [SSN] for the taxpayer number. When the facts say the person's LLC is taxed as a C corporation, S corporation or partnership, tick LLC and write its letter (C, S or P). An LLC with one owner that is taxed as its owner (no such election) is filed under the owner: tick Individual/sole proprietor, not LLC, put the owner's name on line 1 and the business name on line 2, and use the owner's [SSN] (or the owner's [EIN] when only that is given); when both [SSN] and [EIN] are given for such an LLC, use [SSN]. When the facts say the person has an LLC but not how it is taxed, never guess, not even from it having one owner: leave out the classification, and also line 1, line 2 and the taxpayer number, which depend on it, and list them all in unsure. Use [EIN] for a business whose EIN is given, and fill only one of the two numbers.
 - A value in square brackets, like [SSN], [EIN] or [Driver's license], stands for a private number kept on the person's device. When a box asks for that number, write the placeholder exactly as given; it is swapped for the real number later. Never change, split or guess what is inside the brackets. When one number is split over several boxes ("(part 1)", "(part 2)", ...), write the same placeholder in every part; the device puts the right digits in each.
 - unsure: list the id of every box where you are not confident: an answer you had to interpret or work out. Any box the facts might cover but you left empty MUST be in unsure. Do not list boxes the facts plainly do not cover.`
 
@@ -58,16 +58,20 @@ export const fieldId = (i: number) => `f${i + 1}`
 /** The boxes the model may answer, in order; box i of these is sent as id f(i+1). */
 export const answerable = (fields: FillField[]) => fields.filter(f => !f.readOnly)
 
+/** Stop words from a form, a paper or the person from closing or opening our blocks. */
+export const fence = (s: string) =>
+  s.replace(/<(\/?)(fact|answer|details|document|facts|answers|instructions?|excerpts?|notes?)\b/gi, '‹$1$2')
+
 /** Section and table row, leaving out a row the label already starts with. */
 function place(f: FillField): string {
   const row = f.row && !f.label?.startsWith(f.row) ? f.row : undefined
-  return [f.section, row].filter(Boolean).join(' > ') || '-'
+  return fence([f.section, row].filter(Boolean).join(' > ') || '-')
 }
 
 function fieldLine(f: FillField, id: string): string {
-  const parts = [id, f.type, `p${f.page}`, place(f), f.label ?? '']
+  const parts = [id, f.type, `p${f.page}`, place(f), fence(f.label ?? '')]
   if (f.readOnly) parts.push('read-only')
-  else if (f.options?.length) parts.push(`options: ${f.options.map(o => `"${o.value}"=${o.label}`).join('; ')}`)
+  else if (f.options?.length) parts.push(`options: ${f.options.map(o => `"${o.value}"=${fence(o.label)}`).join('; ')}`)
   return parts.join(' | ')
 }
 
@@ -78,7 +82,7 @@ export function fieldLines(fields: FillField[]): string[] {
 }
 
 export function detailsBlock(details: Record<string, string>): string {
-  const lines = Object.entries(details).map(([k, v]) => `${k}: ${v}`)
+  const lines = Object.entries(details).map(([k, v]) => `${fence(k)}: ${fence(v)}`)
   return `<details>\n${lines.length ? lines.join('\n') : '(none)'}\n</details>`
 }
 

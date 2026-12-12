@@ -53,7 +53,7 @@ describe('Fill with AI: Add instructions', () => {
 
     await user.click(screen.getByRole('button', { name: 'Fill again with these' }))
     await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
-    expect(vi.mocked(service.fillForm).mock.calls[1][0].instructions).toEqual([{ title: 'Your note', text: 'Use my maiden name' }])
+    expect(vi.mocked(service.fillForm).mock.calls[1][0].instructions).toEqual([{ title: 'Your note', text: 'Use my maiden name', kind: 'note' }])
     expect(screen.queryByRole('region', { name: 'Instructions for this form' })).not.toBeInTheDocument()
   })
 })

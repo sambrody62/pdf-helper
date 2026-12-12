@@ -49,12 +49,12 @@ function readText(msg: Anthropic.Message): { answer: unknown; error?: string } {
 }
 
 /** One fill request to one model. API errors are returned, not thrown, so the run carries on. */
-export async function askModel(client: Anthropic, model: ModelKey, effort: Effort, req: FillRequest): Promise<CallResult> {
+export async function askModel(client: Anthropic, model: ModelKey, effort: Effort, req: FillRequest, maxTokens = MAX_TOKENS): Promise<CallResult> {
   const start = Date.now()
   try {
     const msg = await client.messages.create({
       model: MODELS[model].id,
-      max_tokens: MAX_TOKENS,
+      max_tokens: maxTokens,
       system: req.system,
       messages: [{ role: 'user', content: req.user }],
       output_config: { effort, format: { type: 'json_schema', schema: req.schema } },
