@@ -1,4 +1,4 @@
-// Client for the hosted AI service (Cloudflare Worker). See SPEC.md "AI service".
+// Client for the hosted AI service (Cloudflare Worker). See docs/SPEC_AI.md "AI service".
 // Private numbers never go in a request: callers send placeholders like "[SSN]".
 
 /** A form box as the service sees it (same shape as features/ai AiField). */

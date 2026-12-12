@@ -28,7 +28,7 @@ export interface FillResult {
 }
 
 const MAX_QUESTIONS = 5
-/** What the service takes: see SPEC.md "AI service". */
+/** What the service takes: see docs/SPEC_AI.md "AI service". */
 const LIMITS = { instructions: 40, instructionText: 1500, excerpts: 20, excerptText: 800, title: 200 }
 
 function fitValue(field: AiField, v: unknown): string | boolean | undefined {
