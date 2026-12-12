@@ -4,6 +4,7 @@ import { fetchMock, openWithPdf, reply, resetAll, sentBody } from './testHarness
 import { memoryTable } from '../../shared/factDb.memory.testutil'
 import { readDocumentInput } from '../../shared/paperInput'
 import { getAccessCode, setAccessCode } from '../../shared/aiService'
+import { EMPTY_DETAILS, saveDetails } from '../../shared/myDetails'
 
 vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil'))
 vi.mock('../../shared/paperInput', () => ({ readDocumentInput: vi.fn() }))
@@ -59,6 +60,42 @@ describe('Read this document', () => {
     await user.click(screen.getByRole('button', { name: 'Read this document' }))
     const box = await screen.findByRole('textbox', { name: 'Fact 1' })
     expect(box).toHaveValue('SSN: [SSN on file]')
+  })
+
+  describe('her own private numbers from My details', () => {
+    const HER_DIGITS = ['123456789', '6789', '987654321', '7654321', 'D1234567', '4567']
+    const paper = 'Mother SSN 123456789. Her business EIN 98-7654321, also 987654321. '
+      + 'License D1234567. Father SSN 555-12-3456. Case number: 2025FA001234'
+    const saveHer = () => saveDetails({ ...EMPTY_DETAILS, ssn: '123-45-6789', ein: '98-7654321', licenseNumber: 'D1234567' })
+    const expectHidden = (s: string) => { for (const n of HER_DIGITS) expect(s).not.toContain(n) }
+
+    it('never go out to the AI or into the kept words of a typed PDF', async () => {
+      saveHer()
+      readInput.mockResolvedValue({ text: paper, pages: [paper], skippedPages: 0 })
+      fetchMock.mockReturnValueOnce(extracted([{ text: 'Her license is D1234567' }]))
+      const user = await openWithPdf('Order.pdf')
+      await user.click(screen.getByRole('button', { name: 'Read this document' }))
+      expect(await screen.findByRole('textbox', { name: 'Fact 1' })).toHaveValue("Her license is [Driver's license on file]")
+      const sent = sentBody().text as string
+      expectHidden(sent)
+      expect(sent).toContain('Father SSN [SSN on file]')
+      expect(sent).toContain('Case number: 2025FA001234')
+      await waitFor(() => expect(memoryTable('pages')).toHaveLength(1))
+      expectHidden(JSON.stringify(memoryTable('pages')))
+      await user.click(screen.getByRole('button', { name: 'Save 1 fact' }))
+      await waitFor(() => expect(memoryTable('facts')).toHaveLength(1))
+      expectHidden(JSON.stringify(memoryTable('facts')))
+    })
+
+    it('are hidden in the words the AI wrote out for a scan', async () => {
+      saveHer()
+      readInput.mockResolvedValue({ images: ['AAA'], skippedPages: 0 })
+      fetchMock.mockReturnValueOnce(reply(200, { facts: [], pages: [{ page: 1, text: paper }] }))
+      const user = await openWithPdf('Scan.pdf')
+      await user.click(screen.getByRole('button', { name: 'Read this document' }))
+      await waitFor(() => expect(memoryTable('pages')).toHaveLength(1))
+      expectHidden(JSON.stringify(memoryTable('pages')))
+    })
   })
 
   it('sends pictures for a scan and says when pages were left out', async () => {

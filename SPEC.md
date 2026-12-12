@@ -263,9 +263,13 @@ scroll to it with `scrollIntoView`.
   them; AI fill sends `factsForAi(facts)`.
 - "Read this document" sends the paper to the hosted AI service once
   (`POST /v1/extract`, `src/shared/aiService.ts`): a typed PDF as its text
-  (pdf.js), a scan or photo as up to 8 JPEG pages ~1200px wide. Social
-  Security numbers are replaced by "[SSN on file]" in the text before it
-  is sent and in every fact that comes back. She ticks, fixes or unticks the
+  (pdf.js), a scan or photo as up to 8 JPEG pages ~1200px wide. Her own
+  SSN, EIN and driver's license number from My details, written any way
+  (dashes, spaces or straight digits), become "[SSN on file]", "[EIN on
+  file]" and "[Driver's license on file]", and anyone else's dashed or
+  spaced SSN becomes "[SSN on file]", in the text before it is sent, in the
+  page words kept and in every fact that comes back
+  (`hideOnPaper` in `src/shared/privateNumbers.ts`). Case numbers are left as they are. She ticks, fixes or unticks the
   facts before they are saved. Facts can also be typed in by hand
   ("You told us"), changed and deleted. Deleting a paper asks first and
   deletes its facts.

@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest'
 import { EMPTY_DETAILS } from './myDetails'
 import { W9, W9_FIELDS } from './w9Fields.testUtils'
-import { EIN, LICENSE, SSN, SSN_ON_FILE, detailsForService, hideNumbers, putBackPrivate } from './privateNumbers'
+import {
+  EIN, EIN_ON_FILE, LICENSE, LICENSE_ON_FILE, SSN, SSN_ON_FILE, detailsForService, hideNumbers, hideOnPaper, putBackPrivate,
+} from './privateNumbers'
 
 const me = { ...EMPTY_DETAILS, firstName: 'Jane', lastName: 'Doe', ssn: '123-45-6789', ein: '45-1112223', licenseNumber: 'D123', licenseState: 'NJ' }
 
@@ -87,5 +89,26 @@ describe('hideNumbers', () => {
 
   it('does nothing special when she saved no numbers', () => {
     expect(hideNumbers('Name: Jane', { ...EMPTY_DETAILS })).toBe('Name: Jane')
+  })
+})
+
+describe('hideOnPaper', () => {
+  const her = { ...EMPTY_DETAILS, ssn: '123-45-6789', ein: '98-7654321', licenseNumber: 'D1234567' }
+
+  it('hides her SSN, EIN and license in any format, and anyone else\'s dashed SSN', () => {
+    const text = 'SSN 123456789 / 123 45 6789. EIN 98-7654321 or 987654321. DL D-123-4567. Son 555-12-3456.'
+    expect(hideOnPaper(text, her)).toBe(
+      `SSN ${SSN_ON_FILE} / ${SSN_ON_FILE}. EIN ${EIN_ON_FILE} or ${EIN_ON_FILE}. DL ${LICENSE_ON_FILE}. Son ${SSN_ON_FILE}.`)
+  })
+
+  it('never leaves a placeholder that would be swapped for her real number', () => {
+    const out = hideOnPaper(`${SSN} ${EIN} ${LICENSE}`, her)
+    expect(out).toBe(`${SSN_ON_FILE} ${EIN_ON_FILE} ${LICENSE_ON_FILE}`)
+    expect(putBackPrivate({ a: out }, her)).toEqual({ a: out })
+  })
+
+  it('leaves case numbers and phone numbers alone', () => {
+    const text = 'Case number: 2025FA001234. Call 555-123-4567.'
+    expect(hideOnPaper(text, her)).toBe(text)
   })
 })

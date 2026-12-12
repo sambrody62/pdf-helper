@@ -20,16 +20,37 @@ function looseNumber(saved: string, minLength: number): RegExp | null {
   return new RegExp(`(?<![a-z0-9])${chars.split('').join('[-. ]?')}(?![a-z0-9])`, 'gi')
 }
 
-/** Text for the AI: her own SSN, EIN and license become the placeholders put back later; any other SSN is hidden. */
-export function hideNumbers(text: string, d: MyDetails): string {
+/** Her numbers on a saved paper: hidden for good, never put back. */
+export const EIN_ON_FILE = '[EIN on file]'
+export const LICENSE_ON_FILE = "[Driver's license on file]"
+
+/** What her SSN, EIN and license become. */
+type Marks = [ssn: string, ein: string, license: string]
+
+/** Her own SSN, EIN and license become the marks; any other SSN is hidden. */
+function hideHers(text: string, d: MyDetails, [ssnMark, einMark, licenseMark]: Marks): string {
   let out = text
   const ssn = d.ssn.replace(/\D/g, '').length === 9 ? looseNumber(d.ssn, 9) : null
-  if (ssn) out = out.replace(ssn, SSN)
+  if (ssn) out = out.replace(ssn, ssnMark)
   const ein = d.ein.replace(/\D/g, '').length === 9 ? looseNumber(d.ein, 9) : null
-  if (ein) out = out.replace(ein, EIN)
+  if (ein) out = out.replace(ein, einMark)
   const license = looseNumber(d.licenseNumber, 4)
-  if (license) out = out.replace(license, LICENSE)
+  if (license) out = out.replace(license, licenseMark)
   return out.replace(ANY_SSN, SSN_ON_FILE)
+}
+
+/** Text for the AI: her own SSN, EIN and license become the placeholders put back later; any other SSN is hidden. */
+export const hideNumbers = (text: string, d: MyDetails) => hideHers(text, d, [SSN, EIN, LICENSE])
+
+/**
+ * A paper's words, before they go to the AI or are kept: her numbers (any format) and any other SSN become
+ * "... on file". Placeholders already in the words are turned too, so they can never be swapped for her number.
+ */
+export function hideOnPaper(text: string, d: MyDetails): string {
+  const onFile: Marks = [SSN_ON_FILE, EIN_ON_FILE, LICENSE_ON_FILE]
+  let out = text
+  ;[SSN, EIN, LICENSE].forEach((mark, i) => { out = out.split(mark).join(onFile[i]) })
+  return hideHers(out, d, onFile)
 }
 
 /** Her details for the AI service, with placeholders standing in for her private numbers. */
