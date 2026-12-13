@@ -7,8 +7,9 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   its step (`idle`, `working`, `code`, `asking`), the form's boxes, the AI session, and her drafts and
   part in the questions, so all of it survives the panel closing. Closing or changing the PDF cancels it.
   `src/app` reads it with `useFillSession()`: the dock's Fill calls `start()` (or, with questions
-  waiting, opens the Fill panel) and reads "Filling…" (disabled) while `busy`. `PanelHost` shows
-  `FillPanel` for `{id:'fill'}`.
+  waiting, brings the question card back) and reads "Filling…" (disabled) while `busy`. `PanelHost` shows
+  `FillPanel` for `{id:'fill'}`. `FillProvider` also runs `useQuestionFlow` and provides
+  `QuestionProvider` (`src/shared/questions`); `ActiveQuestion` is the open card's body.
 - AI fill goes through a **hosted AI service** (Cloudflare Worker, see
   `server/`), so it works on any machine that opens the app. No local helper.
   Base URL from `import.meta.env.VITE_AI_SERVICE_URL`. Every call sends the
@@ -50,27 +51,28 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      `instructionsFor(form bytes)`; `excerpts` are the best short passages from her papers
      (`selectExcerpts`, searched on this device for the boxes' words, sections and the questions
      asked). Private numbers hidden everywhere. One call per round: the daily limit counts rounds.
-  3. Questions open the Fill panel ("N questions to answer, part by part.", plus "N answers to check below." when some wait): up to 5 at a time, grouped by the
-     form's sections in reading order and shown one section at a time: "Part 2 of 3 · 2 questions",
-     and a quiet "Part 1 done". One part: "N questions left". Each has an
-     answer box, "I don't know", "I'll find it later", "Not for me", "What does
-     this mean?" (explains what the box asks; never advises what to choose)
-     and, only for public facts, "Look it up" (`/v1/research`: the answer with
-     its sources and "Looked up online. It can be wrong — check it.", unticked
-     until she ticks "Use this answer"). A required choice (a group where exactly
-     one must be picked, like W-9 line 3a or Petitioner/Respondent) is never left
-     blank in silence: the AI picks it when the facts decide it, else asks, and
-     the question's `choices` (2 to 8 options) show as big buttons. While she is on a question, its box is
-     outlined and scrolled into view. "Next" goes to the next part;
-     after the last it sends the answers back for more answers and
-     the next questions; "That's all" stops. Answers she types are saved as
+  3. Questions ("N questions to answer, part by part.", plus "N answers to check first." when some wait),
+     up to 5 a round, show **one at a time** in a card
+     beside their box (`useQuestionFlow`, `ActiveQuestion`, `QuestionCard`): answers to check first (in form
+     order), then the questions grouped by section in reading order. The card reads title, then
+     "Part 1 of 3 · About you · 1 question" (only with 2+ parts, counted from this round's questions), then
+     the answer: big choice buttons (`choices`, 2 to 8; two columns from 4 when the card is 340 px wide), an
+     answer box with [Save] (off until she types), or for public facts [Look it up] / [Type it]
+     (`/v1/research`: the answer with its sources and "Looked up online. It can be wrong — check it.", then
+     [Use this] / [Change it]). Then "What does this mean?" (the help, then "This tells what the words mean.
+     It is not legal advice."; never advises) and "I don't know" / "I'll find it later" / "Not for me" (not
+     for a choice: a required choice like W-9 line 3a is never left blank in silence; the AI picks it when
+     the facts decide it, else asks). A new part says "Part 1 done.". After the round's last question the
+     answers go back together (`next`) for more answers and questions. The card holds back while a panel
+     is open or Fill is working; Escape or its X closes it (the dock's Fill brings it back). Focus moves
+     into each new card (its answer box, first choice, or Use this) unless she is typing in its box; when
+     the last card goes away, focus goes back to its box. At the end:
+     "Done for now. N boxes are left for later." (or All set). Answers she types are saved as
      facts with source "You told us" (`saveReplies`). "I'll find it later" sends nothing, is not
-     asked again in that fill, and gives the box a dashed "Later" mark until it
-     has an answer. The boxes asked about (not "Not for me") are kept on the open document
+     asked again in that fill, and marks the box later at once: a dashed "Later" pill that reopens the
+     question (her answer then goes to the AI) until the box has an answer. The boxes asked about (not "Not for me") are kept on the open document
      (`askedFields`, `laterFields`) for the still-empty step in Send, which also lists every
      "Check suggestion" box she hasn't kept.
-  4. "Add instructions" in the panel opens Instructions and notes in its place; Fill keeps its
-     questions and reads the instructions on the next Fill.
 - **Where answers go** (`applyRows`, `sureRule.isSure`). Boxes she typed (`typed`), or that already
   have an answer in the document or saved in the PDF, are never touched. Her real private numbers go
   back in on this device; the AI writes the same placeholder in every part of a split box and the
@@ -89,17 +91,17 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   write in (`fillSure`, with their `Source`) in page and form order, 220 ms apart (`writeInOrder`; all
   at once with reduced motion), the first brought into view on a Fill's first write, each box wiping in
   (`data-fresh`). Then everything else (instructions or notes as source, guesses, tick boxes, unsure)
-  goes to `suggest`: a "Check suggestion" box on the paper (under its box while a panel is open).
-- **The Fill panel** (`FillPanel`): the code step; else the working line, the questions, then
-  "Check these" (`SuggestionList`): each waiting box with page, suggested words and source, [Use this]
-  (`accept`; the keyboard moves to the next row's Use this, else the panel heading) and [Change it]
-  (closes the panel and puts the cursor in the box). New questions take the keyboard to their heading
-  unless she is typing.
+  goes to `suggest`: a "Check suggestion" box on the paper, asked in the card as a check: the
+  suggestion, its source, [Use this] (`accept`; focus moves on to the next card) / [Change it] (cursor in
+  the box, words picked); "I'll find it later" marks it later and "Not for me" drops it (`dismiss`).
+- **The Fill panel** (`FillPanel`): only the code step, else a short line (the working text or
+  "Filling…"). It closes by itself when questions or checks are ready. "Add instructions" lives in
+  the ••• menu only.
 - **One live message** at the end, counting every box still waiting in the document: the warnings
   (offline, two people) stay until dismissed, followed by the check line when boxes wait; else
-  "Check N answers we weren’t sure of. They’re marked on the paper." ("It’s" for 1; the panel opens);
-  else, when she cancelled the access code, "Filled what’s saved on this device. The AI didn’t fill
-  the rest." (or "The AI didn’t fill anything. Press Fill to try again.");
+  "Check N answers we weren’t sure of. They’re marked on the paper." ("It’s" for 1; the checks show
+  one at a time); else, when she cancelled the access code, "Filled what’s saved on this device. The
+  AI didn’t fill the rest." (or "The AI didn’t fill anything. Press Fill to try again.");
   else "All set. Sign when you're ready." (or "Send it when you're ready." once signed); else
   "Nothing new to fill. Tap the paper to add more." Errors stay with **Try again** when it can help
   (busy, offline mid-run, the PDF still opening or unreadable); the daily limit says "Try again
@@ -145,7 +147,7 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   to 20 short passages for AI fill, hiding private numbers with a callback.
   `usePaperPages()` gives every kept page with its paper's title.
 - Form instructions (`src/shared/NotesPanel.tsx`, `useFormNotes.ts`, `formNotes.ts`), ••• → Instructions
-  and notes (the Fill panel's "Add instructions" opens this panel in its place). Saved items are
+  and notes. Saved items are
   rows ("Your note", or "From a file · N pages" that opens to its page words) with X; "Add a PDF or
   photo"; "Type a note" + [Add note] → "Your note is added.":
   per form (keyed by SHA-256 of the form's original bytes, store

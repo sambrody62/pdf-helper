@@ -85,8 +85,7 @@ opened the first panel in the chain (the "More" button for a menu item), or to t
 when that is gone or hidden (the file chooser); `close(false)` leaves focus alone. The kit's `EdgePanel`
 takes focus on mount unless a step inside already took it (`autoFocus`). The open panel is the `panel` Escape layer.
 `src/app/PanelHost.tsx` puts the feature body inside the kit's `EdgePanel`, keyed by `panel.id` so
-focus moves into each new panel. Opened by: Fill (its questions, answers to check, or the access code;
-see docs/SPEC_AI.md), dock Sign (toggles Sign), dock Send (toggles Send),
+focus moves into each new panel. Opened by: Fill (the access code; see docs/SPEC_AI.md), dock Sign (toggles Sign), dock Send (toggles Send),
 `requestSave()`, the unsaved-changes question, ••• → Pages, ••• → "Add instructions" (named
 "Instructions and notes" once this form has one), ••• → "You · details & papers", ••• → Help, Welcome.
 Closing the PDF closes the panel. Help (`src/app/HelpPanel.tsx`) is five short lines saying where
@@ -142,7 +141,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   Put an absolutely positioned layer the same size over it and call
   `renderLayers(page, {width, height})` (CSS px of the unrotated page). Turn the
   whole page box by `page.rotation` (and give it the right outer size so
-  rotated pages don't overlap). Zoom: a small pill (−, size, +, "Fit width") at the top-left of
+  rotated pages don't overlap). Zoom (kept in `src/shared/ZoomContext.tsx`: `zoom`, `setZoom`,
+  `manualZoom`, so a question can zoom the paper): a small pill (−, size, +, "Fit width") at the top-left of
   the desk. Fit makes the widest page as wide as the page column but never wider than 712 px,
   and refits when the column resizes (ResizeObserver) unless she picked a size with − or +;
   "Fit width" clears that. Only render pages near the desk's view (IntersectionObserver) so
@@ -180,7 +180,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   `setField`. Font scales with zoom; a blank line's text is the line's own size (box height / 1.3,
   as `buildPdf` draws it). A comb text box (`FormField.comb` = its `maxLen`, read from pdf.js)
   spreads one character per printed box and takes no more than that many.
-- `data-state`: `review`, else `later`, else `filled`/`empty`. Boxes are see-through (light wash on hover/focus; `data-covers` paper-white over words saved in the PDF). A review box shows the suggestion in blue; typing is a draft until Enter/blur, then `typed` (or `accept` if it matches); Escape puts the suggestion back. Clicking the suggested tick/radio/dropdown choice accepts it. `FieldNote` tags (`tags.ts`) sit in the margin from 901 px (stage keeps 245 px right at 901–1240; `marginTops`), else under the box, pushed down past tags in the way (`underTops`): "Check suggestion" (focused: source + [Use this] [Change it]; Use this saves her edited draft, refocuses the box; Escape closes the card), dashed "Later · <label>" (no line number, "(optional)" or "(part N)"; one pill per box in parts), and on focus `statusLine`.
+- `data-state`: `review`, else `later`, else `filled`/`empty`. Boxes are see-through (light wash on hover/focus; `data-covers` paper-white over words saved in the PDF). A review box shows the suggestion in blue; typing is a draft until Enter/blur, then `typed` (or `accept` if it matches); Escape puts the suggestion back. Clicking the suggested tick/radio/dropdown choice accepts it. `FieldNote` tags (`tags.ts`) sit in the margin from 901 px (stage keeps 245 px right at 901–1240; `marginTops`), else under the box, pushed down past tags in the way (`underTops`): "Check suggestion", dashed "Later · <label>" (no line number, "(optional)" or "(part N)"; one pill per box in parts), and on focus `statusLine`. Both pills, and focusing a review box, call `useQuestions().open(name)`; the box being asked about has no pill, `data-state="review"` and `aria-describedby="active-question"` (a radio group's first button only).
+- `#active-question.ph-ask` (`src/app/QuestionSlot.tsx`) holds the open card in the stage. `useAnchor` (`src/shared/anchor`) places it: the right margin beside the paper (272–360 px wide), else right of the box, left, below, above; inline 8 px under the box at 620 px or narrower; always above the dock. A connector (`--pin`, `--reach`) runs only through blank margin, reaching the box only when it ends within 7% of the paper's edge. It measures again on desk scroll, resize, visualViewport, a ResizeObserver (zoom, turning, help opening) and 380 ms after opening. `data-asking` on the workspace moves the paper 200 px left from 1241 px. On phones `useQuestionZoom` zooms the paper 1.5–2.4× to the box (22% from the top) and restores the size on close. Focus moves into the card 60 ms after it is placed, unless she is typing in its box (`useQuestionFocus`); Escape (the `question` layer) closes it back to its box.
 - "Use today · MM/DD/YYYY" (`UseTodayPill`; "Use today" on phones) sits under each empty text box
   whose label reads as today (`detailKinds.readLabel(label).kind === 'today'`) and fills it. A date in
   three parts ("Date (part 1/2/3)") gets one pill under part 1 that fills month, day and year (`dateOffers`). It keeps to each box's
