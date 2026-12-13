@@ -97,4 +97,9 @@ describe('the paper beside an open panel', () => {
   it('at 1100 px and wider, the stage makes room for the 360 px panel so the page shifts left', () => {
     expect(css).toMatch(/@media \(min-width: 1100px\)\s*\{\s*\.ph-workspace\[data-panel\] \.ph-stage\s*\{\s*padding-right: 386px;?\s*\}/)
   })
+
+  it('the panel sits above the zoom pill, which floats at z-index 5', () => {
+    const z = Number(css.match(/\.ph-workspace > \.ph-edge-panel\s*\{\s*z-index:\s*(\d+)/)?.[1])
+    expect(z).toBeGreaterThan(5)
+  })
 })

@@ -9,6 +9,8 @@
   .ph-controls .ph-dock .ph-button { min-width: var(--ph-target); padding-inline: 8px; gap: 4px; font-size: 14px; }
   .ph-controls .ph-dock svg { display: none; }
 }
+/* The panel sits above the zoom pill (z-index 5), which scrolls with the desk. */
+.ph-workspace > .ph-edge-panel { z-index: 6; }
 /* An open edge panel (360 px) sits beside the paper on wide screens; the page column shrinks and refits. */
 @media (min-width: 1100px) {
   .ph-workspace[data-panel] .ph-stage { padding-right: 386px; }
