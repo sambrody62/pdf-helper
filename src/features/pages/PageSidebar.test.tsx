@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, within, fireEvent, createEvent, cleanup } from '@testing-library/react'
+import { act, screen, within, fireEvent, createEvent, cleanup } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { renderWithDoc } from './testHarness'
 import { PageSidebar } from './index'
@@ -11,6 +11,17 @@ vi.mock('../../shared/pdfjs', () => ({
 }))
 
 const items = () => screen.getAllByRole('listitem')
+
+/** A stand-in for matchMedia's answer; `narrow` changes it the way a resize would. */
+function fakeMedia(matches: boolean) {
+  let listener: ((e: { matches: boolean }) => void) | null = null
+  return {
+    matches,
+    addEventListener: (_: string, fn: typeof listener) => { listener = fn },
+    removeEventListener: () => { listener = null },
+    narrow: (now: boolean) => listener?.({ matches: now }),
+  }
+}
 
 /** jsdom has no DragEvent, so clientY must be set on the event by hand. */
 function dragAt(kind: 'dragOver' | 'drop', el: HTMLElement, clientY: number) {
@@ -26,7 +37,7 @@ describe('PageSidebar', () => {
   afterEach(cleanup)
 
   it('starts closed on a phone-sized screen, and opens with Show pages', async () => {
-    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(max-width: 620px)' }))
+    vi.stubGlobal('matchMedia', (q: string) => fakeMedia(q === '(max-width: 620px)'))
     renderWithDoc(<PageSidebar />, 2)
     const show = await screen.findByRole('button', { name: 'Show pages' })
     expect(screen.queryByRole('list', { name: 'Pages' })).not.toBeInTheDocument()
@@ -36,9 +47,20 @@ describe('PageSidebar', () => {
   })
 
   it('starts open on a wide screen', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    vi.stubGlobal('matchMedia', () => fakeMedia(false))
     renderWithDoc(<PageSidebar />, 2)
     expect(await screen.findByRole('button', { name: 'Hide pages' })).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
+  it('closes when the window gets phone-narrow, so the paper keeps the width', async () => {
+    const media = fakeMedia(false)
+    vi.stubGlobal('matchMedia', () => media)
+    renderWithDoc(<PageSidebar />, 2)
+    await screen.findByRole('button', { name: 'Hide pages' })
+    act(() => media.narrow(true))
+    expect(await screen.findByRole('button', { name: 'Show pages' })).toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Pages' })).not.toBeInTheDocument()
     vi.unstubAllGlobals()
   })
 
