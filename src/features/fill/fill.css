@@ -1,12 +1,17 @@
 /* Real form boxes */
 .fill-field-layer { position: absolute; inset: 0; pointer-events: none; }
+/* See-through like the paper: a light wash and an underline on hover, a stronger wash when she is in the box. */
 .fill-field {
   position: absolute; margin: 0; padding: 0 2px; pointer-events: auto;
   color: var(--text);
-  background: rgba(219, 234, 254, 0.55); border: 1px solid transparent; border-radius: 2px;
+  background: transparent; border: 1px solid transparent; border-radius: 2px 2px 0 0;
 }
-.fill-field:hover { border-color: var(--accent); }
-.fill-field:focus { background: rgba(219, 234, 254, 0.85); }
+.fill-field:hover { background: #3d6fc00d; border-bottom-color: #a9bbd5; }
+.fill-field:focus { background: #3d6fc01c; border-bottom-color: #688ab9; }
+/* The page image already shows words saved in the PDF; paper-white keeps them from showing twice. */
+.fill-field[data-covers] { background: #fff; }
+.fill-field[data-covers]:hover { background: #f6f8fc; }
+.fill-field[data-covers]:focus { background: #eef3fb; }
 textarea.fill-field { resize: none; line-height: 1.2; }
 input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color: var(--accent); cursor: pointer; }
 /* Helvetica like the saved PDF (Arimo on a Chromebook has the same widths); beats `.ph-theme input { font: inherit }`. */
@@ -18,8 +23,6 @@ input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color
 }
 .fill-hit > .fill-field { position: static; flex: none; padding: 0; }
 select.fill-field { cursor: pointer; }
-/* A box she will find the answer for later. */
-.fill-field.fill-later { border: 2px dashed #f59e0b; }
 
 /* Text boxes, checkmarks and signatures: a dashed wash when picked, a grip on the left, a round × on the right. */
 .fill-overlay-layer { position: absolute; inset: 0; pointer-events: none; }

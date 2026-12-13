@@ -1,0 +1,22 @@
+import { describe, it, expect } from 'vitest'
+import { readFileSync } from 'node:fs'
+
+const read = (path: string) => readFileSync(`${process.cwd()}/${path}`, 'utf8')
+
+describe('tags and boxes on the paper (CSS)', () => {
+  const status = read('src/features/fill/status.css')
+
+  it('from 901 px wide, tags sit in the margin beside their row, never on the printed words', () => {
+    expect(status).toMatch(/@media \(min-width: 901px\)\s*\{\s*\.page-layer \.fill-margin\s*\{[^}]*left: calc\(100% \+ 14px\)/)
+    expect(status).not.toMatch(/1240px|1241px/)
+  })
+
+  it('from 901 to 1240 px wide, the stage keeps 245 px on the right for the margin tags', () => {
+    expect(read('src/shared/pdf-ui/frame.css')).toMatch(/@media \(min-width: 901px\) and \(max-width: 1240px\)\s*\{\s*\.ph-stage\s*\{\s*padding-right: 245px;?\s*\}/)
+  })
+
+  it('boxes are see-through, with a light wash only on hover or focus', () => {
+    const box = read('src/features/fill/fill.css').match(/\.fill-field \{[^}]*\}/)![0]
+    expect(box).toMatch(/background: transparent/)
+  })
+})

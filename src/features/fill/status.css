@@ -1,0 +1,50 @@
+/* Box states: a suggestion waiting for her check, a box left for later. */
+.fill-field[data-state="review"] {
+  color: var(--ph-blue-ink); background: #3d6fc01c; border-color: transparent; border-bottom-color: #688ab9;
+  animation: ph-review 1.6s ease-in-out 2;
+}
+.fill-field[data-state="later"] { background: #f4f7fb99; border-color: transparent; border-bottom: 1.5px dotted #9aaccb; }
+input[type='checkbox'].fill-field[data-state="review"], input[type='radio'].fill-field[data-state="review"] {
+  outline: 2px solid #688ab9; outline-offset: 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fill-field[data-state="review"] { animation: none; }
+}
+
+/* Tags about a box: under it on phones and small tablets, beside its row in the margin from 901 px. */
+.page-layer .fill-note, .page-layer .fill-pill {
+  position: absolute; z-index: 2; margin: 3px 0 0; display: inline-flex; align-items: center; gap: 5px;
+  white-space: nowrap; pointer-events: auto; font: 600 12px/1.2 var(--ph-font); color: #426184;
+}
+.page-layer .fill-note { padding: 4px 8px; border-radius: 999px; background: #f7f9fcf2; box-shadow: 0 1px 3px #2d466026; }
+p.fill-note { pointer-events: none; }
+.fill-note svg, .fill-pill svg { width: 14px; height: 14px; flex: none; }
+.page-layer .fill-pill {
+  min-height: 32px; padding: 0 10px; border: 1px solid #c8d7ec; border-radius: 999px;
+  background: #eff5ff; color: var(--ph-blue-ink); box-shadow: var(--ph-shadow-raised); cursor: pointer;
+}
+.fill-pill::after { content: ''; position: absolute; inset: -6px; }
+.page-layer .fill-pill-later { background: #f6f8fb; border-style: dashed; color: #5d7391; box-shadow: none; }
+/* A suggestion she is looking at: where it came from, then Use this and Change it. */
+.page-layer .fill-review-card {
+  z-index: 3; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid #fff; border-radius: 15px;
+  background: #f8faff; box-shadow: 0 7px 21px #344d7041, inset 0 1px 0 #fff;
+  width: max-content; max-width: min(340px, calc(100vw - 32px));
+}
+.fill-review-card > span { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; }
+.fill-review-card .ph-button { font-size: 14px; padding-inline: 12px; }
+@media (min-width: 901px) {
+  .page-layer .fill-margin {
+    left: calc(100% + 14px) !important; top: var(--top) !important; translate: 0 -50% !important; margin-top: 0;
+    width: max-content; max-width: 250px; white-space: normal;
+  }
+  .page-layer .fill-note.fill-margin:not(.fill-review-card) { border-radius: var(--ph-radius-small); }
+}
+/* Under the box, a long tag stays short so it never runs off the paper. */
+@media (max-width: 900px) {
+  .page-layer .fill-pill { display: inline-block; width: max-content; max-width: 200px; overflow: hidden; text-overflow: ellipsis; line-height: 30px; }
+}
+@media (max-width: 620px) {
+  .page-layer .fill-note, .page-layer .fill-pill { font-size: 11px; }
+  .fill-review-card .ph-button { font-size: 13px; padding-inline: 10px; }
+}

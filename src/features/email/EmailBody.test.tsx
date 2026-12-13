@@ -10,7 +10,7 @@ import { NoticeProvider, useNotice } from '../../shared/notice/NoticeContext'
 import { LiveMessage } from '../../shared/pdf-ui'
 import { renderWithEscape } from '../../shared/escape/testUtils'
 
-const doc: OpenDoc = { name: 'lease.pdf', bytes: new Uint8Array([9]), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [] }
+const doc: OpenDoc = { name: 'lease.pdf', bytes: new Uint8Array([9]), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [], status: {} }
 
 vi.mock('../../shared/DocContext', () => ({
   useDoc: () => ({ state: { doc, tool: { kind: 'select' }, selectedOverlayId: null }, dispatch: vi.fn(), pdf: null }),

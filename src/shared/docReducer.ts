@@ -1,5 +1,8 @@
 import type { AskedBox, DocState, FieldValues, OpenDoc, Overlay, PageRef, Rotation, Tool } from './types'
 import { newId } from './ids'
+import { hasValue, statusDoc, typedValues, type StatusAction } from './docStatus'
+
+export { hasValue }
 
 export type DocAction =
   | { type: 'open'; name: string; bytes: Uint8Array; pageCount: number }
@@ -21,9 +24,7 @@ export type DocAction =
   /** She will find these answers later. Not a change to the file. */
   | { type: 'markLater'; names: string[] }
   | { type: 'clearLater'; names: string[] }
-
-/** True when a box has an answer: any tick choice, or words that aren't only spaces. */
-export const hasValue = (v: string | boolean | undefined): boolean => typeof v === 'boolean' || (!!v && !!v.trim())
+  | StatusAction
 
 export const initialState: DocState = { doc: null, tool: { kind: 'select' }, selectedOverlayId: null, dirty: false }
 
@@ -31,7 +32,7 @@ function openState(name: string, bytes: Uint8Array, pageCount: number): DocState
   const pages: PageRef[] = Array.from({ length: pageCount }, (_, source) => ({
     id: newId(), source, rotation: 0,
   }))
-  return { ...initialState, doc: { name, bytes, pages, overlays: [], fields: {}, askedFields: [], laterFields: [] } }
+  return { ...initialState, doc: { name, bytes, pages, overlays: [], fields: {}, askedFields: [], laterFields: [], status: {} } }
 }
 
 function movePage(pages: PageRef[], pageId: string, to: number): PageRef[] {
@@ -45,7 +46,7 @@ function movePage(pages: PageRef[], pageId: string, to: number): PageRef[] {
 const nextRotation = (r: Rotation): Rotation => ((r + 90) % 360) as Rotation
 
 type MarkAction = Extract<DocAction, { type: 'markAsked' | 'markLater' | 'clearLater' }>
-type EditAction = Exclude<DocAction, MarkAction | { type: 'open' | 'close' | 'setTool' | 'selectOverlay' | 'markSaved' | 'addOverlay' | 'removeOverlay' }>
+type EditAction = Exclude<DocAction, MarkAction | StatusAction | { type: 'open' | 'close' | 'setTool' | 'selectOverlay' | 'markSaved' | 'addOverlay' | 'removeOverlay' }>
 
 /** The document with new marks on the boxes the AI asked about. */
 function markDoc(doc: OpenDoc, action: MarkAction): OpenDoc {
@@ -61,19 +62,13 @@ function markDoc(doc: OpenDoc, action: MarkAction): OpenDoc {
   }
 }
 
-/** New values in the boxes; a box that now has an answer is no longer waiting for later. */
-function withValues(doc: OpenDoc, values: FieldValues): OpenDoc {
-  const laterFields = doc.laterFields.filter(n => !hasValue(values[n]))
-  return { ...doc, fields: { ...doc.fields, ...values }, laterFields }
-}
-
 /** The document after an edit that changes nothing but the document itself. */
 function editDoc(doc: OpenDoc, action: EditAction): OpenDoc {
   switch (action.type) {
     case 'setField':
-      return withValues(doc, { [action.name]: action.value })
+      return typedValues(doc, { [action.name]: action.value })
     case 'setFields':
-      return withValues(doc, action.values)
+      return typedValues(doc, action.values)
     case 'updateOverlay':
       return { ...doc, overlays: doc.overlays.map(o => (o.id === action.id ? ({ ...o, ...action.patch } as Overlay) : o)) }
     case 'deletePage':
@@ -101,6 +96,13 @@ export function docReducer(state: DocState, action: DocAction): DocState {
     case 'markLater':
     case 'clearLater':
       return { ...state, doc: markDoc(doc, action) }
+    case 'fillSure':
+    case 'suggest':
+    case 'accept':
+    case 'dismiss': {
+      const next = statusDoc(doc, action)
+      return next.doc === doc ? state : { ...state, dirty: state.dirty || next.changed, doc: next.doc }
+    }
     case 'addOverlay':
       return { ...state, dirty: true, doc: { ...doc, overlays: [...doc.overlays, action.overlay] }, selectedOverlayId: action.overlay.id }
     case 'removeOverlay': {

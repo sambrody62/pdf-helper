@@ -78,6 +78,19 @@ describe('StillEmptyStep', () => {
     box.remove()
   })
 
+  it('lists a suggestion still waiting for her check, and tapping it puts the cursor in that box', async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    const box = document.createElement('input')
+    box.dataset.field = 'city'
+    document.body.append(box)
+    const { user } = setup('save', [{ type: 'suggest', rows: [{ name: 'city', value: 'Trenton', source: { kind: 'guess' } }] }])
+    const step = await screen.findByRole('group', { name: '1 box is still empty.' })
+    expect(within(step).getAllByRole('listitem').map(r => r.textContent)).toEqual(['city · check suggestion'])
+    await user.click(within(step).getByRole('button', { name: /check suggestion/ }))
+    await waitFor(() => expect(box).toHaveFocus())
+    box.remove()
+  })
+
   it('the anyway button can wait while the file is getting ready', async () => {
     const onAnyway = vi.fn()
     renderWithEscape(<DocProvider><PanelProvider><Waiting onAnyway={onAnyway} /></PanelProvider></DocProvider>)

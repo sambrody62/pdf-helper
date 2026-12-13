@@ -2,17 +2,23 @@ import type { CSSProperties } from 'react'
 import { TALL, isBlankName } from '../../shared/blankLines'
 import type { FormField } from '../../shared/types'
 import { combStyle } from './comb'
+import { ReviewText } from './ReviewText'
+
+/** What a box shows: empty, filled, a suggestion waiting for her check, or left for later. */
+export type BoxState = 'empty' | 'filled' | 'review' | 'later'
 
 interface Props {
   field: FormField
   value: string | boolean | undefined
   size: { width: number; height: number }
   onChange: (value: string | boolean) => void
-  /** She said she'd find this answer later: the box gets a gentle mark. */
-  later?: boolean
+  /** Drawn on the box as `data-state`. In 'review', `value` is the suggestion. */
+  state: BoxState
+  /** She kept the suggestion in a 'review' box. */
+  onAccept?: () => void
+  /** The page image already shows words saved in the PDF here, so the box hides them under its own. */
+  covers?: boolean
 }
-
-const fieldClass = (later?: boolean) => (later ? 'fill-field fill-later' : 'fill-field')
 
 /** Smallest tap area for a finger, in screen pixels. */
 const HIT = 44
@@ -56,27 +62,55 @@ function hitArea(field: FormField, size: Props['size']): CSSProperties {
 /**
  * Checkbox or radio button, drawn at its real size inside a bigger tap area.
  * A lone checkbox saves true/false; a radio or a box in a checkbox group saves
- * its own value ('' when a group box is unticked).
+ * its own value ('' when a group box is unticked). Clicking the suggested button keeps the suggestion.
  */
-function ButtonInput({ field, value, size, onChange, later }: Props) {
+function ButtonInput({ field, value, size, onChange, state, onAccept }: Props) {
   const { width, height } = place(field, size)
   const own = field.exportValue
+  const radio = field.type === 'radio'
   const name = own === undefined ? field.label : `${field.label}: ${field.exportLabel ?? own}`
   const checked = own === undefined ? value === true : value === own
+  const keep = state === 'review' && checked
   const pick = (on: boolean) => onChange(own === undefined ? on : on ? own : '')
   return (
     <label className="fill-hit" style={hitArea(field, size)}>
-      <input type={field.type === 'radio' ? 'radio' : 'checkbox'} className={fieldClass(later)} style={{ width, height }}
-        name={field.type === 'radio' ? `fill-${field.name}` : undefined} aria-label={name} data-field={field.name}
-        checked={checked} onChange={e => pick(e.target.checked)} />
+      <input type={radio ? 'radio' : 'checkbox'} className="fill-field" data-state={state} style={{ width, height }}
+        name={radio ? `fill-${field.name}` : undefined} aria-label={name} data-field={field.name}
+        checked={checked} onChange={e => (keep ? onAccept?.() : pick(e.target.checked))}
+        // A picked radio button sends no change when clicked again.
+        onClick={radio && keep ? onAccept : undefined} />
     </label>
+  )
+}
+
+/** Stands for the suggestion in a dropdown, so picking the suggested choice itself is a change. */
+const SUGGESTED = '\u0000suggested'
+
+/** A dropdown. In 'review' it shows the suggestion; picking that choice keeps it, any other is hers. */
+function ChoiceInput(props: Props) {
+  const { field, value, size, onChange, state, onAccept } = props
+  const picked = typeof value === 'string' ? value : ''
+  const waiting = state === 'review' && !!picked
+  const options = field.options ?? []
+  const change = (v: string) => {
+    if (v === SUGGESTED) return
+    if (waiting && v === picked) onAccept?.()
+    else onChange(v)
+  }
+  return (
+    <select className="fill-field" style={place(field, size)} aria-label={field.label} data-field={field.name} data-state={state}
+      data-covers={props.covers || undefined} value={waiting ? SUGGESTED : picked} onChange={e => change(e.target.value)}>
+      {waiting && <option hidden value={SUGGESTED}>{options.find(o => o.value === picked)?.label ?? picked}</option>}
+      <option value="" />
+      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
   )
 }
 
 /** One real form box drawn as a real input. */
 export function FieldInput(props: Props) {
-  const { field, value, size, onChange } = props
-  const className = fieldClass(props.later)
+  const { field, value, size, onChange, state } = props
+  const className = 'fill-field'
   const style = place(field, size)
   const label = field.label
   switch (field.type) {
@@ -84,21 +118,19 @@ export function FieldInput(props: Props) {
     case 'radio':
       return <ButtonInput {...props} />
     case 'choice':
-      return (
-        <select className={className} style={style} aria-label={label} data-field={field.name}
-          value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)}>
-          <option value="" />
-          {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      )
+      return <ChoiceInput {...props} />
     case 'text': {
       const text = typeof value === 'string' ? value : ''
-      if (field.multiline) {
-        return <textarea className={className} style={style} aria-label={label} data-field={field.name}
-          value={text} onChange={e => onChange(e.target.value)} />
+      if (state === 'review') {
+        return <ReviewText key={text} suggestion={text} multiline={field.multiline} className={className} style={style}
+          label={label} name={field.name} maxLength={field.comb} onChange={onChange} onAccept={() => props.onAccept?.()} />
       }
-      return <input type="text" className={className} style={style} aria-label={label} data-field={field.name}
-        maxLength={field.comb} value={text} onChange={e => onChange(e.target.value)} />
+      if (field.multiline) {
+        return <textarea className={className} style={style} aria-label={label} data-field={field.name} data-state={state}
+          data-covers={props.covers || undefined} value={text} onChange={e => onChange(e.target.value)} />
+      }
+      return <input type="text" className={className} style={style} aria-label={label} data-field={field.name} data-state={state}
+        data-covers={props.covers || undefined} maxLength={field.comb} value={text} onChange={e => onChange(e.target.value)} />
     }
   }
 }

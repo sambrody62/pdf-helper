@@ -139,6 +139,13 @@ describe('buildPdf with a form', () => {
     const out = await PDFDocument.load(await buildPdf(openDoc(src, [pageRef(0)], { fields: { name: 'Apt 4\nMain St' } })))
     expect(allStreams(out)).toContain(hex('Apt 4 Main St'))
   })
+
+  it('leaves out a suggestion still waiting for her check', async () => {
+    const src = await (await formPdf()).save()
+    const status = { name: { kind: 'review', value: 'Zelda', source: { kind: 'guess' } } } as const
+    const out = await PDFDocument.load(await buildPdf(openDoc(src, [pageRef(0)], { fields: { agree: true }, status })))
+    expect(allStreams(out)).not.toContain(hex('Zelda'))
+  })
 })
 
 describe('checkbox groups and paired dropdowns', () => {

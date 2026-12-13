@@ -7,7 +7,9 @@ import { AddInstructions } from './AddInstructions'
 import type { AiField } from './describeFields'
 import type { BoxMarks } from './drafts'
 import type { Question } from './fillClient'
+import { useFreeRows } from './freeRows'
 import { focusLost, Interview } from './Interview'
+import { putInActions } from './putIn'
 import { SuggestionList } from './SuggestionList'
 import { chosenValues, useAiFill } from './useAiFill'
 
@@ -58,7 +60,7 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   const sources = useMemo(() => [...new Set((pages ?? []).map(p => p.source))], [pages])
   const bytes = doc.doc?.bytes ?? null
   const { state, run, next, finish, setRows, fields } = useAiFill(pdf, sources, bytes)
-
+  const rows = useFreeRows(state.step === 'review' ? state.rows : [])
   useEffect(() => { void run() }, [run])
   useEffect(() => { if (state.step === 'code') onNeedCode() }, [state.step, onNeedCode])
   useEffect(() => () => focusBox(undefined, undefined), [])
@@ -72,21 +74,18 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   const instructions = <AddInstructions formBytes={bytes} onClose={onClose}
     hasProgress={state.step === 'review' && (state.rows.length > 0 || state.questions.length > 0)} />
   if (state.step === 'message') return <>{instructions}<Message text={state.text} onClose={onClose} onRetry={state.canRetry ? () => void run() : undefined} /></>
-  if (!state.rows.length && !state.questions.length && !state.busy) return <>{instructions}<Message text={state.error ?? NOTHING_YET} onClose={onClose} /></>
+  if (!rows.length && !state.questions.length && !state.busy) return <>{instructions}<Message text={state.error ?? NOTHING_YET} onClose={onClose} /></>
   const related = (q: Question) => fields().filter(f => q.fields.includes(f.name))
   const showBox = (q: Question) => { const f = related(q)[0]; focusBox(f?.name, f && pages?.[f.page - 1]?.id) }
   const remember = (marks: BoxMarks) => rememberBoxes(marks, state.questions, fields(), pages ?? []).forEach(dispatch)
-  const putIn = () => {
-    dispatch({ type: 'setFields', values: chosenValues(state.rows) })
-    onClose()
-  }
+  const putIn = () => { putInActions(rows, chosenValues(rows)).forEach(dispatch); onClose() }
   return (
     <>
       {instructions}
-      {state.rows.length > 0 && (
+      {rows.length > 0 && (
         <>
           <p ref={note} tabIndex={-1} className="ai-note">Check the answers. Untick any you don't want, or change them.</p>
-          <SuggestionList rows={state.rows} onChange={setRows} />
+          <SuggestionList rows={rows} onChange={setRows} />
         </>
       )}
       {state.error && <p className="ai-error" role="alert">{state.error}</p>}
@@ -99,7 +98,7 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
       )}
       <div className="ai-actions">
         <button type="button" onClick={onClose}>Cancel</button>
-        <button type="button" className="primary" disabled={!state.rows.some(r => r.use)} onClick={putIn}>Put these in</button>
+        <button type="button" className="primary" disabled={!rows.some(r => r.use)} onClick={putIn}>Put these in</button>
       </div>
     </>
   )
