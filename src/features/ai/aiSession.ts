@@ -46,9 +46,18 @@ export async function newSession(fields: AiField[], bytes: Uint8Array | null): P
   return { ...emptySession(fields), facts, instructions, pages }
 }
 
-/** Her answers go into the session; the ones she ticked to keep are saved as facts for next time. */
+/**
+ * Her answers go into the session (once: sending again after a failed round adds nothing new); the ones she
+ * ticked to keep are saved as facts for next time.
+ */
 export async function saveReplies(replies: Reply[], s: Session) {
-  s.answers = [...s.answers, ...replies.map(({ question, answer }) => ({ question, answer }))]
+  const had = (r: Reply) => s.answers.some(a => a.question === r.question && a.answer === r.answer)
+  s.answers = [...s.answers, ...replies.filter(r => !had(r)).map(({ question, answer }) => ({ question, answer }))]
+  await keepFacts(replies, s)
+}
+
+/** The replies marked `save` become facts for next time, on this device. */
+export async function keepFacts(replies: Reply[], s: Session) {
   const fresh = replies.filter(x => x.save)
     .map(r => ({ docId: null, text: `${r.question} ${r.answer}`, source: YOU_TOLD_US, edited: false }))
   if (!fresh.length) return

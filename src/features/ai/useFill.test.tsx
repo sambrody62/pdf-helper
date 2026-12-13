@@ -126,7 +126,7 @@ describe('Fill: the AI part', () => {
     expect(seen.fields.name).toBeUndefined()
   })
 
-  it('a missing code opens the Fill panel at the code step; once saved, the fill goes on', async () => {
+  it('a missing code opens the Fill panel at the code step; once saved, the fill goes on and the panel closes', async () => {
     vi.mocked(service.fillForm).mockRejectedValueOnce(new AiServiceError('code'))
     const check = vi.spyOn(service, 'checkCode').mockResolvedValue(true)
     const user = await fill()
@@ -138,7 +138,7 @@ describe('Fill: the AI part', () => {
     await user.click(within(panel).getByRole('button', { name: 'Save code' }))
     await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     await waitFor(() => expect(seen.doc?.status.county?.kind).toBe('filled'))
-    expect(seen.panel).toEqual({ id: 'fill' })
+    expect(seen.panel).toBeNull()
     check.mockRestore()
   })
 
@@ -198,11 +198,11 @@ describe('Fill: the AI part', () => {
     expect(vi.mocked(service.fillForm).mock.calls[0][1]?.signal?.aborted).toBe(false)
   })
 
-  it('with questions waiting, also says how many answers wait below to check', async () => {
+  it('with questions waiting, also says how many answers to check come first', async () => {
     const q = { id: 'q1', text: 'What county do you live in?', fields: ['county'], help: '', researchable: false }
     vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { state: 'ny', agree: true }, sources: { state: 'k1' }, questions: [q] }))
     await fill()
-    expect(await screen.findByText('1 question to answer, part by part. 2 answers to check below.')).toBeInTheDocument()
+    expect(await screen.findByText('1 question to answer, part by part. 2 answers to check first.')).toBeInTheDocument()
   })
 
   it('cancelling the code after her details filled never says All set', async () => {

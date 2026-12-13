@@ -11,8 +11,10 @@ export interface Draft {
   text: string
   pick?: typeof DONT_KNOW | typeof LATER | typeof NOT_FOR_ME
   found?: ResearchResponse
-  /** She ticked the looked-up answer. It starts unticked. */
+  /** She took the looked-up answer. */
   useFound?: boolean
+  /** What she is typing in the card's answer box, not saved yet. */
+  typing?: string
 }
 
 export const EMPTY_DRAFT: Draft = { text: '' }

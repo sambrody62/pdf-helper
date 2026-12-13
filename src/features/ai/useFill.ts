@@ -3,7 +3,7 @@ import { useDoc } from '../../shared/DocContext'
 import { useNotice } from '../../shared/notice/NoticeContext'
 import { usePanels } from '../../shared/panels/PanelContext'
 import { useFormValues } from '../../shared/useFormFields'
-import { emptySession, saveReplies, type Reply } from './aiSession'
+import { emptySession, keepFacts, saveReplies, type Reply } from './aiSession'
 import type { AiField } from './describeFields'
 import type { BoxMarks, Progress, ProgressUpdate } from './drafts'
 import { aiRound, endRun, firstRound, newTally, type FillStep, type Run } from './fillRun'
@@ -17,8 +17,10 @@ export interface FillSession {
   start: () => void
   /** Her answers to this part's questions: another round with the AI. */
   next: (replies: Reply[], marks: BoxMarks) => void
-  /** "That's all": stop asking. */
-  finish: (marks: BoxMarks) => void
+  /** Keeps one answer she typed as a fact for next time, as soon as she saves it. */
+  saveAnswer: (question: string, answer: string) => void
+  /** "That's all for now": stop asking; the answers she gave (if any) go to the AI in one last round first. */
+  finish: (marks: BoxMarks, replies?: Reply[]) => void
   codeSaved: () => void
   codeCancelled: () => void
   /** The form's boxes as this Fill read them. */
@@ -94,6 +96,7 @@ function useRunner() {
       show: s => { if (alive()) setHeld({ file: on, step: s }) },
       say: n => { if (alive()) live.current.say(n) },
       openPanel: p => { if (alive()) live.current.panels.show(p) },
+      closeFill: () => { if (alive() && live.current.panels.panel?.id === 'fill') live.current.panels.close(false) },
       retry: () => launch(step),
       needCode: () => { run.show({ step: 'code' }); run.openPanel({ id: 'fill', step: 'code' }) },
     }
@@ -125,7 +128,8 @@ export function useFill(): FillSession {
     marks.later.forEach(f => s.later.add(f))
   }, [state, live, session])
 
-  const next = useCallback((replies: Reply[], marks: BoxMarks) => {
+  /** Sends her replies for another round; with `last`, the round's answers are written in and Fill ends. */
+  const send = useCallback((replies: Reply[], marks: BoxMarks, last: boolean) => {
     remember(marks)
     if (!replies.length) return launch(endRun)
     const questions = state.step === 'asking' ? state.questions : []
@@ -133,11 +137,14 @@ export function useFill(): FillSession {
     launch(async r => {
       r.show({ step: 'asking', questions, busy: true })
       await saving
-      await aiRound(r, questions)
+      await aiRound(r, last ? undefined : questions, last)
     })
   }, [remember, launch, state, session])
+  const next = useCallback((replies: Reply[], marks: BoxMarks) => send(replies, marks, false), [send])
 
-  const finish = useCallback((marks: BoxMarks) => { remember(marks); launch(endRun) }, [remember, launch])
+  const saveAnswer = useCallback((question: string, answer: string) =>
+    void keepFacts([{ question, answer, save: true }], session.current), [session])
+  const finish = useCallback((marks: BoxMarks, replies: Reply[] = []) => send(replies, marks, true), [send])
   const codeSaved = useCallback(() => { live.current.panels.show({ id: 'fill' }); launch(last.current) }, [launch, last, live])
   const codeCancelled = useCallback(() => {
     live.current.panels.close()
@@ -146,6 +153,6 @@ export function useFill(): FillSession {
   const fields = useCallback(() => session.current.fields, [session])
   const { progress, updateProgress } = useProgress()
 
-  return useMemo(() => ({ state, busy, start, next, finish, codeSaved, codeCancelled, fields, progress, updateProgress }),
-    [state, busy, start, next, finish, codeSaved, codeCancelled, fields, progress, updateProgress])
+  return useMemo(() => ({ state, busy, start, next, saveAnswer, finish, codeSaved, codeCancelled, fields, progress, updateProgress }),
+    [state, busy, start, next, saveAnswer, finish, codeSaved, codeCancelled, fields, progress, updateProgress])
 }

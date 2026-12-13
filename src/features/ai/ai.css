@@ -28,7 +28,6 @@
 .ai-status { margin: 8px 0 16px; font-size: 1.05rem; }
 .ai-error { margin: 0; color: var(--danger); }
 .ai-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.ai-add-instructions { justify-content: flex-start; margin: 0 0 12px; }
 .ai-warning { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--ph-inset, #f1f4f8); }
 .ai-warning p { margin: 0; }
 .ai-warning .ai-actions { justify-content: flex-start; margin-top: 10px; }
@@ -65,7 +64,6 @@
 .ai-sources a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); }
 /* The Fill panel: what Fill is doing, its questions, then answers to check. */
 .ai-fill { display: flex; flex-direction: column; gap: 14px; }
-.ph-theme .ai-fill:focus { outline: none; }
 .ai-fill .ai-status { margin: 0; }
 .ai-fill .ai-interview { margin-top: 0; }
 .ai-fill input[type='text'], .ai-fill textarea { width: 100%; box-sizing: border-box; }

@@ -10,15 +10,22 @@ import { EscapeRoot } from './EscapeRoot'
 import { NoticeProvider } from '../shared/notice/NoticeContext'
 import { PanelProvider } from '../shared/panels/PanelContext'
 import { FillProvider } from '../features/ai'
+import { ZoomProvider } from '../shared/ZoomContext'
 import { Workspace } from './Workspace'
 
+/** A text box on the form, as pdf.js lists it: `rect` in PDF points from the bottom left. */
+export const textWidget = (fieldName: string, rect: number[]) =>
+  ({ subtype: 'Widget', fieldName, fieldType: 'Tx', rect, alternativeText: fieldName })
+
 // vi.mock('../shared/pdfjs', ...) stays in each test file; it hands out this fake.
-export function fakeFormPdf(numPages = 1) {
+export function fakeFormPdf(numPages = 1, widgets: object[] = []) {
   return {
     numPages,
     getPage: vi.fn(async () => ({
-      getViewport: ({ scale }: { scale: number }) => ({ width: 612 * scale, height: 792 * scale }),
-      getAnnotations: async () => [],
+      getViewport: ({ scale }: { scale: number }) => ({
+        width: 612 * scale, height: 792 * scale, convertToViewportPoint: (x: number, y: number) => [x * scale, (792 - y) * scale],
+      }),
+      getAnnotations: async () => widgets,
       getTextContent: async () => ({ items: [] }),
       getOperatorList: async () => ({ fnArray: [], argsArray: [] }),
     })),
@@ -44,7 +51,7 @@ export function renderWorkspace({ welcomed = true } = {}) {
   if (welcomed) localStorage.setItem('ph-welcomed', '1')
   installFakeObserver()
   resizer.resize = installFakeResizeObserver().resize
-  return render(<DocProvider><EscapeRoot><NoticeProvider><PanelProvider><FillProvider><Workspace /></FillProvider></PanelProvider></NoticeProvider></EscapeRoot><Probe /></DocProvider>)
+  return render(<DocProvider><EscapeRoot><NoticeProvider><PanelProvider><FillProvider><ZoomProvider><Workspace /></ZoomProvider></FillProvider></PanelProvider></NoticeProvider></EscapeRoot><Probe /></DocProvider>)
 }
 
 /** Open a PDF from the start screen and wait for the frame. */

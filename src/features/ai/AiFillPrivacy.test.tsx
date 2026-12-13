@@ -77,7 +77,7 @@ describe('what goes over the wire: the request body itself', () => {
     setup()
     await user.click(await screen.findByRole('button', { name: 'Fill' }))
     await user.type(await screen.findByRole('textbox', { name: `Answer: ${county.text}` }), 'Mercer, my SSN is 123-45-6789')
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: 'Save' }))
     await vi.waitFor(() => expect(wire).toHaveBeenCalledTimes(2))
     const bodies = wire.mock.calls.map(([, init]) => String(init?.body))
     for (const body of bodies) for (const n of REAL) expect(body).not.toContain(n)

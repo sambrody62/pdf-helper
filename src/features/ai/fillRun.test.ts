@@ -10,7 +10,7 @@ function fakeRun(status: Record<string, FieldStatus>, tally: Partial<Tally> = {}
   const doc = { name: 'a.pdf', bytes: new Uint8Array(), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [], status } as OpenDoc
   const r: Run = {
     doc: () => doc, saved: () => ({}), ready: async () => {}, dispatch: vi.fn(), signal: new AbortController().signal,
-    show: vi.fn(), say: vi.fn(), openPanel: vi.fn(), retry: vi.fn(), needCode: vi.fn(),
+    show: vi.fn(), say: vi.fn(), openPanel: vi.fn(), closeFill: vi.fn(), retry: vi.fn(), needCode: vi.fn(),
     session: { current: emptySession() }, tally: { current: { ...newTally(), ...tally } },
   }
   return r
@@ -18,11 +18,12 @@ function fakeRun(status: Record<string, FieldStatus>, tally: Partial<Tally> = {}
 const said = (r: Run) => vi.mocked(r.say).mock.lastCall?.[0]
 
 describe('endRun: one message saying how the Fill went', () => {
-  it('counts every answer still waiting in the document, not only this run’s, and opens the panel', () => {
+  it('counts every answer still waiting in the document, not only this run’s; the checks show on the paper, not in the panel', () => {
     const r = fakeRun({ a: REVIEW, b: REVIEW, c: { kind: 'filled', source: { kind: 'details' } } })
     endRun(r)
     expect(said(r)).toEqual({ text: 'Check 2 answers we weren’t sure of. They’re marked on the paper.', tone: 'info' })
-    expect(r.openPanel).toHaveBeenCalledWith({ id: 'fill' })
+    expect(r.closeFill).toHaveBeenCalled()
+    expect(r.openPanel).not.toHaveBeenCalled()
   })
 
   it('says it for one answer', () => {
@@ -35,7 +36,8 @@ describe('endRun: one message saying how the Fill went', () => {
     const r = fakeRun({ a: REVIEW }, { offline: true })
     endRun(r)
     expect(said(r)).toEqual({ text: 'You’re offline. Filled what’s saved on this device. Check 1 answer we weren’t sure of. It’s marked on the paper.', tone: 'warning' })
-    expect(r.openPanel).toHaveBeenCalledWith({ id: 'fill' })
+    expect(r.closeFill).toHaveBeenCalled()
+    expect(r.openPanel).not.toHaveBeenCalled()
   })
 
   it('never says All set when the AI didn’t run because she cancelled the access code', () => {

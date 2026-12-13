@@ -1,8 +1,9 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeState, renderWithDoc } from './testHarness'
 import { FormFieldLayer } from './FormFieldLayer'
+import { QuestionProvider } from '../../shared/questions/QuestionContext'
 import type { DocAction } from '../../shared/docReducer'
 import type { FieldValues, FormField } from '../../shared/types'
 
@@ -34,6 +35,16 @@ function setup(actions: DocAction[]) {
   form.fields = FIELDS
   const state = makeState(actions, 1)
   return renderWithDoc(<FormFieldLayer page={state.doc!.pages[0]} size={{ width: 600, height: 800 }} />, state)
+}
+
+/** The layer inside a question flow whose open question is about `active`. */
+function setupAsked(actions: DocAction[], active: string | null = null) {
+  form.fields = FIELDS
+  const state = makeState(actions, 1)
+  const open = vi.fn()
+  const value = { active, showing: !!active, open, close: vi.fn() }
+  const view = renderWithDoc(<QuestionProvider value={value}><FormFieldLayer page={state.doc!.pages[0]} size={{ width: 600, height: 800 }} /></QuestionProvider>, state)
+  return { ...view, open }
 }
 
 describe('FormFieldLayer suggestions in tick boxes and dropdowns', () => {
@@ -86,17 +97,40 @@ describe('FormFieldLayer suggestions in tick boxes and dropdowns', () => {
   })
 })
 
-describe('FormFieldLayer suggestion card by keyboard', () => {
+describe('FormFieldLayer boxes open their question', () => {
   beforeEach(() => { form.values = {} })
 
-  it('Enter on Use this keeps the suggestion and puts the cursor back in the box', async () => {
-    const { current } = setup([suggest('first', 'Jane')])
+  it('focusing a box with a suggestion opens its check in the question card', async () => {
+    const { open } = setupAsked([suggest('first', 'Jane')])
     await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
-    await userEvent.tab()
-    expect(screen.getByRole('button', { name: 'Use this' })).toHaveFocus()
-    await userEvent.keyboard('{Enter}')
-    expect(current().doc!.status.first).toEqual({ kind: 'filled', source: PAPER })
-    await waitFor(() => expect(screen.getByRole('textbox', { name: 'first name' })).toHaveFocus())
+    expect(open).toHaveBeenCalledWith('first')
+  })
+
+  it('the Check suggestion pill opens its check', async () => {
+    const { open } = setupAsked([suggest('agree', true)])
+    await userEvent.click(screen.getByRole('button', { name: 'Check suggestion' }))
+    expect(open).toHaveBeenCalledWith('agree')
+  })
+
+  it('a Later pill opens its question again', async () => {
+    const { open } = setupAsked([{ type: 'markLater', names: ['acct'] }])
+    await userEvent.click(screen.getByRole('button', { name: 'Later · List account number(s) here' }))
+    expect(open).toHaveBeenCalledWith('acct')
+  })
+
+  it('the box being asked about points to the card and shows as waiting; its pill steps aside', () => {
+    setupAsked([suggest('first', 'Jane'), { type: 'markLater', names: ['acct'] }], 'acct')
+    const acct = screen.getByRole('textbox', { name: '7 List account number(s) here (optional)' })
+    expect(acct).toHaveAttribute('aria-describedby', 'active-question')
+    expect(acct).toHaveAttribute('data-state', 'review')
+    expect(screen.queryByRole('button', { name: /^Later/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('textbox', { name: 'first name' })).not.toHaveAttribute('aria-describedby')
+  })
+
+  it('a radio group points the card at its first button only', () => {
+    setupAsked([], 'Color')
+    expect(screen.getByRole('radio', { name: 'Color: Red' })).toHaveAttribute('aria-describedby', 'active-question')
+    expect(screen.getByRole('radio', { name: 'Color: Blue' })).not.toHaveAttribute('aria-describedby')
   })
 
   it('Escape in a suggestion box puts the suggestion back and keeps it waiting', async () => {
@@ -109,20 +143,9 @@ describe('FormFieldLayer suggestion card by keyboard', () => {
     expect(current().doc!.status.first).toMatchObject({ kind: 'review' })
   })
 
-  it('Use this after she changed the words saves her words', async () => {
-    const { current } = setup([suggest('first', 'Jane')])
-    await userEvent.type(screen.getByRole('textbox', { name: 'first name' }), ' Q')
-    await userEvent.click(screen.getByRole('button', { name: 'Use this' }))
-    expect(current().doc!.fields.first).toBe('Jane Q')
-    expect(current().doc!.status.first).toEqual({ kind: 'typed' })
-  })
-
-  it('Escape on the card closes it and puts the cursor back in the box', async () => {
+  it('no Use this card shows on the paper itself any more', async () => {
     setup([suggest('first', 'Jane')])
     await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
-    await userEvent.tab()
-    await userEvent.keyboard('{Escape}')
-    expect(screen.getByRole('textbox', { name: 'first name' })).toHaveFocus()
     expect(screen.queryByRole('button', { name: 'Use this' })).not.toBeInTheDocument()
   })
 })

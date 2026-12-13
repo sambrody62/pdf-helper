@@ -3,6 +3,7 @@ import { useDoc } from '../shared/DocContext'
 import { useNotice } from '../shared/notice/NoticeContext'
 import { usePanels } from '../shared/panels/PanelContext'
 import { LiveMessage } from '../shared/pdf-ui'
+import { useQuestions } from '../shared/questions/QuestionContext'
 import { useSaveRequest } from '../shared/saveRequest'
 import { useNotesFor } from '../shared/useFormNotes'
 import { OpenScreen, FileHost, PageList, Pager, useFileActions, type BlankTap } from '../features/viewer'
@@ -10,6 +11,7 @@ import { Chooser, FormFieldLayer, OverlayLayer } from '../features/fill'
 import { Dock } from './Dock'
 import { Header } from './Header'
 import { PanelHost } from './PanelHost'
+import { QuestionSlot } from './QuestionSlot'
 import { menuItems } from './menuItems'
 import { useUpdateNotice, useUpdateWhenClosed } from './useAppUpdate'
 import { useFocusRescue } from './useFocusRescue'
@@ -26,7 +28,9 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const { state } = useDoc()
   const { pick, askClose } = useFileActions()
   const desk = useRef<HTMLElement>(null)
+  const stage = useRef<HTMLDivElement>(null)
   const panels = usePanels()
+  const asking = useQuestions().showing
   // A tap on blank paper opens the chooser there; a second tap closes it (one left on a page now gone doesn't count).
   const [spot, setSpot] = useState<BlankTap | null>(null)
   const shown = (tap: BlankTap | null) => !!tap && !!state.doc?.pages.some(p => p.id === tap.pageId)
@@ -39,10 +43,10 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   useUpdateNotice(askClose)
 
   return (
-    <div className="ph-workspace" data-panel={panels.panel?.id}>
+    <div className="ph-workspace" data-panel={panels.panel?.id} data-asking={asking || undefined}>
       <Header fileName={name} items={items} />
       <main className="ph-desk" ref={desk} {...pinch}>
-        <div className="ph-stage">
+        <div className="ph-stage" ref={stage}>
           <PageList
             scrollRoot={desk}
             onBlankTap={tap => setSpot(open => (shown(open) ? null : tap))}
@@ -54,6 +58,7 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
               </>
             )}
           />
+          <QuestionSlot desk={desk} stage={stage} />
         </div>
       </main>
       <PanelHost />

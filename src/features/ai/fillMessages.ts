@@ -17,4 +17,6 @@ export const allSet = (signed: boolean) => (signed ? 'All set. Send it when you�
 export const toAnswer = (n: number) => `${plural(n, 'question', 'questions')} to answer, part by part.`
 export const toCheck = (n: number) =>
   `Check ${plural(n, 'answer', 'answers')} we weren’t sure of. ${n === 1 ? 'It’s' : 'They’re'} marked on the paper.`
-export const checkBelow = (n: number) => `${plural(n, 'answer', 'answers')} to check below.`
+export const checkFirst = (n: number) => `${plural(n, 'answer', 'answers')} to check first.`
+export const partDone = (n: number) => `Part ${n} done.`
+export const leftForLater = (n: number) => `Done for now. ${plural(n, 'box is', 'boxes are')} left for later.`

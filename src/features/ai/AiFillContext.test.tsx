@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest'
-import { screen } from '@testing-library/react'
+import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as service from '../../shared/aiService'
 import * as facts from '../../shared/factStore'
@@ -55,18 +55,20 @@ describe('Fill: the form\'s instructions and her papers', () => {
 
   it('searches her papers for the boxes\' words, then for the AI\'s questions too', async () => {
     const user = await open()
-    await screen.findByRole('group', { name: county.text })
+    await screen.findByRole('region', { name: 'County' })
     expect(vi.mocked(search.selectExcerpts).mock.calls[0][0]).toEqual(['Full name', 'I agree', 'State', 'Social Security number', 'County'])
-    await user.click(screen.getByRole('button', { name: 'Next' }))
+    await user.click(screen.getByRole('button', { name: "I don't know" }))
+    await user.click(within(await screen.findByRole('region', { name: county.text })).getByRole('button', { name: "I don't know" }))
     await vi.waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     expect(vi.mocked(search.selectExcerpts).mock.calls[1][0]).toContain(county.text)
   })
 
   it('says an answer came from the form\'s instructions, or from a paper and its page', async () => {
     localStorage.removeItem('pdf-helper.my-details')
-    await open()
+    const user = await open()
     expect(await screen.findByText('From the form’s instructions')).toBeInTheDocument()
-    expect(screen.getByText('From Court order 123-45-6789, page 3')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Use this: Full name' }))
+    expect(await screen.findByText('From Court order 123-45-6789, page 3')).toBeInTheDocument()
   })
 
   it('still fills when the instructions or papers cannot be opened', async () => {

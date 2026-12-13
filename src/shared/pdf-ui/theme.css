@@ -36,6 +36,9 @@
 .ph-theme button:not(:disabled) { cursor: pointer; }
 .ph-theme button:disabled { opacity: .5; cursor: default; }
 .ph-theme :focus-visible { outline: 2px solid var(--ph-focus); outline-offset: 3px; }
+.ph-theme :focus:not(:focus-visible) { outline: none; }
+/* A heading, panel or line that takes focus only as a landing spot never shows a box. */
+.ph-theme [tabindex="-1"]:not(button, input, select, textarea, a):focus { outline: none; }
 .ph-theme [hidden] { display: none !important; }
 .ph-button {
   min-height: var(--ph-target); display: inline-flex; align-items: center; justify-content: center;
