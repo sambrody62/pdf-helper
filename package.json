@@ -11,6 +11,7 @@
     "test:perf": "PERF=1 vitest run src/features/signatures/inkAttack.test.ts"
   },
   "dependencies": {
+    "@cantoo/pdf-lib": "^2.11.1",
     "docx": "^9.16.2",
     "fflate": "^0.8.4",
     "pdf-lib": "^1.17.1",

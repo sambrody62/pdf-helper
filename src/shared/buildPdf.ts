@@ -3,14 +3,21 @@ import { displaySize, drawOverlays, frameOf, makeDrawKit } from './buildPdfOverl
 import { blankTexts } from './buildPdfBlanks'
 import { fillFields, flattenFields } from './buildPdfForm'
 import { isBlankName } from './blankLines'
+import { unlockPdf } from './unlockPdf'
 import type { FieldValues, OpenDoc } from './types'
 
 /** Answers for the PDF's real form boxes (blank lines are drawn, not filled). */
 const realFieldValues = (values: FieldValues): FieldValues =>
   Object.fromEntries(Object.entries(values).filter(([name]) => !isBlankName(name)))
 
+/** pdf-lib can't read a locked file's parts, so a locked one is unlocked first. */
+async function loadSource(bytes: Uint8Array): Promise<PDFDocument> {
+  const src = await PDFDocument.load(bytes, { ignoreEncryption: true })
+  return src.isEncrypted ? PDFDocument.load(await unlockPdf(bytes)) : src
+}
+
 async function filledSource(doc: OpenDoc): Promise<PDFDocument> {
-  const src = await PDFDocument.load(doc.bytes, { ignoreEncryption: true })
+  const src = await loadSource(doc.bytes)
   const form = src.getForm()
   if (form.getFields().length === 0) return src
   const font = await src.embedFont(StandardFonts.Helvetica)
