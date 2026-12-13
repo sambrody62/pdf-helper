@@ -10,3 +10,5 @@
 .export-preview { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 .export-page { width: 100%; background: #fff; box-shadow: 0 1px 4px rgb(15 23 42 / 0.2); }
 .export-page canvas { display: block; width: 100% !important; height: 100% !important; }
+/* More looks pressed while its list is open. */
+.ph-panel-actions .ph-button[aria-expanded="true"] { border-color: var(--ph-border-strong); background: var(--ph-blue-soft); }

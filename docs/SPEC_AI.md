@@ -87,10 +87,13 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      AI's, never sent to the service: a private number when its boxes are empty and You has none — "Which number goes
      on this form?" (Social Security number / EIN) when the form takes either (a number in You then fills in, else the
      card moves to that number's boxes), then a masked entry with Show, "Keep it in You for next time" (ticked) and
-     "Kept only on this device. Never sent anywhere."; Save works at exactly 9 digits and writes the boxes the way Fill
-     does (`taxIdValues` via `matchDetails`), "From your details" when kept, "You typed this" when not. **The number
+     "It goes on this form and in the PDF you save. It is also kept in You, only on this device. The AI never sees it."
+     ("It is not kept in You." when unticked; the open form is stored nowhere else). The entry is a text box drawn as
+     dots, never a password box, so the browser never offers to save it (You → Private numbers too). Save works at
+     exactly 9 digits and writes the boxes the way Fill does (`taxIdValues` via `matchDetails`), "From You" with a lock
+     when kept (as for any private number Fill takes from You), "You typed this" when not. **The number
      never reaches `fillForm`, `research` or any fetch.** Then, in the paper's order, her unsigned signature places
-     ("Sign the form", [Sign] → `show({id:'sign', targetBox})`) and empty date boxes on a page she signs
+     ("Sign the form", [Sign] → `show({id:'sign', targetBox})`) and empty date boxes whose nearest place to sign is hers (Fill never puts today's date in from her details)
      ("What date goes here?", [Use today · MM/DD/YYYY] / [Type a date]); these offer only "Do it later" (marks later).
      They wait while an AI round is open, and never start an AI round or block Fill's resend of failed answers. Each
      has "That's all for now": it stops these cards until the next Fill (or new PDF), sends only answers she gave

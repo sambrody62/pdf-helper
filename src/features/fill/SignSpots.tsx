@@ -4,7 +4,7 @@ import { Icon } from '../../shared/pdf-ui'
 import { useQuestions } from '../../shared/questions/QuestionContext'
 import { isSigned, signBoxes } from '../../shared/signDateBoxes'
 import type { PageRef } from '../../shared/types'
-import { useSignLines } from '../../shared/useFormFields'
+import { useFormFields, useSignLines } from '../../shared/useFormFields'
 
 interface Props {
   page: PageRef
@@ -20,9 +20,12 @@ export function SignSpots({ page, size }: Props) {
   const { show } = usePanels()
   const { active } = useQuestions()
   const doc = state.doc
+  const fields = (useFormFields() ?? []).filter(f => f.source === page.source)
   const lines = (useSignLines() ?? []).filter(l => l.source === page.source)
   if (!doc) return null
-  const open = signBoxes([], lines).filter(s => !isSigned(s, doc))
+  // The form's own signature boxes are boxes on the paper; only the lines found on it get "Sign here".
+  const found = new Set(lines.map(l => l.name))
+  const open = signBoxes(fields, lines).filter(s => found.has(s.name) && !isSigned(s, doc))
   return open.map(s => {
     const asked = s.name === active
     return (

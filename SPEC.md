@@ -101,7 +101,8 @@ Fill, the ••• tools, Pages, Sign and Send are, and that private numbers st
 ### Live message
 
 One message for the whole app, in a pill above the dock. `src/shared/notice/NoticeContext.tsx`:
-`NoticeProvider` (mounted in `App`) and `useNotice()` → `{ notice, say({text, tone, action?}), dismiss() }`.
+`NoticeProvider` (mounted in `App`) and `useNotice()` → `{ notice, say({text, tone, action?, keep?}), dismiss() }`
+(`keep`: the questions' closing "All set…" does not replace it, e.g. "Signature added. Drag it to move it.").
 Tones: `success` fades after 6 s; `info` stays until the next message replaces it; `warning` and
 `error` stay until she taps the X or the action button (`action: {label, run}`, e.g. "Try again").
 A new message replaces the old one. `src/shared/pdf-ui/LiveMessage.tsx` draws it: one `role="status"`
@@ -142,8 +143,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   whole page box by `page.rotation` (and give it the right outer size so
   rotated pages don't overlap). Zoom (kept in `src/shared/ZoomContext.tsx`: `zoom`, `setZoom`,
   `manualZoom`, so a question can zoom the paper): a small pill (−, size, +, "Fit width") at the top-left of
-  the desk; it stays at the desk's left when the zoomed paper scrolls sideways and fades back (`data-recede`)
-  while it sits over the paper, as the page counter does beside an open panel (hover or focus brings both back). Fit makes the widest page as wide as the page column but never wider than 712 px,
+  the desk; it stays at the desk's left when the zoomed paper scrolls sideways and fades back (`data-recede`: words and
+  shadow soften, the pill stays solid) while over the paper (checked on scroll, resize and zoom), as the page counter does beside an open panel (hover or focus brings both back). Fit makes the widest page as wide as the page column but never wider than 712 px,
   and refits when the column resizes (ResizeObserver) unless she picked a size with − or +;
   "Fit width" clears that. Only render pages near the desk's view (IntersectionObserver) so
   50-page files stay fast.
@@ -174,7 +175,11 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   under it, else just above it. Lines that meet an up-and-down line (tables)
   and blanks under a real box are skipped. `useFormFields` adds them after the
   real boxes; the AI sees them too. Lines to sign on are kept apart (`signLines`, `readSignLines`,
-  `useSignLines`, named `sign:p<source>:<n>`); `SignSpots` puts "Sign here" on each of hers not signed yet. `buildPdf` draws their values as text on
+  `useSignLines`, `sign:p<source>:<n>`; an arrow ► at a line's start does not hide it; W-9-style room after a
+  "Signature…" caption is `signSpaces.ts`, `sign:p<source>:s<n>`). `signDateBoxes.ts`: not hers when a lawyer's or
+  employer's ("party or attorney" is hers) or in someone else's section (a line takes the nearest box above's; proof of
+  service); a line under the form's own signature box is dropped; a date goes with its nearest place to sign; deleted
+  pages are skipped. `SignSpots` puts "Sign here" on each of her found lines not signed yet. `buildPdf` draws their values as text on
   the line (never looks them up as real fields).
 - `FormFieldLayer`: real form boxes as real inputs placed over the page —
   text, multi-line text, checkbox, radio, dropdown. Values read/written with

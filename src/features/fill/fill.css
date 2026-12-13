@@ -12,6 +12,8 @@
 .fill-field[data-covers] { background: #fff; }
 .fill-field[data-covers]:hover { background: #f6f8fc; }
 .fill-field[data-covers]:focus { background: #eef3fb; }
+/* The box she was just taken to (from still-empty or a question), so she sees where she landed. */
+.fill-field[data-landed], .fill-sign[data-landed] { outline: 2px solid var(--ph-blue); outline-offset: 2px; }
 textarea.fill-field { resize: none; line-height: 1.2; }
 input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color: var(--ph-blue); cursor: pointer; }
 /* Helvetica like the saved PDF (Arimo on a Chromebook has the same widths); beats `.ph-theme input { font: inherit }`. */
