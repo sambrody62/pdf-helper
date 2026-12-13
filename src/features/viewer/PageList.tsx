@@ -51,8 +51,11 @@ function useZoom(rootRef: RefObject<HTMLElement | null>, fitNow: () => number | 
 
 const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
 
-/** The zoom pill sits over the paper (the desk has scrolled and a page is under it), checked as the desk scrolls. */
-function useOverPaper(root: RefObject<HTMLElement | null>, column: RefObject<HTMLElement | null>): boolean {
+/**
+ * The zoom pill sits over the paper (the desk has scrolled and a page is under it), checked as the desk scrolls
+ * and after a zoom (the paper moves under it then without a scroll).
+ */
+function useOverPaper(root: RefObject<HTMLElement | null>, column: RefObject<HTMLElement | null>, zoom: number): boolean {
   const [over, setOver] = useState(false)
   useEffect(() => {
     const el = root.current
@@ -64,10 +67,11 @@ function useOverPaper(root: RefObject<HTMLElement | null>, column: RefObject<HTM
       const measured = !!pill && pill.width > 0
       setOver(el.scrollTop > 8 && (!measured || pages.some(p => overlaps(pill, p))))
     }
+    const frame = requestAnimationFrame(check)
     el.addEventListener('scroll', check, { passive: true })
     window.addEventListener('resize', check)
-    return () => { el.removeEventListener('scroll', check); window.removeEventListener('resize', check) }
-  }, [root, column])
+    return () => { cancelAnimationFrame(frame); el.removeEventListener('scroll', check); window.removeEventListener('resize', check) }
+  }, [root, column, zoom])
   return over
 }
 
@@ -86,10 +90,11 @@ export function PageList({ renderLayers, scrollRoot, onBlankTap }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const pages = state.doc?.pages ?? []
   useEscToSelect()
-  const over = useOverPaper(scrollRoot, rootRef)
   const { zoom, fit, byHand } = useZoom(rootRef, () => sizes
     ? fitWidthZoom(rootRef.current?.clientWidth ?? 0, pages.map(p => sizes[p.source]), pages.map(p => p.rotation))
     : null)
+
+  const over = useOverPaper(scrollRoot, rootRef, zoom)
 
   const fitRef = useRef(fit)
   fitRef.current = fit
