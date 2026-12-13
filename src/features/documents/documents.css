@@ -22,8 +22,8 @@
 .you-paper-head .ph-button:not(.ph-icon-button) { padding-inline: 10px; font-size: 14px; white-space: normal; }
 .you-paper > p { margin: 6px 0 0; }
 
-.you-review { margin-top: 8px; padding: 10px; border-radius: var(--ph-radius-small); background: var(--ph-inset); }
-.you-review:focus { outline: 2px solid var(--ph-focus); outline-offset: 2px; }
+.you-review > p:first-child { font-size: 17px; }
+.you-review > p[tabindex]:focus { outline: none; }
 .you-review > p { margin: 0 0 8px; }
 .you-review .ph-rows { margin-top: 0; }
 .you-confirm { margin-top: 8px; }

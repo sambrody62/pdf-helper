@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { AccessCodeStep } from '../../shared/AccessCodeStep'
 import { Button, IconButton } from '../../shared/pdf-ui'
-import { addFacts, deleteDocument, type Fact, type StoredDocument } from '../../shared/factStore'
-import { FactReview, type Reviewed } from './FactReview'
-import { useReadDocument } from './useReadDocument'
+import { deleteDocument, type Fact, type StoredDocument } from '../../shared/factStore'
+import { useReadDocument, type Found } from './useReadDocument'
 import type { Change } from './types'
 
 interface Props {
@@ -12,6 +11,10 @@ interface Props {
   change: Change
   /** False for a paper read before its words were kept: reading it again makes it searchable. */
   searchable: boolean
+  /** The AI read the paper: You shows what it found across the whole panel. */
+  onFound: (found: Found[], skippedPages: number) => void
+  /** She just finished checking this paper, so its read button takes the keyboard back. */
+  focusRead: boolean
 }
 
 function ConfirmDelete({ title, onYes, onNo }: { title: string; onYes: () => void; onNo: () => void }) {
@@ -30,29 +33,29 @@ function ConfirmDelete({ title, onYes, onNo }: { title: string; onYes: () => voi
 }
 
 /** The read button gets the keyboard back when reading or checking ends. */
-function useReadFocus(busy: boolean, idle: boolean) {
+function useReadFocus(busy: boolean, idle: boolean, focusNow: boolean) {
   const readButton = useRef<HTMLButtonElement>(null)
   const wasBusy = useRef(false)
   useEffect(() => {
     if (wasBusy.current && idle) readButton.current?.focus()
     wasBusy.current = busy
   }, [busy, idle])
+  useEffect(() => { if (focusNow) readButton.current?.focus() }, [focusNow])
   return readButton
 }
 
 /** One saved paper in You → Your papers: read it (or read it again), check what was found, or delete it. */
-export function DocumentCard({ doc, facts, change, searchable }: Props) {
+export function DocumentCard({ doc, facts, change, searchable, onFound, focusRead }: Props) {
   const { state, read, reset } = useReadDocument(doc)
   const [asking, setAsking] = useState(false)
-  const busy = state.step === 'reading' || state.step === 'review'
-  const readButton = useReadFocus(busy, state.step === 'idle')
+  const busy = state.step === 'reading'
+  const readButton = useReadFocus(busy, state.step === 'idle', focusRead)
   const id = `doc-${doc.id}`
-
-  const save = async (list: Reviewed[]) => {
-    const have = new Set(facts.map(f => f.text))
-    const fresh = list.filter(f => !have.has(f.text)).map(f => ({ ...f, docId: doc.id, source: doc.title }))
-    if ((await change(() => addFacts(fresh))) !== null) reset()
-  }
+  useEffect(() => {
+    if (state.step !== 'review') return
+    onFound(state.found, state.skippedPages)
+    reset()
+  }, [state, onFound, reset])
 
   return (
     <li>
@@ -67,9 +70,6 @@ export function DocumentCard({ doc, facts, change, searchable }: Props) {
         {facts.length > 0 && !searchable && <p className="ph-fine">Tap "Read it again" so you can search this paper.</p>}
         {state.step === 'reading' && <p role="status">Reading… This can take a minute.</p>}
         {state.step === 'error' && <p className="ph-field-error" role="alert">{state.message}</p>}
-        {state.step === 'review' && (
-          <FactReview title={doc.title} found={state.found} skippedPages={state.skippedPages} onSave={l => void save(l)} />
-        )}
         {state.step === 'needCode' && <AccessCodeStep onDone={() => void read()} onCancel={reset} />}
         {asking && <ConfirmDelete title={doc.title} onNo={() => setAsking(false)}
           onYes={() => void change(() => deleteDocument(doc.id))} />}

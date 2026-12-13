@@ -44,23 +44,57 @@ describe('Read this document', () => {
     expect(screen.queryByText('Junk')).not.toBeInTheDocument()
   })
 
-  it('moves focus to the facts to check, then back to the read button when done', async () => {
+  it('moves focus to the "Found" line (not the whole list), then back to the read button when done', async () => {
     fetchMock.mockReturnValueOnce(extracted([{ text: 'Judge: Lee' }]))
     const user = await openWithPdf('Order.pdf')
     await user.click(screen.getByRole('button', { name: 'Read this document' }))
     const review = await screen.findByRole('group', { name: 'Check these facts' })
-    await waitFor(() => expect(review).toHaveFocus())
+    await waitFor(() => expect(within(review).getByText(/^Found 1 thing on Order/)).toHaveFocus())
     await user.click(within(review).getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(screen.getByRole('button', { name: 'Read it again' })).toHaveFocus())
   })
 
-  it('shows private numbers only as [SSN on file]', async () => {
-    fetchMock.mockReturnValueOnce(extracted([{ text: 'SSN: 123-45-6789' }]))
+  it('shows a private number as its label and dots, with the lock line under the list', async () => {
+    fetchMock.mockReturnValueOnce(extracted([{ text: 'SSN: 123-45-6789' }, { text: 'Judge: Lee' }]))
     const user = await openWithPdf('Order.pdf')
     await user.click(screen.getByRole('button', { name: 'Read this document' }))
     const review = await screen.findByRole('group', { name: 'Check these facts' })
-    expect(review).toHaveTextContent('SSN: [SSN on file]')
+    const row = within(review).getAllByRole('listitem')[0]
+    expect(row).toHaveTextContent(/^SSN•••• on file$/)
     expect(review).not.toHaveTextContent('6789')
+    expect(review).not.toHaveTextContent('[SSN on file]')
+    expect(review).toHaveTextContent('Private numbers are kept only on this device.')
+  })
+
+  it('has no lock line when nothing private was found', async () => {
+    fetchMock.mockReturnValueOnce(extracted([{ text: 'Judge: Lee' }]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    const review = await screen.findByRole('group', { name: 'Check these facts' })
+    expect(review).not.toHaveTextContent('Private numbers')
+  })
+
+  it('leaves out blank facts from the AI', async () => {
+    fetchMock.mockReturnValueOnce(extracted([{ text: '  ' }, { text: 'Judge: Lee' }, { text: '' }]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    const review = await screen.findByRole('group', { name: 'Check these facts' })
+    expect(review).toHaveTextContent('Found 1 thing on Order.')
+    expect(within(review).getAllByRole('listitem')).toHaveLength(1)
+    await user.click(within(review).getByRole('button', { name: 'Done' }))
+    await waitFor(() => expect(memoryTable('facts')).toHaveLength(1))
+  })
+
+  it('fills the panel while she checks: the rest of You comes back after Done', async () => {
+    fetchMock.mockReturnValueOnce(extracted([{ text: 'Judge: Lee' }]))
+    const user = await openWithPdf('Order.pdf')
+    await user.click(screen.getByRole('button', { name: 'Read this document' }))
+    const review = await screen.findByRole('group', { name: 'Check these facts' })
+    expect(screen.queryByRole('heading', { name: 'Your details' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Order' })).not.toBeInTheDocument()
+    await user.click(within(review).getByRole('button', { name: 'Done' }))
+    expect(await screen.findByRole('heading', { name: 'Your details' })).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Order' })).toBeInTheDocument()
   })
 
   describe('her own private numbers from My details', () => {
@@ -76,7 +110,7 @@ describe('Read this document', () => {
       fetchMock.mockReturnValueOnce(extracted([{ text: 'Her license is D1234567' }]))
       const user = await openWithPdf('Order.pdf')
       await user.click(screen.getByRole('button', { name: 'Read this document' }))
-      expect(await screen.findByRole('group', { name: 'Check these facts' })).toHaveTextContent("Her license is [Driver's license on file]")
+      expect(await screen.findByRole('group', { name: 'Check these facts' })).toHaveTextContent('Her license is •••• on file')
       const sent = sentBody().text as string
       expectHidden(sent)
       expect(sent).toContain('Father SSN [SSN on file]')
