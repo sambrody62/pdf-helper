@@ -171,12 +171,15 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   reads one back (validated; bad files get a plain message).
 
 ### pages — `PagesPanel`
-- The Pages panel's body (••• → Pages; starts closed). Thumbnails of `doc.pages` in order (small
-  `renderPage` canvases, rotated, drawn when near the panel's scroll view). Page number under each.
-  Click → scroll the page into view; below 1100 px, where the panel covers the paper, it also closes.
-- Per page: "Turn" (rotate 90° clockwise), "Delete" (in-app confirm; the last
-  page can't be deleted — button disabled with a hint), move up / move down,
-  and drag-and-drop reordering. Keyboard reachable. Every control at least 44 px.
+- The Pages panel's body (••• → Pages; starts closed), after the mockup's Pages panel. The kit's
+  `PageTile`s in rows of three, one per page in `doc.pages` order (small `renderPage` canvases,
+  rotated, drawn when near the panel's scroll view), "Page N" under each. Page 1 starts picked
+  (`aria-current="page"`). Tapping a tile picks it and scrolls that page into view; the panel stays
+  open, so on a narrow screen she closes it to see the page.
+- One row of buttons for the picked page: "Turn" (rotate 90° clockwise), move up, move down, then
+  "Delete" last (in-app confirm; the last page can't be deleted — button disabled with a hint).
+  Drag a tile onto another to reorder (right half = after it). After a delete, the page that took
+  its place is picked and has focus. Keyboard reachable. Every control at least 44 px.
 
 ### export — `SaveHost`, plus `src/shared/buildPdf.ts`
 - `src/shared/buildPdf.ts` (export owns it; email also uses it):

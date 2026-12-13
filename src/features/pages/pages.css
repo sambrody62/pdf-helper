@@ -1,27 +1,15 @@
-/* The Pages panel body. The edge panel around it scrolls. */
-.page-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.page-item {
-  display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 8px; align-items: start;
-  padding: 8px; border: 1px solid #e3e8f0; border-radius: var(--ph-radius-control);
-  background: var(--ph-white); box-shadow: 0 2px 5px #344d6c14;
-}
+/* The Pages panel body, after the mockup's Pages panel (demo/panels/pages.tsx). The edge panel around it scrolls. */
+.page-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.page-item { border-radius: 13px; cursor: grab; }
 .page-item.is-dragging { opacity: 0.4; }
-.page-item.drop-before { box-shadow: 0 -4px 0 var(--ph-blue); }
-.page-item.drop-after { box-shadow: 0 4px 0 var(--ph-blue); }
+.page-item.drop-before { box-shadow: -4px 0 0 var(--ph-blue); }
+.page-item.drop-after { box-shadow: 4px 0 0 var(--ph-blue); }
+.page-item .ph-page-tile { cursor: inherit; }
 
-.page-go {
-  width: 100%; height: auto; padding: 6px 4px;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  border: 1px solid transparent; background: transparent; cursor: grab; color: var(--ph-muted);
-}
-.page-go:hover { background: var(--ph-blue-soft); }
-.page-thumb-frame { width: 116px; height: 116px; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-.page-thumb { background: #fff; border: 1px solid #e3e8f0; box-shadow: 0 3px 6px #344d6c21; transition: transform 0.15s; }
-.page-number { font-size: 16px; font-weight: 650; color: var(--ph-ink); }
+.page-thumb-frame { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.page-thumb { background: #fff; transition: transform 0.15s; }
 
-.page-actions { display: grid; grid-template-columns: 1fr; gap: 6px; }
-.page-actions .ph-button { justify-content: start; min-width: 0; padding-inline: 10px; }
-.page-hint, .page-confirm { grid-column: 1 / -1; }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
 .page-hint { margin: 0; font-size: 16px; color: var(--ph-muted); }
 
 .page-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-radius: var(--ph-radius-small); background: var(--ph-amber-soft); }

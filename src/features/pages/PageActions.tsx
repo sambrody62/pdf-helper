@@ -1,7 +1,6 @@
-import { useLayoutEffect, useRef, useState, type HTMLAttributes } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import type { PageRef } from '../../shared/types'
-import { PageThumb } from './PageThumb'
 import { DeleteConfirm } from './DeleteConfirm'
 import { Icon } from '../../shared/pdf-ui'
 
@@ -9,20 +8,14 @@ type Dir = 'up' | 'down'
 
 /** The kit's button look on a plain button, which can hold a ref for focus. */
 const KIT = 'ph-button ph-button--default'
+const ICON = `${KIT} ph-icon-button`
 
 interface Props {
   page: PageRef
   index: number
   count: number
-  className: string
-  dragProps: HTMLAttributes<HTMLLIElement> & { draggable: boolean }
+  /** Runs just before the page is deleted. */
   onDelete: (index: number) => void
-  /** Runs after scrolling to the page. */
-  onGo?: () => void
-}
-
-function goTo(pageId: string) {
-  document.getElementById(`page-${pageId}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
 /** Keeps focus on the moved page's Up/Down button after it changes place. */
@@ -42,8 +35,8 @@ function useMoveFocus(index: number, count: number) {
   return { up, down, pending }
 }
 
-/** One page tile: picture, number, and its buttons. */
-export function PageItem({ page, index, count, className, dragProps, onDelete, onGo }: Props) {
+/** The one row of buttons for the picked page: Turn, Up, Down, then Delete last. */
+export function PageActions({ page, index, count, onDelete }: Props) {
   const { dispatch } = useDoc()
   const [asking, setAsking] = useState(false)
   const focus = useMoveFocus(index, count)
@@ -55,25 +48,22 @@ export function PageItem({ page, index, count, className, dragProps, onDelete, o
     focus.pending.current = dir
     dispatch({ type: 'movePage', pageId: page.id, to: dir === 'up' ? index - 1 : index + 1 })
   }
+  const label = (what: string) => ({ 'aria-label': what, title: what })
 
   return (
-    <li className={className} {...dragProps}>
-      <button type="button" className="page-go" aria-label={`Go to page ${n}`} onClick={() => { goTo(page.id); onGo?.() }}>
-        <PageThumb source={page.source} rotation={page.rotation} />
-        <span className="page-number">Page {n}</span>
-      </button>
-      <div className="page-actions">
+    <>
+      <div className="page-actions" role="group" aria-label={`Page ${n} buttons`}>
         <button type="button" className={KIT} aria-label={`Turn page ${n}`} onClick={() => dispatch({ type: 'rotatePage', pageId: page.id })}>
           <Icon name="rotate" />Turn
         </button>
-        <button type="button" className={`${KIT} ph-button--danger`} ref={del} aria-label={`Delete page ${n}`} disabled={only} onClick={() => setAsking(true)}>
-          <Icon name="trash" />Delete
+        <button type="button" className={ICON} ref={focus.up} {...label(`Move page ${n} up`)} disabled={index === 0} onClick={() => move('up')}>
+          <Icon name="up" />
         </button>
-        <button type="button" className={KIT} ref={focus.up} aria-label={`Move page ${n} up`} disabled={index === 0} onClick={() => move('up')}>
-          <Icon name="up" />Up
+        <button type="button" className={ICON} ref={focus.down} {...label(`Move page ${n} down`)} disabled={index === count - 1} onClick={() => move('down')}>
+          <Icon name="down" />
         </button>
-        <button type="button" className={KIT} ref={focus.down} aria-label={`Move page ${n} down`} disabled={index === count - 1} onClick={() => move('down')}>
-          <Icon name="down" />Down
+        <button type="button" className={`${ICON} ph-button--danger`} ref={del} {...label(`Delete page ${n}`)} disabled={only} onClick={() => setAsking(true)}>
+          <Icon name="trash" />
         </button>
       </div>
       {only && <p className="page-hint">You can't delete the only page.</p>}
@@ -81,6 +71,6 @@ export function PageItem({ page, index, count, className, dragProps, onDelete, o
         <DeleteConfirm number={n} onNo={() => { del.current?.focus(); setAsking(false) }}
           onYes={() => { setAsking(false); onDelete(index); dispatch({ type: 'deletePage', pageId: page.id }) }} />
       )}
-    </li>
+    </>
   )
 }

@@ -55,7 +55,8 @@ describe('the edge panel', () => {
   it('"No, keep it" by Escape inside Pages keeps the panel open', async () => {
     const user = await openFromStart()
     await pickFromMenu(user, 'Pages')
-    await user.click(await screen.findByRole('button', { name: 'Delete page 2' }))
+    await user.click(await screen.findByRole('button', { name: 'Page 2' }))
+    await user.click(screen.getByRole('button', { name: 'Delete page 2' }))
     await user.keyboard('{Escape}')
     expect(screen.getByRole('button', { name: 'Delete page 2' })).toHaveFocus()
     expect(screen.getByRole('complementary', { name: 'Pages' })).toBeInTheDocument()

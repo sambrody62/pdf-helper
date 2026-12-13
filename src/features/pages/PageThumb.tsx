@@ -7,7 +7,7 @@ import type { Rotation } from '../../shared/types'
 import './pages.css'
 
 /** Longest side of a thumbnail, in CSS px. */
-export const THUMB_SIZE = 110
+export const THUMB_SIZE = 85
 
 /** Width to draw a page at so its longest side is `size`, whichever way it is turned. */
 export function thumbWidth(aspect: number, size = THUMB_SIZE): number {

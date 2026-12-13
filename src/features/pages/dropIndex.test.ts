@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { dropIndex, isLowerHalf } from './dropIndex'
+import { dropIndex, isRightHalf } from './dropIndex'
 
 describe('dropIndex', () => {
   it('dropping before a later page lands just above it', () => {
@@ -28,9 +28,9 @@ describe('dropIndex', () => {
   })
 })
 
-describe('isLowerHalf', () => {
-  it('tells whether the pointer is below the middle of a box', () => {
-    expect(isLowerHalf(160, { top: 100, height: 100 })).toBe(true)
-    expect(isLowerHalf(140, { top: 100, height: 100 })).toBe(false)
+describe('isRightHalf', () => {
+  it('tells whether the pointer is right of the middle of a tile', () => {
+    expect(isRightHalf(160, { left: 100, width: 100 })).toBe(true)
+    expect(isRightHalf(140, { left: 100, width: 100 })).toBe(false)
   })
 })

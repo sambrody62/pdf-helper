@@ -44,6 +44,7 @@ describe('turning and moving pages from the Pages panel', () => {
 
     await pickFromMenu(user, 'Pages')
     const panel = screen.getByRole('complementary', { name: 'Pages' })
+    await user.click(within(panel).getByRole('button', { name: 'Page 2' }))
     await user.click(within(panel).getByRole('button', { name: 'Turn page 2' }))
     await user.click(within(panel).getByRole('button', { name: 'Move page 2 up' }))
 
