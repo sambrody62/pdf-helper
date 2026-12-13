@@ -3,6 +3,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { PrivateNumbers } from './PrivateNumbers'
 import { loadDetails } from '../../shared/myDetails'
+import { NoticeProvider, useNotice } from '../../shared/notice/NoticeContext'
+import { LiveMessage } from '../../shared/pdf-ui'
 
 const KEY = 'pdf-helper.my-details'
 const fetchSpy = vi.fn()
@@ -14,7 +16,12 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
-const show = () => { const user = userEvent.setup(); render(<PrivateNumbers />); return user }
+function Message() { const { notice, dismiss } = useNotice(); return <LiveMessage notice={notice} onDismiss={dismiss} /> }
+const show = () => {
+  const user = userEvent.setup()
+  render(<NoticeProvider><PrivateNumbers /><Message /></NoticeProvider>)
+  return user
+}
 const row = (name: RegExp) => screen.getAllByRole('listitem').find(li => name.test(li.textContent ?? ''))!
 
 describe('Private numbers', () => {
@@ -92,5 +99,16 @@ describe('Private numbers', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Social Security number' }))
     expect(within(row(/Social Security/)).getByText('Not added')).toBeInTheDocument()
     expect(loadDetails()).toMatchObject({ firstName: 'Jane', ssn: '' })
+  })
+
+  it('Undo in the message puts a removed number back', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ firstName: 'Jane', ssn: '123-45-6789' }))
+    const user = show()
+    await user.click(screen.getByRole('button', { name: 'Remove Social Security number' }))
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent('Social Security number removed.')
+    await user.click(within(status).getByRole('button', { name: 'Undo' }))
+    expect(loadDetails()).toMatchObject({ ssn: '123-45-6789' })
+    expect(within(row(/Social Security/)).getByText('•••-••-6789')).toBeInTheDocument()
   })
 })

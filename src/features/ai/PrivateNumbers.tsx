@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, Icon, IconButton } from '../../shared/pdf-ui'
 import { loadDetails, maskNumber, saveDetails, type MyDetails } from '../../shared/myDetails'
+import { useNotice } from '../../shared/notice/NoticeContext'
 import { NumberEntry, type NumberKind } from './NumberEntry'
 
 const LABEL: Record<NumberKind, string> = {
@@ -12,6 +13,7 @@ const LABEL: Record<NumberKind, string> = {
 type Save = (part: Partial<MyDetails>) => void
 
 function NumberRow({ kind, d, save }: { kind: NumberKind; d: MyDetails; save: Save }) {
+  const { say } = useNotice()
   const [shown, setShown] = useState(false)
   const [adding, setAdding] = useState(false)
   const label = LABEL[kind]
@@ -25,14 +27,19 @@ function NumberRow({ kind, d, save }: { kind: NumberKind; d: MyDetails; save: Sa
       <Button tone="quiet" icon="plus" aria-label={`Add ${label}`} onClick={() => setAdding(true)}>Add</Button></li>
   }
   const extra = kind === 'licenseNumber' && d.licenseState ? ` · ${d.licenseState}` : ''
-  const remove = kind === 'licenseNumber' ? { licenseNumber: '', licenseState: '' } : { [kind]: '' }
+  const cleared = kind === 'licenseNumber' ? { licenseNumber: '', licenseState: '' } : { [kind]: '' }
+  const kept = kind === 'licenseNumber' ? { licenseNumber: value, licenseState: d.licenseState } : { [kind]: value }
+  const remove = () => {
+    save(cleared)
+    say({ text: `${label} removed.`, tone: 'info', action: { label: 'Undo', run: () => save(kept) } })
+  }
   return (
     <li>
       <span><small>{label} · You typed this</small>
         <span className="ph-secret-value">{shown ? value : maskNumber(value)}{extra}</span></span>
       <Button tone="quiet" aria-pressed={shown} aria-label={`${shown ? 'Hide' : 'Show'} ${label}`}
         onClick={() => setShown(s => !s)}>{shown ? 'Hide' : 'Show'}</Button>
-      <IconButton icon="close" tone="quiet" label={`Remove ${label}`} onClick={() => save(remove)} />
+      <IconButton icon="close" tone="quiet" label={`Remove ${label}`} onClick={remove} />
     </li>
   )
 }

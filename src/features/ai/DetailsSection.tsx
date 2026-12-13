@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button, IconButton } from '../../shared/pdf-ui'
 import { loadDetails, saveDetails, type MyDetails } from '../../shared/myDetails'
+import { useNotice } from '../../shared/notice/NoticeContext'
 import { DetailsForm } from './DetailsForm'
 import { DETAIL_FIELDS, shownValue, type DetailKey } from './detailFields'
 
@@ -12,11 +13,17 @@ export function DetailsSection() {
   const [d, setD] = useState<MyDetails>(loadDetails)
   const [editing, setEditing] = useState<DetailKey | null>(null)
   const [error, setError] = useState('')
+  const { say } = useNotice()
   const reload = () => { setD(loadDetails()); setEditing(null) }
-  const clear = (key: DetailKey) => {
-    const next = { ...loadDetails(), [key]: '' }
-    if (saveDetails(next)) setD(next)
-    else setError("That couldn't be saved on this computer. Check that Chrome isn't in guest mode.")
+  const put = (key: DetailKey, value: string): boolean => {
+    const next = { ...loadDetails(), [key]: value }
+    if (saveDetails(next)) { setD(next); return true }
+    setError("That couldn't be saved on this computer. Check that Chrome isn't in guest mode.")
+    return false
+  }
+  const clear = (key: DetailKey, label: string) => {
+    const was = d[key]
+    if (put(key, '')) say({ text: `${label} removed.`, tone: 'info', action: { label: 'Undo', run: () => void put(key, was) } })
   }
 
   if (editing) return <DetailsForm focus={editing} onClose={reload} />
@@ -29,7 +36,7 @@ export function DetailsSection() {
             <li key={f.key}>
               <span><small>{f.label} · You typed this</small>{shownValue(f, d[f.key])}</span>
               <IconButton icon="edit" tone="quiet" label={`Change ${f.label}`} onClick={() => setEditing(f.key)} />
-              <IconButton icon="close" tone="quiet" label={`Remove ${f.label}`} onClick={() => clear(f.key)} />
+              <IconButton icon="close" tone="quiet" label={`Remove ${f.label}`} onClick={() => clear(f.key, f.label)} />
             </li>
           ))}
         </ul>

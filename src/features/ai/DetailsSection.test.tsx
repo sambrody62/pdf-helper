@@ -1,11 +1,18 @@
 import { describe, it, expect, beforeEach } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DetailsSection } from './DetailsSection'
 import { loadDetails, saveDetails, EMPTY_DETAILS } from '../../shared/myDetails'
+import { NoticeProvider, useNotice } from '../../shared/notice/NoticeContext'
+import { LiveMessage } from '../../shared/pdf-ui'
 
 const KEY = 'pdf-helper.my-details'
-const show = () => { const user = userEvent.setup(); render(<DetailsSection />); return user }
+function Message() { const { notice, dismiss } = useNotice(); return <LiveMessage notice={notice} onDismiss={dismiss} /> }
+const show = () => {
+  const user = userEvent.setup()
+  render(<NoticeProvider><DetailsSection /><Message /></NoticeProvider>)
+  return user
+}
 const rowOf = (text: string) => screen.getByText(text).closest('li')!
 
 beforeEach(() => localStorage.clear())
@@ -57,6 +64,17 @@ describe('Your details (the My details form as a section)', () => {
     await user.click(screen.getByRole('button', { name: 'Remove Phone' }))
     expect(screen.queryByText('555-1234')).not.toBeInTheDocument()
     expect(loadDetails()).toMatchObject({ firstName: 'Jane', phone: '' })
+  })
+
+  it('Undo in the message puts a removed detail back', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ firstName: 'Jane', phone: '555-1234' }))
+    const user = show()
+    await user.click(screen.getByRole('button', { name: 'Remove Phone' }))
+    const status = screen.getByRole('status')
+    expect(status).toHaveTextContent('Phone removed.')
+    await user.click(within(status).getByRole('button', { name: 'Undo' }))
+    expect(loadDetails()).toMatchObject({ phone: '555-1234' })
+    expect(screen.getByText('555-1234')).toBeInTheDocument()
   })
 
   it('reads details saved the old way into the new boxes', async () => {
