@@ -37,4 +37,25 @@ describe('stillEmpty', () => {
       { name: 'city', label: 'City', pageId: 'p1', check: true },
     ])
   })
+
+  it('lists an unsigned signature line and an empty date box after the rest, and one she left for later once', () => {
+    const doc: OpenDoc = { ...base, pages: [{ id: 'p0', source: 0, rotation: 0 }], laterFields: ['sign:p0:3', 'zip'] }
+    const fields: FormField[] = [{ name: 'd', label: 'Date', type: 'text', source: 0, box: { x: 0.6, y: 0.9, w: 0.2, h: 0.02 } }]
+    const lines = [{ name: 'sign:p0:3', label: 'Signature of applicant', source: 0, box: { x: 0.1, y: 0.9, w: 0.4, h: 0.02 } }]
+    expect(stillEmpty(doc, fields, lines)).toEqual([
+      { name: 'zip', label: 'zip' },
+      { name: 'sign:p0:3', label: 'Signature', pageId: 'p0' },
+      { name: 'd', label: 'Date', pageId: 'p0' },
+    ])
+    const signed = { ...doc, overlays: [{ id: 's', kind: 'signature' as const, pageId: 'p0', dataUrl: '', box: { x: 0.15, y: 0.87, w: 0.2, h: 0.05 } }] }
+    expect(stillEmpty(signed, fields, lines).map(b => b.name)).toEqual(['zip', 'd'])
+  })
+})
+
+describe('stillEmpty date suggestions', () => {
+  it('keeps a date waiting for her check as "Date", marked to check', () => {
+    const doc: OpenDoc = { ...base, pages: [{ id: 'p0', source: 0, rotation: 0 }], status: { d: { kind: 'review', value: '12/12/2026', source: { kind: 'guess' } } } }
+    const fields: FormField[] = [{ name: 'd', label: 'Date', type: 'text', source: 0, box: { x: 0.6, y: 0.9, w: 0.2, h: 0.02 } }]
+    expect(stillEmpty(doc, fields)).toEqual([{ name: 'd', label: 'Date', pageId: 'p0', check: true }])
+  })
 })

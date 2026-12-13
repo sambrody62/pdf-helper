@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { PDFDocument, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib'
-import { readBlanks } from './readBlanks'
+import { readBlanks, readSignLines } from './readBlanks'
 import { loadPdfjs } from './formPdf.testUtils'
 import { frameOf, toPdf } from './buildPdfOverlays'
 
@@ -42,6 +42,17 @@ describe('readBlanks', () => {
     expect(caseNo.x * 600).toBeCloseTo(345, 0)
     expect((caseNo.y + caseNo.h) * 800).toBeCloseTo(800 - 501.3, 0)
     expect(fields.every(f => f.type === 'text' && f.source === 0)).toBe(true)
+  })
+
+  it('reads the lines to sign on apart from the blanks to type on', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    const page = doc.addPage([600, 800])
+    page.drawText('Name: ______________', { x: 50, y: 740, size: 10, font })
+    page.drawText('Signature of applicant: ______________', { x: 50, y: 700, size: 10, font })
+    const pdf = await loadPdfjs(await doc.save())
+    expect((await readBlanks(pdf)).map(f => f.label)).toEqual(['Name'])
+    expect((await readSignLines(pdf)).map(l => [l.label, l.source])).toEqual([['Signature of applicant', 0]])
   })
 
   it('reads a page the PDF turns by 90° the way it is shown', async () => {

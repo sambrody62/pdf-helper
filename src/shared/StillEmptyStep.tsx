@@ -2,8 +2,7 @@ import { useId } from 'react'
 import { useDoc } from './DocContext'
 import { usePanels } from './panels/PanelContext'
 import { Button } from './pdf-ui'
-import { jumpTo, stillEmpty } from './StillEmpty'
-import { useFormFields } from './useFormFields'
+import { jumpTo, useStillEmpty } from './StillEmpty'
 import type { AskedBox } from './types'
 import './stillEmptyStep.css'
 
@@ -26,8 +25,7 @@ export function StillEmptyStep({ way, onAnyway, onBack, disabled = false }: Prop
   const { state } = useDoc()
   const { close } = usePanels()
   const id = useId()
-  const fields = useFormFields()
-  const boxes = state.doc ? stillEmpty(state.doc, fields ?? []) : []
+  const boxes = useStillEmpty()
   const later = new Set(state.doc?.laterFields)
   const jump = (b: AskedBox) => { close(false); jumpTo(b) }
 

@@ -2,7 +2,7 @@
 // typed underscores and drawn lines become text boxes she can type in.
 // A blank's name carries its page and box, so building the PDF can draw
 // her words on it without reading the page again.
-import { blankLabel, captionsUnder, forSigning, lineLabel, type Spot } from './blankLabels'
+import { blankLabel, captionsUnder, lineLabel, signingWords, type Spot } from './blankLabels'
 import { blankSections } from './blankSections'
 import type { Piece } from './blankText'
 import type { Rule, Wall } from './blankRules'
@@ -208,20 +208,44 @@ function labels(spots: Spot[], scan: PageScan): (string | undefined)[] {
   return out.map(o => (!o.text ? o.text : o.line > 1 ? `${o.text} (line ${o.line})` : o.part > 1 ? `${o.text} (part ${o.part})` : o.text))
 }
 
-/**
- * The page's blank lines as text boxes, in reading order, each with the section it sits in.
- * Lines to sign on are left out (the Sign tool does that); the others keep their numbers.
- */
-export function blankFields(scan: PageScan): FormField[] {
+/** A line to sign on: the words that ask for the signature, its page and its spot. */
+export interface SignLine {
+  name: string
+  label: string
+  source: number
+  box: Box
+}
+
+/** The page's lines in reading order, each with its label and, for a line to sign on, the words that ask for it. */
+function readSpots(scan: PageScan) {
   const spots = readingOrder(spotsOf(scan).filter(s => !isCovered(s, scan.covered)))
   const named = labels(spots, scan)
+  const signing = spots.map((s, i) => signingWords(s, spots, scan.words, named[i]))
+  return { spots, named, signing }
+}
+
+/**
+ * The page's blank lines as text boxes, in reading order, each with the section it sits in.
+ * Lines to sign on are left out (see signLines); the others keep their numbers.
+ */
+export function blankFields(scan: PageScan): FormField[] {
+  const { spots, named, signing } = readSpots(scan)
   const sections = blankSections(spots, scan.words, named, scan.walls)
   return spots.flatMap((s, i) => {
-    if (forSigning(s, spots, scan.words, named[i])) return []
+    if (signing[i]) return []
     const box = toBox(s, scan.width, scan.height)
     const label = named[i] ?? `Blank ${i + 1} on page ${scan.source + 1}`
     const field: FormField = { name: blankName(scan.source, i + 1, box), type: 'text', source: scan.source, box, label }
     if (sections[i]) field.section = sections[i]
     return [field]
+  })
+}
+
+/** The page's lines to sign on, named "sign:p<page>:<n>" with the same numbers as the blanks around them. */
+export function signLines(scan: PageScan): SignLine[] {
+  const { spots, signing } = readSpots(scan)
+  return spots.flatMap((s, i) => {
+    const label = signing[i]
+    return label ? [{ name: `sign:p${scan.source}:${i + 1}`, label, source: scan.source, box: toBox(s, scan.width, scan.height) }] : []
   })
 }

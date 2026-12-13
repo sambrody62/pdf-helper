@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { usePanels } from '../../shared/panels/PanelContext'
 import { Button } from '../../shared/pdf-ui'
-import { stillEmpty } from '../../shared/StillEmpty'
+import { useStillEmpty } from '../../shared/StillEmpty'
 import { StillEmptyStep } from '../../shared/StillEmptyStep'
 import type { OpenDoc } from '../../shared/types'
 import { MoreList } from './MoreList'
@@ -55,6 +55,7 @@ function SendOptions({ doc, emailAction }: { doc: OpenDoc; emailAction: () => vo
   const { state: saving, save } = useSaving(doc.name)
   const [more, setMore] = useState(false)
   const [checking, setChecking] = useState<Way | null>(null)
+  const empty = useStillEmpty()
   const [previewing, setPreviewing] = useState(false)
   const ready = built.status === 'ready' && saving.status !== 'working'
   const saveButton = useRef<HTMLButtonElement>(null)
@@ -66,7 +67,7 @@ function SendOptions({ doc, emailAction }: { doc: OpenDoc; emailAction: () => vo
     if (way === 'email') emailAction()
     else if (built.status === 'ready') void save(way, built.bytes, built.doc)
   }
-  const start = (way: Way) => (stillEmpty(doc).length ? setChecking(way) : go(way))
+  const start = (way: Way) => (empty.length ? setChecking(way) : go(way))
 
   if (checking) {
     return <StillEmptyStep way={checking === 'email' ? 'send' : 'save'} disabled={checking !== 'email' && !ready}

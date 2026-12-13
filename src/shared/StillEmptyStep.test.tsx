@@ -7,8 +7,10 @@ import type { DocAction } from './docReducer'
 import { PanelProvider, usePanels } from './panels/PanelContext'
 import { renderWithEscape } from './escape/testUtils'
 import { StillEmptyStep } from './StillEmptyStep'
+import { useSignLines } from './useFormFields'
 
 vi.mock('./pdfjs', () => ({ loadPdf: () => ({ promise: new Promise(() => {}), destroy: () => {} }) }))
+vi.mock('./useFormFields', async orig => ({ ...(await orig()), useSignLines: vi.fn(() => null) }))
 
 afterEach(cleanup)
 
@@ -39,6 +41,14 @@ function setup(way: 'save' | 'send' = 'save', actions = asked) {
 }
 
 describe('StillEmptyStep', () => {
+  it('lists an unsigned signature line as "Signature", marked when she said later', async () => {
+    vi.mocked(useSignLines).mockReturnValue([{ name: 'sign:p0:2', label: 'Signature of applicant', source: 0, box: { x: 0.1, y: 0.9, w: 0.4, h: 0.02 } }])
+    setup('save', [{ type: 'markLater', names: ['sign:p0:2'] }])
+    const step = await screen.findByRole('group', { name: '1 box is still empty.' })
+    expect(within(step).getAllByRole('listitem').map(r => r.textContent)).toEqual(['Signature · you said later'])
+    vi.mocked(useSignLines).mockReturnValue(null)
+  })
+
   it('says how many boxes are still empty, one row each, and marks the ones she said later', async () => {
     setup()
     const step = await screen.findByRole('group', { name: '2 boxes are still empty.' })
