@@ -4,6 +4,7 @@
 // her words on it without reading the page again.
 import { blankLabel, captionsUnder, lineLabel, signingWords, type Spot } from './blankLabels'
 import { blankSections } from './blankSections'
+import { signSpaces } from './signSpaces'
 import type { Piece } from './blankText'
 import type { Rule, Wall } from './blankRules'
 import type { Box, FormField } from './types'
@@ -52,8 +53,12 @@ export function parseBlankName(name: string): { source: number; box: Box } | nul
 
 const overlap = (a1: number, a2: number, b1: number, b2: number) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1))
 
+/** An arrow printed at a line's start points at it ("► ______"); it is no word the line underlines. */
+const ARROW = /^[\s►▶➤→]+$/
+
 /** Words or underscores written on top of a drawn line: it underlines them. */
 function underlines(r: Rule, w: Piece): boolean {
+  if (ARROW.test(w.str)) return false
   const rise = w.y - r.y
   return rise >= -1 && rise <= 0.35 * w.size + 1 && overlap(r.x1, r.x2, w.x1, w.x2) > 0.5 * Math.min(r.x2 - r.x1, w.x2 - w.x1)
 }
@@ -241,11 +246,17 @@ export function blankFields(scan: PageScan): FormField[] {
   })
 }
 
-/** The page's lines to sign on, named "sign:p<page>:<n>" with the same numbers as the blanks around them. */
+/**
+ * The page's lines to sign on, named "sign:p<page>:<n>" with the same numbers as the blanks around them,
+ * then any room to sign with no line under it ("sign:p<page>:s<n>").
+ */
 export function signLines(scan: PageScan): SignLine[] {
   const { spots, signing } = readSpots(scan)
-  return spots.flatMap((s, i) => {
+  const box = (s: Spot) => toBox(s, scan.width, scan.height)
+  const lines = spots.flatMap((s, i) => {
     const label = signing[i]
-    return label ? [{ name: `sign:p${scan.source}:${i + 1}`, label, source: scan.source, box: toBox(s, scan.width, scan.height) }] : []
+    return label ? [{ name: `sign:p${scan.source}:${i + 1}`, label, source: scan.source, box: box(s) }] : []
   })
+  const spaces = signSpaces(scan.words, scan.rules, scan.runs, scan.width).filter(s => !isCovered(s, scan.covered))
+  return [...lines, ...spaces.map((s, i) => ({ name: `sign:p${scan.source}:s${i + 1}`, label: s.label, source: scan.source, box: box(s) }))]
 }

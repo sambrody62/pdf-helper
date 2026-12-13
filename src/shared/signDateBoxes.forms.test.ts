@@ -39,4 +39,13 @@ describe('her places to sign and dates on real forms', () => {
     expect(await signs('rental-modoc-ha')).toEqual([[9, 'Employee’s Signature'], [10, 'Employee’s Signature']])
     expect(await dates('rental-modoc-ha')).toEqual(['Text259', 'Text279'])
   })
+
+  it('FA-4134V: a printed line with an arrow at its start and "Signature" under it is a place to sign', async () => {
+    expect(await signs('wi-fa4134v-mediation')).toEqual([[1, 'Signature']])
+    expect((await dates('wi-fa4134v-mediation')).length).toBe(1)
+  })
+
+  it('W-9: the space after "Signature of U.S. person", before "Date", is a place to sign', async () => {
+    expect(await signs('irs-w9-individual')).toEqual([[0, 'Signature of U.S. person']])
+  })
 }, 60000)
