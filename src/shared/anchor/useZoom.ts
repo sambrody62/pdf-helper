@@ -22,9 +22,21 @@ function bringIntoView(name: string, desk: HTMLElement, open: boolean) {
   desk.scrollTo?.({ left, top, behavior: lessMotion() ? 'auto' : 'smooth' })
 }
 
+/** On a wide screen the paper keeps its size: a box outside the visible desk scrolls in, 30% from the top. */
+function reveal(box: Element, desk: HTMLElement | null) {
+  if (!desk) return
+  const b = box.getBoundingClientRect()
+  const d = desk.getBoundingClientRect()
+  const dock = document.querySelector('.ph-controls .ph-dock')?.getBoundingClientRect()
+  const bottom = Math.min(d.bottom, dock?.top ?? Infinity) - 12
+  if (b.top >= d.top + 12 && b.bottom <= bottom) return
+  desk.scrollTo?.({ top: desk.scrollTop + b.top - d.top - d.height * 0.3, behavior: lessMotion() ? 'auto' : 'smooth' })
+}
+
 /**
  * On phones the paper zooms in to the box a question is about (through `ZoomContext`), with the box 22% from
- * the top, then back to the earlier size when the question closes. With less motion it moves at once.
+ * the top, then back to the earlier size when the question closes. On wide screens a box out of view scrolls
+ * into view instead (the card measures again as the desk scrolls). With less motion it moves at once.
  */
 export function useQuestionZoom(name: string | null, desk: RefObject<HTMLElement | null>) {
   const { zoom, setZoom, manualZoom } = useZoomState()
@@ -37,6 +49,7 @@ export function useQuestionZoom(name: string | null, desk: RefObject<HTMLElement
     last.current = name
     const box = name ? findBox(name) : null
     const sheet = box?.closest('.page-sheet')
+    if (name && box && window.innerWidth > PHONE && !saved.current) return reveal(box, desk.current)
     if (name && box && sheet && window.innerWidth <= PHONE) {
       saved.current ??= { zoom: now.current, manual: !!manualZoom.current }
       manualZoom.current = true

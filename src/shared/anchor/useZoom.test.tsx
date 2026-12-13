@@ -68,6 +68,20 @@ describe('useQuestionZoom', () => {
     expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: 'smooth' }))
   })
 
+  it('on a wide screen, scrolls a box above the desk into view at once with less motion, keeping the size', () => {
+    const { ask, scrollTo } = setup(1366)
+    vi.spyOn(screen.getByRole('textbox', { name: 'first' }), 'getBoundingClientRect').mockReturnValue(rect(40, -700, 73.2, 12))
+    ask('first')
+    expect(scrollTo).toHaveBeenCalledWith({ top: -700 - 50 - 794 * 0.3, behavior: 'auto' })
+    expect(screen.getByRole('status')).toHaveTextContent('0.60 fit')
+  })
+
+  it('on a wide screen, leaves a box already in view where it is', () => {
+    const { ask, scrollTo } = setup(1366)
+    ask('first')
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+
   it('leaves the size alone on a wide screen', () => {
     const { ask } = setup(1366)
     ask('first')
