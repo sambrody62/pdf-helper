@@ -28,7 +28,7 @@ export function UnsavedStep({ leaving }: { leaving: Leaving }) {
     <div role="group" aria-labelledby={id}>
       <h3 id={id} className="ph-step-title">{words.title}</h3>
       <p>Your changes to {state.doc?.name} will be lost unless you save first.</p>
-      <div className="ph-panel-actions">
+      <div className="ph-panel-actions ph-panel-actions--stack">
         <Button tone="primary" icon="download" onClick={() => show({ id: 'send' })}>Save first</Button>
         <Button onClick={anyway}>{words.go}</Button>
         <Button tone="quiet" autoFocus onClick={() => close()}>Keep working</Button>

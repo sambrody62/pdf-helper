@@ -19,4 +19,8 @@
 .ph-help svg { width: 15px; height: 15px; vertical-align: -2px; }
 /* A row of buttons inside a panel, from the mockup's .demo-panel-actions. */
 .ph-panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+/* Too many for one row in the 360 px panel: one full-width button per line. */
+.ph-panel-actions--stack { flex-direction: column; align-items: stretch; }
+/* A step's question inside a panel, matching the still-empty step's title. */
+.ph-step-title { margin: 0 0 6px; font-size: 18px; }
 .ph-edge-panel > p { margin: 0 0 10px; }

@@ -37,7 +37,7 @@ export function StillEmptyStep({ way, onAnyway, onBack, disabled = false }: Prop
         {boxes.map(b => (
           <li key={b.name}>
             <Button tone="quiet" icon="right" onClick={() => jump(b)}>
-              {b.label}{later.has(b.name) && <small> · you said later</small>}
+              <span>{b.label}{later.has(b.name) && <small> · you said later</small>}</span>
             </Button>
           </li>
         ))}
