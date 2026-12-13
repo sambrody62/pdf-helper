@@ -7,6 +7,7 @@ import { SaveButton } from './features/export'
 import { EmailButton } from './features/email'
 import { AiFillButton, FillDetailsButton, MyDetailsButton } from './features/ai'
 import { DocumentsButton } from './features/documents'
+import { EscapeRoot } from './app/EscapeRoot'
 
 function Workspace() {
   const { state } = useDoc()
@@ -47,7 +48,9 @@ function Workspace() {
 export default function App() {
   return (
     <DocProvider>
-      <Workspace />
+      <EscapeRoot>
+        <Workspace />
+      </EscapeRoot>
     </DocProvider>
   )
 }
