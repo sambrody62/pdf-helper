@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { SignPanel } from './SignPanel'
+import { renderSignBody } from './signBody.testutil'
 import { memoryRows, resetMemoryDb } from './memoryDb.testutil'
 import { makeBackup } from './backup'
 import { saveFile } from '../../shared/saveFile'
@@ -9,6 +9,7 @@ import type { SavedSignature } from './types'
 
 afterEach(cleanup)
 
+vi.mock('../../shared/pdfjs', () => ({ loadPdf: vi.fn() }))
 vi.mock('./signatureDb', () => import('./memoryDb.testutil'))
 vi.mock('./canvasGlue', () => ({ drawPadToSignature: vi.fn(), videoToSignature: vi.fn() }))
 vi.mock('../../shared/saveFile', () => ({ saveFile: vi.fn(async () => true) }))
@@ -19,7 +20,7 @@ const b: SavedSignature = { id: 'b', name: 'Initials', dataUrl: PNG + 'B', aspec
 
 function setup() {
   const user = userEvent.setup()
-  render(<SignPanel onPick={vi.fn()} onClose={vi.fn()} />)
+  renderSignBody()
   return user
 }
 

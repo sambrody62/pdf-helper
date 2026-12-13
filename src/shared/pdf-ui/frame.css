@@ -1,6 +1,4 @@
 /* The stage and the floating controls from the mockup's demo.css, renamed demo- → ph-. */
-.ph-body { display: flex; min-width: 0; min-height: 0; }
-.ph-body > .ph-desk { flex: 1; }
 .ph-stage { position: relative; padding: 36px 26px 133px; min-width: 0; }
 .ph-controls { position: absolute; bottom: 23px; inset-inline: 24px; display: flex; align-items: center; justify-content: center; pointer-events: none; z-index: 3; }
 .ph-controls > * { pointer-events: auto; }
@@ -11,3 +9,11 @@
   .ph-controls .ph-dock .ph-button { min-width: var(--ph-target); padding-inline: 8px; gap: 4px; font-size: 14px; }
   .ph-controls .ph-dock svg { display: none; }
 }
+/* The panel sits above the zoom pill (z-index 5), which scrolls with the desk. */
+.ph-workspace > .ph-edge-panel { z-index: 6; }
+/* An open edge panel (360 px) sits beside the paper on wide screens; the page column shrinks and refits. */
+@media (min-width: 1100px) {
+  .ph-workspace[data-panel] .ph-stage { padding-right: 386px; }
+}
+.ph-help p { margin: 0 0 12px; }
+.ph-help svg { width: 15px; height: 15px; vertical-align: -2px; }

@@ -31,7 +31,7 @@ export function BackupButtons({ saved, onMessage }: Props) {
   }
 
   return (
-    <div className="sig-row">
+    <div className="sig-options">
       <button type="button" onClick={backUp} disabled={list.length === 0}>Back up my signatures</button>
       <label className="sig-file-button">
         Load a backup

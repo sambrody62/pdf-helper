@@ -1,20 +1,16 @@
-.sig-backdrop {
-  position: fixed; inset: 0; z-index: 50;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(15, 23, 42, 0.4); padding: 16px;
+/* The Sign panel body. The edge panel around it scrolls; the camera view widens it so the picture is bigger. */
+.sig-body:focus { outline: none; }
+.sig-body h3 { font-size: 17px; margin: 16px 0 8px; }
+.sig-body > h3:first-child { margin-top: 0; }
+.ph-edge-panel:has(.sig-body-wide) { width: min(720px, 100%); }
+/* Beside the paper, the stage makes room for the wider panel as it does for the 360 px one. */
+@media (min-width: 1100px) {
+  .ph-workspace[data-panel]:has(.sig-body-wide) .ph-stage { padding-right: 746px; }
 }
-.sig-panel {
-  background: var(--bg); color: var(--text);
-  border-radius: var(--radius); border: 1px solid var(--border);
-  width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto;
-  padding: 16px 20px 20px; box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
-}
-.sig-panel-wide { width: min(960px, 100%); }
-.sig-panel:focus { outline: none; }
-.sig-head { display: flex; align-items: center; justify-content: space-between; }
-.sig-head h2 { margin: 0; font-size: 1.4rem; }
-.sig-panel h3 { font-size: 1.05rem; margin: 18px 0 8px; }
 .sig-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+/* Choices stack full width and wrap their words, as in the mockup's Sign panel. */
+.sig-options { display: grid; gap: 6px; margin-top: 8px; }
+.sig-options > button, .sig-options > label { width: 100%; min-width: 0; justify-content: start; white-space: normal; text-align: start; }
 .sig-step p { margin: 8px 0; }
 .sig-error { color: var(--danger); }
 

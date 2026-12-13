@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Icon } from '../../shared/pdf-ui'
 
 interface Props {
   number: number
@@ -14,8 +15,8 @@ export function DeleteConfirm({ number, onYes, onNo }: Props) {
     <div className="page-confirm" role="group" aria-label={`Delete page ${number}?`}
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onNo() } }}>
       <p>Delete page {number}?</p>
-      <button type="button" className="danger" onClick={onYes}>Yes, delete</button>
-      <button type="button" ref={no} onClick={onNo}>No, keep it</button>
+      <button type="button" className="ph-button ph-button--danger" onClick={onYes}><Icon name="trash" />Yes, delete</button>
+      <button type="button" className="ph-button ph-button--default" ref={no} onClick={onNo}>No, keep it</button>
     </div>
   )
 }

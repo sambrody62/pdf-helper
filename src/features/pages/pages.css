@@ -1,58 +1,19 @@
-.page-sidebar {
-  width: 220px;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 8px;
-  border-right: 1px solid var(--border);
-  background: var(--bg);
-  overflow-y: auto;
-}
-.page-sidebar.is-closed { width: auto; }
-.page-toggle { width: 100%; }
-.page-sidebar.is-closed .page-toggle { writing-mode: vertical-rl; padding: 14px 0; min-width: 44px; }
-
-.page-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.page-item {
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 8px;
-  background: var(--bg);
-}
+/* The Pages panel body, after the mockup's Pages panel (demo/panels/pages.tsx). The edge panel around it scrolls. */
+.page-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.page-item { border-radius: 13px; cursor: grab; }
 .page-item.is-dragging { opacity: 0.4; }
-.page-item.drop-before { box-shadow: 0 -4px 0 var(--accent); }
-.page-item.drop-after { box-shadow: 0 4px 0 var(--accent); }
+.page-item.drop-before { box-shadow: -4px 0 0 var(--ph-blue); }
+.page-item.drop-after { box-shadow: 4px 0 0 var(--ph-blue); }
+/* The kit's tile look again: index.css's plain-button rule (button:not(.ph-button)) outranks .ph-page-tile. */
+.page-item .ph-page-tile { cursor: inherit; padding: 10px 8px 8px; border-color: transparent; background: transparent; }
+.page-item .ph-page-tile:hover { border-color: transparent; background: var(--ph-surface); }
+.page-item .ph-page-tile[aria-current="page"] { border-color: #aec2e0; background: var(--ph-blue-soft); }
 
-.page-go {
-  width: 100%;
-  height: auto;
-  padding: 6px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  border: none;
-  cursor: grab;
-}
-.page-thumb-frame {
-  width: 120px;
-  height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.page-thumb { background: #fff; box-shadow: 0 0 0 1px var(--border); transition: transform 0.15s; }
-.page-number { font-size: 16px; font-weight: 600; }
+.page-thumb-frame { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.page-thumb { background: #fff; transition: transform 0.15s; }
 
-.page-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
-.page-actions button { padding: 0 6px; }
-.page-hint { margin: 6px 0 0; font-size: 16px; color: var(--muted); }
+.page-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+.page-hint { margin: 0; font-size: 16px; color: var(--ph-muted); }
 
-.page-confirm { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
-.page-confirm p { margin: 0; font-weight: 600; }
-button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
-@media (max-width: 620px) {
-  .page-sidebar.is-closed { padding: 4px 2px; border-right: 0; background: transparent; }
-}
+.page-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 10px; border-radius: var(--ph-radius-small); background: var(--ph-amber-soft); }
+.page-confirm p { margin: 0; flex-basis: 100%; font-weight: 650; }

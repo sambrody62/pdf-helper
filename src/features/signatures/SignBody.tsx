@@ -5,12 +5,13 @@ import { BackupButtons } from './BackupButtons'
 import { DrawPad } from './DrawPad'
 import { CameraCapture } from './CameraCapture'
 import type { SignatureImage } from './types'
-import { useEscapeLayer } from '../../shared/escape/EscapeContext'
+import { useDoc } from '../../shared/DocContext'
+import { usePanels } from '../../shared/panels/PanelContext'
 import './signatures.css'
 
 interface Props {
-  onPick: (img: SignatureImage) => void
-  onClose: () => void
+  /** The signature box a sign question points at. Only marked on the body until the sign questions arrive. */
+  targetBox?: string
 }
 
 type View = 'list' | 'draw' | 'camera'
@@ -26,15 +27,35 @@ function nextName(names: string[]): string {
   return `Signature ${n}`
 }
 
-export function SignPanel({ onPick, onClose }: Props) {
+/** Picking a signature makes it the tool and closes the panel, so she can tap the paper. */
+function usePick() {
+  const { dispatch } = useDoc()
+  const { close } = usePanels()
+  return (img: SignatureImage) => {
+    dispatch({ type: 'setTool', tool: { kind: 'signature', dataUrl: img.dataUrl, aspect: img.aspect } })
+    close()
+  }
+}
+
+/** Focus moves to the new view when it changes, but not on first show: the edge panel takes it then. */
+function useFocusOnViewChange(view: View) {
+  const box = useRef<HTMLDivElement>(null)
+  const first = useRef(true)
+  useEffect(() => {
+    if (first.current) { first.current = false; return }
+    box.current?.focus()
+  }, [view])
+  return box
+}
+
+/** The Sign panel's body: saved signatures, draw, camera and backups. The edge panel closes it. */
+export function SignBody({ targetBox }: Props) {
   const saved = useSavedSignatures()
+  const onPick = usePick()
   const [view, setView] = useState<View>('list')
   const [message, setMessage] = useState<Message>(null)
   const [unsaved, setUnsaved] = useState<SignatureImage | null>(null)
-  const box = useRef<HTMLDivElement>(null)
-
-  useEffect(() => { box.current?.focus() }, [view])
-  useEscapeLayer('dialog', true, onClose)
+  const box = useFocusOnViewChange(view)
 
   const keepNew = async (img: SignatureImage) => {
     const name = nextName((saved.list ?? []).map(s => s.name))
@@ -44,24 +65,18 @@ export function SignPanel({ onPick, onClose }: Props) {
   }
 
   return (
-    <div className="sig-backdrop">
-      <div ref={box} className={view === 'camera' ? 'sig-panel sig-panel-wide' : 'sig-panel'} role="dialog" aria-modal="true" aria-labelledby="sig-title" tabIndex={-1}>
-        <div className="sig-head">
-          <h2 id="sig-title">Sign</h2>
-          <button type="button" onClick={onClose}>Close</button>
+    <div ref={box} tabIndex={-1} className={view === 'camera' ? 'sig-body sig-body-wide' : 'sig-body'} data-target-box={targetBox}>
+      {view === 'draw' && <DrawPad onDone={keepNew} onBack={() => setView('list')} />}
+      {view === 'camera' && <CameraCapture onDone={keepNew} onBack={() => setView('list')} />}
+      {view === 'list' && unsaved && (
+        <div className="sig-row">
+          <p role="alert" className="sig-error">{NOT_KEPT}</p>
+          <button type="button" className="primary" onClick={() => onPick(unsaved)}>Use it anyway</button>
         </div>
-        {view === 'draw' && <DrawPad onDone={keepNew} onBack={() => setView('list')} />}
-        {view === 'camera' && <CameraCapture onDone={keepNew} onBack={() => setView('list')} />}
-        {view === 'list' && unsaved && (
-          <div className="sig-row">
-            <p role="alert" className="sig-error">{NOT_KEPT}</p>
-            <button type="button" className="primary" onClick={() => onPick(unsaved)}>Use it anyway</button>
-          </div>
-        )}
-        {view === 'list' && (
-          <ListView saved={unsaved ? { ...saved, error: null } : saved} message={message} setMessage={setMessage} onPick={onPick} setView={setView} />
-        )}
-      </div>
+      )}
+      {view === 'list' && (
+        <ListView saved={unsaved ? { ...saved, error: null } : saved} message={message} setMessage={setMessage} onPick={onPick} setView={setView} />
+      )}
     </div>
   )
 }
@@ -93,7 +108,7 @@ function ListView({ saved, message, setMessage, onPick, setView }: ListProps) {
       )}
       {error && <p role="alert" className="sig-error">{error}</p>}
       <h3>Add a signature</h3>
-      <div className="sig-row">
+      <div className="sig-options">
         <button type="button" className="primary" onClick={() => setView('draw')}>Draw it</button>
         <button type="button" onClick={() => setView('camera')}>Use the camera</button>
       </div>

@@ -1,15 +1,17 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useDoc } from '../shared/DocContext'
+import { usePanels } from '../shared/panels/PanelContext'
 import { OpenScreen, FileHost, PageList, useFileActions } from '../features/viewer'
 import { FormFieldLayer, OverlayLayer } from '../features/fill'
-import { PageSidebar } from '../features/pages'
 import { SaveHost } from '../features/export'
 import { BridgeHosts } from './BridgeHosts'
 import { Dock } from './Dock'
 import { Header } from './Header'
+import { PanelHost } from './PanelHost'
 import { menuItems } from './menuItems'
 import { useBridge } from './useBridge'
 import { useFocusRescue } from './useFocusRescue'
+import type { Tool } from '../shared/types'
 
 const moreButton = () => document.querySelector<HTMLElement>('.ph-menu-trigger')
 
@@ -18,27 +20,27 @@ function OpenDocument({ name }: { name: string }) {
   const { pick, askClose } = useFileActions()
   const desk = useRef<HTMLElement>(null)
   const bridge = useBridge(moreButton)
-  const items = menuItems({ pick, askClose, show: bridge.show, setTool: tool => dispatch({ type: 'setTool', tool }) })
+  const panels = usePanels()
+  const setTool = (tool: Tool) => dispatch({ type: 'setTool', tool })
+  const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, setTool })
 
   return (
-    <div className="ph-workspace">
+    <div className="ph-workspace" data-panel={panels.panel?.id}>
       <Header fileName={name} items={items} />
-      <div className="ph-body">
-        <PageSidebar />
-        <main className="ph-desk" ref={desk}>
-          <div className="ph-stage">
-            <PageList
-              scrollRoot={desk}
-              renderLayers={(page, size) => (
-                <>
-                  <FormFieldLayer page={page} size={size} />
-                  <OverlayLayer page={page} size={size} />
-                </>
-              )}
-            />
-          </div>
-        </main>
-      </div>
+      <main className="ph-desk" ref={desk}>
+        <div className="ph-stage">
+          <PageList
+            scrollRoot={desk}
+            renderLayers={(page, size) => (
+              <>
+                <FormFieldLayer page={page} size={size} />
+                <OverlayLayer page={page} size={size} />
+              </>
+            )}
+          />
+        </div>
+      </main>
+      <PanelHost />
       <Dock show={bridge.show} />
       <BridgeHosts open={bridge.open} onClose={bridge.close} />
       <SaveHost />
@@ -49,7 +51,11 @@ function OpenDocument({ name }: { name: string }) {
 /** The paper-first frame: header, desk (the one scroller) and dock, or the Open screen inside it. */
 export function Workspace() {
   const { state } = useDoc()
-  useFocusRescue(state.tool.kind !== 'select', state.doc !== null)
+  const hasDoc = state.doc !== null
+  const { close } = usePanels()
+  useFocusRescue(state.tool.kind !== 'select', hasDoc)
+  // A panel belongs to the open PDF; closing the PDF closes it.
+  useEffect(() => { if (!hasDoc) close(false) }, [hasDoc, close])
   if (!state.doc) {
     return (
       <div className="ph-workspace">

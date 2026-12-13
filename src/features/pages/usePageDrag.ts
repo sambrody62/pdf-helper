@@ -1,6 +1,6 @@
 import { useState, type DragEvent } from 'react'
 import { useDoc } from '../../shared/DocContext'
-import { dropIndex, isLowerHalf } from './dropIndex'
+import { dropIndex, isRightHalf } from './dropIndex'
 
 /** Own data type, so a page dropped on a text box doesn't type anything into it. */
 const PAGE_TYPE = 'application/x-pdf-helper-page'
@@ -19,7 +19,7 @@ export function usePageDrag() {
   const end = () => { setFrom(null); setMark(null) }
 
   const where = (e: DragEvent<HTMLElement>, index: number): DropMark => ({
-    index, after: isLowerHalf(e.clientY, e.currentTarget.getBoundingClientRect()),
+    index, after: isRightHalf(e.clientX, e.currentTarget.getBoundingClientRect()),
   })
 
   function itemProps(index: number) {
