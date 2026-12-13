@@ -98,6 +98,14 @@ describe('Chooser', () => {
     expect(setup(0.7, 0.9).chooser().dataset.flip).toBe('left up')
   })
 
+  it('flips up when it would open under the dock, and left when it would run off the screen', () => {
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue(
+      { left: 900, top: 700, right: window.innerWidth + 20, bottom: window.innerHeight - 40, width: 300, height: 52, x: 900, y: 700, toJSON: () => ({}) },
+    )
+    expect(setup(0.3, 0.3).chooser().dataset.flip).toBe('left up')
+    rect.mockRestore()
+  })
+
   it('flips by where the spot shows on a turned page', () => {
     // Turned a quarter: the spot x .3, y .1 shows near the right edge (1 − .1) and high up (.3).
     expect(setup(0.3, 0.1, { rotation: 90 }).chooser().dataset.flip).toBe('left')
