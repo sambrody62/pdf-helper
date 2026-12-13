@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { useZoomState } from '../../shared/ZoomContext'
 import { useEscapeLayer } from '../../shared/escape/EscapeContext'
@@ -49,6 +49,28 @@ function useZoom(rootRef: RefObject<HTMLElement | null>, fitNow: () => number | 
   }
 }
 
+const overlaps = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+
+/** The zoom pill sits over the paper (the desk has scrolled and a page is under it), checked as the desk scrolls. */
+function useOverPaper(root: RefObject<HTMLElement | null>, column: RefObject<HTMLElement | null>): boolean {
+  const [over, setOver] = useState(false)
+  useEffect(() => {
+    const el = root.current
+    if (!el) return
+    const check = () => {
+      const pill = column.current?.querySelector('.zoom-bar')?.getBoundingClientRect()
+      const pages = [...(column.current?.querySelectorAll('.page-sheet') ?? [])].map(p => p.getBoundingClientRect())
+      // Without a layout (tests, a hidden tab) the rects are empty: count any scroll as over the paper.
+      const measured = !!pill && pill.width > 0
+      setOver(el.scrollTop > 8 && (!measured || pages.some(p => overlaps(pill, p))))
+    }
+    el.addEventListener('scroll', check, { passive: true })
+    window.addEventListener('resize', check)
+    return () => { el.removeEventListener('scroll', check); window.removeEventListener('resize', check) }
+  }, [root, column])
+  return over
+}
+
 interface Props {
   renderLayers: RenderLayers
   /** The one scroll box the pages sit in (the desk); lazy drawing watches against it. */
@@ -64,6 +86,7 @@ export function PageList({ renderLayers, scrollRoot, onBlankTap }: Props) {
   const rootRef = useRef<HTMLDivElement>(null)
   const pages = state.doc?.pages ?? []
   useEscToSelect()
+  const over = useOverPaper(scrollRoot, rootRef)
   const { zoom, fit, byHand } = useZoom(rootRef, () => sizes
     ? fitWidthZoom(rootRef.current?.clientWidth ?? 0, pages.map(p => sizes[p.source]), pages.map(p => p.rotation))
     : null)
@@ -78,11 +101,12 @@ export function PageList({ renderLayers, scrollRoot, onBlankTap }: Props) {
 
   return (
     <div ref={rootRef} className="page-column">
-      <div className="page-top">
-        <ZoomBar zoom={zoom} onZoomOut={() => byHand(zoomOut)} onZoomIn={() => byHand(zoomIn)} onFit={fit} />
-        <ToolHint />
-      </div>
+      <div className="page-top"><ToolHint /></div>
       <div className="page-stack">
+        {/* Inside the stack, as wide as the paper, so the pill stays at the left when the paper is scrolled sideways. */}
+        <div className="page-zoom">
+          <ZoomBar zoom={zoom} recede={over} onZoomOut={() => byHand(zoomOut)} onZoomIn={() => byHand(zoomIn)} onFit={fit} />
+        </div>
         {pages.map((page, i) => {
           const base = sizes[page.source]
           return (

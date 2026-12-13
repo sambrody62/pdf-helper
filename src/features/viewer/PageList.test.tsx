@@ -203,3 +203,16 @@ describe('PageList when things go wrong', () => {
     expect(await screen.findAllByRole('group', { name: /^Page \d+$/ })).toHaveLength(2)
   })
 })
+
+describe('the zoom pill over the paper', () => {
+  it('recedes once the desk scrolls (it then sits over the paper), and comes back at the top', async () => {
+    await setup()
+    const pill = screen.getByRole('toolbar', { name: 'Page size' })
+    expect(pill).not.toHaveAttribute('data-recede')
+    const desk = document.querySelector('main')!
+    act(() => { desk.scrollTop = 300; desk.dispatchEvent(new Event('scroll')) })
+    expect(pill).toHaveAttribute('data-recede')
+    act(() => { desk.scrollTop = 0; desk.dispatchEvent(new Event('scroll')) })
+    expect(pill).not.toHaveAttribute('data-recede')
+  })
+})

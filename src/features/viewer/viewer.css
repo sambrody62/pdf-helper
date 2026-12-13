@@ -16,12 +16,18 @@
 
 .page-column { min-width: 0; }
 .page-loading { padding: 24px; color: var(--ph-muted); text-align: center; }
-/* A quiet zoom pill pinned to the top-left of the desk. Zero height and stuck where the stage's top padding ends; the pill rides up into that padding. */
-.page-top { position: sticky; top: 36px; z-index: 5; height: 0; pointer-events: none; }
-.page-top > * { pointer-events: auto; }
-.zoom-bar { position: absolute; top: -27px; left: -16px; display: flex; align-items: center; gap: 0; padding: 2px; border: 1px solid #fff; border-radius: 14px; background: #f9fbfeee; box-shadow: var(--ph-shadow-raised); color: var(--ph-muted); }
+/* The tool hint and a quiet zoom pill, pinned to the top of the desk where the stage's top padding ends. Both holders
+   have no height; the pill rides up into that padding and, inside the paper-wide stack, stays at the left of the desk
+   when the paper is zoomed and scrolled sideways. */
+.page-top, .page-zoom { position: sticky; top: 36px; z-index: 5; height: 0; pointer-events: none; }
+.page-zoom { top: 60px; left: 26px; width: 0; align-self: flex-start; margin-bottom: -24px; }
+.page-top > *, .page-zoom > * { pointer-events: auto; }
+.zoom-bar { position: absolute; top: -51px; left: -16px; display: flex; align-items: center; gap: 0; padding: 2px; border: 1px solid #fff; border-radius: 14px; background: #f9fbfeee; box-shadow: var(--ph-shadow-raised); color: var(--ph-muted); }
 .zoom-bar button { min-height: 44px; border: 0; background: none; padding: 0 10px; font-size: 14px; color: var(--ph-muted); }
 .zoom-bar button[aria-label] { min-width: 44px; font-size: 20px; padding: 0; }
+/* Once the desk scrolls the pill sits over the paper, so it fades back until she points at it or tabs into it. */
+.zoom-bar { width: max-content; transition: opacity .18s ease, box-shadow .18s ease; }
+.zoom-bar[data-recede]:not(:hover, :focus-within) { opacity: .4; background: transparent; border-color: transparent; box-shadow: none; }
 .zoom-value { min-width: 3.2em; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 .page-stack { display: flex; flex-direction: column; align-items: center; gap: 24px; width: max-content; min-width: 100%; padding-top: 24px; }
 /* On a phone the pill sits above the paper at first, so it never hides the top of the form. */
@@ -29,6 +35,7 @@
   .page-column { padding-top: 46px; }
   .page-stack { padding-top: 0; }
   .page-top { top: 62px; }
+  .page-zoom { top: 62px; left: 12px; }
   .zoom-bar { top: -56px; left: -6px; }
   .zoom-bar button { padding: 0 8px; }
   .zoom-bar button[aria-label] { font-size: 17px; }
@@ -48,6 +55,11 @@
 .ph-pager .ph-icon-button { min-width: 40px; }
 .ph-pager .ph-page-count { min-width: 49px; min-height: 44px; border: 0; background: none; padding: 0 4px; color: var(--ph-muted); font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
 .ph-pager[data-single] .ph-page-count { min-width: 72px; padding-inline: 12px; }
+/* With a panel open the paper moves left under the counter, so it fades back the same way. */
+@media (min-width: 621px) {
+  .ph-pager { transition: opacity .18s ease; }
+  .ph-workspace[data-panel] .ph-pager:not(:hover, :focus-within) { opacity: .4; background: transparent; border-color: transparent; box-shadow: none; }
+}
 @media (max-width: 620px) {
   .ph-pager { position: static; }
   .ph-pager .ph-icon-button { min-width: 32px; padding-inline: 4px; }
