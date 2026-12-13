@@ -69,7 +69,8 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   if (state.step === 'working' || state.step === 'code') {
     return <p className="ai-status" role="status">{state.step === 'working' ? state.text : ''}</p>
   }
-  const instructions = <AddInstructions formBytes={bytes} onClose={onClose} />
+  const instructions = <AddInstructions formBytes={bytes} onClose={onClose}
+    hasProgress={state.step === 'review' && (state.rows.length > 0 || state.questions.length > 0)} />
   if (state.step === 'message') return <>{instructions}<Message text={state.text} onClose={onClose} onRetry={state.canRetry ? () => void run() : undefined} /></>
   if (!state.rows.length && !state.questions.length && !state.busy) return <>{instructions}<Message text={state.error ?? NOTHING_YET} onClose={onClose} /></>
   const related = (q: Question) => fields().filter(f => q.fields.includes(f.name))
