@@ -12,6 +12,8 @@ interface Props {
   size: { width: number; height: number }
   /** Where the tag sits in the margin on wide screens, in px from the top of the page. */
   top: number
+  /** Where the tag sits under its box on narrow screens, in px from the top of the page. */
+  under: number
   status: FieldStatus | undefined
   focused: boolean
   onAccept: () => void
@@ -22,11 +24,11 @@ interface Props {
 }
 
 /** Under its box on narrow screens (right-aligned for boxes on the right half), beside its row in the margin on wide ones. */
-function placeTag(field: FormField, size: Props['size'], top: number): CSSProperties {
-  const { x, y, w, h } = field.box
+function placeTag(field: FormField, size: Props['size'], top: number, under: number): CSSProperties {
+  const { x, w } = field.box
   const end = x > 0.5
   return {
-    left: `${(end ? x + w : x) * size.width}px`, top: `${(y + h) * size.height}px`,
+    left: `${(end ? x + w : x) * size.width}px`, top: `${under}px`,
     ...(end ? { translate: '-100% 0' } : {}), ['--top' as string]: `${top}px`,
   }
 }
@@ -35,8 +37,8 @@ function placeTag(field: FormField, size: Props['size'], top: number): CSSProper
 const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
 
 /** The tag beside a box: where its answer came from, "Check suggestion" with Use this / Change it, or "Later". */
-export function FieldNote({ kind, field, size, top, status, focused, onAccept, onChangeIt, onShowBox, onClose }: Props) {
-  const style = placeTag(field, size, top)
+export function FieldNote({ kind, field, size, top, under, status, focused, onAccept, onChangeIt, onShowBox, onClose }: Props) {
+  const style = placeTag(field, size, top, under)
   if (kind === 'review' && status?.kind === 'review' && focused) {
     const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose() }
     return (

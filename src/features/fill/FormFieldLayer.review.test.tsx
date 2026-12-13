@@ -139,4 +139,14 @@ describe('FormFieldLayer tags for boxes in parts', () => {
     expect(screen.getAllByRole('button', { name: 'Check suggestion' })).toHaveLength(1)
     expect(screen.getByRole('textbox', { name: 'Social security number (part 2)' })).toHaveAttribute('data-state', 'review')
   })
+  it('on phones, a tag under its box moves down instead of covering the tag above', () => {
+    form.fields = [
+      { name: 'addr', label: 'Address', type: 'text', source: 0, box: { x: 0.1, y: 0.6, w: 0.4, h: 0.05 } },
+      { name: 'city', label: 'City', type: 'text', source: 0, box: { x: 0.1, y: 0.62, w: 0.4, h: 0.05 } },
+    ]
+    const state = makeState([{ type: 'markLater', names: ['addr', 'city'] }], 1)
+    renderWithDoc(<FormFieldLayer page={state.doc!.pages[0]} size={{ width: 600, height: 800 }} />, state)
+    expect(screen.getByRole('button', { name: 'Later · Address' }).style.top).toBe('520px')
+    expect(screen.getByRole('button', { name: 'Later · City' }).style.top).toBe('554px')
+  })
 })

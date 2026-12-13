@@ -6,10 +6,9 @@ import { useFormFields, useFormValues } from '../../shared/useFormFields'
 import type { FormField, PageRef } from '../../shared/types'
 import { FieldInput, type BoxState } from './FieldInput'
 import { FieldNote } from './FieldNote'
-import { noteKind, type NoteKind } from './noteKind'
+import { noteKind } from './noteKind'
 import { dateOffers } from './dateBox'
-import { marginTops } from './marginTop'
-import { isPart, partBase } from './tagLabel'
+import { tagsFor } from './tags'
 import { UseTodayPill } from './UseTodayPill'
 import './fill.css'
 
@@ -47,26 +46,6 @@ function useFocusedName() {
   return { focused, closed, setClosed, onFocus, onBlur }
 }
 
-/** Only the first part of a box in parts gets a pill ("Later", "Check suggestion"), so pills on one row never collide. */
-function onePillPerBox(noted: { f: FormField; kind: Exclude<NoteKind, null> }[], focused: string | null) {
-  const seen = new Set<string>()
-  return noted.filter(({ f, kind }) => {
-    if (kind === 'source' || f.name === focused || !isPart(f.label)) return true
-    const key = `${kind}:${partBase(f.label)}`
-    if (seen.has(key)) return false
-    seen.add(key)
-    return true
-  })
-}
-
-/** Each named box's tag, with its top in the margin so tags on nearby rows never overlap. */
-function tagsFor(mine: FormField[], kindOf: (f: FormField) => NoteKind, height: number, focused: string | null) {
-  const firsts = mine.filter((f, i) => mine.findIndex(g => g.name === f.name) === i)
-  const noted = onePillPerBox(firsts.flatMap(f => { const kind = kindOf(f); return kind ? [{ f, kind }] : [] }), focused)
-  const tops = marginTops(noted.map(({ f }) => (f.box.y + f.box.h / 2) * height))
-  return new Map(noted.map(({ f, kind }, i) => [f, { kind, top: tops[i] }]))
-}
-
 /**
  * The PDF's real form boxes on one page, as inputs she can fill, each showing its state; the tag beside
  * a box (its source, a suggestion to check, or "Later"); and "Use today" under empty date boxes.
@@ -80,7 +59,7 @@ export function FormFieldLayer({ page, size }: Props) {
   const doc = state.doc
   const mine = fields && doc ? fields.filter(f => f.source === page.source) : []
   const later = (f: FormField) => !!doc?.laterFields.includes(f.name)
-  const tags = tagsFor(mine, f => noteKind(doc?.status[f.name], later(f), focused === f.name), size.height, focused)
+  const tags = tagsFor(mine, f => noteKind(doc?.status[f.name], later(f), focused === f.name), f => doc?.status[f.name], size, focused)
   if (!doc || mine.length === 0) return null
   const { fields: values, status } = doc
   const valueOf = (f: FormField) => (f.name in values ? values[f.name] : saved?.[f.name])
@@ -103,7 +82,7 @@ export function FormFieldLayer({ page, size }: Props) {
           <FieldInput key={`${f.name}-${i}`} field={f} size={size} value={shown(f)} state={boxState(pending(f), later(f), answered(f, valueOf(f)))}
             onChange={value => dispatch({ type: 'setField', name: f.name, value })}
             onAccept={() => dispatch({ type: 'accept', name: f.name })} covers={typeof saved?.[f.name] === 'string' && hasValue(saved[f.name])} />,
-          tag && <FieldNote key={`note-${f.name}`} kind={tag.kind} field={f} size={size} top={tag.top} status={pending(f)}
+          tag && <FieldNote key={`note-${f.name}`} kind={tag.kind} field={f} size={size} top={tag.top} under={tag.under} status={pending(f)}
             focused={focused === f.name && closed !== f.name} onAccept={() => keep(f)}
             onChangeIt={() => changeIt(f)} onShowBox={() => boxOf(f)?.focus()} onClose={() => closeCard(f)} />,
         ]
