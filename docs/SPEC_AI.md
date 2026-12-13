@@ -50,7 +50,7 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      `instructionsFor(form bytes)`; `excerpts` are the best short passages from her papers
      (`selectExcerpts`, searched on this device for the boxes' words, sections and the questions
      asked). Private numbers hidden everywhere. One call per round: the daily limit counts rounds.
-  3. Questions open the Fill panel ("N questions to answer, part by part."): up to 5 at a time, grouped by the
+  3. Questions open the Fill panel ("N questions to answer, part by part.", plus "N answers to check below." when some wait): up to 5 at a time, grouped by the
      form's sections in reading order and shown one section at a time: "Part 2 of 3 · 2 questions",
      and a quiet "Part 1 done". One part: "N questions left". Each has an
      answer box, "I don't know", "I'll find it later", "Not for me", "What does
@@ -75,20 +75,31 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   have an answer in the document or saved in the PDF, are never touched. Her real private numbers go
   back in on this device; the AI writes the same placeholder in every part of a split box and the
   device puts the right digits in each part (or drops the parts if her number doesn't fit).
+  Fill waits for the PDF's saved answers to be read before writing anything; every `fillSure` and
+  `suggest` carries the PDF's bytes (`file`) and is ignored once another PDF is open.
   A row is **sure** only when her own data backs it: a step-1 match that isn't a guess (`check`), or
-  an AI answer not marked unsure whose source is her details (the value equals a saved detail or what
-  the AI was sent for it), her reply (equals a reply in this fill, or appears in a fact she told us), or
-  a paper (the value appears word for word in that paper's passage or kept page words). Compared after
-  lowercasing, collapsing spaces and trimming end punctuation; number-like values (digits and
-  separators only) by digits. A dropdown answer also counts by its choice's words. Sure rows write in
-  (`fillSure`, with their `Source`) in page and form order, 220 ms apart (`writeInOrder`; all at once
-  with reduced motion), each box wiping in (`data-fresh`). Everything else (instructions or notes as
-  source, guesses, tick boxes, unsure) goes to `suggest`: a "Check suggestion" box on the paper.
+  an AI answer not marked unsure whose source is her details (equals a saved detail or what the AI was
+  sent for it, and the box isn't one `matchDetails.othersBoxes` reads as someone else's), her reply
+  (equals a reply in this fill, or appears in the answer part of a fact she told us: the words after
+  the question's "?"), or a paper (appears word for word in that paper's passage or kept page, on the
+  cited page when both know it). From a told fact or a paper the value needs 4+ letters/digits or 2+
+  words. A dropdown or radio counts only by its choice's words (never its code) and only when it equals
+  a detail or her reply. A value holding [SSN], [EIN] or [Driver's license] always waits. Compared after
+  lowercasing, collapsing spaces and trimming end punctuation; number-like values by digits. Sure rows
+  write in (`fillSure`, with their `Source`) in page and form order, 220 ms apart (`writeInOrder`; all
+  at once with reduced motion), the first brought into view on a Fill's first write, each box wiping in
+  (`data-fresh`). Then everything else (instructions or notes as source, guesses, tick boxes, unsure)
+  goes to `suggest`: a "Check suggestion" box on the paper (under its box while a panel is open).
 - **The Fill panel** (`FillPanel`): the code step; else the working line, the questions, then
   "Check these" (`SuggestionList`): each waiting box with page, suggested words and source, [Use this]
-  (`accept`) and [Change it] (closes the panel and puts the cursor in the box).
-- **One live message** at the end: the warnings (offline, two people) stay until dismissed; else
-  "Check N answers we weren't sure of. They're marked on the paper." (and the panel opens);
+  (`accept`; the keyboard moves to the next row's Use this, else the panel heading) and [Change it]
+  (closes the panel and puts the cursor in the box). New questions take the keyboard to their heading
+  unless she is typing.
+- **One live message** at the end, counting every box still waiting in the document: the warnings
+  (offline, two people) stay until dismissed, followed by the check line when boxes wait; else
+  "Check N answers we weren’t sure of. They’re marked on the paper." ("It’s" for 1; the panel opens);
+  else, when she cancelled the access code, "Filled what’s saved on this device. The AI didn’t fill
+  the rest." (or "The AI didn’t fill anything. Press Fill to try again.");
   else "All set. Sign when you're ready." (or "Send it when you're ready." once signed); else
   "Nothing new to fill. Tap the paper to add more." Errors stay with **Try again** when it can help
   (busy, offline mid-run, the PDF still opening or unreadable); the daily limit says "Try again
