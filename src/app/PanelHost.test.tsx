@@ -6,7 +6,7 @@ import { PanelProvider, usePanels } from '../shared/panels/PanelContext'
 import { renderWithEscape } from '../shared/escape/testUtils'
 import { PanelHost } from './PanelHost'
 import { NoticeProvider } from '../shared/notice/NoticeContext'
-import { getAccessCode } from '../shared/aiService'
+import { getAccessCode, setAccessCode } from '../shared/aiService'
 
 vi.mock('../shared/pdfjs', () => ({ loadPdf: vi.fn() }))
 vi.mock('../features/signatures/signatureDb', () => import('../features/signatures/memoryDb.testutil'))
@@ -22,6 +22,7 @@ function Openers() {
       <button type="button" onClick={() => show({ id: 'help' })}>Open Help</button>
       <button type="button" onClick={() => show({ id: 'sign' })}>Open Sign</button>
       <button type="button" onClick={() => show({ id: 'welcome' })}>Open Welcome</button>
+      <button type="button" onClick={() => show({ id: 'you' })}>Open You</button>
     </>
   )
 }
@@ -87,6 +88,43 @@ describe('PanelHost', () => {
     await user.type(within(help).getByRole('textbox', { name: 'Access code' }), 'new-code{Enter}')
     expect(await within(help).findByRole('button', { name: 'Change access code' })).toBeInTheDocument()
     expect(getAccessCode()).toBe('new-code')
+  })
+
+  it('Escape in Change access code cancels just the step; Help stays open', async () => {
+    const user = setup()
+    await user.click(screen.getByRole('button', { name: 'Open Help' }))
+    const help = screen.getByRole('complementary', { name: 'Help' })
+    await user.click(within(help).getByRole('button', { name: 'Change access code' }))
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('complementary', { name: 'Help' })).toBeInTheDocument()
+    expect(within(help).getByRole('button', { name: 'Change access code' })).toHaveFocus()
+  })
+
+  it('Escape in the details form or a private number box cancels just that form; You stays open', async () => {
+    const user = setup()
+    await user.click(screen.getByRole('button', { name: 'Open You' }))
+    const you = await screen.findByRole('complementary', { name: 'You' })
+    await user.click(within(you).getByRole('button', { name: 'Add your details' }))
+    await user.type(within(you).getByLabelText('Phone'), '555')
+    await user.keyboard('{Escape}')
+    expect(screen.getByRole('complementary', { name: 'You' })).toBeInTheDocument()
+    expect(within(you).queryByLabelText('Phone')).not.toBeInTheDocument()
+    expect(localStorage.getItem('pdf-helper.my-details') ?? '').not.toContain('555')
+
+    await user.click(within(you).getByRole('button', { name: 'Add Social Security number' }))
+    await user.keyboard('123{Escape}')
+    expect(screen.getByRole('complementary', { name: 'You' })).toBeInTheDocument()
+    expect(within(you).getByRole('button', { name: 'Add Social Security number' })).toBeInTheDocument()
+  })
+
+  it('Change access code asks for the new code when one is saved', async () => {
+    setAccessCode('old-code')
+    const user = setup()
+    await user.click(screen.getByRole('button', { name: 'Open Help' }))
+    const help = screen.getByRole('complementary', { name: 'Help' })
+    await user.click(within(help).getByRole('button', { name: 'Change access code' }))
+    expect(help).toHaveTextContent('Type the new access code.')
+    expect(help).not.toHaveTextContent('The AI needs an access code')
   })
 
   it('Welcome is a panel with Add a paper and Skip', async () => {

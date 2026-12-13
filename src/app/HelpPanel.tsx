@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AccessCodeStep } from '../shared/AccessCodeStep'
+import { getAccessCode } from '../shared/aiService'
 import { useNotice } from '../shared/notice/NoticeContext'
 import { Button, Icon } from '../shared/pdf-ui'
+
+const NEW_CODE = "Type the new access code. Ask the person who set up this app if you don't have it."
 
 /** "Change access code": the access code step inside Help. Leaving it puts the keyboard back on its button. */
 function ChangeCode() {
@@ -14,12 +17,13 @@ function ChangeCode() {
     back.current = changing
   }, [changing])
   if (!changing) return <Button ref={button} icon="lock" tone="quiet" onClick={() => setChanging(true)}>Change access code</Button>
+  // Escape cancels just this step, not the whole Help panel.
   return (
-    <>
+    <div onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); setChanging(false) } }}>
       <h3 className="ph-step-title">Change access code</h3>
-      <AccessCodeStep onCancel={() => setChanging(false)}
+      <AccessCodeStep onCancel={() => setChanging(false)} intro={getAccessCode() ? NEW_CODE : undefined}
         onDone={() => { setChanging(false); say({ text: 'Your access code is saved.', tone: 'success' }) }} />
-    </>
+    </div>
   )
 }
 

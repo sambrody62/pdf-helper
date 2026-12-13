@@ -42,7 +42,8 @@ export function NumberEntry({ kind, label, state: savedState, onSave, onCancel }
     onSave(kind === 'licenseNumber' ? { licenseNumber: clean, licenseState: state } : { [kind]: clean })
   }
   return (
-    <form className="ph-mini-form" onSubmit={submit}>
+    <form className="ph-mini-form" onSubmit={submit}
+      onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onCancel() } }}>
       <SecretInput label={label} hint={HINT[kind]} value={value} numeric={kind !== 'licenseNumber'} onChange={setValue} />
       {kind === 'licenseNumber' && (
         <label><small>State</small>
