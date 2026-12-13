@@ -34,10 +34,13 @@ function Probe() {
   return null
 }
 
+/** Fires every ResizeObserver the workspace set up (jsdom never resizes anything). */
+export const resizer = { resize: () => {} }
+
 /** The workspace as the app mounts it, plus a probe on the document state. */
 export function renderWorkspace() {
   installFakeObserver()
-  installFakeResizeObserver()
+  resizer.resize = installFakeResizeObserver().resize
   return render(<DocProvider><EscapeRoot><PanelProvider><Workspace /></PanelProvider></EscapeRoot><Probe /></DocProvider>)
 }
 

@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { cleanup, screen, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 
 const loadPdf = vi.fn()
@@ -11,7 +11,7 @@ vi.mock('../shared/pdfjs', () => ({
 }))
 vi.mock('../features/signatures/signatureDb', () => import('../features/signatures/memoryDb.testutil'))
 
-import { fakeFormPdf, live, openFromStart, pickFromMenu } from './testHarness'
+import { fakeFormPdf, live, openFromStart, pickFromMenu, resizer } from './testHarness'
 
 beforeEach(() => {
   localStorage.clear()
@@ -72,6 +72,16 @@ describe('the edge panel', () => {
     expect(screen.getByRole('button', { name: 'Sign' })).toHaveFocus()
   })
 
+  it('Escape in the draw pad closes Sign and keeps the picked tool, and goes no further', async () => {
+    const user = await openFromStart()
+    await pickFromMenu(user, 'Add text')
+    await user.click(screen.getByRole('button', { name: 'Sign' }))
+    await user.click(await screen.findByRole('button', { name: 'Draw it' }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
+    expect(live.state!.tool.kind).toBe('text')
+  })
+
   it('pressing Sign again closes the Sign panel', async () => {
     const user = await openFromStart()
     await user.click(screen.getByRole('button', { name: 'Sign' }))
@@ -91,8 +101,41 @@ describe('the edge panel', () => {
   })
 })
 
+/**
+ * jsdom lays nothing out, so the page column's width comes from the frame.css
+ * numbers: 26 px stage padding each side, 386 px on the right with a panel open,
+ * and a 360 px panel against the right edge. The paper is centred in the column.
+ */
+function layOut(windowWidth: number) {
+  const column = () => windowWidth - 26 - (workspace().hasAttribute('data-panel') ? 386 : 26)
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.classList.contains('page-column') ? column() : 0
+  })
+  return { column, panelLeft: windowWidth - 360 }
+}
+
+const widthOf = (el: HTMLElement) => parseFloat(el.style.width)
+
 describe('the paper beside an open panel', () => {
-  // jsdom lays nothing out, so the rule itself is checked; the real page is measured in Chrome.
+  afterEach(() => vi.restoreAllMocks())
+
+  // The paper is never wider than 712 px; at 1100 px the column with a panel open is only 688 px.
+  for (const [width, after] of [[1366, 712], [1100, 688]]) {
+    it(`at ${width} px, opening a panel refits the paper so it ends left of the panel`, async () => {
+      const box = layOut(width)
+      const user = await openFromStart()
+      const sheet = await screen.findByRole('group', { name: 'Page 1' })
+      act(() => resizer.resize())
+      await waitFor(() => expect(widthOf(sheet)).toBeCloseTo(712, 0))
+      await pickFromMenu(user, 'Help')
+      act(() => resizer.resize())
+      expect(widthOf(sheet)).toBeCloseTo(after, 0)
+      expect(widthOf(sheet)).toBeLessThanOrEqual(box.column())
+      // The paper is centred in the column, which starts after the 26 px stage padding.
+      expect(26 + (box.column() + widthOf(sheet)) / 2).toBeLessThanOrEqual(box.panelLeft)
+    })
+  }
+
   const css = readFileSync(`${process.cwd()}/src/shared/pdf-ui/frame.css`, 'utf8')
 
   it('at 1100 px and wider, the stage makes room for the 360 px panel so the page shifts left', () => {
