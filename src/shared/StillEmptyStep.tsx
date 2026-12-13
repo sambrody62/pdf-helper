@@ -3,6 +3,7 @@ import { useDoc } from './DocContext'
 import { usePanels } from './panels/PanelContext'
 import { Button } from './pdf-ui'
 import { jumpTo, stillEmpty } from './StillEmpty'
+import { useFormFields } from './useFormFields'
 import type { AskedBox } from './types'
 import './stillEmptyStep.css'
 
@@ -18,14 +19,15 @@ interface Props {
 }
 
 /**
- * Inside the Send panel, before the form leaves: the boxes still empty, one row
- * each. Tapping a row closes the panel and puts the cursor in that box.
+ * Inside the Send panel, before the form leaves: the boxes still empty (a suggestion she hasn't kept
+ * counts), one row each. Tapping a row closes the panel and puts the cursor in that box.
  */
 export function StillEmptyStep({ way, onAnyway, onBack, disabled = false }: Props) {
   const { state } = useDoc()
   const { close } = usePanels()
   const id = useId()
-  const boxes = state.doc ? stillEmpty(state.doc) : []
+  const fields = useFormFields()
+  const boxes = state.doc ? stillEmpty(state.doc, fields ?? []) : []
   const later = new Set(state.doc?.laterFields)
   const jump = (b: AskedBox) => { close(false); jumpTo(b) }
 
@@ -37,7 +39,7 @@ export function StillEmptyStep({ way, onAnyway, onBack, disabled = false }: Prop
         {boxes.map(b => (
           <li key={b.name}>
             <Button tone="quiet" icon="right" onClick={() => jump(b)}>
-              <span>{b.label}{later.has(b.name) && <small> · you said later</small>}</span>
+              <span>{b.label}{b.check ? <small> · check suggestion</small> : later.has(b.name) && <small> · you said later</small>}</span>
             </Button>
           </li>
         ))}
