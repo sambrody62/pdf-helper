@@ -1,4 +1,5 @@
 import { TALL } from './blankLines'
+import { BASELINE } from './buildPdfOverlays'
 import { todayText } from './dateTool'
 import { newId } from './ids'
 import type { Box, Overlay, Tool } from './types'
@@ -28,7 +29,7 @@ function words(text: string, pageId: string, x: number, y: number, aspect: numbe
   const h = fontSize * LEAD
   // A rough Helvetica width; the text box grows to the real width once drawn.
   const width = w ?? (text.length * 0.6 * fontSize) / aspect
-  const top = line ? line.y + line.h - h : y - h / 2
+  const top = line ? line.y + line.h - BASELINE * fontSize : y - h / 2
   return { id: newId(), pageId, kind: 'text', text, fontSize, box: fit(x, top, width, h) }
 }
 

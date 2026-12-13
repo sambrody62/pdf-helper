@@ -47,12 +47,14 @@ describe('overlayForTool', () => {
       const o = overlayForTool({ kind: 'text' }, 'p', 0.3, 0.51, 0.77, new Date(), [line])!
       expect(o.kind === 'text' && o.fontSize).toBeCloseTo(0.02, 4)
       expect(o.box.x).toBeCloseTo(0.3)
-      expect(o.box.y + o.box.h).toBeCloseTo(line.y + line.h, 4)
+      // Its letters stand on the line (baseline .95 of the letter size below the top), like typed answers.
+      expect(o.box.y + 0.95 * 0.02).toBeCloseTo(line.y + line.h, 4)
     })
 
     it('a date placed on a blank line takes its size too', () => {
       const o = overlayForTool({ kind: 'date' }, 'p', 0.3, 0.52, 0.77, new Date(2026, 2, 4), [line])!
       expect(o.kind === 'text' && o.fontSize).toBeCloseTo(0.02, 4)
+      expect(o.box.y + 0.95 * 0.02).toBeCloseTo(line.y + line.h, 4)
     })
 
     it('text away from every line keeps the usual size', () => {
