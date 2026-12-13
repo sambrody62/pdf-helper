@@ -104,6 +104,13 @@ describe('OverlayLayer', () => {
     }
   })
 
+  it('Delete typed in a box outside the page (a panel or menu) never deletes the picked mark', async () => {
+    const { current } = justPlaced(<aside><input aria-label="Search your papers" /></aside>)
+    await userEvent.click(screen.getByRole('textbox', { name: 'Search your papers' }))
+    await userEvent.keyboard('ab{Delete}{Backspace}')
+    expect(current().doc!.overlays).toHaveLength(1)
+  })
+
   it('Backspace with nothing focused never deletes the mark while a dialog is open', () => {
     const { current } = justPlaced(<div role="dialog" aria-modal="true" aria-label="Check before saving" />)
     fireEvent.keyDown(document.body, { key: 'Backspace' })
