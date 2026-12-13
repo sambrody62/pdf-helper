@@ -2,7 +2,7 @@ import { statusLine, type FieldStatus } from '../../shared/fieldStatus'
 import type { FormField } from '../../shared/types'
 import { marginTops, underTops } from './marginTop'
 import type { NoteKind } from './noteKind'
-import { isPart, laterText, partBase } from './tagLabel'
+import { isPart, shortLabel, partBase } from '../../shared/tagLabel'
 
 type Kind = Exclude<NoteKind, null>
 interface Noted { f: FormField; kind: Kind }
@@ -13,7 +13,7 @@ export interface Tag { kind: Kind; top: number; under: number }
 /** The words a tag shows. */
 export function tagText(f: FormField, kind: Kind, status: FieldStatus | undefined): string {
   if (kind === 'review') return 'Check suggestion'
-  if (kind === 'later') return `Later · ${laterText(f.label)}`
+  if (kind === 'later') return `Later · ${shortLabel(f.label)}`
   return statusLine(status) ?? ''
 }
 

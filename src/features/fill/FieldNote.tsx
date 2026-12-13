@@ -3,7 +3,7 @@ import { statusLine, type FieldStatus } from '../../shared/fieldStatus'
 import type { NoteKind } from './noteKind'
 import { Icon } from '../../shared/pdf-ui'
 import type { FormField } from '../../shared/types'
-import { laterText } from './tagLabel'
+import { shortLabel } from '../../shared/tagLabel'
 import './status.css'
 
 interface Props {
@@ -42,7 +42,7 @@ export function FieldNote({ kind, field, size, top, under, status, active, onAsk
     return <button type="button" tabIndex={-1} className="fill-pill fill-margin" style={style} {...on} onClick={onAsk}>Check suggestion</button>
   }
   if (kind === 'later') {
-    return <button type="button" tabIndex={-1} className="fill-pill fill-pill-later fill-margin" style={style} {...on} onClick={onAsk}>Later · {laterText(field.label)}</button>
+    return <button type="button" tabIndex={-1} className="fill-pill fill-pill-later fill-margin" style={style} {...on} onClick={onAsk}>Later · {shortLabel(field.label)}</button>
   }
   return (
     <p className="fill-note fill-margin" style={style} {...on}>
