@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 
-// Lets any feature ask for "Check before saving" without importing export.
+// Lets any feature ask for the Send panel without importing the app.
 const bus = new EventTarget()
 
-/** Ask the Save button to open "Check before saving". */
+/** Ask the workspace to open the Send panel. */
 export function requestSave(): void {
   bus.dispatchEvent(new Event('save'))
 }

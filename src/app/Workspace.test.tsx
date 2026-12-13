@@ -90,10 +90,11 @@ describe('files from outside the app', () => {
 })
 
 describe('the dock', () => {
-  it('Send asks to save and the old Save window appears', async () => {
+  it('Send opens the Send panel, not a window', async () => {
     const user = await openFromStart()
     await user.click(screen.getByRole('button', { name: 'Send' }))
-    expect(await screen.findByRole('dialog', { name: 'Check before saving' })).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Send' })).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('Escape with the AI window open closes only the window; the picked tool stays', async () => {

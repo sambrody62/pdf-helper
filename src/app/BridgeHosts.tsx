@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react'
 import { AiFillHost, DetailsFillHost, MyDetailsHost } from '../features/ai'
 import { DocumentsHost } from '../features/documents'
-import { EmailHost } from '../features/email'
 import type { BridgeId } from './useBridge'
 
 const HOSTS: Record<BridgeId, (p: { onClose: () => void }) => ReactNode> = {
@@ -9,7 +8,6 @@ const HOSTS: Record<BridgeId, (p: { onClose: () => void }) => ReactNode> = {
   detailsFill: DetailsFillHost,
   myDetails: MyDetailsHost,
   documents: DocumentsHost,
-  email: EmailHost,
 }
 
 /** The one open old window, outside the menu so it outlives the menu item that opened it. */

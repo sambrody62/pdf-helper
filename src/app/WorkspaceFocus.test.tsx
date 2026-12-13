@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { act, cleanup, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 
 const loadPdf = vi.fn()
 vi.mock('../shared/pdfjs', () => ({
@@ -46,15 +46,18 @@ describe('focus after a menu item that does not open a window', () => {
   })
 })
 
-describe('Email from the menu with a box still empty', () => {
-  it('tapping the box closes the window and puts the cursor in that box', async () => {
+describe('Send → More → Email PDF with a box still empty', () => {
+  it('tapping the box closes the panel and puts the cursor in that box', async () => {
     const user = await openFromStart()
     const box = await screen.findByRole('textbox', { name: 'County' })
     act(() => live.dispatch!({ type: 'markAsked', boxes: [{ name: 'county', label: 'County' }] }))
-    await pickFromMenu(user, 'Email')
-    await screen.findByRole('dialog', { name: '1 box is still empty' })
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    const panel = screen.getByRole('complementary', { name: 'Send' })
+    await user.click(within(panel).getByRole('button', { name: 'More' }))
+    await user.click(within(panel).getByRole('button', { name: 'Email PDF' }))
+    expect(screen.getByRole('button', { name: 'Send anyway' })).toHaveFocus()
     await user.click(screen.getByRole('button', { name: 'County' }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     await waitFor(() => expect(box).toHaveFocus())
   })
 })

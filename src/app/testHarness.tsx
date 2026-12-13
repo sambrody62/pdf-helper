@@ -7,6 +7,7 @@ import type { DocAction } from '../shared/docReducer'
 import type { DocState } from '../shared/types'
 import { installFakeObserver, installFakeResizeObserver } from '../features/viewer/testHarness'
 import { EscapeRoot } from './EscapeRoot'
+import { NoticeProvider } from '../shared/notice/NoticeContext'
 import { PanelProvider } from '../shared/panels/PanelContext'
 import { Workspace } from './Workspace'
 
@@ -41,7 +42,7 @@ export const resizer = { resize: () => {} }
 export function renderWorkspace() {
   installFakeObserver()
   resizer.resize = installFakeResizeObserver().resize
-  return render(<DocProvider><EscapeRoot><PanelProvider><Workspace /></PanelProvider></EscapeRoot><Probe /></DocProvider>)
+  return render(<DocProvider><EscapeRoot><NoticeProvider><PanelProvider><Workspace /></PanelProvider></NoticeProvider></EscapeRoot><Probe /></DocProvider>)
 }
 
 /** Open a PDF from the start screen and wait for the frame. */
