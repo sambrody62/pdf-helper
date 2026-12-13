@@ -32,3 +32,16 @@ describe('old colour names inside the new theme', () => {
     expect(css).not.toMatch(/\.toolbar\b/)
   })
 })
+
+describe('focus rings (the kit)', () => {
+  const kit = readFileSync(`${process.cwd()}/src/shared/pdf-ui/theme.css`, 'utf8')
+
+  it('show only for the keyboard: the kit ring on :focus-visible, none on a mouse or script focus', () => {
+    expect(kit).toMatch(/\.ph-theme :focus-visible\s*\{\s*outline: 2px solid var\(--ph-focus\); outline-offset: 3px;\s*\}/)
+    expect(kit).toMatch(/\.ph-theme :focus:not\(:focus-visible\)\s*\{\s*outline: none;?\s*\}/)
+  })
+
+  it('never box a heading, panel or line that only takes focus as a landing spot', () => {
+    expect(kit).toMatch(/\.ph-theme \[tabindex="-1"\]:not\(button, input, select, textarea, a\):focus\s*\{\s*outline: none;?\s*\}/)
+  })
+})

@@ -64,7 +64,6 @@
 .ai-sources a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); }
 /* The Fill panel: what Fill is doing, its questions, then answers to check. */
 .ai-fill { display: flex; flex-direction: column; gap: 14px; }
-.ph-theme .ai-fill:focus { outline: none; }
 .ai-fill .ai-status { margin: 0; }
 .ai-fill .ai-interview { margin-top: 0; }
 .ai-fill input[type='text'], .ai-fill textarea { width: 100%; box-sizing: border-box; }
