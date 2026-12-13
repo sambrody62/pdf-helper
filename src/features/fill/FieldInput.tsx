@@ -60,20 +60,47 @@ function hitArea(field: FormField, size: Props['size']): CSSProperties {
 /**
  * Checkbox or radio button, drawn at its real size inside a bigger tap area.
  * A lone checkbox saves true/false; a radio or a box in a checkbox group saves
- * its own value ('' when a group box is unticked).
+ * its own value ('' when a group box is unticked). Clicking the suggested button keeps the suggestion.
  */
-function ButtonInput({ field, value, size, onChange, state }: Props) {
+function ButtonInput({ field, value, size, onChange, state, onAccept }: Props) {
   const { width, height } = place(field, size)
   const own = field.exportValue
+  const radio = field.type === 'radio'
   const name = own === undefined ? field.label : `${field.label}: ${field.exportLabel ?? own}`
   const checked = own === undefined ? value === true : value === own
+  const keep = state === 'review' && checked
   const pick = (on: boolean) => onChange(own === undefined ? on : on ? own : '')
   return (
     <label className="fill-hit" style={hitArea(field, size)}>
-      <input type={field.type === 'radio' ? 'radio' : 'checkbox'} className="fill-field" data-state={state} style={{ width, height }}
-        name={field.type === 'radio' ? `fill-${field.name}` : undefined} aria-label={name} data-field={field.name}
-        checked={checked} onChange={e => pick(e.target.checked)} />
+      <input type={radio ? 'radio' : 'checkbox'} className="fill-field" data-state={state} style={{ width, height }}
+        name={radio ? `fill-${field.name}` : undefined} aria-label={name} data-field={field.name}
+        checked={checked} onChange={e => (keep ? onAccept?.() : pick(e.target.checked))}
+        // A picked radio button sends no change when clicked again.
+        onClick={radio && keep ? onAccept : undefined} />
     </label>
+  )
+}
+
+/** Stands for the suggestion in a dropdown, so picking the suggested choice itself is a change. */
+const SUGGESTED = '\u0000suggested'
+
+/** A dropdown. In 'review' it shows the suggestion; picking that choice keeps it, any other is hers. */
+function ChoiceInput({ field, value, size, onChange, state, onAccept }: Props) {
+  const picked = typeof value === 'string' ? value : ''
+  const waiting = state === 'review' && !!picked
+  const options = field.options ?? []
+  const change = (v: string) => {
+    if (v === SUGGESTED) return
+    if (waiting && v === picked) onAccept?.()
+    else onChange(v)
+  }
+  return (
+    <select className="fill-field" style={place(field, size)} aria-label={field.label} data-field={field.name} data-state={state}
+      value={waiting ? SUGGESTED : picked} onChange={e => change(e.target.value)}>
+      {waiting && <option hidden value={SUGGESTED}>{options.find(o => o.value === picked)?.label ?? picked}</option>}
+      <option value="" />
+      {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+    </select>
   )
 }
 
@@ -88,13 +115,7 @@ export function FieldInput(props: Props) {
     case 'radio':
       return <ButtonInput {...props} />
     case 'choice':
-      return (
-        <select className={className} style={style} aria-label={label} data-field={field.name} data-state={state}
-          value={typeof value === 'string' ? value : ''} onChange={e => onChange(e.target.value)}>
-          <option value="" />
-          {(field.options ?? []).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
-        </select>
-      )
+      return <ChoiceInput {...props} />
     case 'text': {
       const text = typeof value === 'string' ? value : ''
       if (state === 'review') {

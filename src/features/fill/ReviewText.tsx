@@ -18,7 +18,7 @@ interface Props {
 /**
  * A text box holding a suggestion. Her typing stays a draft until Enter or leaving the box;
  * then it is saved as hers, or with the suggestion's source when it still matches. Leaving without
- * a change keeps the suggestion waiting.
+ * a change keeps the suggestion waiting; Escape puts the suggestion back.
  */
 export function ReviewText({ suggestion, multiline, className, style, label, name, maxLength, onChange, onAccept }: Props) {
   const [draft, setDraft] = useState(suggestion)
@@ -30,10 +30,11 @@ export function ReviewText({ suggestion, multiline, className, style, label, nam
     else onChange(draft)
   }
   const edit = (value: string) => { touched.current = true; setDraft(value) }
+  const undo = (e: KeyboardEvent) => { if (e.key === 'Escape') { touched.current = false; setDraft(suggestion) } }
   const common = {
     className, style, 'aria-label': label, 'data-field': name, 'data-state': 'review', value: draft, onBlur: commit,
   }
-  if (multiline) return <textarea {...common} onChange={e => edit(e.target.value)} />
-  const enter = (e: KeyboardEvent) => { if (e.key === 'Enter') { e.preventDefault(); commit() } }
-  return <input type="text" {...common} maxLength={maxLength} onKeyDown={enter} onChange={e => edit(e.target.value)} />
+  if (multiline) return <textarea {...common} onKeyDown={undo} onChange={e => edit(e.target.value)} />
+  const keys = (e: KeyboardEvent) => { undo(e); if (e.key === 'Enter') { e.preventDefault(); commit() } }
+  return <input type="text" {...common} maxLength={maxLength} onKeyDown={keys} onChange={e => edit(e.target.value)} />
 }
