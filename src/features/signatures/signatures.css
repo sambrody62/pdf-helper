@@ -3,7 +3,14 @@
 .sig-body h3 { font-size: 17px; margin: 16px 0 8px; }
 .sig-body > h3:first-child { margin-top: 0; }
 .ph-edge-panel:has(.sig-body-wide) { width: min(720px, 100%); }
+/* Beside the paper, the stage makes room for the wider panel as it does for the 360 px one. */
+@media (min-width: 1100px) {
+  .ph-workspace[data-panel]:has(.sig-body-wide) .ph-stage { padding-right: 746px; }
+}
 .sig-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
+/* Choices stack full width and wrap their words, as in the mockup's Sign panel. */
+.sig-options { display: grid; gap: 6px; margin-top: 8px; }
+.sig-options > button, .sig-options > label { width: 100%; min-width: 0; justify-content: start; white-space: normal; text-align: start; }
 .sig-step p { margin: 8px 0; }
 .sig-error { color: var(--danger); }
 

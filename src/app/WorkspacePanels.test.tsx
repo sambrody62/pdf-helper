@@ -147,6 +147,13 @@ describe('the paper beside an open panel', () => {
     expect(z).toBeGreaterThan(5)
   })
 
+  it('the wide camera view in Sign makes room too, so the photo never covers the paper', () => {
+    const sig = readFileSync(`${process.cwd()}/src/features/signatures/signatures.css`, 'utf8')
+    const wide = Number(sig.match(/:has\(\.sig-body-wide\)\s*\{\s*width: min\((\d+)px/)?.[1])
+    const room = Number(sig.match(/@media \(min-width: 1100px\)\s*\{\s*\.ph-workspace\[data-panel\]:has\(\.sig-body-wide\) \.ph-stage\s*\{\s*padding-right: (\d+)px/)?.[1])
+    expect(room).toBe(wide + 26)
+  })
+
   it('the ••• menu opens above an open panel, so every item can be tapped', () => {
     const menuCss = readFileSync(`${process.cwd()}/src/shared/pdf-ui/menu.css`, 'utf8')
     const header = readFileSync(`${process.cwd()}/src/shared/pdf-ui/workspace.css`, 'utf8').match(/\.ph-header \{[^}]*\}/)![0]

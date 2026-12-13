@@ -108,7 +108,7 @@ function ListView({ saved, message, setMessage, onPick, setView }: ListProps) {
       )}
       {error && <p role="alert" className="sig-error">{error}</p>}
       <h3>Add a signature</h3>
-      <div className="sig-row">
+      <div className="sig-options">
         <button type="button" className="primary" onClick={() => setView('draw')}>Draw it</button>
         <button type="button" onClick={() => setView('camera')}>Use the camera</button>
       </div>

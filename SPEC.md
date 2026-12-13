@@ -154,7 +154,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 ### signatures — `SignBody`
 - `SignBody({ targetBox? })`, the Sign panel's body (dock Sign). No window or Escape of its own.
   Saved signatures (click one → `setTool({kind:'signature', dataUrl, aspect})` and close the panel),
-  "Add a signature" with two ways (the camera view widens the panel to 720 px):
+  "Add a signature" with two ways (the camera view widens the panel to 720 px, and at 1100 px and wider the stage makes room with `padding-right: 746px`):
   - **Draw**: canvas pad with pointer events (finger, stylus, trackpad), smooth
     lines, "Clear", "Use this".
   - **Camera**: `getUserMedia` (prefer back camera on tablets; any camera is
