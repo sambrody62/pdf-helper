@@ -33,12 +33,10 @@ Run `npx vitest run` and `npx tsc -b`.
 - Code lives by feature in `src/features/<name>/`. A feature **never imports
   another feature**. Shared code is in `src/shared/`. Features talk only
   through `src/shared/` (types, `DocContext`, reducer actions).
-- Each feature's public API is its `index.ts`. `src/app/` is the composition root (frame,
-  menu, dock, bridge hosts, the one Escape listener): it and `App.tsx` are the only code that
-  imports more than one feature.
+- Each feature's public API is its `index.ts`. `src/app/` is the composition root (frame, menu, dock,
+  the one Escape listener): it and `App.tsx` are the only code that imports more than one feature.
 - Test with role-based queries (`getByRole`) and `findBy`/`waitFor` for async.
-- Things jsdom can't do (canvas drawing, camera, pdf.js rendering): put the
-  logic in pure functions that you can test, and keep the browser-only glue thin.
+- Things jsdom can't do (canvas, camera, pdf.js rendering): logic in pure, tested functions; thin browser glue.
 
 ## Shared core (already written — read, don't rewrite)
 
@@ -80,14 +78,15 @@ that box with CSS.
 One edge panel at a time. `src/shared/panels/types.ts` holds the `PanelRequest` union (what to show
 and what to do there): `{id:'pages'}`, `{id:'sign', targetBox?}`, `{id:'help'}`,
 `{id:'send', step?: 'email'|'unsaved', ask?: 'open'|'close'}`, `{id:'you', step?: 'addPaper'}`,
-`{id:'notes'}`, `{id:'welcome'}`. A later stage adds `fill`.
+`{id:'notes'}`, `{id:'welcome'}`, `{id:'fill', step?: 'code'}`.
 `src/shared/panels/PanelContext.tsx`: `usePanels()` → `{ panel, show(p, opener?), close(returnFocus = true),
 toggle(p, opener?) }`. Showing a panel while one is open replaces it. Closing returns focus to whatever
 opened the first panel in the chain (the "More" button for a menu item), or to the first dock button
 when that is gone or hidden (the file chooser); `close(false)` leaves focus alone. The kit's `EdgePanel`
 takes focus on mount unless a step inside already took it (`autoFocus`). The open panel is the `panel` Escape layer.
 `src/app/PanelHost.tsx` puts the feature body inside the kit's `EdgePanel`, keyed by `panel.id` so
-focus moves into each new panel. Opened by: dock Sign (toggles Sign), dock Send (toggles Send),
+focus moves into each new panel. Opened by: Fill (its questions, answers to check, or the access code;
+see docs/SPEC_AI.md), dock Sign (toggles Sign), dock Send (toggles Send),
 `requestSave()`, the unsaved-changes question, ••• → Pages, ••• → "Add instructions" (named
 "Instructions and notes" once this form has one), ••• → "You · details & papers", ••• → Help, Welcome.
 Closing the PDF closes the panel. Help (`src/app/HelpPanel.tsx`) is five short lines saying where
@@ -293,7 +292,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 
 ### ai and documents
 
-See [docs/SPEC_AI.md](docs/SPEC_AI.md): `AiFillHost`, `DetailsFillHost`, `DetailsSection`, `PrivateNumbers` and `YouPanel`.
+See [docs/SPEC_AI.md](docs/SPEC_AI.md): `FillProvider`, `FillPanel`, `DetailsSection`, `PrivateNumbers` and `YouPanel`.
 
 ## Not in this version
 Certified digital signatures, editing the PDF's own text, OCR, cloud storage.
