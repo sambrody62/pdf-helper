@@ -19,8 +19,8 @@ export interface FillSession {
   next: (replies: Reply[], marks: BoxMarks) => void
   /** Keeps one answer she typed as a fact for next time, as soon as she saves it. */
   saveAnswer: (question: string, answer: string) => void
-  /** "That's all for now": stop asking. */
-  finish: (marks: BoxMarks) => void
+  /** "That's all for now": stop asking; the answers she gave (if any) go to the AI in one last round first. */
+  finish: (marks: BoxMarks, replies?: Reply[]) => void
   codeSaved: () => void
   codeCancelled: () => void
   /** The form's boxes as this Fill read them. */
@@ -128,7 +128,8 @@ export function useFill(): FillSession {
     marks.later.forEach(f => s.later.add(f))
   }, [state, live, session])
 
-  const next = useCallback((replies: Reply[], marks: BoxMarks) => {
+  /** Sends her replies for another round; with `last`, the round's answers are written in and Fill ends. */
+  const send = useCallback((replies: Reply[], marks: BoxMarks, last: boolean) => {
     remember(marks)
     if (!replies.length) return launch(endRun)
     const questions = state.step === 'asking' ? state.questions : []
@@ -136,13 +137,14 @@ export function useFill(): FillSession {
     launch(async r => {
       r.show({ step: 'asking', questions, busy: true })
       await saving
-      await aiRound(r, questions)
+      await aiRound(r, last ? undefined : questions, last)
     })
   }, [remember, launch, state, session])
+  const next = useCallback((replies: Reply[], marks: BoxMarks) => send(replies, marks, false), [send])
 
   const saveAnswer = useCallback((question: string, answer: string) =>
     void keepFacts([{ question, answer, save: true }], session.current), [session])
-  const finish = useCallback((marks: BoxMarks) => { remember(marks); launch(endRun) }, [remember, launch])
+  const finish = useCallback((marks: BoxMarks, replies: Reply[] = []) => send(replies, marks, true), [send])
   const codeSaved = useCallback(() => { live.current.panels.show({ id: 'fill' }); launch(last.current) }, [launch, last, live])
   const codeCancelled = useCallback(() => {
     live.current.panels.close()

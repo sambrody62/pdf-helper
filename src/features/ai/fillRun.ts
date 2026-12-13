@@ -80,15 +80,18 @@ export function endRun(r: Run) {
   else r.say({ text: t.wrote ? allSet(!!doc?.overlays.some(o => o.kind === 'signature')) : NOTHING_NEW, tone: 'success' })
 }
 
-/** One round with the AI. `keep`: the questions on screen, kept when the round fails so her answers stay. */
-export async function aiRound(r: Run, keep?: Question[]) {
+/**
+ * One round with the AI. `keep`: the questions on screen, kept when the round fails so her answers stay.
+ * `last`: her final answers ("That's all for now"): the AI's answers are written in, then Fill ends without asking more.
+ */
+export async function aiRound(r: Run, keep?: Question[], last = false) {
   const s = r.session.current
   try {
     const { rows, questions } = await askRound(s, r.signal)
     if (r.signal.aborted) return
     record(r, await applyRows(rows, evidenceOf(s), s.fields, r, !r.tally.current.wrote))
     if (r.signal.aborted) return
-    if (!questions.length) return endRun(r)
+    if (!questions.length || last) return endRun(r)
     r.show({ step: 'asking', questions })
     r.closeFill()
     const waiting = waitingIn(r)

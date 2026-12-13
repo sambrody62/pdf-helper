@@ -66,6 +66,38 @@ describe('question rounds', () => {
     expect(answers(2)).toEqual([{ question: phone.text, answer: '555' }])
   })
 
+  it("That's all for now sends what she answered in one last round, then ends", async () => {
+    const pick = { ...ask('q9', 'Who is filing?', ['name']), choices: ['Me', 'My lawyer'] }
+    vi.mocked(service.fillForm).mockResolvedValueOnce(reply({ questions: [pick, phone, court] }))
+      .mockResolvedValueOnce(reply({ values: { phone: '555' }, sources: { phone: 'answer' }, questions: [court] }))
+    const user = await fill()
+    await user.click(within(await card(pick.text)).getByRole('button', { name: 'Me' }))
+    await card(phone.text)
+    await user.type(answerBox(phone), '555')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    await user.click(within(await card(court.text)).getByRole('button', { name: "That's all for now" }))
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
+    expect(answers(1)).toEqual([{ question: pick.text, answer: 'Me' }, { question: phone.text, answer: '555' }])
+    await waitFor(() => expect(seen.fields.phone).toBe('555'))
+    await noCard()
+    // The choice and the typed answer were each kept once, when she gave them.
+    expect(facts.addFacts).toHaveBeenCalledTimes(2)
+  })
+
+  it('a reopened question whose answer failed to send is sent again by the next Fill', async () => {
+    vi.mocked(service.fillForm).mockResolvedValueOnce(reply({ questions: [phone] }))
+      .mockRejectedValueOnce(new service.AiServiceError('busy')).mockResolvedValueOnce(reply())
+    const user = await fill()
+    await laterOn(user, phone)
+    act(() => seen.questions!.open('phone'))
+    await user.type(answerBox(phone), '555')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('The AI is busy. Wait a minute and try again.')).toBeInTheDocument()
+    await user.click(await fillButton())
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(3))
+    expect(answers(2)).toEqual([{ question: phone.text, answer: '555' }])
+  })
+
   it("That's all for now ends the round, and the next Fill starts fresh", async () => {
     vi.mocked(service.fillForm).mockResolvedValueOnce(reply({ questions: [phone, court] })).mockResolvedValueOnce(reply())
     const user = await fill()

@@ -59,7 +59,7 @@ const NO_EXTRA = { key: '', list: [] as Question[] }
  * The flow's own state: showing or not, the box opened from the paper, checks skipped, questions reopened from
  * Later pills (`extra`, dropped when the round changes) and the question behind each Later pill (`laterAsked`).
  */
-function useFlowState(step: string, roundKey: string) {
+function useFlowState(step: string, roundKey: string, roundLength: number) {
   const [on, setOn] = useState(false)
   const [pinned, setPinned] = useState<string | null>(null)
   const [skipped, setSkipped] = useState(SKIPPED)
@@ -76,7 +76,8 @@ function useFlowState(step: string, roundKey: string) {
     setExtra(NO_EXTRA)
     shown.current = false
   }, [step])
-  useEffect(() => setExtra(NO_EXTRA), [roundKey])
+  // A new round of questions drops them; a failed send of a reopened one (no questions) keeps it to send again.
+  useEffect(() => { if (roundLength) setExtra(NO_EXTRA) }, [roundKey, roundLength])
   // A new PDF forgets everything about the last one.
   useEffect(() => {
     setPinned(null)
@@ -189,7 +190,8 @@ function useAnswers(fill: FillSession, s: State, queue: Queue) {
   }
   const stop = () => {
     moveOn()
-    fill.finish(boxMarks(all.filter(q => isAnswered(drafts[q.id])), drafts))
+    const answered = all.filter(q => isAnswered(drafts[q.id]))
+    fill.finish(boxMarks(answered, drafts), toReplies(answered, drafts).map(r => ({ ...r, save: false })))
   }
   const leaveCheck = (name: string, pick: Pick) => {
     if (pick === LATER) dispatch({ type: 'markLater', names: [name] })
@@ -223,7 +225,7 @@ function useChecksDone(checks: number, round: readonly Question[]) {
  */
 export function useQuestionFlow(fill: FillSession): Flow {
   const boxes = useBoxes(fill)
-  const s = useFlowState(fill.state.step, roundOf(roundIn(fill)))
+  const s = useFlowState(fill.state.step, roundOf(roundIn(fill)), roundIn(fill).length)
   const queue = useQueue(fill, s, boxes)
   const { item, key, asks, isCheck, round } = queue
   const answers = useAnswers(fill, s, queue)

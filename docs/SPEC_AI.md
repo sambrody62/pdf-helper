@@ -64,7 +64,9 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      It is not legal advice."; never advises) and "I don't know" / "I'll find it later" / "Not for me" (not
      for a choice: a required choice like W-9 line 3a is never left blank in silence; the AI picks it when
      the facts decide it, else asks: the AI sends `choices` only for required choices), and "That's all for
-     now" (`finish`: ends the round; the next Fill starts fresh). A check card is titled by its box's words
+     now" (`finish`: the answers she gave in the round, picks included, go to the AI in one last round
+     whose answers are written in, then Fill ends without asking more; nothing answered ends at once;
+     unanswered questions are dropped; the next Fill starts fresh). A check card is titled by its box's words
      without a line number (`shortLabel`). A new part says "Part 1 done.". After the round's last question the
      answers go back together (`next`) for more answers and questions; if that fails, Fill (nothing left to
      ask) sends them again. A question whose boxes she has all typed on the paper counts as answered with
@@ -76,7 +78,8 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      facts with source "You told us" the moment she presses Save (`saveAnswer` → `keepFacts`), once. "I'll find it later" sends nothing, is not
      asked again in that fill, and marks the box later at once: a dashed "Later" pill that reopens the
      question (her answer then goes to the AI) until the box has an answer. With no round open, a reopened
-     question is a round of its own (dropped on a new round, a new Fill or a new PDF); "I don't know" or
+     question is a round of its own (dropped on a new round, a new Fill or a new PDF; if sending it fails,
+     the next Fill sends it again); "I don't know" or
      "Not for me" there just settles the box (no AI round). The boxes asked about (not "Not for me") are kept on the open document
      (`askedFields`, `laterFields`) for the still-empty step in Send, which also lists every
      "Check suggestion" box she hasn't kept.
