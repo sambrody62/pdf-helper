@@ -55,15 +55,15 @@ describe('PageThumb', () => {
     vi.unstubAllGlobals()
   })
 
-  it('watches against the sidebar scroll box, so tiles draw just before they scroll in', () => {
+  it('watches against the edge panel, which is the scroll box, so tiles draw just before they scroll in', () => {
     const roots: (Element | Document | null | undefined)[] = []
     vi.stubGlobal('IntersectionObserver', class {
       constructor(_cb: unknown, opts: IntersectionObserverInit) { roots.push(opts.root) }
       observe() {}
       disconnect() {}
     })
-    const { container } = renderWithDoc(<aside className="page-sidebar"><PageThumb source={0} rotation={0} /></aside>, 2)
-    expect(roots).toContain(container.querySelector('.page-sidebar'))
+    const { container } = renderWithDoc(<aside className="ph-edge-panel"><PageThumb source={0} rotation={0} /></aside>, 2)
+    expect(roots).toContain(container.querySelector('.ph-edge-panel'))
     vi.unstubAllGlobals()
   })
 

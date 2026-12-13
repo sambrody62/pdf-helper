@@ -7,6 +7,7 @@ import type { DocAction } from '../shared/docReducer'
 import type { DocState } from '../shared/types'
 import { installFakeObserver, installFakeResizeObserver } from '../features/viewer/testHarness'
 import { EscapeRoot } from './EscapeRoot'
+import { PanelProvider } from '../shared/panels/PanelContext'
 import { Workspace } from './Workspace'
 
 // vi.mock('../shared/pdfjs', ...) stays in each test file; it hands out this fake.
@@ -37,7 +38,7 @@ function Probe() {
 export function renderWorkspace() {
   installFakeObserver()
   installFakeResizeObserver()
-  return render(<DocProvider><EscapeRoot><Workspace /></EscapeRoot><Probe /></DocProvider>)
+  return render(<DocProvider><EscapeRoot><PanelProvider><Workspace /></PanelProvider></EscapeRoot><Probe /></DocProvider>)
 }
 
 /** Open a PDF from the start screen and wait for the frame. */

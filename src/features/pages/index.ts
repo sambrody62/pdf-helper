@@ -1,1 +1,1 @@
-export { PageSidebar } from './PageSidebar'
+export { PagesPanel } from './PagesPanel'

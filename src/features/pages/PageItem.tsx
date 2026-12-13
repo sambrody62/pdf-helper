@@ -3,8 +3,12 @@ import { useDoc } from '../../shared/DocContext'
 import type { PageRef } from '../../shared/types'
 import { PageThumb } from './PageThumb'
 import { DeleteConfirm } from './DeleteConfirm'
+import { Icon } from '../../shared/pdf-ui'
 
 type Dir = 'up' | 'down'
+
+/** The kit's button look on a plain button, which can hold a ref for focus. */
+const KIT = 'ph-button ph-button--default'
 
 interface Props {
   page: PageRef
@@ -13,6 +17,8 @@ interface Props {
   className: string
   dragProps: HTMLAttributes<HTMLLIElement> & { draggable: boolean }
   onDelete: (index: number) => void
+  /** Runs after scrolling to the page. */
+  onGo?: () => void
 }
 
 function goTo(pageId: string) {
@@ -37,7 +43,7 @@ function useMoveFocus(index: number, count: number) {
 }
 
 /** One page tile: picture, number, and its buttons. */
-export function PageItem({ page, index, count, className, dragProps, onDelete }: Props) {
+export function PageItem({ page, index, count, className, dragProps, onDelete, onGo }: Props) {
   const { dispatch } = useDoc()
   const [asking, setAsking] = useState(false)
   const focus = useMoveFocus(index, count)
@@ -52,22 +58,22 @@ export function PageItem({ page, index, count, className, dragProps, onDelete }:
 
   return (
     <li className={className} {...dragProps}>
-      <button type="button" className="page-go" aria-label={`Go to page ${n}`} onClick={() => goTo(page.id)}>
+      <button type="button" className="page-go" aria-label={`Go to page ${n}`} onClick={() => { goTo(page.id); onGo?.() }}>
         <PageThumb source={page.source} rotation={page.rotation} />
         <span className="page-number">Page {n}</span>
       </button>
       <div className="page-actions">
-        <button type="button" aria-label={`Turn page ${n}`} onClick={() => dispatch({ type: 'rotatePage', pageId: page.id })}>
-          ↻ Turn
+        <button type="button" className={KIT} aria-label={`Turn page ${n}`} onClick={() => dispatch({ type: 'rotatePage', pageId: page.id })}>
+          <Icon name="rotate" />Turn
         </button>
-        <button type="button" ref={del} aria-label={`Delete page ${n}`} disabled={only} onClick={() => setAsking(true)}>
-          Delete
+        <button type="button" className={`${KIT} ph-button--danger`} ref={del} aria-label={`Delete page ${n}`} disabled={only} onClick={() => setAsking(true)}>
+          <Icon name="trash" />Delete
         </button>
-        <button type="button" ref={focus.up} aria-label={`Move page ${n} up`} disabled={index === 0} onClick={() => move('up')}>
-          ↑ Up
+        <button type="button" className={KIT} ref={focus.up} aria-label={`Move page ${n} up`} disabled={index === 0} onClick={() => move('up')}>
+          <Icon name="up" />Up
         </button>
-        <button type="button" ref={focus.down} aria-label={`Move page ${n} down`} disabled={index === count - 1} onClick={() => move('down')}>
-          ↓ Down
+        <button type="button" className={KIT} ref={focus.down} aria-label={`Move page ${n} down`} disabled={index === count - 1} onClick={() => move('down')}>
+          <Icon name="down" />Down
         </button>
       </div>
       {only && <p className="page-hint">You can't delete the only page.</p>}

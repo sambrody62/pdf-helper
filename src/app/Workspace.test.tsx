@@ -96,12 +96,6 @@ describe('the dock', () => {
     expect(await screen.findByRole('dialog', { name: 'Check before saving' })).toBeInTheDocument()
   })
 
-  it('Sign opens the Sign window', async () => {
-    const user = await openFromStart()
-    await user.click(screen.getByRole('button', { name: 'Sign' }))
-    expect(await screen.findByRole('dialog', { name: 'Sign' })).toBeInTheDocument()
-  })
-
   it('Escape with the AI window open closes only the window; the picked tool stays', async () => {
     const user = await openFromStart()
     await pickFromMenu(user, 'Add text')

@@ -21,17 +21,17 @@ interface Props {
 
 /**
  * A small picture of one original page, turned by the user's rotation. Drawn
- * only near the screen, after the big pages, so the sidebar never slows them.
+ * only near the screen, after the big pages, so the Pages panel never slows them.
  */
 export function PageThumb({ source, rotation }: Props) {
   const { pdf } = useDoc()
   const frame = useRef<HTMLSpanElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const [aspect, setAspect] = useState<number | null>(null)
-  const sidebar = useRef<Element | null>(null)
-  // Runs before useNearViewport's effect: the sidebar is the scroll box.
-  useEffect(() => { sidebar.current = frame.current?.closest('.page-sidebar') ?? null }, [])
-  const near = useNearViewport(frame, sidebar, '300px 0px')
+  const scroller = useRef<Element | null>(null)
+  // Runs before useNearViewport's effect: the edge panel is the scroll box.
+  useEffect(() => { scroller.current = frame.current?.closest('.ph-edge-panel') ?? null }, [])
+  const near = useNearViewport(frame, scroller, '300px 0px')
 
   useEffect(() => {
     if (!pdf) return

@@ -1,19 +1,8 @@
-.sig-backdrop {
-  position: fixed; inset: 0; z-index: 50;
-  display: flex; align-items: center; justify-content: center;
-  background: rgba(15, 23, 42, 0.4); padding: 16px;
-}
-.sig-panel {
-  background: var(--bg); color: var(--text);
-  border-radius: var(--radius); border: 1px solid var(--border);
-  width: min(640px, 100%); max-height: calc(100vh - 32px); overflow: auto;
-  padding: 16px 20px 20px; box-shadow: 0 12px 40px rgba(15, 23, 42, 0.25);
-}
-.sig-panel-wide { width: min(960px, 100%); }
-.sig-panel:focus { outline: none; }
-.sig-head { display: flex; align-items: center; justify-content: space-between; }
-.sig-head h2 { margin: 0; font-size: 1.4rem; }
-.sig-panel h3 { font-size: 1.05rem; margin: 18px 0 8px; }
+/* The Sign panel body. The edge panel around it scrolls; the camera view widens it so the picture is bigger. */
+.sig-body:focus { outline: none; }
+.sig-body h3 { font-size: 17px; margin: 16px 0 8px; }
+.sig-body > h3:first-child { margin-top: 0; }
+.ph-edge-panel:has(.sig-body-wide) { width: min(720px, 100%); }
 .sig-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .sig-step p { margin: 8px 0; }
 .sig-error { color: var(--danger); }
