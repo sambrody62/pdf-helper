@@ -9,7 +9,7 @@ Cloudflare, opened with an access code; her private numbers never leave).
 ## Who uses it, and how it should feel
 
 - One non-technical person. Wording on screen: short, plain, 5th-grade level.
-  "Save", "Sign", "Type text", "Checkmark", "Delete page". Never "overlay",
+  "Save", "Sign", "Add text", "Checkmark", "Delete page". Never "overlay",
   "annotation", "AcroForm", "export", "OAuth", "token", "API".
 - Big buttons (min 44px tall), 16px+ text, clear focus rings. Works with a
   touchscreen, a trackpad and a keyboard. Chromebook screens are often 1366×768.
@@ -66,11 +66,12 @@ that box with CSS.
 - Frame: `.ph-workspace[data-panel=<open panel id>]` > `header.ph-header` (brand, file name, ••• menu)
   > `main.ph-desk` > `.ph-stage` > the page column; the open edge panel (`aside.ph-edge-panel`,
   `[role=complementary]` named by its title) and the dock (`[role=group][aria-label="Document actions"]`:
-  Fill · Sign · Send, in `.ph-controls`) float over it. At 1100 px and wider an open panel gives the
+  Fill · Sign · Send, in `.ph-controls`, with the page counter to its left) float over it. At 1100 px and wider an open panel gives the
   stage `padding-right: 386px`, so the paper shifts left and refits instead of being covered.
 - `main.ph-desk` is the **only** scroll container for the pages. Lazy drawing watches against it.
-- Each page's outer element has `id="page-<PageRef.id>"` so the Pages panel can
-  scroll to it with `scrollIntoView`.
+- Each page's outer element has `id="page-<PageRef.id>"` so the Pages panel and the page counter can
+  scroll to it with `scrollIntoView`. Two fingers pinching in on the desk (`src/app/usePinch.ts`,
+  over 60 px) show Pages; the desk has `touch-action: pan-x pan-y`.
 
 ### Panels
 
@@ -111,7 +112,7 @@ the status. `Workspace` renders it and clears it when a PDF opens or closes. Typ
 ### Escape
 
 `src/shared/escape/EscapeContext.tsx`: `useEscapeLayer(layer, active, onEscape)`. Layers,
-topmost first: `dialog` → `menu` → `panel` → `chooser` → `question` → `tool`; within a layer
+topmost first: `dialog` → `menu` → `chooser` → `panel` → `question` → `tool`; within a layer
 the newest wins. `src/app/EscapeRoot.tsx` holds the only listener (on `document`): it runs
 the topmost active layer and stops the key. Nothing else listens for Escape on `window` or
 `document`; small inline confirms may still stop it in their own `onKeyDown`. Tests that press
@@ -119,7 +120,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 
 ## Features and their public API
 
-### viewer — `OpenScreen`, `FileHost`, `useFileActions`, `PageList`
+### viewer — `OpenScreen`, `FileHost`, `useFileActions`, `PageList`, `Pager`
 - `OpenScreen`: shown when no file is open. A big "Open a PDF" button plus
   drag-and-drop. Reads the file, gets the page count with `loadPdf`, then
   `dispatch({type:'open', ...})`. Clear messages for not-a-PDF,
@@ -130,7 +131,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   "Close this PDF?" with Save first · Open/Close anyway · Keep working, focus on Keep working;
   Escape = Keep working; `src/app/UnsavedStep.tsx`). `useFileActions()` → `{ pick, askClose,
   goAnyway, busy }`; `goAnyway` runs the waiting open or close. `OpenFileButton`/`CloseFileButton` are plain triggers kept for their tests.
-- `PageList({ renderLayers, scrollRoot })`: all pages stacked; `scrollRoot` is the desk. For each
+- `PageList({ renderLayers, scrollRoot, onBlankTap? })`: all pages stacked; `scrollRoot` is the desk. For each
   `PageRef`, draw the page with `renderPage` into a canvas at the current zoom.
   Put an absolutely positioned layer the same size over it and call
   `renderLayers(page, {width, height})` (CSS px of the unrotated page). Turn the
@@ -142,11 +143,19 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   50-page files stay fast.
 - Clicking a page when `state.tool.kind !== 'select'`: turn the click into
   page fractions in the unrotated frame, call `overlayForTool`, dispatch
-  `addOverlay`, then set the tool back to `select`. Clicking empty page in
-  select mode dispatches `selectOverlay(null)`. Crosshair cursor while a tool
-  is active. Esc (the `tool` layer) sets the tool back to select.
+  `addOverlay`, then set the tool back to `select`. A tap on bare paper in
+  select mode lets go of a selected mark (`selectOverlay(null)`) and does nothing
+  else; with nothing selected it calls `onBlankTap({ pageId, x, y })` (page fractions).
+  A tap on a box, a mark or anything with a role is not bare paper. Crosshair cursor while
+  a tool is active. `ToolHint` (a quiet pill) says "Tap the paper where … goes." with Cancel;
+  Esc (the `tool` layer) sets the tool back to select. Only the Sign panel picks a tool now.
+- `Pager({ pageIds, scrollRoot, onShowPages })`: "‹ 1 / 3 ›", or "1 page". The count is a button
+  "Page X of N. Show pages." (`Workspace` toggles Pages); the arrows scroll to the next or previous
+  page. The current page is the `#page-<id>` box showing most inside the desk (`useCurrentPage`:
+  IntersectionObserver rooted on the desk, plus a MutationObserver for pages drawn later; ties go
+  to the first). Bottom-left of the desk on wide screens, inline left of the dock on phones.
 
-### fill — `FillTools`, `FormFieldLayer`, `OverlayLayer`, plus `src/shared/formFields.ts`
+### fill — `Chooser`, `FormFieldLayer`, `OverlayLayer`, plus `src/shared/formFields.ts`
 - `src/shared/formFields.ts` (fill owns it; AI also uses it):
   `readFormFields(pdf): Promise<FormField[]>` from pdf.js `getAnnotations()`
   (widgets with `fieldName`); boxes converted to page fractions with the page
@@ -162,16 +171,19 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   the line (never looks them up as real fields).
 - `FormFieldLayer`: real form boxes as real inputs placed over the page —
   text, multi-line text, checkbox, radio, dropdown. Values read/written with
-  `setField`. Font scales with zoom.
-- Tools are picked from ••• (*temp*): "Add text", "Add a checkmark", "Add today's date" (the
-  date item can also be dragged onto a page). `FillTools` (the old buttons) is no longer mounted.
-- `FillTools`: buttons "Type text", "Checkmark" and "Date" that set the tool
-  (highlighted while active). "Date" places today's date (MM/DD/YYYY) as an
-  ordinary text box; it can also be dragged onto a page (drag type in
-  `src/shared/dateTool.ts`; the viewer's page drop puts it where it lands).
+  `setField`. Font scales with zoom; a blank line's text is the line's own size (box height / 1.3,
+  as `buildPdf` draws it). A comb text box (`FormField.comb` = its `maxLen`, read from pdf.js)
+  spreads one character per printed box and takes no more than that many.
+- "Use today · MM/DD/YYYY" (`UseTodayPill`; "Use today" on phones) sits under each empty text box
+  whose label reads as today (`detailKinds.readLabel(label).kind === 'today'`) and fills it with `setField`.
+- `Chooser({ spot, page, size, onClose })`: `Workspace` shows it at a blank tap; a second blank
+  tap closes it. "Add text / Checkmark / Date" call `overlayForTool` and `addOverlay` (the new mark is
+  selected, so new text gets focus). Opens right and below, flips left past x .62 and up past y .82
+  (as the spot shows on a turned page), stacks on phones. It is the `chooser` Escape layer.
+  Text or a date placed on a blank line takes that line's letter size and sits on it.
 - `OverlayLayer`: draws this page's text boxes, checkmarks and signatures.
-  Drag to move (pointer events, works with touch), corner handle to resize
-  (signatures keep their shape), × button to delete, Delete/Backspace deletes
+  Drag to move (pointer events, works with touch; text has a grip), corner handle to resize
+  (signatures keep their shape), a round 32 px × (44 px to tap) to delete, Delete/Backspace deletes
   the selected one when not typing. Text boxes are edited in place, grow to fit,
   have A−/A+ for size. A new empty text box gets focus at once; if it is left
   empty and loses focus, remove it.
