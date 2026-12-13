@@ -63,6 +63,15 @@ describe('Use today', () => {
     expect(pills()).toHaveLength(0)
   })
 
+  it('a date in three parts (month / day / year) gets one pill that fills each part', async () => {
+    const part = (n: number, x: number): FormField => ({ name: `blank:p0:${n}@1`, label: `Date (part ${n})`, type: 'text', source: 0, box: { x, y: 0.1, w: 0.05, h: 0.02 } })
+    const { current } = setup([part(1, 0.1), part(2, 0.2), part(3, 0.3)])
+    expect(pills()).toHaveLength(1)
+    await userEvent.click(pills()[0])
+    expect(current().doc!.fields).toMatchObject({ 'blank:p0:1@1': '12', 'blank:p0:2@1': '12', 'blank:p0:3@1': '2026' })
+    expect(pills()).toHaveLength(0)
+  })
+
   it('lines up with the right end of a date box on the right half of the page', () => {
     setup([RIGHT])
     expect(pills()[0]).toHaveClass('is-end')
