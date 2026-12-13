@@ -1,5 +1,5 @@
 import { DocProvider, useDoc } from './shared/DocContext'
-import { OpenScreen, OpenFileButton, CloseFileButton, PageList } from './features/viewer'
+import { OpenScreen, OpenFileButton, CloseFileButton, FileHost, PageList } from './features/viewer'
 import { FillTools, FormFieldLayer, OverlayLayer } from './features/fill'
 import { SignButton } from './features/signatures'
 import { PageSidebar } from './features/pages'
@@ -13,6 +13,7 @@ function Workspace() {
   const { state } = useDoc()
   if (!state.doc) return <OpenScreen />
   return (
+    <FileHost>
     <div className="app">
       <header className="toolbar" role="toolbar" aria-label="Tools">
         <OpenFileButton />
@@ -42,6 +43,7 @@ function Workspace() {
         </main>
       </div>
     </div>
+    </FileHost>
   )
 }
 

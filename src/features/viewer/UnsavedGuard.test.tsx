@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { useState } from 'react'
 
 const loadPdf = vi.fn()
 vi.mock('../../shared/pdfjs', () => ({ loadPdf: (b: Uint8Array) => loadPdf(b), renderPage: vi.fn() }))
@@ -8,7 +9,7 @@ vi.mock('../../shared/pdfjs', () => ({ loadPdf: (b: Uint8Array) => loadPdf(b), r
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { useSaveRequest } from '../../shared/saveRequest'
 import { DATE_DRAG_TYPE } from '../../shared/dateTool'
-import { OpenScreen, OpenFileButton, CloseFileButton } from './index'
+import { OpenScreen, OpenFileButton, CloseFileButton, FileHost } from './index'
 import { UnsavedQuestion } from './UnsavedQuestion'
 import { escapeFromBody, renderWithEscape, ToolLayer } from '../../shared/escape/testUtils'
 
@@ -27,10 +28,16 @@ function Probe() {
 
 function Starter() {
   const { state, dispatch } = useDoc()
+  const [shown, setShown] = useState(true)
   if (!state.doc) {
     return <button type="button" onClick={() => dispatch({ type: 'open', name: 'w9.pdf', bytes: new Uint8Array([1]), pageCount: 1 })}>start</button>
   }
-  return <><OpenFileButton /><CloseFileButton /></>
+  return (
+    <FileHost>
+      {shown && <><OpenFileButton /><CloseFileButton /></>}
+      <button type="button" onClick={() => setShown(false)}>hide buttons</button>
+    </FileHost>
+  )
 }
 
 const pdfFile = (name = 'next.pdf') => new File(['%PDF-1.7\n'], name, { type: 'application/pdf' })
@@ -156,6 +163,25 @@ describe('Close PDF', () => {
     expect(q).toHaveTextContent('Your changes to w9.pdf will be lost unless you save first.')
     await user.click(screen.getByRole('button', { name: 'Close anyway' }))
     expect(screen.getByText('nothing open')).toBeInTheDocument()
+  })
+})
+
+describe('the file host outlives its buttons', () => {
+  it('keeps the close question on screen after the Close button is gone', async () => {
+    const user = await setup({ changed: true })
+    await user.click(screen.getByRole('button', { name: 'Close PDF' }))
+    await user.click(screen.getByRole('button', { name: 'hide buttons' }))
+    expect(screen.queryByRole('button', { name: 'Close PDF' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Close anyway' }))
+    expect(screen.getByText('nothing open')).toBeInTheDocument()
+  })
+
+  it('opens a file picked after the Open button is gone', async () => {
+    const user = await setup({ changed: false })
+    await user.click(screen.getByRole('button', { name: 'Open' }))
+    await user.click(screen.getByRole('button', { name: 'hide buttons' }))
+    await userEvent.upload(screen.getByLabelText(/choose a pdf/i), pdfFile())
+    expect(await screen.findByText('open: next.pdf')).toBeInTheDocument()
   })
 })
 
