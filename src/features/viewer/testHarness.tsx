@@ -5,11 +5,12 @@ import type { DocAction } from '../../shared/docReducer'
 import type { DocState } from '../../shared/types'
 import { PageList } from './PageList'
 import type { RenderLayers } from './PageView'
+import type { BlankTap } from './usePageClick'
 
 /** `PageList` inside a desk: the one scroll box the pages sit in, as in the app. */
-export function Desk({ renderLayers }: { renderLayers: RenderLayers }) {
+export function Desk({ renderLayers, onBlankTap }: { renderLayers: RenderLayers; onBlankTap?: (tap: BlankTap) => void }) {
   const desk = useRef<HTMLElement>(null)
-  return <main ref={desk}><PageList scrollRoot={desk} renderLayers={renderLayers} /></main>
+  return <main ref={desk}><PageList scrollRoot={desk} renderLayers={renderLayers} onBlankTap={onBlankTap} /></main>
 }
 
 /** A fake pdf.js document whose pages are all `w` × `h` at scale 1. */

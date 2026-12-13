@@ -54,3 +54,15 @@ select.fill-field { cursor: pointer; }
 .fill-text-size button { position: static; }
 /* Text boxes: × sits after A− A+ so short boxes (like a date) never stack it on A+. */
 .fill-item-text .fill-delete { right: auto; left: 144px; }
+
+/* Tap blank paper: Add text / Checkmark / Date at the spot. */
+.fill-chooser {
+  position: absolute; z-index: 3; display: flex; gap: 2px; padding: 4px; transform-origin: 0 0;
+  border: 1px solid #fff; border-radius: 15px; background: #f8faff; cursor: default;
+  box-shadow: 0 7px 21px #344d7041, inset 0 1px 0 #fff; animation: fill-rise .16s ease-out;
+}
+.fill-chooser .ph-button { font-size: 14px; padding-inline: 10px; white-space: nowrap; }
+@keyframes fill-rise { from { opacity: 0; translate: 0 4px; } }
+@media (max-width: 620px) {
+  .fill-chooser { flex-direction: column; align-items: stretch; }
+}

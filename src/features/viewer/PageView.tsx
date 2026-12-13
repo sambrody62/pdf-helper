@@ -4,7 +4,7 @@ import type { PageRef } from '../../shared/types'
 import { outerSize, type Size } from './geometry'
 import { useNearViewport } from '../../shared/useNearViewport'
 import { useCanvasRender } from '../../shared/useCanvasRender'
-import { usePageClick } from './usePageClick'
+import { usePageClick, type BlankTap } from './usePageClick'
 import { usePageDrop } from './usePageDrop'
 
 export type RenderLayers = (page: PageRef, size: Size) => ReactNode
@@ -19,15 +19,16 @@ interface Props {
   renderLayers: RenderLayers
   /** The scrolling box the pages sit in. */
   scrollRoot: RefObject<HTMLElement | null>
+  onBlankTap?: (tap: BlankTap) => void
 }
 
 /** One page: outer box sized for the turn, inner sheet turned with CSS. */
-export function PageView({ page, number, size, pdf, placing, renderLayers, scrollRoot }: Props) {
+export function PageView({ page, number, size, pdf, placing, renderLayers, scrollRoot, onBlankTap }: Props) {
   const outerRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const near = useNearViewport(outerRef, scrollRoot)
   const failed = useCanvasRender(canvasRef, pdf, page.source, size.width, near)
-  const onClick = usePageClick(page, size)
+  const onClick = usePageClick(page, size, onBlankTap)
   const drop = usePageDrop(page, size)
   const outer = outerSize(size, page.rotation)
 

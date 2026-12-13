@@ -6,6 +6,7 @@ import { fitWidthZoom, zoomIn, zoomOut } from './zoom'
 import { ZoomBar } from './ZoomBar'
 import { ToolHint } from './ToolHint'
 import { PageView, type RenderLayers } from './PageView'
+import type { BlankTap } from './usePageClick'
 import './viewer.css'
 
 /** Esc puts any active tool away. It is the lowest Escape layer: anything open on top closes first. */
@@ -52,10 +53,12 @@ interface Props {
   renderLayers: RenderLayers
   /** The one scroll box the pages sit in (the desk); lazy drawing watches against it. */
   scrollRoot: RefObject<HTMLElement | null>
+  /** A tap on bare paper with no tool picked (and no mark to let go of). */
+  onBlankTap?: (tap: BlankTap) => void
 }
 
 /** All pages stacked, with a small zoom pill on top. The desk around it does the scrolling. */
-export function PageList({ renderLayers, scrollRoot }: Props) {
+export function PageList({ renderLayers, scrollRoot, onBlankTap }: Props) {
   const { state, pdf } = useDoc()
   const sizes = usePageSizes(pdf)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -92,6 +95,7 @@ export function PageList({ renderLayers, scrollRoot }: Props) {
               placing={state.tool.kind !== 'select'}
               renderLayers={renderLayers}
               scrollRoot={scrollRoot}
+              onBlankTap={onBlankTap}
             />
           )
         })}

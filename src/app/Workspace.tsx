@@ -1,12 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDoc } from '../shared/DocContext'
 import { useNotice } from '../shared/notice/NoticeContext'
 import { usePanels } from '../shared/panels/PanelContext'
 import { LiveMessage } from '../shared/pdf-ui'
 import { useSaveRequest } from '../shared/saveRequest'
 import { useNotesFor } from '../shared/useFormNotes'
-import { OpenScreen, FileHost, PageList, useFileActions } from '../features/viewer'
-import { FormFieldLayer, OverlayLayer } from '../features/fill'
+import { OpenScreen, FileHost, PageList, useFileActions, type BlankTap } from '../features/viewer'
+import { Chooser, FormFieldLayer, OverlayLayer } from '../features/fill'
 import { BridgeHosts } from './BridgeHosts'
 import { Dock } from './Dock'
 import { Header } from './Header'
@@ -26,12 +26,15 @@ function Message() {
 }
 
 function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
-  const { dispatch } = useDoc()
+  const { state, dispatch } = useDoc()
   const { pick, askClose } = useFileActions()
   const desk = useRef<HTMLElement>(null)
   const bridge = useBridge(moreButton)
   const panels = usePanels()
   const setTool = (tool: Tool) => dispatch({ type: 'setTool', tool })
+  // A tap on blank paper opens the chooser there; a second tap closes it (one left on a page now gone doesn't count).
+  const [spot, setSpot] = useState<BlankTap | null>(null)
+  const shown = (tap: BlankTap | null) => !!tap && !!state.doc?.pages.some(p => p.id === tap.pageId)
   const hasNotes = !!useNotesFor(bytes).notes?.length
   const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, setTool, hasNotes })
   useSaveRequest(() => panels.show({ id: 'send' }))
@@ -44,10 +47,12 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
         <div className="ph-stage">
           <PageList
             scrollRoot={desk}
+            onBlankTap={tap => setSpot(open => (shown(open) ? null : tap))}
             renderLayers={(page, size) => (
               <>
                 <FormFieldLayer page={page} size={size} />
                 <OverlayLayer page={page} size={size} />
+                {spot?.pageId === page.id && <Chooser spot={spot} page={page} size={size} onClose={() => setSpot(null)} />}
               </>
             )}
           />

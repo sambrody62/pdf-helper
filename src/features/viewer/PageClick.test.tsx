@@ -25,13 +25,15 @@ let state: DocState
 let dispatch: Dispatch<DocAction>
 let page: HTMLElement
 
+const onBlankTap = vi.fn()
+
 async function setup(above: ReactNode = null) {
   loadPdf.mockImplementation(() => ({ promise: Promise.resolve(fakePdf(1)), destroy: vi.fn() }))
   renderWithEscape(
     <DocProvider>
       {above}
       <Opener pages={1} onState={(s, d) => { state = s; dispatch = d }} />
-      <Desk renderLayers={() => (
+      <Desk onBlankTap={onBlankTap} renderLayers={() => (
         <>
           <button type="button">existing box</button>
           <input type="checkbox" aria-label="I agree" />
@@ -47,7 +49,7 @@ async function setup(above: ReactNode = null) {
   return pic
 }
 
-beforeEach(() => { installFakeObserver() })
+beforeEach(() => { installFakeObserver(); onBlankTap.mockReset() })
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
 
 describe('clicking a page', () => {
@@ -92,7 +94,7 @@ describe('clicking a page', () => {
     expect(box.y + box.h / 2).toBeCloseTo(0.25)
   })
 
-  it('clicking empty page in select mode clears the selection', async () => {
+  it('with a mark selected, the first tap on bare paper only clears the selection; the next one reports the spot', async () => {
     const sheet = await setup()
     act(() => dispatch({ type: 'addOverlay', overlay: { id: 'o1', pageId: state.doc!.pages[0].id, kind: 'check', box: { x: 0, y: 0, w: 0.1, h: 0.1 } } }))
     expect(state.selectedOverlayId).toBe('o1')
@@ -101,6 +103,24 @@ describe('clicking a page', () => {
     fireEvent.click(sheet, { clientX: 10, clientY: 10 })
     expect(state.selectedOverlayId).toBeNull()
     expect(state.doc!.overlays).toHaveLength(1)
+    expect(onBlankTap).not.toHaveBeenCalled()
+    fireEvent.click(sheet, { clientX: 300, clientY: 200 })
+    expect(onBlankTap).toHaveBeenCalledTimes(1)
+  })
+
+  it('a tap on bare paper in select mode reports the page and spot, and places nothing', async () => {
+    const sheet = await setup()
+    fireEvent.click(sheet, { clientX: 150, clientY: 600 })
+    expect(onBlankTap).toHaveBeenCalledWith({ pageId: state.doc!.pages[0].id, x: 0.25, y: 0.75 })
+    expect(state.doc!.overlays).toEqual([])
+  })
+
+  it('a tap on a box, or with a tool picked, does not report a blank tap', async () => {
+    const sheet = await setup()
+    fireEvent.click(screen.getByRole('button', { name: 'existing box' }))
+    act(() => dispatch({ type: 'setTool', tool: { kind: 'check' } }))
+    fireEvent.click(sheet, { clientX: 300, clientY: 400 })
+    expect(onBlankTap).not.toHaveBeenCalled()
   })
 
   it('a tap on a real form box with a tool picked changes only the box, and keeps the tool', async () => {
