@@ -92,6 +92,10 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      never reaches `fillForm`, `research` or any fetch.** Then, in the paper's order, her unsigned signature places
      ("Sign the form", [Sign] → `show({id:'sign', targetBox})`) and empty date boxes on a page she signs
      ("What date goes here?", [Use today · MM/DD/YYYY] / [Type a date]); these offer only "Do it later" (marks later).
+     They wait while an AI round is open, and never start an AI round or block Fill's resend of failed answers. Each
+     has "That's all for now": it stops these cards until the next Fill (or new PDF), sends only answers she gave
+     to reopened questions, and on the number card first writes a whole 9-digit number she typed (kept in You if ticked).
+     "That's all for now" on an AI question also stops them.
 - **Where answers go** (`applyRows`, `sureRule.isSure`). Boxes she typed (`typed`), or that already
   have an answer in the document or saved in the PDF, are never touched. Her real private numbers go
   back in on this device; the AI writes the same placeholder in every part of a split box and the

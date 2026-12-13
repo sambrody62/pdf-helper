@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as service from '../../shared/aiService'
 import * as facts from '../../shared/factStore'
@@ -120,6 +120,66 @@ describe('questions from the paper’s boxes', () => {
     await user.click(within(ask).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect([seen.fields.e1, seen.fields.e2]).toEqual(['12', '3456789']))
     expect(loadDetails().ein).toBe('12-3456789')
+  })
+})
+
+describe('the paper’s questions with That’s all for now and resending', () => {
+  const nameQ = { id: 'q1', text: 'What is your full name?', fields: ['name'], help: '', researchable: false }
+  const stopButton = (region: HTMLElement) => within(region).getByRole('button', { name: "That's all for now" })
+  const noCard = () => waitFor(() => expect(screen.queryByRole('region')).not.toBeInTheDocument())
+
+  beforeEach(() => {
+    localStorage.clear()
+    vi.mocked(describe_.readAiFields).mockResolvedValue([{ name: 'name', type: 'text', page: 1, label: 'Full name' }])
+    vi.mocked(facts.listFacts).mockResolvedValue([])
+    vi.mocked(facts.addFacts).mockReset().mockImplementation(async list => list.map((f, i) => ({ ...f, id: `new${i}` })))
+    vi.mocked(service.fillForm).mockReset().mockResolvedValue(reply())
+  })
+
+  it('That’s all for now on the number card keeps a typed number (in You when ticked) and asks nothing more', async () => {
+    const user = await fillWith([NAME, SSN, DATE])
+    const ask = await card('What is your Social Security number?')
+    await user.type(within(ask).getByLabelText('What is your Social Security number?'), '123456789')
+    await user.click(stopButton(ask))
+    await waitFor(() => expect(seen.fields.ssn).toBe('123-45-6789'))
+    expect(loadDetails().ssn).toBe('123-45-6789')
+    await noCard()
+    expect(service.fillForm).toHaveBeenCalledTimes(1)
+  })
+
+  it('That’s all for now on the number card with Keep unticked fills the box and keeps nothing', async () => {
+    const user = await fillWith([NAME, SSN], [])
+    const ask = await card('What is your Social Security number?')
+    await user.click(within(ask).getByRole('checkbox', { name: 'Keep it in You for next time' }))
+    await user.type(within(ask).getByLabelText('What is your Social Security number?'), '123456789')
+    await user.click(stopButton(ask))
+    await waitFor(() => expect(seen.fields.ssn).toBe('123-45-6789'))
+    expect(loadDetails().ssn).toBe('')
+  })
+
+  it('That’s all for now on the AI’s question ends the questions; the next Fill asks the paper’s again', async () => {
+    vi.mocked(service.fillForm).mockResolvedValueOnce(reply({ questions: [nameQ] }))
+    const user = await fillWith([NAME, DATE])
+    await user.click(stopButton(await card(nameQ.text)))
+    await noCard()
+    expect(service.fillForm).toHaveBeenCalledTimes(1)
+    await user.click(await screen.findByRole('button', { name: 'Fill' }))
+    expect(await card('Sign the form')).toBeInTheDocument()
+  })
+
+  it('a reopened answer that failed to send goes again with Fill, even with a sign card waiting', async () => {
+    vi.mocked(service.fillForm).mockResolvedValueOnce(reply({ questions: [nameQ] }))
+      .mockRejectedValueOnce(new service.AiServiceError('busy')).mockResolvedValueOnce(reply())
+    const user = await fillWith([NAME, DATE])
+    await user.click(within(await card(nameQ.text)).getByRole('button', { name: "I'll find it later" }))
+    await card('Sign the form')
+    act(() => seen.questions!.open('name'))
+    await user.type(within(await card(nameQ.text)).getByRole('textbox', { name: `Answer: ${nameQ.text}` }), 'Ann Lee')
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText('The AI is busy. Wait a minute and try again.')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Fill' }))
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(3))
+    expect(vi.mocked(service.fillForm).mock.calls[2][0].answers).toEqual([{ question: nameQ.text, answer: 'Ann Lee' }])
   })
 })
 
