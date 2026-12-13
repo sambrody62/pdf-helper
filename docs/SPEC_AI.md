@@ -25,7 +25,7 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
 - `FillDetailsButton`: "Fill my details" — no AI, works offline. Matches the
   form's boxes to her saved details with `src/shared/matchDetails.ts` (pure,
   rules from label words and sections), then shows the same tick/edit review
-  list as AI fill and "Put these in". Only her own boxes: never sections for an
+  list as AI fill and "Put these in" (source "From your details"; unsure matches become suggestions). Only her own boxes: never sections for an
   employer, landlord, office/court use, spouse, references or emergency
   contacts, a student (on a school form that is usually her child), parts
   marked "if different" or "only if", or a block that repeats over a page
@@ -77,7 +77,9 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      to go to it; "· you said later" on later ones), "Save anyway" / "Send
      anyway" and "Back".
   5. "Put these in": her real private numbers are swapped back in on this
-     device, then `setFields`. The AI writes the same placeholder in every part
+     device (`putInActions`): a row she changed → `setFields` (typed); a row
+     with a source and not unsure → `fillSure` (never over a box she typed);
+     anything else → `suggest`, a "Check suggestion" box on the paper. The AI writes the same placeholder in every part
      of a split box; the device puts the right digits in each part (SSN 3-2-4,
      EIN 2-7, or one digit a box), and drops the parts if her number doesn't fit.
   Plain messages for no access code, the daily limit ("Try again tomorrow"),

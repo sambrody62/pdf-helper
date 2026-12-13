@@ -44,6 +44,7 @@ Run `npx vitest run` and `npx tsc -b`.
 
 - `src/shared/types.ts` — `OpenDoc`, `PageRef`, `Overlay`, `Box`, `Tool`, `FormField`.
 - `src/shared/docReducer.ts` — every change goes through these actions.
+- `src/shared/fieldStatus.ts` — `OpenDoc.status[name]` (by field name): `filled` + `Source`, `review` (kept out of `fields`, never saved), `typed` (her hand: `setField(s)`). `fillSure` skips typed or answered boxes; `suggest` doesn't mark the file changed. Later comes only from `laterFields`.
 - `src/shared/DocContext.tsx` — `useDoc()` → `{ state, dispatch, pdf }`.
   `pdf` is the pdf.js handle for the ORIGINAL file.
 - `src/shared/pdfjs.ts` — `loadPdf`, `renderPage`, `pageAspect` (one shared worker; decoders and fonts served from `<base>pdfjs/`).
@@ -180,6 +181,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   `setField`. Font scales with zoom; a blank line's text is the line's own size (box height / 1.3,
   as `buildPdf` draws it). A comb text box (`FormField.comb` = its `maxLen`, read from pdf.js)
   spreads one character per printed box and takes no more than that many.
+- `data-state`: `review`, else `later`, else `filled`/`empty`. A review box shows the suggestion in blue (pulse twice); typing is a draft until Enter/blur, then `typed` (or `accept` if it matches). `FieldNote` tags sit in the margin at ≥1241 px (40 px apart, `marginTops`), else under the box: "Check suggestion" (focused: source + [Use this] [Change it]), dashed "Later · <label>", and on focus `statusLine` ("From your details", "You typed this"…).
 - "Use today · MM/DD/YYYY" (`UseTodayPill`; "Use today" on phones) sits under each empty text box
   whose label reads as today (`detailKinds.readLabel(label).kind === 'today'`) and fills it. A date in
   three parts ("Date (part 1/2/3)") gets one pill under part 1 that fills month, day and year (`dateOffers`). It keeps to each box's
