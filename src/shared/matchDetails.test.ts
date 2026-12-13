@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { matchDetails, type MatchField } from './matchDetails'
+import { matchDetails, othersBoxes, type MatchField } from './matchDetails'
 import { EMPTY_PERSON, type PersonDetails } from './personDetails'
 
 const me: PersonDetails = {
@@ -134,5 +134,21 @@ describe('matchDetails', () => {
 
   it('proposes nothing when details are empty', () => {
     expect(matchDetails([box('Name'), box('Phone')], EMPTY_PERSON, today).proposals).toEqual([])
+  })
+
+  it('othersBoxes: names the boxes it reads as someone else\'s, so AI answers from her details wait there', () => {
+    const fields = [
+      box('Email', { name: 'mine' }), box('Employer Name', { name: 'boss' }), box('Phone', { name: 'bossPhone' }),
+      box('Name', { name: 'kid', row: 'Child 1' }), box('Name', { name: 'help', section: 'In case of emergency notify' }),
+    ]
+    expect([...othersBoxes(fields)].sort()).toEqual(['boss', 'bossPhone', 'help', 'kid'])
+  })
+
+  it('othersBoxes: on a two-sided form, every block but the filer\'s and the signer\'s', () => {
+    const fields = [
+      box('Name', { name: 'filer' }), box('Petitioner', { name: 'pet' }), box('Respondent', { name: 'resp' }),
+      box('Address', { name: 'respAddress' }), box('Print your name', { name: 'sign', page: 2 }),
+    ]
+    expect([...othersBoxes(fields)].sort()).toEqual(['pet', 'resp', 'respAddress'])
   })
 })

@@ -36,7 +36,7 @@ export interface Run extends Target {
 }
 
 /** Matches from her saved details are sure on their own; there is nothing to check them against. */
-const NO_EVIDENCE: Evidence = { details: [], replies: [], told: [], papers: [] }
+const NO_EVIDENCE: Evidence = { details: [], replies: [], told: [], papers: [], theirs: new Set() }
 
 function fail(r: Run, text: string, canRetry: boolean) {
   r.show({ step: 'idle' })

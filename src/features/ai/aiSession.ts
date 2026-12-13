@@ -3,6 +3,7 @@ import { YOU_TOLD_US, addFacts, factsForAi, listFacts, type Fact } from '../../s
 import { instructionsFor, type InstructionPassage } from '../../shared/formNotes'
 import { loadPaperPages } from '../../shared/paperPages'
 import { selectExcerpts, type SearchPage } from '../../shared/paperSearch'
+import { othersBoxes } from '../../shared/matchDetails'
 import { loadDetails } from '../../shared/myDetails'
 import { detailsForService, hideInFields, hideNumbers } from '../../shared/privateNumbers'
 import type { AiField } from './describeFields'
@@ -97,8 +98,9 @@ export function evidenceOf(s: Session): Evidence {
     replies: s.answers.map(a => hideNumbers(a.answer, d)),
     told: s.facts.filter(f => f.source === YOU_TOLD_US).map(f => hideNumbers(f.text, d)),
     papers: [
-      ...s.excerpts.map(x => ({ title: x.source, text: x.text })),
-      ...s.pages.map(p => ({ title: p.title, text: hideNumbers(p.text, d) })),
+      ...s.excerpts.map(x => ({ title: x.source, page: x.page, text: x.text })),
+      ...s.pages.map(p => ({ title: p.title, page: p.page, text: hideNumbers(p.text, d) })),
     ],
+    theirs: othersBoxes(s.fields),
   }
 }

@@ -8,8 +8,10 @@ export interface Evidence {
   replies: string[]
   /** Facts she told us herself. */
   told: string[]
-  /** Passages and kept pages of her papers, by the paper's title. */
-  papers: { title: string; text: string }[]
+  /** Passages and kept pages of her papers, by the paper's title and page. */
+  papers: { title: string; page?: number; text: string }[]
+  /** Boxes the device match reads as someone else's: her details never write in there by themselves. */
+  theirs: Set<string>
 }
 
 const EDGE = /^[\s"'“”‘’.,;:!?()[\]{}]+|[\s"'“”‘’.,;:!?()[\]{}]+$/g
@@ -34,27 +36,42 @@ function appearsIn(value: string, text: string): boolean {
   return !!v && new RegExp(`(^|[^a-z0-9])${escape(v)}(?=[^a-z0-9]|$)`).test(words(text))
 }
 
-/** What she would have seen for the row: its value, and for a dropdown also the choice's words. */
-function shown(row: Suggestion): string[] {
+/** What she would have seen for the row: a choice's words for a dropdown or radio (never its hidden code), else its value. */
+function shown(row: Suggestion): string {
   const value = String(row.value)
-  const label = row.field.options?.find(o => o.value === value)?.label
-  return label ? [value, label] : [value]
+  return row.field.options?.find(o => o.value === value)?.label ?? value
 }
+
+/** Strong enough to find in a paper or a saved answer: at least 4 letters or digits, or 2 words. */
+const solid = (v: string) => v.replace(/[^\p{L}\p{N}]/gu, '').length >= 4 || words(v).split(' ').length >= 2
+
+/** A saved answer is kept as "question answer": only the words after the question count. */
+const answerPart = (told: string) => told.slice(told.lastIndexOf('?') + 1)
+
+/** The paper the row cites, and the page it cites when both know their page. */
+const cited = (p: Evidence['papers'][number], source: { title: string; page?: number }) =>
+  p.title === source.title && (!source.page || !p.page || p.page === source.page)
+
+const PRIVATE = /\[(SSN|EIN|Driver's license)\b/
 
 /**
  * A row is sure, and writes in by itself, only when her own data backs it: a match from her saved details
  * on this device that isn't a guess, or an AI answer (not marked unsure) whose source is her details (same
- * value), her reply (same value) or a paper (the value appears in that paper's words). Anything else waits for her check.
+ * value, and not in a box that is someone else's), her reply in this fill (same value), or a saved answer
+ * or paper (a value of 4+ letters or digits, or 2+ words, in its words). A dropdown or radio choice is sure
+ * only when it equals a detail or her reply. A private number placeholder always waits for her check.
  */
 export function isSure(row: Suggestion, ev: Evidence): boolean {
   if (row.check || typeof row.value === 'boolean' || !row.source) return false
   if (row.local) return row.source.kind === 'details'
-  const values = shown(row)
+  const value = shown(row)
+  if (PRIVATE.test(value)) return false
+  const found = !row.field.options?.length && solid(value)
   const source = row.source
   switch (source.kind) {
-    case 'details': return values.some(v => ev.details.some(d => same(v, d)))
-    case 'answer': return values.some(v => ev.replies.some(r => same(v, r)) || ev.told.some(t => appearsIn(v, t)))
-    case 'paper': return values.some(v => ev.papers.some(p => p.title === source.title && appearsIn(v, p.text)))
+    case 'details': return !ev.theirs.has(row.field.name) && ev.details.some(d => same(value, d))
+    case 'answer': return ev.replies.some(r => same(value, r)) || (found && ev.told.some(t => appearsIn(value, answerPart(t))))
+    case 'paper': return found && ev.papers.some(p => cited(p, source) && appearsIn(value, p.text))
     default: return false
   }
 }

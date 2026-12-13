@@ -32,8 +32,8 @@ describe('Fill: the AI part', () => {
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
     vi.mocked(facts.listFacts).mockResolvedValue([{ id: 'k1', docId: 'd1', page: 2, edited: false, text: 'Case number: 2025FA1', source: 'Court letter' }])
     vi.mocked(service.fillForm).mockReset().mockResolvedValue(reply({
-      values: { name: 'Jane', agree: true, state: 'ny', ssn: '[SSN]' },
-      sources: { name: 'details', agree: 'answer', state: 'k1', ssn: 'details' },
+      values: { name: 'Jane', agree: true, state: 'ny', ssn: '[SSN]', county: 'Jane' },
+      sources: { name: 'details', agree: 'answer', state: 'k1', ssn: 'details', county: 'details' },
     }))
   })
   afterEach(() => vi.unstubAllGlobals())
@@ -61,11 +61,25 @@ describe('Fill: the AI part', () => {
     ])
   })
 
-  it('writes in answers backed by her data with their source, her real number swapped back in on this device', async () => {
+  it('writes in answers backed by her data with their source', async () => {
     await fill()
-    await waitFor(() => expect(seen.doc?.status.ssn).toEqual({ kind: 'filled', source: { kind: 'details' } }))
-    expect(seen.fields).toMatchObject({ name: 'Jane', ssn: '123-45-6789' })
+    await waitFor(() => expect(seen.doc?.status.county).toEqual({ kind: 'filled', source: { kind: 'details' } }))
+    expect(seen.fields).toMatchObject({ name: 'Jane', county: 'Jane' })
     expect(seen.doc?.status.name).toEqual({ kind: 'filled', source: { kind: 'details' } })
+  })
+
+  it('a private number from the AI waits for her check, her real number swapped back in on this device', async () => {
+    await fill()
+    await waitFor(() => expect(seen.doc?.status.ssn).toEqual({ kind: 'review', value: '123-45-6789', source: { kind: 'details' } }))
+    expect(seen.fields).not.toHaveProperty('ssn')
+  })
+
+  it('her details from the AI wait in a box the device reads as someone else\'s', async () => {
+    vi.mocked(describe_.readAiFields).mockResolvedValue([...fields, { name: 'boss', type: 'text', page: 2, label: 'Employer name' }])
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { boss: 'Jane', county: 'Jane' }, sources: { boss: 'details', county: 'details' } }))
+    await fill()
+    await waitFor(() => expect(seen.doc?.status.county?.kind).toBe('filled'))
+    expect(seen.doc?.status.boss).toMatchObject({ kind: 'review', value: 'Jane' })
   })
 
   it('leaves answers not backed by her data waiting for her check, written nowhere', async () => {
@@ -84,7 +98,7 @@ describe('Fill: the AI part', () => {
 
   it('never touches a box she typed herself', async () => {
     await fill([{ type: 'setField', name: 'name', value: 'Janet' }])
-    await waitFor(() => expect(seen.doc?.status.ssn?.kind).toBe('filled'))
+    await waitFor(() => expect(seen.doc?.status.county?.kind).toBe('filled'))
     expect(seen.fields.name).toBe('Janet')
     expect(seen.doc?.status.name).toEqual({ kind: 'typed' })
   })
@@ -109,7 +123,7 @@ describe('Fill: the AI part', () => {
     await user.type(box, 'abc')
     await user.click(within(panel).getByRole('button', { name: 'Save code' }))
     await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
-    await waitFor(() => expect(seen.doc?.status.ssn?.kind).toBe('filled'))
+    await waitFor(() => expect(seen.doc?.status.county?.kind).toBe('filled'))
     expect(seen.panel).toEqual({ id: 'fill' })
     check.mockRestore()
   })
@@ -147,7 +161,7 @@ describe('Fill: the AI part', () => {
 
   it('counts the daily limit once per AI round: one Fill is one call, her details cost nothing', async () => {
     await fill()
-    await waitFor(() => expect(seen.doc?.status.ssn?.kind).toBe('filled'))
+    await waitFor(() => expect(seen.doc?.status.county?.kind).toBe('filled'))
     expect(service.fillForm).toHaveBeenCalledTimes(1)
   })
 
@@ -156,7 +170,7 @@ describe('Fill: the AI part', () => {
     const user = await fill()
     const alert = await screen.findByRole('alert')
     await user.click(await within(alert).findByRole('button', { name: 'Try again' }))
-    await waitFor(() => expect(seen.doc?.status.ssn?.kind).toBe('filled'))
+    await waitFor(() => expect(seen.doc?.status.county?.kind).toBe('filled'))
     expect(service.fillForm).toHaveBeenCalledTimes(2)
   })
 
@@ -171,7 +185,7 @@ describe('Fill: the AI part', () => {
   })
 
   it('says All set when it wrote answers, and Nothing new when the AI found nothing', async () => {
-    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { ssn: '[SSN]' }, sources: { ssn: 'details' } }))
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { county: 'Jane' }, sources: { county: 'details' } }))
     const user = await fill()
     expect(await screen.findByText('All set. Sign when you’re ready.')).toBeInTheDocument()
     vi.mocked(service.fillForm).mockResolvedValue(reply())
