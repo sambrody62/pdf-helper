@@ -5,6 +5,7 @@ import { Preview } from './Preview'
 import type { SaveFormat } from './outputs'
 import { useBuiltPdf } from './useBuiltPdf'
 import { useSaving, type SaveState } from './useSaving'
+import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import './export.css'
 
 function StatusLine({ building, saving }: { building: boolean; saving: SaveState }) {
@@ -48,9 +49,9 @@ export function SaveDialog({ doc, onClose }: Props) {
   const busy = built.status !== 'ready' || saving.status === 'working'
 
   useEffect(() => heading.current?.focus(), [])
+  useEscapeLayer('dialog', true, onClose)
 
   function onKeyDown(e: KeyboardEvent<HTMLDivElement>) {
-    if (e.key === 'Escape') { e.stopPropagation(); onClose() }
     if (e.key === 'Tab') keepFocusInside(e)
   }
 

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, createEvent, cleanup, act } from '@testing-library/react'
-import type { Dispatch } from 'react'
+import { screen, fireEvent, createEvent, cleanup, act } from '@testing-library/react'
+import type { Dispatch, ReactNode } from 'react'
 
 const loadPdf = vi.fn()
 vi.mock('../../shared/pdfjs', () => ({
@@ -14,15 +14,23 @@ import type { DocState } from '../../shared/types'
 import { DATE_DRAG_TYPE } from '../../shared/dateTool'
 import { PageList } from './index'
 import { fakePdf, installFakeObserver, Opener } from './testHarness'
+import { useEscapeLayer } from '../../shared/escape/EscapeContext'
+import { renderWithEscape } from '../../shared/escape/testUtils'
+
+function OpenWindow({ onEscape }: { onEscape: () => void }) {
+  useEscapeLayer('dialog', true, onEscape)
+  return null
+}
 
 let state: DocState
 let dispatch: Dispatch<DocAction>
 let page: HTMLElement
 
-async function setup() {
+async function setup(above: ReactNode = null) {
   loadPdf.mockImplementation(() => ({ promise: Promise.resolve(fakePdf(1)), destroy: vi.fn() }))
-  render(
+  renderWithEscape(
     <DocProvider>
+      {above}
       <Opener pages={1} onState={(s, d) => { state = s; dispatch = d }} />
       <PageList renderLayers={() => (
         <>
@@ -129,9 +137,29 @@ describe('clicking a page', () => {
     await setup()
     for (const kind of ['text', 'date'] as const) {
       act(() => dispatch({ type: 'setTool', tool: { kind } }))
-      fireEvent.keyDown(window, { key: 'Escape' })
+      fireEvent.keyDown(document.body, { key: 'Escape' })
       expect(state.tool).toEqual({ kind: 'select' })
     }
+  })
+
+  it('Esc that puts the tool away goes no further', async () => {
+    await setup()
+    act(() => dispatch({ type: 'setTool', tool: { kind: 'check' } }))
+    const elsewhere = vi.fn()
+    window.addEventListener('keydown', elsewhere)
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    window.removeEventListener('keydown', elsewhere)
+    expect(state.tool).toEqual({ kind: 'select' })
+    expect(elsewhere).not.toHaveBeenCalled()
+  })
+
+  it('Esc closes an open window first and leaves the tool picked', async () => {
+    const closeWindow = vi.fn()
+    await setup(<OpenWindow onEscape={closeWindow} />)
+    act(() => dispatch({ type: 'setTool', tool: { kind: 'text' } }))
+    fireEvent.keyDown(document.body, { key: 'Escape' })
+    expect(closeWindow).toHaveBeenCalled()
+    expect(state.tool).toEqual({ kind: 'text' })
   })
 })
 

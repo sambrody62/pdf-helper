@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDoc } from '../../shared/DocContext'
+import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import { usePageSizes } from './usePageSizes'
 import { fitWidthZoom, zoomIn, zoomOut } from './zoom'
 import { ZoomBar } from './ZoomBar'
@@ -9,18 +10,10 @@ import './viewer.css'
 
 const GUTTER = 16
 
-/** Esc puts any active tool away. */
+/** Esc puts any active tool away. It is the lowest Escape layer: anything open on top closes first. */
 function useEscToSelect() {
   const { state, dispatch } = useDoc()
-  const active = state.tool.kind !== 'select'
-  useEffect(() => {
-    if (!active) return
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dispatch({ type: 'setTool', tool: { kind: 'select' } })
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [active, dispatch])
+  useEscapeLayer('tool', state.tool.kind !== 'select', () => dispatch({ type: 'setTool', tool: { kind: 'select' } }))
 }
 
 /** All pages stacked and scrolling, with zoom controls on top. */

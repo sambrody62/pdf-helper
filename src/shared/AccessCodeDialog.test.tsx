@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, renderHook, screen } from '@testing-library/react'
+import { act, renderHook, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AccessCodeDialog } from './AccessCodeDialog'
+import { escapeFromBody, renderWithEscape, ToolLayer } from './escape/testUtils'
 import { useAccessCode } from './useAccessCode'
 import { getAccessCode, setAccessCode } from './aiService'
 
@@ -20,11 +21,19 @@ function setup() {
   const onDone = vi.fn()
   const onCancel = vi.fn()
   const user = userEvent.setup()
-  render(<AccessCodeDialog onDone={onDone} onCancel={onCancel} />)
+  renderWithEscape(<AccessCodeDialog onDone={onDone} onCancel={onCancel} />)
   return { user, onDone, onCancel }
 }
 
 describe('AccessCodeDialog', () => {
+  it('The shared Dialog is the top Escape layer: it closes even with focus on the page, and a picked tool stays', () => {
+    const onClose = vi.fn()
+    const tool = vi.fn()
+    renderWithEscape(<><ToolLayer onEscape={tool} /><AccessCodeDialog onDone={vi.fn()} onCancel={onClose} /></>)
+    escapeFromBody()
+    expect(onClose).toHaveBeenCalled()
+    expect(tool).not.toHaveBeenCalled()
+  })
   it('explains where the code comes from and starts in the box', () => {
     setup()
     expect(screen.getByRole('dialog', { name: 'Access code' })).toHaveTextContent(/ask the person who set up/i)

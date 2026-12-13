@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { SignPanel } from './SignPanel'
+import { escapeFromBody, renderWithEscape, ToolLayer } from '../../shared/escape/testUtils'
 import { failMemoryAdds, memoryRows, resetMemoryDb } from './memoryDb.testutil'
 import type { SavedSignature } from './types'
 
@@ -21,7 +22,7 @@ function setup() {
   const onPick = vi.fn()
   const onClose = vi.fn()
   const user = userEvent.setup()
-  render(<SignPanel onPick={onPick} onClose={onClose} />)
+  renderWithEscape(<SignPanel onPick={onPick} onClose={onClose} />)
   return { user, onPick, onClose }
 }
 
@@ -32,6 +33,14 @@ async function drawAndUse(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('SignPanel', () => {
+  it('SignPanel is the top Escape layer: it closes even with focus on the page, and a picked tool stays', () => {
+    const onClose = vi.fn()
+    const tool = vi.fn()
+    renderWithEscape(<><ToolLayer onEscape={tool} /><SignPanel onPick={vi.fn()} onClose={onClose} /></>)
+    escapeFromBody()
+    expect(onClose).toHaveBeenCalled()
+    expect(tool).not.toHaveBeenCalled()
+  })
   it('Escape still closes it after switching to the draw pad', async () => {
     resetMemoryDb([])
     const { user, onClose } = setup()

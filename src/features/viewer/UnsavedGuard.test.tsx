@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { render, screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react'
+import { screen, fireEvent, cleanup, act, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 const loadPdf = vi.fn()
@@ -9,6 +9,8 @@ import { DocProvider, useDoc } from '../../shared/DocContext'
 import { useSaveRequest } from '../../shared/saveRequest'
 import { DATE_DRAG_TYPE } from '../../shared/dateTool'
 import { OpenScreen, OpenFileButton, CloseFileButton } from './index'
+import { UnsavedQuestion } from './UnsavedQuestion'
+import { escapeFromBody, renderWithEscape, ToolLayer } from '../../shared/escape/testUtils'
 
 const saveAsked = vi.fn()
 
@@ -35,7 +37,7 @@ const pdfFile = (name = 'next.pdf') => new File(['%PDF-1.7\n'], name, { type: 'a
 
 async function setup({ changed }: { changed: boolean }) {
   const user = userEvent.setup()
-  render(<DocProvider><Starter /><Probe /></DocProvider>)
+  renderWithEscape(<DocProvider><Starter /><Probe /></DocProvider>)
   await user.click(screen.getByRole('button', { name: 'start' }))
   if (changed) await user.click(screen.getByRole('button', { name: 'change' }))
   return user
@@ -103,6 +105,17 @@ describe('opening another PDF over her work', () => {
   })
 })
 
+describe('the unsaved question and Escape', () => {
+  it('is the top Escape layer: Esc means "Keep working" even with focus on the page, and a picked tool stays', () => {
+    const onKeep = vi.fn()
+    const tool = vi.fn()
+    renderWithEscape(<><ToolLayer onEscape={tool} /><UnsavedQuestion leaving="close" name="w9.pdf" onSave={vi.fn()} onGo={vi.fn()} onKeep={onKeep} /></>)
+    escapeFromBody()
+    expect(onKeep).toHaveBeenCalled()
+    expect(tool).not.toHaveBeenCalled()
+  })
+})
+
 describe('dropping a PDF on the open workspace', () => {
   it('stops Chrome from leaving the app, and opens the dropped file', async () => {
     await setup({ changed: false })
@@ -165,7 +178,7 @@ describe('"Open with PDF Helper" from the Files app', () => {
   it('opens the file Chrome hands over', async () => {
     let consumer: ((p: { files: { getFile: () => Promise<File> }[] }) => void) | undefined
     vi.stubGlobal('launchQueue', { setConsumer: (c: typeof consumer) => { consumer = c } })
-    render(<DocProvider><OpenScreen /><Probe /></DocProvider>)
+    renderWithEscape(<DocProvider><OpenScreen /><Probe /></DocProvider>)
     await waitFor(() => expect(consumer).toBeDefined())
     await act(async () => consumer!({ files: [{ getFile: async () => pdfFile('from-files.pdf') }] }))
     expect(await screen.findByText('open: from-files.pdf')).toBeInTheDocument()

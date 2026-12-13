@@ -1,11 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { EmailButton } from './index'
 import { finishedPdf } from './finishedPdf'
 import { sendPdfEmail } from './send'
 import { EmailError } from './errors'
 import type { OpenDoc } from '../../shared/types'
+import { renderWithEscape } from '../../shared/escape/testUtils'
 
 const blank: OpenDoc = { name: 'lease.pdf', bytes: new Uint8Array([9]), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [] }
 let doc = blank
@@ -35,7 +36,7 @@ afterEach(() => {
 
 async function openDialog() {
   const user = userEvent.setup()
-  render(<EmailButton />)
+  renderWithEscape(<EmailButton />)
   await user.click(screen.getByRole('button', { name: 'Email' }))
   await screen.findByText(/lease\.pdf · 340 KB/)
   return user
@@ -53,7 +54,7 @@ describe('EmailButton', () => {
   it('says which boxes are still empty first, and goes on with "Send anyway"', async () => {
     doc = { ...blank, askedFields: [{ name: 'county', label: 'County' }, { name: 'zip', label: 'ZIP' }] }
     const user = userEvent.setup()
-    render(<EmailButton />)
+    renderWithEscape(<EmailButton />)
     await user.click(screen.getByRole('button', { name: 'Email' }))
     expect(screen.getByRole('dialog', { name: '2 boxes are still empty' })).toBeInTheDocument()
     expect(finishedPdf).not.toHaveBeenCalled()
@@ -96,7 +97,7 @@ describe('EmailButton', () => {
   it('says when the PDF could not be made', async () => {
     vi.mocked(finishedPdf).mockRejectedValue(new EmailError('noPdf'))
     const user = userEvent.setup()
-    render(<EmailButton />)
+    renderWithEscape(<EmailButton />)
     await user.click(screen.getByRole('button', { name: 'Email' }))
     expect(await screen.findByRole('alert')).toHaveTextContent("We couldn't get the PDF ready")
     expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
@@ -133,7 +134,7 @@ describe('EmailButton', () => {
       .mockImplementationOnce(() => new Promise(r => { finishOld = r }))
       .mockResolvedValueOnce(pdfBytes)
     const user = userEvent.setup()
-    render(<EmailButton />)
+    renderWithEscape(<EmailButton />)
     await user.click(screen.getByRole('button', { name: 'Email' }))
     await user.click(screen.getByRole('button', { name: 'Cancel' }))
     await user.click(screen.getByRole('button', { name: 'Email' }))

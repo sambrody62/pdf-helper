@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { useEffect } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { numberedPdf } from '../../shared/buildPdf.testUtils'
 import { saveFile } from '../../shared/saveFile'
@@ -9,6 +9,7 @@ import { loadPdf } from '../../shared/pdfjs'
 import { requestSave } from '../../shared/saveRequest'
 import { openPageImages } from './pageImages'
 import { SaveButton } from '.'
+import { escapeFromBody, renderWithEscape, ToolLayer } from '../../shared/escape/testUtils'
 
 vi.mock('../../shared/pdfjs', () => ({
   loadPdf: vi.fn((bytes: Uint8Array) => ({
@@ -50,9 +51,9 @@ function Opener({ bytes, later }: { bytes: Uint8Array; later?: string[] }) {
   return <><SaveButton /><output aria-label="changed">{String(state.dirty)}</output></>
 }
 
-async function openDialog(bytes?: Uint8Array) {
+async function openDialog(bytes?: Uint8Array, under: ReactNode = null) {
   const user = userEvent.setup()
-  render(<DocProvider><Opener bytes={bytes ?? (await numberedPdf(2))} /></DocProvider>)
+  renderWithEscape(<DocProvider>{under}<Opener bytes={bytes ?? (await numberedPdf(2))} /></DocProvider>)
   await user.click(await screen.findByRole('button', { name: 'Save' }))
   const dialog = await screen.findByRole('dialog', { name: 'Check before saving' })
   return { user, dialog }
@@ -159,6 +160,14 @@ describe('SaveButton', () => {
     await user.click(screen.getByRole('button', { name: 'Save' }))
     await user.click(await screen.findByRole('button', { name: 'Close' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('is the top Escape layer: it closes even with focus on the page, and a picked tool stays', async () => {
+    const tool = vi.fn()
+    await openDialog(undefined, <ToolLayer onEscape={tool} />)
+    escapeFromBody()
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    expect(tool).not.toHaveBeenCalled()
   })
 
   it('says so in plain words when the pages cannot be drawn', async () => {

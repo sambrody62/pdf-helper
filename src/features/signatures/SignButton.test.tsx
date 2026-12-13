@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { SignButton } from './index'
 import { resetMemoryDb } from './memoryDb.testutil'
 import type { SavedSignature } from './types'
+import { renderWithEscape } from '../../shared/escape/testUtils'
 
 afterEach(cleanup)
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
@@ -26,7 +27,7 @@ function ToolProbe() {
 
 function setup() {
   const user = userEvent.setup()
-  render(<DocProvider><SignButton /><ToolProbe /></DocProvider>)
+  renderWithEscape(<DocProvider><SignButton /><ToolProbe /></DocProvider>)
   return user
 }
 

@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef } from 'react'
+import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 
 export type Leaving = 'open' | 'close'
 
@@ -27,13 +28,11 @@ export function UnsavedQuestion({ leaving, name, onSave, onGo, onKeep }: Props) 
     return () => opener?.focus?.()
   }, [])
 
-  function onKeyDown(e: KeyboardEvent) {
-    if (e.key === 'Escape') { e.stopPropagation(); onKeep() }
-  }
+  useEscapeLayer('dialog', true, onKeep)
 
   return (
     <div className="unsaved-backdrop">
-      <div className="unsaved-dialog" role="dialog" aria-modal="true" aria-labelledby={id} onKeyDown={onKeyDown}>
+      <div className="unsaved-dialog" role="dialog" aria-modal="true" aria-labelledby={id}>
         <h2 id={id}>{words.title}</h2>
         <p>Your changes to {name} will be lost unless you save first.</p>
         <div className="unsaved-actions">
