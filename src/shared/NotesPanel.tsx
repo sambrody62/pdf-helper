@@ -15,7 +15,7 @@ function NoteRow({ note, onRemove }: { note: FormNote; onRemove: () => void }) {
     <li>
       {note.kind === 'note' ? <span><small>Your note</small>{name}</span> : (
         <details>
-          <summary><small>From a file · {pagesOf(note)}</small>{name}</summary>
+          <summary><small>Instructions · {pagesOf(note)}</small>{name}</summary>
           {note.pages.map(p => <p key={p.page}><small>Page {p.page}</small>{p.text}</p>)}
         </details>
       )}

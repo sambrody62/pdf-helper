@@ -75,7 +75,7 @@ describe('Instructions and notes panel', () => {
     await user.upload(screen.getByLabelText('Add a PDF or photo'), pdfFile())
     const item = within(await list()).getByRole('listitem')
     expect(item).toHaveTextContent('Instructions')
-    expect(item).toHaveTextContent('2 pages')
+    expect(item).toHaveTextContent('Instructions · 2 pages')
     expect(item).toHaveTextContent('Leave box 9 blank')
     expect(screen.getByRole('status')).toHaveTextContent('Added. It will be read before this form is filled.')
     expect(fetchMock).not.toHaveBeenCalled()
