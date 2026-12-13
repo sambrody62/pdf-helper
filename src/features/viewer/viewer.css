@@ -15,7 +15,7 @@
 .tool-hint { display: flex; justify-content: center; align-items: center; gap: 12px; padding: 0 16px; font-weight: 600; }
 .tool-hint:not(:empty) { padding: 8px 16px; background: var(--accent-soft); border-bottom: 1px solid var(--border); }
 
-.page-list { height: 100%; overflow: auto; }
+.page-list { min-width: 0; }
 .page-loading { padding: 24px; color: var(--muted); text-align: center; }
 .page-top { position: sticky; top: 0; z-index: 5; background: var(--bg); }
 .zoom-bar { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 8px 16px; background: var(--bg); border-bottom: 1px solid var(--border); }

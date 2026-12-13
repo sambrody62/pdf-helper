@@ -15,12 +15,15 @@ export function zoomOut(z: number): number {
   return [...STEPS].reverse().find(s => s < z - 1e-6) ?? MIN_ZOOM
 }
 
+/** The paper is never drawn wider than this when fitted, like the mockup's sheet. */
+export const PAPER_MAX_WIDTH = 712
+
 /**
- * Zoom that makes the widest page (as shown, after turning) fill `space`
- * CSS px, leaving `gutter` px on each side. `sizes` are pages at zoom 1.
+ * Zoom that makes the widest page (as shown, after turning) as wide as
+ * `space` CSS px, but never wider than `cap`. `sizes` are pages at zoom 1.
  */
-export function fitWidthZoom(space: number, sizes: Size[], rotations: Rotation[], gutter: number): number {
+export function fitWidthZoom(space: number, sizes: Size[], rotations: Rotation[], cap = PAPER_MAX_WIDTH): number {
   const widest = Math.max(0, ...sizes.map((s, i) => outerSize(s, rotations[i] ?? 0).width))
   if (space <= 0 || widest <= 0) return 1
-  return clampZoom((space - gutter * 2) / widest)
+  return clampZoom(Math.min(space, cap) / widest)
 }

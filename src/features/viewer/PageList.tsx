@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type RefObject } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import { usePageSizes } from './usePageSizes'
@@ -8,28 +8,63 @@ import { ToolHint } from './ToolHint'
 import { PageView, type RenderLayers } from './PageView'
 import './viewer.css'
 
-const GUTTER = 16
-
 /** Esc puts any active tool away. It is the lowest Escape layer: anything open on top closes first. */
 function useEscToSelect() {
   const { state, dispatch } = useDoc()
   useEscapeLayer('tool', state.tool.kind !== 'select', () => dispatch({ type: 'setTool', tool: { kind: 'select' } }))
 }
 
-/** All pages stacked and scrolling, with zoom controls on top. */
-export function PageList({ renderLayers }: { renderLayers: RenderLayers }) {
+/** Calls the latest `onResize` whenever `ref`'s box changes size (window resize, the device turning). */
+function useOnResize(ref: RefObject<HTMLElement | null>, onResize: () => void) {
+  const latest = useRef(onResize)
+  useEffect(() => { latest.current = onResize })
+  useEffect(() => {
+    const el = ref.current
+    const run = () => latest.current()
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', run)
+      return () => window.removeEventListener('resize', run)
+    }
+    if (!el) return
+    const ro = new ResizeObserver(run)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [ref])
+}
+
+/** The page size: fitted to the stage (refitted when it resizes), unless she picked a size by hand. */
+function useZoom(rootRef: RefObject<HTMLElement | null>, fitNow: () => number | null) {
+  const [zoom, setZoom] = useState(1)
+  const manual = useRef(false)
+  const fit = () => {
+    const z = fitNow()
+    if (z !== null) setZoom(z)
+  }
+  useOnResize(rootRef, () => { if (!manual.current) fit() })
+  return {
+    zoom,
+    fit: () => { manual.current = false; fit() },
+    byHand: (step: (z: number) => number) => { manual.current = true; setZoom(step) },
+  }
+}
+
+interface Props {
+  renderLayers: RenderLayers
+  /** The one scroll box the pages sit in (the desk); lazy drawing watches against it. */
+  scrollRoot: RefObject<HTMLElement | null>
+}
+
+/** All pages stacked, with a small zoom pill on top. The desk around it does the scrolling. */
+export function PageList({ renderLayers, scrollRoot }: Props) {
   const { state, pdf } = useDoc()
   const sizes = usePageSizes(pdf)
   const rootRef = useRef<HTMLDivElement>(null)
-  const [zoom, setZoom] = useState(1)
   const pages = state.doc?.pages ?? []
   useEscToSelect()
+  const { zoom, fit, byHand } = useZoom(rootRef, () => sizes
+    ? fitWidthZoom(rootRef.current?.clientWidth ?? 0, pages.map(p => sizes[p.source]), pages.map(p => p.rotation))
+    : null)
 
-  const fit = () => {
-    if (!sizes) return
-    const shown = pages.map(p => sizes[p.source])
-    setZoom(fitWidthZoom(rootRef.current?.clientWidth ?? 0, shown, pages.map(p => p.rotation), GUTTER))
-  }
   const fitRef = useRef(fit)
   fitRef.current = fit
   useEffect(() => { if (sizes) fitRef.current() }, [sizes])
@@ -41,7 +76,7 @@ export function PageList({ renderLayers }: { renderLayers: RenderLayers }) {
   return (
     <div ref={rootRef} className="page-list">
       <div className="page-top">
-        <ZoomBar zoom={zoom} onZoomOut={() => setZoom(zoomOut)} onZoomIn={() => setZoom(zoomIn)} onFit={fit} />
+        <ZoomBar zoom={zoom} onZoomOut={() => byHand(zoomOut)} onZoomIn={() => byHand(zoomIn)} onFit={fit} />
         <ToolHint />
       </div>
       <div className="page-stack">
@@ -56,7 +91,7 @@ export function PageList({ renderLayers }: { renderLayers: RenderLayers }) {
               pdf={pdf}
               placing={state.tool.kind !== 'select'}
               renderLayers={renderLayers}
-              scrollRoot={rootRef}
+              scrollRoot={scrollRoot}
             />
           )
         })}

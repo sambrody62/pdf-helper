@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { DocProvider, useDoc } from './shared/DocContext'
 import { OpenScreen, OpenFileButton, CloseFileButton, FileHost, PageList } from './features/viewer'
 import { FillTools, FormFieldLayer, OverlayLayer } from './features/fill'
@@ -11,6 +12,7 @@ import { EscapeRoot } from './app/EscapeRoot'
 
 function Workspace() {
   const { state } = useDoc()
+  const desk = useRef<HTMLElement>(null)
   if (!state.doc) return <OpenScreen />
   return (
     <FileHost>
@@ -31,8 +33,9 @@ function Workspace() {
       </header>
       <div className="workspace">
         <PageSidebar />
-        <main className="pages">
+        <main className="pages" ref={desk}>
           <PageList
+            scrollRoot={desk}
             renderLayers={(page, size) => (
               <>
                 <FormFieldLayer page={page} size={size} />

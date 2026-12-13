@@ -12,8 +12,7 @@ import { DocProvider } from '../../shared/DocContext'
 import type { DocAction } from '../../shared/docReducer'
 import type { DocState } from '../../shared/types'
 import { DATE_DRAG_TYPE } from '../../shared/dateTool'
-import { PageList } from './index'
-import { fakePdf, installFakeObserver, Opener } from './testHarness'
+import { Desk, fakePdf, installFakeObserver, Opener } from './testHarness'
 import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import { renderWithEscape } from '../../shared/escape/testUtils'
 
@@ -32,7 +31,7 @@ async function setup(above: ReactNode = null) {
     <DocProvider>
       {above}
       <Opener pages={1} onState={(s, d) => { state = s; dispatch = d }} />
-      <PageList renderLayers={() => (
+      <Desk renderLayers={() => (
         <>
           <button type="button">existing box</button>
           <input type="checkbox" aria-label="I agree" />

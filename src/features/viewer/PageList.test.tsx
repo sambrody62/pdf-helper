@@ -13,19 +13,19 @@ vi.mock('../../shared/pdfjs', () => ({
 import { DocProvider } from '../../shared/DocContext'
 import type { DocAction } from '../../shared/docReducer'
 import type { DocState } from '../../shared/types'
-import { PageList } from './index'
-import { fakePdf, installFakeObserver, Opener } from './testHarness'
+import { Desk, fakePdf, installFakeObserver, installFakeResizeObserver, Opener } from './testHarness'
 
 let state: DocState
 let dispatch: Dispatch<DocAction>
 let io: ReturnType<typeof installFakeObserver>
+let ro: ReturnType<typeof installFakeResizeObserver>
 
 async function setup(pages = 2) {
   loadPdf.mockImplementation(() => ({ promise: Promise.resolve(fakePdf(pages)), destroy: vi.fn() }))
   render(
     <DocProvider>
       <Opener pages={pages} onState={(s, d) => { state = s; dispatch = d }} />
-      <PageList renderLayers={(page, size) => (
+      <Desk renderLayers={(page, size) => (
         <span>{`layer ${page.source}: ${size.width}x${size.height}`}</span>
       )} />
     </DocProvider>,
@@ -37,6 +37,7 @@ async function setup(pages = 2) {
 
 beforeEach(() => {
   io = installFakeObserver()
+  ro = installFakeResizeObserver()
   renderPage.mockReset()
   renderPage.mockResolvedValue({ width: 600, height: 800 })
 })
@@ -68,11 +69,37 @@ describe('PageList layout', () => {
     expect(screen.getByText('layer 0: 600x800')).toBeInTheDocument()
   })
 
-  it('fits the page to the width of the screen', async () => {
+  it('fits the page to the width of the stage, but never wider than 712 px', async () => {
     const spy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1232)
     await setup(1)
+    expect(await screen.findByText('119%')).toBeInTheDocument()
+    spy.mockRestore()
+  })
+
+  it('refits when the stage changes size', async () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1232)
+    await setup(1)
+    await screen.findByText('119%')
+    spy.mockReturnValue(300)
+    act(() => ro.resize())
+    expect(screen.getByText('50%')).toBeInTheDocument()
+    spy.mockRestore()
+  })
+
+  it('keeps a size she picked by hand when the stage resizes, until "Fit width"', async () => {
+    const spy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1232)
+    await setup(1)
+    await screen.findByText('119%')
+    await userEvent.click(screen.getByRole('button', { name: /zoom in/i }))
+    expect(screen.getByText('125%')).toBeInTheDocument()
+    spy.mockReturnValue(300)
+    act(() => ro.resize())
+    expect(screen.getByText('125%')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: /fit width/i }))
-    expect(screen.getByText('200%')).toBeInTheDocument()
+    expect(screen.getByText('50%')).toBeInTheDocument()
+    spy.mockReturnValue(1232)
+    act(() => ro.resize())
+    expect(screen.getByText('119%')).toBeInTheDocument()
     spy.mockRestore()
   })
 })
@@ -106,11 +133,11 @@ describe('PageList drawing', () => {
 })
 
 describe('PageList scrolling', () => {
-  it('watches pages against its own scroll box, so nearby pages draw early', async () => {
-    const groups = await setup(2)
-    const list = groups[0].closest('.page-list')!
+  it('watches pages against the desk it is given, so nearby pages draw early', async () => {
+    await setup(2)
+    const desk = screen.getByRole('main')
     expect(io.roots.length).toBeGreaterThan(0)
-    expect(io.roots.every(r => r === list)).toBe(true)
+    expect(io.roots.every(r => r === desk)).toBe(true)
   })
 })
 
@@ -136,7 +163,7 @@ describe('PageList when things go wrong', () => {
     render(
       <DocProvider>
         <Opener pages={2} onState={(s, d) => { state = s; dispatch = d }} />
-        <PageList renderLayers={() => null} />
+        <Desk renderLayers={() => null} />
       </DocProvider>,
     )
     expect(await screen.findAllByRole('group', { name: /^Page \d+$/ })).toHaveLength(2)
