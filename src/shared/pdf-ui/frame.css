@@ -9,6 +9,10 @@
   .ph-controls .ph-dock .ph-button { min-width: var(--ph-target); padding-inline: 8px; gap: 4px; font-size: 14px; }
   .ph-controls .ph-dock svg { display: none; }
 }
+/* Below 1241 px the paper fills the width, so the stage keeps room on the right for tags beside the boxes. */
+@media (min-width: 901px) and (max-width: 1240px) {
+  .ph-stage { padding-right: 245px; }
+}
 /* The panel sits above the zoom pill (z-index 5), which scrolls with the desk. */
 .ph-workspace > .ph-edge-panel { z-index: 6; }
 /* An open edge panel (360 px) sits beside the paper on wide screens; the page column shrinks and refits. */
