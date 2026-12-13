@@ -5,7 +5,7 @@
   border: 1px solid #ffffffec; border-radius: var(--ph-radius-shell);
   background: var(--ph-shell); box-shadow: var(--ph-shadow-shell);
 }
-.ph-header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; padding: 11px 22px; gap: 10px; border-bottom: 1px solid #dbe2eb; background: #f7f8fbbf; }
+.ph-header { min-height: 67px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr); align-items: center; padding: 11px 22px; gap: 10px; border-bottom: 1px solid #dbe2eb; background: #f7f8fbbf; }
 .ph-header__brand, .ph-header__actions, .ph-header__document { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .ph-header__brand { font-weight: 750; letter-spacing: -.025em; white-space: nowrap; }
 .ph-header__actions { justify-content: end; }
