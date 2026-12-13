@@ -46,6 +46,15 @@ describe('Chooser', () => {
     expect(screen.getByRole('button', { name: 'Date' })).toBeInTheDocument()
   })
 
+  it('puts Add text in focus without scrolling the paper (the browser would scroll it into view before it flips)', () => {
+    const focus = vi.spyOn(HTMLElement.prototype, 'focus')
+    setup(0.25, 0.95)
+    expect(screen.getByRole('button', { name: 'Add text' })).toHaveFocus()
+    expect(focus).toHaveBeenCalledWith({ preventScroll: true })
+    expect(focus.mock.calls.every(([o]) => o?.preventScroll)).toBe(true)
+    focus.mockRestore()
+  })
+
   it('Add text places an empty text mark there, selected so she can type, and closes', async () => {
     const { current, onClose } = setup(0.25, 0.5)
     await userEvent.click(screen.getByRole('button', { name: 'Add text' }))

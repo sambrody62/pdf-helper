@@ -83,6 +83,8 @@ export function Chooser({ spot, page, size, onClose }: Props) {
     onClose()
   }
   const screen = useScreenFlip()
+  // After the flip is measured, and without the browser scrolling the paper to show it.
+  useLayoutEffect(() => { screen.ref.current?.querySelector('button')?.focus({ preventScroll: true }) }, [screen.ref])
   const paper = flipsAt(spot, page.rotation)
   const flip = { left: paper.left || screen.flip.left, up: paper.up || screen.flip.up }
   // Turned back by the page's turn, so it always reads upright.
@@ -92,8 +94,8 @@ export function Chooser({ spot, page, size, onClose }: Props) {
     <div ref={screen.ref} className="fill-chooser" role="group" aria-label="Add to the paper"
       data-flip={[flip.left && 'left', flip.up && 'up'].filter(Boolean).join(' ')}
       style={{ left: `${spot.x * size.width}px`, top: `${spot.y * size.height}px`, transform: turn + move }}>
-      {CHOICES.map((c, i) => (
-        <Button key={c.kind} icon={c.icon} tone="quiet" autoFocus={i === 0} onClick={() => pick(c.kind)}>{c.label}</Button>
+      {CHOICES.map(c => (
+        <Button key={c.kind} icon={c.icon} tone="quiet" onClick={() => pick(c.kind)}>{c.label}</Button>
       ))}
     </div>
   )
