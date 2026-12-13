@@ -1,1 +1,1 @@
-export { EmailButton, EmailHost } from './EmailButton'
+export { EmailBody } from './EmailBody'
