@@ -15,9 +15,8 @@ Cloudflare, opened with an access code; her private numbers never leave).
   touchscreen, a trackpad and a keyboard. Chromebook screens are often 1366×768.
 - Every error is a plain sentence that says what to do next, shown in the app.
   **Never use `window.alert`, `confirm` or `prompt`.**
-- Look: the paper-first kit in `src/shared/pdf-ui/` (copied from the mockup; `--ph-*` tokens on
-  `.ph-theme`, the app's root element). The old names (`--accent`, `--border`, `--text`, …) are
-  aliases of the kit tokens, declared under `.ph-theme` in `src/index.css`, never on `:root`.
+- Look: the paper-first kit in `src/shared/pdf-ui/` (from the mockup; `--ph-*` tokens on `.ph-theme`, the root
+  element). Every stylesheet reads the kit tokens; the old names (`--accent`, `--text`, …) and old button look are gone.
 
 ## Tech
 
@@ -143,7 +142,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   whole page box by `page.rotation` (and give it the right outer size so
   rotated pages don't overlap). Zoom (kept in `src/shared/ZoomContext.tsx`: `zoom`, `setZoom`,
   `manualZoom`, so a question can zoom the paper): a small pill (−, size, +, "Fit width") at the top-left of
-  the desk. Fit makes the widest page as wide as the page column but never wider than 712 px,
+  the desk; it stays at the desk's left when the zoomed paper scrolls sideways and fades back (`data-recede`)
+  while it sits over the paper, as the page counter does beside an open panel (hover or focus brings both back). Fit makes the widest page as wide as the page column but never wider than 712 px,
   and refits when the column resizes (ResizeObserver) unless she picked a size with − or +;
   "Fit width" clears that. Only render pages near the desk's view (IntersectionObserver) so
   50-page files stay fast.
@@ -173,7 +173,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   (box in 1/10000 page fractions), labelled by the words left of it, else just
   under it, else just above it. Lines that meet an up-and-down line (tables)
   and blanks under a real box are skipped. `useFormFields` adds them after the
-  real boxes; the AI sees them too. `buildPdf` draws their values as text on
+  real boxes; the AI sees them too. Lines to sign on are kept apart (`signLines`, `readSignLines`,
+  `useSignLines`, named `sign:p<source>:<n>`); `SignSpots` puts "Sign here" on each of hers not signed yet. `buildPdf` draws their values as text on
   the line (never looks them up as real fields).
 - `FormFieldLayer`: real form boxes as real inputs placed over the page —
   text, multi-line text, checkbox, radio, dropdown. Values read/written with
@@ -202,18 +203,16 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 
 ### signatures — `SignBody`
 - `SignBody({ targetBox? })`, the Sign panel's body (dock Sign). No window or Escape of its own.
-  Saved signatures (click one → `setTool({kind:'signature', dataUrl, aspect})` and close the panel),
+  Saved signatures (click one → `setTool({kind:'signature', dataUrl, aspect})` and close the panel; with `targetBox`
+  it goes on that line instead, `signatureOnBox`, and says "Signature added. Drag it to move it."),
   "Add a signature" with two ways (the camera view widens the panel to 720 px, and at 1100 px and wider the stage makes room with `padding-right: 746px`):
   - **Draw**: canvas pad with pointer events (finger, stylus, trackpad), smooth
     lines, "Clear", "Use this".
-  - **Camera**: `getUserMedia` (prefer back camera on tablets; any camera is
-    fine), live preview with a guide box, "Take picture". Then remove the paper:
-    pure function `extractInk(imageData) → ImageData` (grayscale, automatic
-    threshold such as Otsu, smooth alpha from darkness so edges aren't jagged,
-    ink recoloured to near-black, paper → transparent) and
-    `trimToInk(imageData, pad)` → bounding box crop. Show the result on a
-    checkered background to keep or retake. Plain messages for "no camera" and
-    "camera blocked".
+  - **Camera**: `getUserMedia` (prefer back camera on tablets; any camera is fine), live preview with a guide
+    box, "Take picture". Then remove the paper: pure `extractInk(imageData) → ImageData` (grayscale, automatic
+    threshold such as Otsu, smooth alpha from darkness so edges aren't jagged, ink near-black, paper → transparent)
+    and `trimToInk(imageData, pad)` → bounding box crop. Show the result on a checkered background to keep or
+    retake. Plain messages for "no camera" and "camera blocked".
 - Saved signatures stored in IndexedDB (raw IDB, small wrapper): name, PNG data
   URL, aspect, created date. Rename and delete (in-app "Are you sure?").
   "Back up my signatures" saves a `.json` file with `saveFile`; "Load a backup"
@@ -259,9 +258,10 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   (the finished pages drawn in the panel, with Back); the save buttons follow the same ready rule.
   Pictures: one file if one page, else a `.zip` (fflate). Word: each page as a full-page picture in
   a `.docx`, page size matched. File names from `fileName` (e.g. `lease-filled.pdf`).
-- Before any save or Email PDF, empty asked/later boxes and suggestions not yet kept show the still-empty
-  step (`StillEmptyStep.tsx`): "N boxes are still empty." / "Tap one to fill it in. Or save it as it is.",
-  one row per box ("· you said later", "· check suggestion"), [Save anyway]/[Send anyway] (focused) and
+- Before any save or Email PDF, empty asked/later boxes, suggestions not yet kept, and her unsigned signature places
+  and empty date boxes on a page she signs (`signDateBoxes.ts`, rows "Signature"/"Date", ", page N" when repeated) show
+  the still-empty step (`StillEmptyStep.tsx`, `useStillEmpty`): "N boxes are still empty." / "Tap one to fill it in.
+  Or save it as it is.", one row per box ("· you said later", "· check suggestion"), [Save anyway]/[Send anyway] (focused) and
   [Back]. Tapping a row closes the panel and puts the cursor in that box.
 - A finished save says "PDF saved." ("Pictures saved.", "Word file saved.") in the live message,
   keeps the panel open and marks the document saved (`markSaved` carries the saved doc; changes
@@ -277,17 +277,13 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   "Sent to …" in the live message and goes back to the Send choices. A failed send shows its plain
   message as a live-message error, with Try again unless trying again can't help (too big, not set
   up, no PDF).
-- Gmail with Google Identity Services token flow (load
-  `https://accounts.google.com/gsi/client` on demand), scope
-  `https://www.googleapis.com/auth/gmail.send` only, client id from
-  `import.meta.env.VITE_GOOGLE_CLIENT_ID`. Keep the token in memory; if
-  expired, ask again (one click). Pure, tested `buildMimeMessage({to, subject,
-  body, filename, pdfBytes})` → base64url RFC 2822 message with the PDF
-  attached (UTF-8 subject encoding, CRLF lines, base64 attachment wrapped at
-  76). `sendGmail(token, raw)` → POST
-  `https://gmail.googleapis.com/gmail/v1/users/me/messages/send`. Plain
-  messages for offline, cancelled sign-in, missing client id ("Email isn't set
-  up yet"), 401, and attachments over the 25 MB limit.
+- Gmail with Google Identity Services token flow (load `https://accounts.google.com/gsi/client` on demand), scope
+  `https://www.googleapis.com/auth/gmail.send` only, client id from `import.meta.env.VITE_GOOGLE_CLIENT_ID`. Keep
+  the token in memory; if expired, ask again (one click). Pure, tested `buildMimeMessage({to, subject, body,
+  filename, pdfBytes})` → base64url RFC 2822 message with the PDF attached (UTF-8 subject encoding, CRLF lines,
+  base64 attachment wrapped at 76). `sendGmail(token, raw)` → POST
+  `https://gmail.googleapis.com/gmail/v1/users/me/messages/send`. Plain messages for offline, cancelled sign-in,
+  missing client id ("Email isn't set up yet"), 401, and attachments over the 25 MB limit.
 - Write `docs/GMAIL_SETUP.md`: steps to make the Google Cloud OAuth client (test mode, add her as a
   test user, JavaScript origins for the hosted URL and `http://localhost:5173`), and the "Google hasn't verified this app" click-through.
 
