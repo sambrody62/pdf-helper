@@ -199,7 +199,11 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 ### export — `SendPanel`, plus `src/shared/buildPdf.ts`
 - `src/shared/buildPdf.ts` (export owns it; email also uses it):
   `buildPdf(doc: OpenDoc): Promise<Uint8Array>` with pdf-lib:
-  1. Load the original bytes (`ignoreEncryption: true`).
+  1. Load the original bytes (`ignoreEncryption: true`). A file locked with
+     no open password (e.g. CA court forms, AES-256) is first unlocked by
+     `unlockPdf` (lazy-loaded `@cantoo/pdf-lib`), since pdf-lib 1.17 can't
+     read its encrypted object streams. `buildPdf.samples.test.ts` builds
+     every `eval/cases/*/form.pdf`.
   2. Fill real form boxes from `doc.fields` by name (text, checkbox, radio,
      dropdown), update appearances, then flatten. If flattening a field
      throws, skip that field rather than failing the whole file.
