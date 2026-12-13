@@ -9,7 +9,7 @@ afterEach(cleanup)
 
 const SIZE = { width: 600, height: 800 }
 const show = (field: FormField, value = '') => {
-  render(<FieldInput field={field} value={value} size={SIZE} onChange={vi.fn()} />)
+  render(<FieldInput field={field} value={value} size={SIZE} onChange={vi.fn()} state="empty" />)
   return screen.getByRole('textbox', { name: field.label })
 }
 

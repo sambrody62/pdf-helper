@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { makeState, renderWithDoc } from './testHarness'
 import { FormFieldLayer } from './FormFieldLayer'
+import type { DocAction } from '../../shared/docReducer'
 import type { FieldValues, FormField } from '../../shared/types'
 
 vi.mock('../../shared/DocContext', async () => (await import('./testHarness')).docContextMock)
@@ -56,11 +57,11 @@ describe('FormFieldLayer', () => {
   it('gently marks a box she will find later, until it has an answer', async () => {
     setup(FIELDS, ['Notes', 'State'])
     const notes = screen.getByRole('textbox', { name: 'Notes' })
-    expect(notes).toHaveClass('fill-later')
-    expect(screen.getByRole('combobox', { name: 'State' })).toHaveClass('fill-later')
-    expect(screen.getByRole('textbox', { name: 'first name' })).not.toHaveClass('fill-later')
+    expect(notes).toHaveAttribute('data-state', 'later')
+    expect(screen.getByRole('combobox', { name: 'State' })).toHaveAttribute('data-state', 'later')
+    expect(screen.getByRole('textbox', { name: 'first name' })).toHaveAttribute('data-state', 'empty')
     await userEvent.type(notes, 'x')
-    expect(notes).not.toHaveClass('fill-later')
+    expect(notes).toHaveAttribute('data-state', 'filled')
   })
 
   it('uses a many-line box for multi-line fields', async () => {
@@ -159,5 +160,96 @@ describe('FormFieldLayer', () => {
     await userEvent.keyboard('FA-123')
     expect(current().doc!.fields['blank:p0:2@4000,1000,2000,200']).toBe('FA-123')
     expect(current().dirty).toBe(true)
+  })
+})
+
+describe('FormFieldLayer field status', () => {
+  const NAME = 'topmostSubform[0].Page1[0].f1_01[0]'
+  const PAPER = { kind: 'paper', title: 'Lease', page: 2 } as const
+  beforeEach(() => { form.values = {} })
+
+  function withActions(actions: DocAction[]) {
+    form.fields = FIELDS
+    const state = makeState(actions, 2)
+    return renderWithDoc(<FormFieldLayer page={state.doc!.pages[0]} size={{ width: 600, height: 800 }} />, state)
+  }
+
+  it('shows a suggestion in the box, waiting for her check, with nothing saved yet', () => {
+    const { current } = withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }])
+    const box = screen.getByRole('textbox', { name: 'first name' })
+    expect(box).toHaveAttribute('data-state', 'review')
+    expect(box).toHaveValue('Jane')
+    expect(screen.getByRole('button', { name: 'Check suggestion' })).toBeInTheDocument()
+    expect(current().doc!.fields[NAME]).toBeUndefined()
+  })
+
+  it('Use this puts the suggestion in with its source', async () => {
+    const { current } = withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }])
+    await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
+    expect(screen.getByText('From Lease, page 2')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Use this' }))
+    expect(current().doc!.fields[NAME]).toBe('Jane')
+    expect(current().doc!.status[NAME]).toEqual({ kind: 'filled', source: PAPER })
+    expect(screen.getByRole('textbox', { name: 'first name' })).toHaveAttribute('data-state', 'filled')
+  })
+
+  it('Change it lets her type her own answer, saved as typed when she presses Enter', async () => {
+    const { current } = withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }])
+    await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Change it' }))
+    await userEvent.keyboard('Joan')
+    expect(current().doc!.fields[NAME]).toBeUndefined()
+    await userEvent.keyboard('{Enter}')
+    expect(current().doc!.fields[NAME]).toBe('Joan')
+    expect(current().doc!.status[NAME]).toEqual({ kind: 'typed' })
+  })
+
+  it('typing the suggestion itself keeps its source', async () => {
+    const { current } = withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }])
+    const box = screen.getByRole('textbox', { name: 'first name' })
+    await userEvent.clear(box)
+    await userEvent.type(box, 'Jane{Enter}')
+    expect(current().doc!.status[NAME]).toEqual({ kind: 'filled', source: PAPER })
+  })
+
+  it('leaving a suggestion box without changing it keeps it waiting', async () => {
+    const { current } = withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }])
+    await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
+    await userEvent.tab()
+    await userEvent.click(screen.getByRole('textbox', { name: 'Notes' }))
+    expect(current().doc!.status[NAME]).toMatchObject({ kind: 'review' })
+  })
+
+  it('a ticked suggestion shows ticked until she decides', async () => {
+    const { current } = withActions([{ type: 'suggest', rows: [{ name: 'c1_1[0]', value: true, source: PAPER }] }])
+    const agree = screen.getByRole('checkbox', { name: 'Agree' })
+    expect(agree).toBeChecked()
+    expect(agree).toHaveAttribute('data-state', 'review')
+    expect(current().doc!.fields['c1_1[0]']).toBeUndefined()
+  })
+
+  it('focusing a filled box shows where its answer came from', async () => {
+    withActions([{ type: 'fillSure', rows: [{ name: NAME, value: 'Jane', source: { kind: 'details' } }] }])
+    const box = screen.getByRole('textbox', { name: 'first name' })
+    expect(box).toHaveAttribute('data-state', 'filled')
+    expect(screen.queryByText('From your details')).toBeNull()
+    await userEvent.click(box)
+    expect(screen.getByText('From your details')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('textbox', { name: 'Notes' }))
+    expect(screen.queryByText('From your details')).toBeNull()
+  })
+
+  it('focusing a box she typed says so', async () => {
+    withActions([])
+    const box = screen.getByRole('textbox', { name: 'first name' })
+    await userEvent.type(box, 'Ann')
+    expect(screen.getByText('You typed this')).toBeInTheDocument()
+  })
+
+  it('a box left for later shows the dashed Later pill', () => {
+    withActions([{ type: 'markLater', names: ['Notes'] }])
+    expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveAttribute('data-state', 'later')
+    expect(screen.getByRole('button', { name: 'Later · Notes' })).toHaveClass('fill-pill-later')
+    expect(screen.getByRole('textbox', { name: 'first name' })).toHaveAttribute('data-state', 'empty')
   })
 })

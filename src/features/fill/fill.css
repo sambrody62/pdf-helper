@@ -18,8 +18,6 @@ input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color
 }
 .fill-hit > .fill-field { position: static; flex: none; padding: 0; }
 select.fill-field { cursor: pointer; }
-/* A box she will find the answer for later. */
-.fill-field.fill-later { border: 2px dashed #f59e0b; }
 
 /* Text boxes, checkmarks and signatures: a dashed wash when picked, a grip on the left, a round × on the right. */
 .fill-overlay-layer { position: absolute; inset: 0; pointer-events: none; }
