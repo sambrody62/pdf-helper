@@ -175,7 +175,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   as `buildPdf` draws it). A comb text box (`FormField.comb` = its `maxLen`, read from pdf.js)
   spreads one character per printed box and takes no more than that many.
 - "Use today · MM/DD/YYYY" (`UseTodayPill`; "Use today" on phones) sits under each empty text box
-  whose label reads as today (`detailKinds.readLabel(label).kind === 'today'`) and fills it with `setField`.
+  whose label reads as today (`detailKinds.readLabel(label).kind === 'today'`) and fills it. A date in
+  three parts ("Date (part 1/2/3)") gets one pill under part 1 that fills month, day and year (`dateOffers`).
 - `Chooser({ spot, page, size, onClose })`: `Workspace` shows it at a blank tap; a second blank
   tap closes it. "Add text / Checkmark / Date" call `overlayForTool` and `addOverlay` (the new mark is
   selected, so new text gets focus). Opens right and below, flips left past x .62 and up past y .82
@@ -183,7 +184,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   Text or a date placed on a blank line takes that line's letter size and sits on it.
 - `OverlayLayer`: draws this page's text boxes, checkmarks and signatures.
   Drag to move (pointer events, works with touch; text has a grip), corner handle to resize
-  (signatures keep their shape), a round 32 px × (44 px to tap) to delete, Delete/Backspace deletes
+  (signatures keep their shape), a round 32 px × (44 px to tap) to delete (a mark near the page's
+  right edge puts its × and A−/A+ on its left), Delete/Backspace deletes
   the selected one when not typing. Text boxes are edited in place, grow to fit,
   have A−/A+ for size. A new empty text box gets focus at once; if it is left
   empty and loses focus, remove it.

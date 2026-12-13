@@ -56,6 +56,10 @@ select.fill-field { cursor: pointer; }
 .fill-resize::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--ph-blue); box-shadow: 0 0 0 2px #fff; }
 .fill-text-size { position: absolute; top: -50px; left: 0; display: flex; gap: 4px; }
 .fill-text-size button { position: static; }
+/* Near the page's right edge the × and A−/A+ move to the paper side. */
+.fill-item.is-edge .fill-delete { left: auto; right: 100%; transform: translate(-6px, -50%); }
+.fill-item-text.is-edge .fill-delete { transform: translate(-48px, -50%); }
+.fill-item.is-edge .fill-text-size { left: auto; right: 0; }
 
 /* Tap blank paper: Add text / Checkmark / Date at the spot. */
 .fill-chooser {
@@ -70,7 +74,7 @@ select.fill-field { cursor: pointer; }
 }
 
 /* "Use today" under an empty date box: 32 px to see, 44 px to tap. */
-.fill-today {
+.page-layer .fill-today {
   position: absolute; z-index: 2; margin-top: 3px; display: inline-flex; align-items: center; gap: 5px;
   min-height: 32px; padding: 0 10px; white-space: nowrap; pointer-events: auto;
   border: 1px solid #c8d7ec; border-radius: 999px; background: #eff5ff; box-shadow: var(--ph-shadow-raised);
@@ -80,6 +84,6 @@ select.fill-field { cursor: pointer; }
 .fill-today svg { width: 14px; height: 14px; }
 .fill-today::after { content: ''; position: absolute; inset: -6px; }
 @media (max-width: 620px) {
-  .fill-today { font-size: 11px; }
+  .page-layer .fill-today { font-size: 11px; }
   .fill-today-date { display: none; }
 }

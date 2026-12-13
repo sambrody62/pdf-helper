@@ -30,6 +30,9 @@ function Content({ overlay, size, selected }: Pick<Props, 'overlay' | 'size' | '
   }
 }
 
+/** A mark ending past this share of the page width puts its buttons on its left, so they stay on screen. */
+const EDGE = 0.85
+
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
 /** Pressing a handle must not pull focus out of the typing area. */
 const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
@@ -55,7 +58,7 @@ export function OverlayItem({ overlay, page, size, selected }: Props) {
     <div
       role="group"
       aria-label={NAMES[overlay.kind]}
-      className={`fill-item fill-item-${overlay.kind}${selected ? ' is-selected' : ''}`}
+      className={`fill-item fill-item-${overlay.kind}${selected ? ' is-selected' : ''}${x + w > EDGE ? ' is-edge' : ''}`}
       style={{ left: `${x * size.width}px`, top: `${y * size.height}px`, width: `${w * size.width}px`, height: `${h * size.height}px` }}
       tabIndex={overlay.kind === 'text' ? undefined : 0}
       {...move}
