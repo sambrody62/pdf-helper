@@ -9,6 +9,7 @@ import type { FormField } from '../../shared/types'
 import { useFormFields, useSignLines } from '../../shared/useFormFields'
 import * as describe_ from './describeFields'
 import { reply, seen, setup } from './aiFill.testUtils'
+import { plainLabel } from './boxQuestions'
 
 vi.mock('../../shared/pdfjs', () => ({
   loadPdf: () => ({ promise: Promise.resolve({ numPages: 2 }), destroy: () => {} }),
@@ -119,5 +120,12 @@ describe('questions from the paper’s boxes', () => {
     await user.click(within(ask).getByRole('button', { name: 'Save' }))
     await waitFor(() => expect([seen.fields.e1, seen.fields.e2]).toEqual(['12', '3456789']))
     expect(loadDetails().ein).toBe('12-3456789')
+  })
+})
+
+describe('plainLabel', () => {
+  it('reads a printed caption as plain words', () => {
+    expect(plainLabel('(SIGNATURE OF DECLARANT)')).toBe('Signature of declarant')
+    expect(plainLabel('Signature of U.S. person')).toBe('Signature of U.S. person')
   })
 })

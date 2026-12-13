@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { todayText } from '../../shared/dateTool'
 import { Button, Icon } from '../../shared/pdf-ui'
 import type { TaxIdKind } from '../../shared/privateDigits'
-import type { BoxItem } from './boxQuestions'
+import { plainLabel, type BoxItem } from './boxQuestions'
 import { LATER } from './drafts'
 import { useFlow } from './FillProvider'
 import { QuestionCard } from './QuestionCard'
@@ -89,7 +89,7 @@ export function BoxQuestion({ item }: { item: BoxItem }) {
     return <QuestionCard title="What date goes here?" part={item.label} simple onLeave={later} onClose={close}><DateAnswer item={item} /></QuestionCard>
   }
   return (
-    <QuestionCard title="Sign the form" body={`Your signature goes on the line “${item.label}”.`} simple onLeave={later} onClose={close}>
+    <QuestionCard title="Sign the form" body={`Your signature goes on the line “${plainLabel(item.label)}”.`} simple onLeave={later} onClose={close}>
       <div className="ph-question__actions"><Button tone="primary" icon="pen" onClick={() => boxes.sign(item)}>Sign</Button></div>
     </QuestionCard>
   )

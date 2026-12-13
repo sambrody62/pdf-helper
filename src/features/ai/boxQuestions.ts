@@ -1,11 +1,10 @@
 import type { SignLine } from '../../shared/blankLines'
-import { dateOffers } from '../../shared/dateBox'
 import { hasValue } from '../../shared/docReducer'
 import { matchDetails } from '../../shared/matchDetails'
 import type { MyDetails } from '../../shared/myDetails'
 import { EMPTY_PERSON } from '../../shared/personDetails'
 import { taxIdText, type TaxIdKind } from '../../shared/privateDigits'
-import { isSigned, signBoxes } from '../../shared/signDateBoxes'
+import { herDates, isSigned, signBoxes } from '../../shared/signDateBoxes'
 import type { Box, FieldValues, FormField, OpenDoc } from '../../shared/types'
 
 /**
@@ -70,7 +69,7 @@ export function boxItems(i: BoxInputs): BoxItem[] {
   const signs = signBoxes(i.fields, i.lines)
     .filter(s => open(s.name) && !skip.has(s.name) && !isSigned(s, doc))
     .map(s => ({ at: s, item: { kind: 'sign' as const, name: s.name, label: s.label } }))
-  const dates = dateOffers(i.fields, f => open(f.name))
+  const dates = herDates(i.fields, i.lines, f => open(f.name))
     .filter(d => !skip.has(d.field.name))
     .map(d => ({ at: d.field, item: { kind: 'date' as const, name: d.field.name, label: d.field.label, fill: d.fill } }))
   return [...secretItem(i, open), ...[...signs, ...dates].sort((a, b) => byPlace(a.at, b.at)).map(x => x.item)]
@@ -85,4 +84,10 @@ export function itemFor(items: BoxItem[], name: string): BoxItem | null {
     if (kind) return item.kinds.length === 1 ? item : { ...item, name: item.groups[kind]![0], kinds: [kind] }
   }
   return null
+}
+
+/** A line's caption as plain words: "(SIGNATURE OF DECLARANT)" → "Signature of declarant". */
+export function plainLabel(label: string): string {
+  const bare = label.trim().replace(/^\((.*)\)$/, '$1').trim()
+  return bare === bare.toUpperCase() ? bare.charAt(0) + bare.slice(1).toLowerCase() : bare
 }

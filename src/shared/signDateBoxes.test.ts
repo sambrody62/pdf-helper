@@ -54,4 +54,11 @@ describe('signDateEmpty', () => {
     const both = signDateEmpty(doc(), [], lines)
     expect(both.map(r => r.label)).toEqual(['Signature, page 1', 'Signature, page 2'])
   })
+
+  it('leaves out a date on a page she signs nowhere (a lawyer’s), when the form has places for her to sign', () => {
+    const lines = [line('sign:p0:1', 'Signature'), line('sign:p1:1', 'Signature of attorney', 1)]
+    const rows = signDateEmpty(doc(), [text('d0', 'Date'), text('d1', 'Date', 1)], lines)
+    expect(rows.map(r => r.name)).toEqual(['sign:p0:1', 'd0'])
+    expect(signDateEmpty(doc(), [text('d1', 'Date', 1)], []).map(r => r.name)).toEqual(['d1'])
+  })
 })
