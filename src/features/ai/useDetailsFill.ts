@@ -36,7 +36,7 @@ export function useDetailsFill(pdf: PDFDocumentProxy | null, sources: number[]) 
     if (fields.every(f => f.readOnly)) return show({ step: 'message', text: NO_BOXES })
     const { proposals, twoPeople } = matchDetails(fields, details)
     const byName = new Map(fields.map(f => [f.name, f]))
-    const rows = proposals.map(p => ({ field: byName.get(p.name)!, value: p.value, use: true, check: p.confidence === 'check' }))
+    const rows: Suggestion[] = proposals.map(p => ({ field: byName.get(p.name)!, value: p.value, use: true, check: p.confidence === 'check', source: { kind: 'details' } }))
     show(rows.length ? { step: 'review', rows, twoPeople } : { step: 'message', text: NOTHING, twoPeople })
   }, [pdf, sources])
 

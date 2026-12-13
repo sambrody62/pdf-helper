@@ -70,12 +70,12 @@ describe('AiFillButton', () => {
     const user = userEvent.setup()
     await open(user)
     const row = (await screen.findByRole('checkbox', { name: 'Use: Full name' })).closest('li')!
-    expect(within(row).getByText(/From My details/)).toBeInTheDocument()
+    expect(within(row).getByText(/From your details\./)).toBeInTheDocument()
     expect(within(row).getByText(/page 1/)).toBeInTheDocument()
     const agree = screen.getByRole('checkbox', { name: 'Use: I agree' }).closest('li')!
-    expect(within(agree).getByText(/From your answer/)).toBeInTheDocument()
+    expect(within(agree).getByText(/You told us this\./)).toBeInTheDocument()
     const state = screen.getByRole('checkbox', { name: 'Use: State' }).closest('li')!
-    expect(within(state).getByText(/From Court letter/)).toBeInTheDocument()
+    expect(within(state).getByText(/From Court letter, page 2\./)).toBeInTheDocument()
   })
 
   it('puts the answers in, with her real number swapped back in on this device', async () => {
@@ -83,8 +83,46 @@ describe('AiFillButton', () => {
     await open(user)
     await user.click(await screen.findByRole('checkbox', { name: 'Use: I agree' }))
     await user.click(screen.getByRole('button', { name: 'Put these in' }))
-    expect(seen.fields).toEqual({ name: 'Jane', state: 'ny', ssn: '123-45-6789' })
+    expect(seen.fields).toEqual({ name: 'Jane', state: 'ny' })
+    expect(seen.doc?.status.ssn).toEqual({ kind: 'review', value: '123-45-6789', source: { kind: 'guess' } })
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('writes in answers backed by her data, with their source', async () => {
+    const user = userEvent.setup()
+    await open(user)
+    await user.click(await screen.findByRole('button', { name: 'Put these in' }))
+    expect(seen.doc?.status.name).toEqual({ kind: 'filled', source: { kind: 'details' } })
+    expect(seen.doc?.status.state).toEqual({ kind: 'filled', source: { kind: 'paper', title: 'Court letter', page: 2 } })
+  })
+
+  it('leaves answers the AI was unsure of waiting for her check on the paper', async () => {
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { name: 'Jane', state: 'ny' }, sources: { name: 'details', state: 'k1' }, unsure: ['state'] }))
+    const user = userEvent.setup()
+    await open(user)
+    await user.click(await screen.findByRole('button', { name: 'Put these in' }))
+    expect(seen.fields).toEqual({ name: 'Jane' })
+    expect(seen.doc?.status.state).toMatchObject({ kind: 'review', value: 'ny' })
+  })
+
+  it('never writes over a box she typed herself', async () => {
+    const user = userEvent.setup()
+    setup([{ type: 'setField', name: 'name', value: 'Janet' }])
+    await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+    await user.click(await screen.findByRole('button', { name: 'Put these in' }))
+    expect(seen.fields.name).toBe('Janet')
+    expect(seen.doc?.status.name).toEqual({ kind: 'typed' })
+  })
+
+  it('an answer she changed in the list goes in as hers', async () => {
+    const user = userEvent.setup()
+    await open(user)
+    const name = await screen.findByRole('textbox', { name: 'Answer for Full name' })
+    await user.clear(name)
+    await user.type(name, 'Jane Q')
+    await user.click(screen.getByRole('button', { name: 'Put these in' }))
+    expect(seen.fields.name).toBe('Jane Q')
+    expect(seen.doc?.status.name).toEqual({ kind: 'typed' })
   })
 
   it('asks for the access code first when there is none, then fills', async () => {

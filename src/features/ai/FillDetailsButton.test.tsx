@@ -3,6 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect } from 'react'
 import { DocProvider, useDoc } from '../../shared/DocContext'
+import type { DocAction } from '../../shared/docReducer'
 import { FillDetailsButton } from './FillDetailsButton'
 import * as describe_ from './describeFields'
 import type { AiField } from './describeFields'
@@ -20,13 +21,18 @@ const fields: AiField[] = [
 ]
 
 let fieldsSeen: Record<string, unknown> = {}
-function Harness() {
+let statusSeen: Record<string, unknown> = {}
+function Harness({ first }: { first: DocAction[] }) {
   const { state, dispatch } = useDoc()
-  useEffect(() => { dispatch({ type: 'open', name: 'a.pdf', bytes: new Uint8Array([1]), pageCount: 1 }) }, [dispatch])
+  useEffect(() => {
+    dispatch({ type: 'open', name: 'a.pdf', bytes: new Uint8Array([1]), pageCount: 1 })
+    first.forEach(dispatch)
+  }, [dispatch, first])
   fieldsSeen = state.doc?.fields ?? {}
+  statusSeen = state.doc?.status ?? {}
   return state.doc ? <FillDetailsButton /> : null
 }
-const setup = () => render(<DocProvider><Harness /></DocProvider>)
+const setup = (first: DocAction[] = []) => render(<DocProvider><Harness first={first} /></DocProvider>)
 const open = async (user: ReturnType<typeof userEvent.setup>) =>
   user.click(await screen.findByRole('button', { name: 'Fill my details' }))
 
@@ -66,6 +72,16 @@ describe('FillDetailsButton', () => {
     for (let i = 0; i < 5 && document.activeElement !== screen.getByRole('button', { name: 'Put these in' }); i++) await user.tab()
     await user.keyboard('{Enter}')
     expect(fieldsSeen).toEqual({ ph: '(609) 555-0142' })
+    expect(statusSeen.ph).toEqual({ kind: 'filled', source: { kind: 'details' } })
+  })
+
+  it('never writes over a box she typed herself', async () => {
+    const user = userEvent.setup()
+    setup([{ type: 'setField', name: 'ph', value: '555-0000' }])
+    await open(user)
+    await screen.findByRole('textbox', { name: 'Answer for Full name' })
+    await user.click(screen.getByRole('button', { name: 'Put these in' }))
+    expect(fieldsSeen).toEqual({ nm: 'Jane Doe', ph: '555-0000' })
   })
 
   it('says so when no box matches her details', async () => {

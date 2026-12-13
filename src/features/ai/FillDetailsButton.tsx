@@ -3,6 +3,7 @@ import { useDoc } from '../../shared/DocContext'
 import type { FieldValues } from '../../shared/types'
 import { AiDialog } from './AiDialog'
 import { DetailsForm } from './DetailsForm'
+import { putInActions } from './putIn'
 import { SuggestionList } from './SuggestionList'
 import { useDetailsFill } from './useDetailsFill'
 
@@ -52,7 +53,7 @@ function FillDetailsPanel({ onClose, editing, setEditing }: PanelProps) {
   const putIn = () => {
     const values: FieldValues = {}
     for (const r of state.rows) if (r.use) values[r.field.name] = r.value
-    dispatch({ type: 'setFields', values })
+    putInActions(state.rows, values).forEach(dispatch)
     onClose()
   }
   return (

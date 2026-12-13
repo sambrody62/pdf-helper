@@ -8,6 +8,7 @@ import type { AiField } from './describeFields'
 import type { BoxMarks } from './drafts'
 import type { Question } from './fillClient'
 import { focusLost, Interview } from './Interview'
+import { putInActions } from './putIn'
 import { SuggestionList } from './SuggestionList'
 import { chosenValues, useAiFill } from './useAiFill'
 
@@ -77,7 +78,7 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   const showBox = (q: Question) => { const f = related(q)[0]; focusBox(f?.name, f && pages?.[f.page - 1]?.id) }
   const remember = (marks: BoxMarks) => rememberBoxes(marks, state.questions, fields(), pages ?? []).forEach(dispatch)
   const putIn = () => {
-    dispatch({ type: 'setFields', values: chosenValues(state.rows) })
+    putInActions(state.rows, chosenValues(state.rows)).forEach(dispatch)
     onClose()
   }
   return (

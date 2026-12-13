@@ -106,7 +106,7 @@ const notLater = (s: Session) => (q: Question) => !q.fields.length || q.fields.s
 async function ask(old: Suggestion[], s: Session, { stop, show }: Run) {
   try {
     const result = await askForFill(request(s), stop.signal)
-    const rows = mergeRows(old, result, s.fields, s.facts, s.excerpts)
+    const rows = mergeRows(old, result, s.fields, { facts: s.facts, excerpts: s.excerpts, instructions: s.instructions })
     const questions = result.questions.filter(notLater(s))
     s.asked = [...new Set([...s.asked, ...questions.map(q => q.text)])]
     show(rows.length || questions.length

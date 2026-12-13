@@ -10,6 +10,7 @@ describe('sourceLine', () => {
     expect(sourceLine({ kind: 'answer' })).toBe('You told us this')
     expect(sourceLine({ kind: 'paper', title: 'Court judgment', page: 3 })).toBe('From Court judgment, page 3')
     expect(sourceLine({ kind: 'paper', title: "Driver's license" })).toBe("From Driver's license")
+    expect(sourceLine({ kind: 'guess' })).toBe('Our best guess')
   })
 })
 

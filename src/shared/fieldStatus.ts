@@ -12,6 +12,8 @@ export type Source =
   | { kind: 'answer' }
   /** One of her papers, with the page when known. */
   | { kind: 'paper'; title: string; page?: number }
+  /** The AI gave no source: only ever a suggestion for her to check. */
+  | { kind: 'guess' }
 
 export type FieldStatus =
   /** Filled in for her; the value is in `fields`. */
@@ -38,6 +40,7 @@ export function sourceLine(source: Source): string {
     case 'note': return 'From your note'
     case 'answer': return 'You told us this'
     case 'paper': return `From ${source.title}${at(source.page)}`
+    case 'guess': return 'Our best guess'
   }
 }
 
