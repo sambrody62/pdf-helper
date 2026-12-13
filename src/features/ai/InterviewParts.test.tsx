@@ -30,12 +30,12 @@ const court = ask('q4', 'Which court is your case in?', ['court'])
 const open = async () => {
   const user = userEvent.setup()
   setup()
-  await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+  await user.click(await screen.findByRole('button', { name: 'Fill' }))
   await screen.findByRole('heading', { name: 'A few questions' })
   return user
 }
 
-describe('Fill with AI questions, one part at a time', () => {
+describe('Fill questions, one part at a time', () => {
   beforeEach(() => {
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
     vi.mocked(facts.listFacts).mockResolvedValue([])
@@ -45,9 +45,9 @@ describe('Fill with AI questions, one part at a time', () => {
       .mockResolvedValueOnce(reply({ values: { name: 'Jane', phone: '555' } }))
   })
 
-  it('puts the sure answers in first, then asks one section at a time in reading order', async () => {
+  it('puts the answers on the paper first, then asks one section at a time in reading order', async () => {
     const user = await open()
-    expect(screen.getByRole('textbox', { name: 'Answer for Full name' })).toHaveValue('Jane')
+    expect(seen.doc?.status.name).toMatchObject({ kind: 'review', value: 'Jane' })
     expect(screen.getByText('Part 1 of 3 · 1 question')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'About you' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: phone.text })).toBeInTheDocument()
@@ -69,7 +69,7 @@ describe('Fill with AI questions, one part at a time', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     expect(screen.getByText('Part 3 of 3 · 1 question')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('textbox', { name: 'Answer for Phone' })
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([
       { question: court.text, answer: "I don't know" },
       { question: kid.text, answer: "I don't know" },
@@ -87,7 +87,7 @@ describe('Fill with AI questions, one part at a time', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await user.type(screen.getByRole('textbox', { name: `Answer: ${court.text}` }), 'Dane')
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('textbox', { name: 'Answer for Court' })
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([{ question: court.text, answer: 'Dane' }])
     expect(screen.queryByRole('group', { name: phone.text })).not.toBeInTheDocument()
     expect(seen.doc?.laterFields).toEqual(['phone'])
@@ -100,7 +100,6 @@ describe('Fill with AI questions, one part at a time', () => {
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await waitFor(() => expect(screen.queryByRole('heading', { name: 'A few questions' })).not.toBeInTheDocument())
     expect(service.fillForm).toHaveBeenCalledTimes(1)
-    expect(screen.getByRole('button', { name: 'Put these in' })).toBeEnabled()
     expect(seen.doc?.laterFields).toEqual(['phone'])
   })
 
@@ -124,8 +123,8 @@ describe('Fill with AI questions, one part at a time', () => {
     await user.click(screen.getByRole('button', { name: "I'll find it later" }))
     await user.click(screen.getByRole('button', { name: "That's all" }))
     expect(seen.doc?.laterFields).toEqual(['phone'])
-    await user.click(screen.getByRole('button', { name: 'Close' }))
-    await user.click(screen.getByRole('button', { name: 'Fill with AI' }))
+    await user.click(screen.getByRole('button', { name: 'Close panel' }))
+    await user.click(screen.getByRole('button', { name: 'Fill' }))
     await user.click(await screen.findByRole('button', { name: 'Not for me' }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
     await waitFor(() => expect(seen.doc?.laterFields).toEqual([]))

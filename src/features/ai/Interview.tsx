@@ -1,16 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
 import type { AiField } from './describeFields'
-import { EMPTY_DRAFT, boxMarks, isAnswered, toReplies, type BoxMarks, type Draft } from './drafts'
+import { EMPTY_DRAFT, boxMarks, isAnswered, toReplies, type BoxMarks, type Draft, type ProgressUpdate } from './drafts'
 import type { Question } from './fillClient'
 import { QuestionCard } from './QuestionCard'
 import { toParts } from './sections'
-import type { Reply } from './useAiFill'
+import type { Reply } from './aiSession'
 
 interface Props {
   questions: Question[]
   /** The form's boxes, for each question's section and place on the form. */
   fields: AiField[]
   busy?: boolean
+  /** Her drafts and the part on screen, kept outside so they survive the panel closing. */
+  drafts: Record<string, Draft>
+  at: number
+  onProgress: (update: ProgressUpdate) => void
   onNext: (replies: Reply[], marks: BoxMarks) => void
   onDone: (marks: BoxMarks) => void
   onFocusQuestion: (q: Question) => void
@@ -26,9 +30,8 @@ const count = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
  * The AI's questions for facts the form needs, one section of the form at a time.
  * "Next" goes to the next part; after the last, it sends the answers back for another round.
  */
-export function Interview({ questions, fields, busy, onNext, onDone, onFocusQuestion, contextOf }: Props) {
-  const [drafts, setDrafts] = useState<Record<string, Draft>>({})
-  const [at, setAt] = useState(0)
+export function Interview({ questions, fields, busy, drafts, at, onProgress, onNext, onDone, onFocusQuestion, contextOf }: Props) {
+  const setAt = (n: number) => onProgress(p => ({ ...p, at: n }))
   const parts = useMemo(() => toParts(questions, fields), [questions, fields])
   const heading = useRef<HTMLHeadingElement>(null)
   const cards = useRef<HTMLDivElement>(null)
@@ -51,7 +54,7 @@ export function Interview({ questions, fields, busy, onNext, onDone, onFocusQues
       <div ref={cards}>
         {part.questions.map(q => (
           <QuestionCard key={q.id} question={q} draft={drafts[q.id] ?? EMPTY_DRAFT} context={contextOf(q)}
-            onFocus={() => onFocusQuestion(q)} onChange={d => setDrafts(prev => ({ ...prev, [q.id]: d }))} />
+            onFocus={() => onFocusQuestion(q)} onChange={d => onProgress(p => ({ ...p, drafts: { ...p.drafts, [q.id]: d } }))} />
         ))}
       </div>
       <div className="ai-actions">

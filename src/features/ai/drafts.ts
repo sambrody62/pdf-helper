@@ -1,6 +1,6 @@
 import type { ResearchResponse } from '../../shared/aiService'
 import type { Question } from './fillClient'
-import type { Reply } from './useAiFill'
+import type { Reply } from './aiSession'
 
 export const DONT_KNOW = "I don't know"
 export const LATER = "I'll find it later"
@@ -16,6 +16,12 @@ export interface Draft {
 }
 
 export const EMPTY_DRAFT: Draft = { text: '' }
+
+/** Where she is in one set of questions: her drafts and the part on screen. `key` names the set. */
+export interface Progress { key: string; drafts: Record<string, Draft>; at: number }
+
+/** A change to the drafts and part, made from the latest ones. */
+export type ProgressUpdate = (p: Omit<Progress, 'key'>) => Omit<Progress, 'key'>
 
 export const isAnswered = (d: Draft | undefined) => !!d && (!!d.text.trim() || !!d.pick || !!(d.found && d.useFound))
 

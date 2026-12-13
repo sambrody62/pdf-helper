@@ -20,11 +20,11 @@ const side = {
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   setup()
-  await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+  await user.click(await screen.findByRole('button', { name: 'Fill' }))
   return screen.findByRole('group', { name: side.text })
 }
 
-describe('Fill with AI choice questions', () => {
+describe('Fill choice questions', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)

@@ -25,11 +25,11 @@ const county = { id: 'q1', text: 'What county do you live in?', fields: ['county
 const open = async () => {
   const user = userEvent.setup()
   setup()
-  await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+  await user.click(await screen.findByRole('button', { name: 'Fill' }))
   return user
 }
 
-describe('Fill with AI: the form\'s instructions and her papers', () => {
+describe('Fill: the form\'s instructions and her papers', () => {
   beforeEach(() => {
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ firstName: 'Jane', ssn: '123-45-6789' }))
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
@@ -45,7 +45,7 @@ describe('Fill with AI: the form\'s instructions and her papers', () => {
 
   it('sends the instructions for this form and passages from her papers, with private numbers hidden', async () => {
     await open()
-    await screen.findByRole('textbox', { name: 'Answer for County' })
+    await vi.waitFor(() => expect(service.fillForm).toHaveBeenCalled())
     expect(instructions.instructionsFor).toHaveBeenCalledWith(new Uint8Array([1]))
     const sent = vi.mocked(service.fillForm).mock.calls[0][0]
     expect(sent.instructions).toEqual([{ title: 'Instructions', text: 'Use SSN [SSN] in box 4.', page: 2 }])
@@ -63,16 +63,17 @@ describe('Fill with AI: the form\'s instructions and her papers', () => {
   })
 
   it('says an answer came from the form\'s instructions, or from a paper and its page', async () => {
+    localStorage.removeItem('pdf-helper.my-details')
     await open()
-    expect(await screen.findByText(/From the form’s instructions\./)).toBeInTheDocument()
-    expect(screen.getByText(/From Court order 123-45-6789, page 3\./)).toBeInTheDocument()
+    expect(await screen.findByText('From the form’s instructions')).toBeInTheDocument()
+    expect(screen.getByText('From Court order 123-45-6789, page 3')).toBeInTheDocument()
   })
 
   it('still fills when the instructions or papers cannot be opened', async () => {
     vi.mocked(instructions.instructionsFor).mockRejectedValue(new Error('blocked'))
     vi.mocked(pages.loadPaperPages).mockRejectedValue(new Error('blocked'))
     await open()
-    await screen.findByRole('textbox', { name: 'Answer for County' })
+    await vi.waitFor(() => expect(service.fillForm).toHaveBeenCalled())
     const sent = vi.mocked(service.fillForm).mock.calls[0][0]
     expect(sent.instructions).toBeUndefined()
   })

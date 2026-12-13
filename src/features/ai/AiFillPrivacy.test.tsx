@@ -16,7 +16,7 @@ vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
 const ME = { firstName: 'Jane', ssn: '123-45-6789', ein: '98-7654321', licenseNumber: 'D1234567' }
 const REAL = ['6789', '7654321', '1234567']
 
-describe('what Fill with AI sends: her private numbers never leave the device', () => {
+describe('what Fill sends: her private numbers never leave the device', () => {
   beforeEach(() => {
     localStorage.clear()
     localStorage.setItem('pdf-helper.my-details', JSON.stringify(ME))
@@ -34,8 +34,8 @@ describe('what Fill with AI sends: her private numbers never leave the device', 
     ])
     const user = userEvent.setup()
     setup()
-    await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
-    await screen.findByRole('textbox', { name: 'Answer for Full name' })
+    await user.click(await screen.findByRole('button', { name: 'Fill' }))
+    await vi.waitFor(() => expect(service.fillForm).toHaveBeenCalled())
     const body = vi.mocked(service.fillForm).mock.calls[0][0]
     const sent = JSON.stringify(body)
     for (const n of REAL) expect(sent).not.toContain(n)

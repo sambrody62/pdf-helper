@@ -18,11 +18,11 @@ const court = { id: 'q2', text: "What is the court's address?", fields: ['state'
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   setup()
-  await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+  await user.click(await screen.findByRole('button', { name: 'Fill' }))
   return screen.findByRole('group', { name: county.text })
 }
 
-describe('Fill with AI questions', () => {
+describe('Fill questions', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
@@ -75,13 +75,13 @@ describe('Fill with AI questions', () => {
     await waitFor(() => expect(screen.getByRole('heading', { name: 'A few questions' })).toHaveFocus())
   })
 
-  it('says what to do when there is nothing to put in after That\'s all', async () => {
+  it('says so when there is nothing new after That\'s all, and keeps the keyboard in the panel', async () => {
     vi.mocked(service.fillForm).mockReset().mockResolvedValueOnce(reply({ questions: [county] }))
     const user = userEvent.setup()
     await open(user)
     await user.click(screen.getByRole('button', { name: "That's all" }))
-    expect(screen.getByText(/nothing to put in yet/i)).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus()
+    expect(await screen.findByText('Nothing new to fill. Tap the paper to add more.')).toBeInTheDocument()
+    expect(screen.getByRole('complementary', { name: 'Fill' })).toContainElement(document.activeElement as HTMLElement)
   })
 
   it('sends her answers back, saves what she told us, and fills more', async () => {
@@ -91,7 +91,8 @@ describe('Fill with AI questions', () => {
     const second = screen.getByRole('group', { name: court.text })
     await user.click(within(second).getByRole('button', { name: 'Not for me' }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    expect(await screen.findByRole('textbox', { name: 'Answer for County' })).toHaveValue('Mercer')
+    await waitFor(() => expect(seen.fields.county).toBe('Mercer'))
+    expect(seen.doc?.status.county).toEqual({ kind: 'filled', source: { kind: 'answer' } })
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([
       { question: county.text, answer: 'Mercer' },
       { question: court.text, answer: 'Not for me' },
@@ -107,7 +108,7 @@ describe('Fill with AI questions', () => {
     await open(user)
     await user.type(screen.getByRole('textbox', { name: `Answer: ${county.text}` }), 'Mercer, my SSN is 123456789')
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('textbox', { name: 'Answer for County' })
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     const sent = vi.mocked(service.fillForm).mock.calls[1][0]
     expect(JSON.stringify(sent)).not.toContain('123456789')
     expect(sent.answers[0]).toEqual({ question: county.text, answer: 'Mercer, my SSN is [SSN]' })
@@ -131,7 +132,7 @@ describe('Fill with AI questions', () => {
     const card = await open(user)
     await user.click(within(card).getByRole('button', { name: "I don't know" }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('textbox', { name: 'Answer for County' })
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[0]).toEqual({ question: county.text, answer: "I don't know" })
   })
 
@@ -140,8 +141,7 @@ describe('Fill with AI questions', () => {
     await open(user)
     await user.click(screen.getByRole('button', { name: "That's all" }))
     expect(screen.queryByRole('group', { name: county.text })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Put these in' }))
-    expect(seen.fields).toEqual({ name: 'Jane' })
+    expect(seen.doc?.status.name).toMatchObject({ kind: 'review', value: 'Jane' })
     expect(service.fillForm).toHaveBeenCalledTimes(1)
   })
 
@@ -160,7 +160,7 @@ describe('Fill with AI questions', () => {
     expect(vi.mocked(service.research).mock.calls[0][0]).toMatchObject({ question: court.search })
     await user.click(use)
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('textbox', { name: 'Answer for County' })
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[1]).toEqual({ question: court.text, answer: '175 S Broad St, Trenton' })
   })
 
@@ -173,7 +173,7 @@ describe('Fill with AI questions', () => {
     await user.click(within(second).getByRole('button', { name: 'Look it up' }))
     await user.click(await within(second).findByRole('checkbox', { name: 'Use this answer' }))
     await user.click(screen.getByRole('button', { name: 'Next' }))
-    await screen.findByRole('textbox', { name: 'Answer for County' })
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalledTimes(2))
     expect(vi.mocked(service.fillForm).mock.calls[1][0].answers[1]).toEqual({ question: court.text, answer: '175 S Broad St' })
   })
 
@@ -209,7 +209,7 @@ describe('Fill with AI questions', () => {
     await user.click(screen.getByRole('textbox', { name: `Answer: ${county.text}` }))
     expect(box).toHaveClass('ai-highlight')
     expect(scroll).toHaveBeenCalled()
-    await user.click(screen.getByRole('button', { name: 'Cancel' }))
+    await user.click(screen.getByRole('button', { name: 'Close panel' }))
     expect(box).not.toHaveClass('ai-highlight')
     box.remove()
   })
