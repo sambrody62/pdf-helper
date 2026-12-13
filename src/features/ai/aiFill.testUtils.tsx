@@ -36,7 +36,7 @@ function FillWiring() {
     <>
       <button type="button" disabled={fill.busy} onClick={onFill}>{fill.busy ? 'Filling…' : 'Fill'}</button>
       {panel?.id === 'fill' && (
-        <aside aria-label="Fill"><button type="button" onClick={() => close()}>Close panel</button><FillPanel /></aside>
+        <aside aria-label="Fill"><h2>Fill</h2><button type="button" onClick={() => close()}>Close panel</button><FillPanel /></aside>
       )}
       <LiveMessage notice={notice} onDismiss={dismiss} />
     </>

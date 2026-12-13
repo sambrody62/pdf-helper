@@ -60,6 +60,14 @@ describe('the Fill panel', () => {
     box.remove()
   })
 
+  it('after Use this, the keyboard moves to the next answer\'s Use this, then to the panel heading', async () => {
+    const user = await fill()
+    await user.click(await screen.findByRole('button', { name: 'Use this: Full name' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Use this: State' })).toHaveFocus())
+    await user.keyboard('{Enter}')
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'Fill' })).toHaveFocus())
+  })
+
   it('says there is nothing to check once every answer is settled', async () => {
     const user = await fill()
     await user.click(await screen.findByRole('button', { name: 'Use this: Full name' }))
