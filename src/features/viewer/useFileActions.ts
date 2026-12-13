@@ -5,6 +5,8 @@ export interface FileActions {
   pick: () => void
   /** Closes the PDF, asking first if she has unsaved changes. */
   askClose: () => void
+  /** After the unsaved-changes question: open or close as she asked, losing the changes. */
+  goAnyway: () => void
   /** True while a picked file is being checked. */
   busy: boolean
 }
