@@ -110,6 +110,11 @@ A new message replaces the old one. `src/shared/pdf-ui/LiveMessage.tsx` draws it
 and one `role="alert"` region always on the page (empty when quiet); errors go in the alert, the rest in
 the status. `Workspace` renders it and clears it when a PDF opens or closes. Typing mistakes stay beside their input.
 
+### Updates (never reload over an open PDF)
+
+`src/main.tsx` registers the service worker (`injectRegister: false`; autoUpdate, `skipWaiting`, `clientsClaim` kept, so offline caching is unchanged) through `src/shared/appUpdate.ts`, passing `onNeedReload` so the plugin never reloads by itself. A new version reloads at once if no PDF is open. With one open it waits:
+`useUpdateNotice` (`src/app/useAppUpdate.ts`) says "A new version of PDF Helper is ready." [Update now], which runs `askClose` (asks first when there are unsaved changes); closing the PDF, now or later, reloads.
+
 ### Escape
 
 `src/shared/escape/EscapeContext.tsx`: `useEscapeLayer(layer, active, onEscape)`. Layers,
