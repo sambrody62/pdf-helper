@@ -22,7 +22,7 @@ const CANT_LOAD = "We couldn't open this form's instructions. Close the app and 
 const hideHers = (text: string) => hideOnPaper(text, loadDetails())
 
 /** This form's saved notes (null while loading), kept up to date. */
-function useNotesFor(formBytes: Uint8Array) {
+export function useNotesFor(formBytes: Uint8Array) {
   const [formKey, setFormKey] = useState<string | null>(null)
   const [notes, setNotes] = useState<FormNote[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -77,19 +77,21 @@ export function useFormNotes(formBytes: Uint8Array) {
     }
   }, [formKey])
 
-  const addFile = useCallback(async (file: File) => {
+  /** True once the file's words are saved for this form. */
+  const addFile = useCallback(async (file: File): Promise<boolean> => {
     const kind = fileKind(file)
-    if (!kind) { setState({ step: 'error', message: NOT_A_PAPER }); return }
-    if (kind === 'image' && !getAccessCode()) { setState({ step: 'needCode', file }); return }
+    if (!kind) { setState({ step: 'error', message: NOT_A_PAPER }); return false }
+    if (kind === 'image' && !getAccessCode()) { setState({ step: 'needCode', file }); return false }
     setState({ step: 'reading' })
     const title = hideHers(titleFor(file.name))
     try {
       const pages = await pagesOf(file, kind, title)
-      if (!pages.length) { setState({ step: 'error', message: NO_WORDS }); return }
-      await save({ kind: 'file', title, blob: file, pages })
+      if (!pages.length) { setState({ step: 'error', message: NO_WORDS }); return false }
+      return await save({ kind: 'file', title, blob: file, pages })
     } catch (e) {
-      if (e instanceof AiServiceError && e.code === 'code') { setState({ step: 'needCode', file }); return }
+      if (e instanceof AiServiceError && e.code === 'code') { setState({ step: 'needCode', file }); return false }
       setState({ step: 'error', message: e instanceof Error ? e.message : CANT_OPEN })
+      return false
     }
   }, [save])
 

@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { useEffect, type ReactNode } from 'react'
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { renderWithEscape } from '../../shared/escape/testUtils'
+import { PanelProvider } from '../../shared/panels/PanelContext'
 import { AiFillHost, DetailsFillHost } from './index'
 
 vi.mock('../../shared/pdfjs', () => ({
@@ -17,7 +18,7 @@ function WithDoc({ children }: { children: ReactNode }) {
   return state.doc ? children : null
 }
 
-const show = (host: ReactNode) => renderWithEscape(<DocProvider><WithDoc>{host}</WithDoc></DocProvider>)
+const show = (host: ReactNode) => renderWithEscape(<DocProvider><PanelProvider><WithDoc>{host}</WithDoc></PanelProvider></DocProvider>)
 
 beforeEach(() => localStorage.clear())
 afterEach(cleanup)

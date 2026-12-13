@@ -1,15 +1,22 @@
 import type { ReactNode } from 'react'
 import { EdgePanel } from '../shared/pdf-ui'
+import { useDoc } from '../shared/DocContext'
+import { NotesPanel } from '../shared/NotesPanel'
 import { usePanels } from '../shared/panels/PanelContext'
 import type { PanelId, PanelRequest } from '../shared/panels/types'
 import { PagesPanel } from '../features/pages'
 import { SignBody } from '../features/signatures'
 import { SendPanel } from '../features/export'
 import { EmailBody } from '../features/email'
+import { YouPanel } from '../features/documents'
+import { DetailsSection, PrivateNumbers } from '../features/ai'
 import { HelpPanel } from './HelpPanel'
 import { UnsavedStep } from './UnsavedStep'
+import { WelcomePanel } from './WelcomePanel'
 
-const TITLES: Record<PanelId, string> = { pages: 'Pages', sign: 'Sign', help: 'Help', send: 'Send' }
+const TITLES: Record<PanelId, string> = {
+  pages: 'Pages', sign: 'Sign', help: 'Help', send: 'Send', you: 'You', notes: 'Instructions and notes', welcome: 'Welcome',
+}
 
 /** Send's steps. Export cannot import email, so the email form comes in as `emailAction`. */
 function SendBody({ panel }: { panel: Extract<PanelRequest, { id: 'send' }> }) {
@@ -19,12 +26,22 @@ function SendBody({ panel }: { panel: Extract<PanelRequest, { id: 'send' }> }) {
   return <SendPanel emailAction={() => show({ id: 'send', step: 'email' })} />
 }
 
+/** The open form's notes. */
+function NotesBody() {
+  const { state } = useDoc()
+  return state.doc ? <NotesPanel formBytes={state.doc.bytes} /> : null
+}
+
 function body(panel: PanelRequest): ReactNode {
   switch (panel.id) {
     case 'pages': return <PagesPanel />
     case 'sign': return <SignBody targetBox={panel.targetBox} />
     case 'help': return <HelpPanel />
     case 'send': return <SendBody panel={panel} />
+    // Documents cannot import ai, so her details come in as slots.
+    case 'you': return <YouPanel step={panel.step} details={<DetailsSection />} privateNumbers={<PrivateNumbers />} />
+    case 'notes': return <NotesBody />
+    case 'welcome': return <WelcomePanel />
   }
 }
 

@@ -13,7 +13,7 @@ import { chosenValues, useAiFill } from './useAiFill'
 
 interface Props { onClose: () => void; onNeedCode: () => void }
 
-const NOTHING_YET = 'There is nothing to put in yet. Close this and type the answers yourself, or add facts in "My documents" and try again.'
+const NOTHING_YET = 'There is nothing to put in yet. Close this and type the answers yourself, or add facts under You in the ••• menu and try again.'
 
 function Message({ text, onClose, onRetry }: { text: string; onClose: () => void; onRetry?: () => void }) {
   const action = useRef<HTMLButtonElement>(null)
@@ -69,7 +69,7 @@ export function AiFillPanel({ onClose, onNeedCode }: Props) {
   if (state.step === 'working' || state.step === 'code') {
     return <p className="ai-status" role="status">{state.step === 'working' ? state.text : ''}</p>
   }
-  const instructions = <AddInstructions formBytes={bytes} onFillAgain={() => void run()} />
+  const instructions = <AddInstructions formBytes={bytes} onClose={onClose} />
   if (state.step === 'message') return <>{instructions}<Message text={state.text} onClose={onClose} onRetry={state.canRetry ? () => void run() : undefined} /></>
   if (!state.rows.length && !state.questions.length && !state.busy) return <>{instructions}<Message text={state.error ?? NOTHING_YET} onClose={onClose} /></>
   const related = (q: Question) => fields().filter(f => q.fields.includes(f.name))

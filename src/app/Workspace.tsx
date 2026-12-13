@@ -4,6 +4,7 @@ import { useNotice } from '../shared/notice/NoticeContext'
 import { usePanels } from '../shared/panels/PanelContext'
 import { LiveMessage } from '../shared/pdf-ui'
 import { useSaveRequest } from '../shared/saveRequest'
+import { useNotesFor } from '../shared/useFormNotes'
 import { OpenScreen, FileHost, PageList, useFileActions } from '../features/viewer'
 import { FormFieldLayer, OverlayLayer } from '../features/fill'
 import { BridgeHosts } from './BridgeHosts'
@@ -13,6 +14,7 @@ import { PanelHost } from './PanelHost'
 import { menuItems } from './menuItems'
 import { useBridge } from './useBridge'
 import { useFocusRescue } from './useFocusRescue'
+import { useWelcome } from './useWelcome'
 import type { Tool } from '../shared/types'
 
 const moreButton = () => document.querySelector<HTMLElement>('.ph-menu-trigger')
@@ -23,15 +25,17 @@ function Message() {
   return <LiveMessage notice={notice} onDismiss={dismiss} />
 }
 
-function OpenDocument({ name }: { name: string }) {
+function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const { dispatch } = useDoc()
   const { pick, askClose } = useFileActions()
   const desk = useRef<HTMLElement>(null)
   const bridge = useBridge(moreButton)
   const panels = usePanels()
   const setTool = (tool: Tool) => dispatch({ type: 'setTool', tool })
-  const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, setTool })
+  const hasNotes = !!useNotesFor(bytes).notes?.length
+  const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, setTool, hasNotes })
   useSaveRequest(() => panels.show({ id: 'send' }))
+  useWelcome()
 
   return (
     <div className="ph-workspace" data-panel={panels.panel?.id}>
@@ -78,5 +82,5 @@ export function Workspace() {
       </div>
     )
   }
-  return <FileHost><OpenDocument name={state.doc.name} /></FileHost>
+  return <FileHost><OpenDocument name={state.doc.name} bytes={state.doc.bytes} /></FileHost>
 }
