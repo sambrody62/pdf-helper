@@ -13,13 +13,19 @@ import { FillProvider } from '../features/ai'
 import { ZoomProvider } from '../shared/ZoomContext'
 import { Workspace } from './Workspace'
 
+/** A text box on the form, as pdf.js lists it: `rect` in PDF points from the bottom left. */
+export const textWidget = (fieldName: string, rect: number[]) =>
+  ({ subtype: 'Widget', fieldName, fieldType: 'Tx', rect, alternativeText: fieldName })
+
 // vi.mock('../shared/pdfjs', ...) stays in each test file; it hands out this fake.
-export function fakeFormPdf(numPages = 1) {
+export function fakeFormPdf(numPages = 1, widgets: object[] = []) {
   return {
     numPages,
     getPage: vi.fn(async () => ({
-      getViewport: ({ scale }: { scale: number }) => ({ width: 612 * scale, height: 792 * scale }),
-      getAnnotations: async () => [],
+      getViewport: ({ scale }: { scale: number }) => ({
+        width: 612 * scale, height: 792 * scale, convertToViewportPoint: (x: number, y: number) => [x * scale, (792 - y) * scale],
+      }),
+      getAnnotations: async () => widgets,
       getTextContent: async () => ({ items: [] }),
       getOperatorList: async () => ({ fnArray: [], argsArray: [] }),
     })),

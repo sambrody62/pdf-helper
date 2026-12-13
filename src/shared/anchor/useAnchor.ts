@@ -40,13 +40,13 @@ const KEYS = ['left', 'top', 'width', 'maxHeight', 'place', 'pin', 'reach'] as c
 const same = (was: Anchor | null, now: Anchor | null) => (was && now && KEYS.every(k => was[k] === now[k]) ? was : now)
 
 /**
- * Where the open question's card goes beside its box (`name`), kept up to date while the desk scrolls, the
+ * Where the open question's card goes beside its box (`name`; '' for a question with no box), kept up to date while the desk scrolls, the
  * window or screen keyboard resizes, the paper zooms or turns (the stage resizes), and the card's help opens.
  */
 export function useAnchor(name: string | null, { desk: deskRef, stage, card }: AnchorRefs): Anchor | null {
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   useLayoutEffect(() => {
-    if (!name) { setAnchor(null); return }
+    if (name === null) { setAnchor(null); return }
     const refs = { desk: deskRef, stage, card }
     const measure = () => {
       const now = measureNow(name, refs, watch)

@@ -1,1 +1,44 @@
-/* The question card beside its box. */
+/* The question card beside its box, from the mockup's .demo-ask rules (sheet.css and fill.css), demo- → ph-. */
+.ph-ask { position: absolute; z-index: 4; transition: top .18s ease, left .18s ease; container-type: inline-size; }
+.ph-ask .ph-question { box-sizing: border-box; max-height: inherit; overflow: auto; animation: ph-ask-rise .2s ease-out; }
+@keyframes ph-ask-rise { from { opacity: 0; translate: 0 4px; } }
+/* The thin line to the box runs only through the blank margin beside the paper. */
+.ph-ask[data-place="right"]::before, .ph-ask[data-place="left"]::before {
+  content: ''; position: absolute; width: var(--reach, 14px); height: 1px; background: #7596c3;
+  top: clamp(18px, var(--pin), calc(100% - 18px));
+}
+.ph-ask[data-place="right"]::before { right: 100%; }
+.ph-ask[data-place="left"]::before { left: 100%; }
+.ph-ask .ph-question__actions:empty { display: none; }
+.ph-ask .ph-question__body { margin-bottom: 0; }
+
+.ph-ask-part { margin: -2px 0 8px !important; font-size: 13px; font-weight: 600; color: #5d7391; }
+.ph-ask-choices { display: grid; gap: 6px; margin: 4px 0 6px; }
+.ph-ask-choices .ph-button { justify-content: flex-start; min-height: 48px; font-size: 16px; text-align: start; white-space: normal; padding-block: 8px; }
+/* A wide card puts four or more choices in two columns, so open help still fits without scrolling. */
+@container (min-width: 340px) { .ph-ask-choices[data-many] { grid-template-columns: 1fr 1fr; } }
+.ph-ask-draft .ph-input { box-sizing: border-box; width: 100%; margin-bottom: 10px; }
+.ph-ask-suggestion { margin: 2px 0 6px !important; color: var(--ph-ink); font-weight: 650; font-size: 16px; white-space: pre-line; overflow-wrap: anywhere; }
+.ph-ask-source { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-weight: 650; font-size: 12px; color: #426184; }
+.ph-ask-source svg, .ph-ask-caution svg { width: 15px; height: 15px; flex: none; }
+.ph-ask-caution { display: flex; gap: 6px; align-items: center; margin: 8px 0 !important; padding: 6px 9px; border-radius: var(--ph-radius-small); background: var(--ph-amber-soft); color: var(--ph-amber-ink); font-size: 13px; }
+.ph-ask-sources { margin: 0 0 4px; padding-left: 18px; font-size: 13px; }
+.ph-ask-sources a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--ph-blue-ink); }
+.ph-ask-meaning { margin-top: 8px; }
+.ph-ask-meaning > .ph-button { padding-inline: 6px; font-size: 14px; color: var(--ph-blue-ink); }
+.ph-ask-meaning__body { margin: 4px 0 0; padding: 10px 12px; border-radius: var(--ph-radius-small); background: #eef3fa; color: var(--ph-ink); }
+.ph-ask-meaning__body p { margin: 0 0 8px; }
+.ph-ask-meaning__body p:last-child { margin-bottom: 0; }
+.ph-ask-fine { font-size: 13px; color: var(--ph-muted); }
+.ph-ask-unsure { display: flex; flex-wrap: wrap; gap: 0 2px; margin-top: 8px; padding-top: 6px; border-top: 1px solid #e1e7f0; }
+.ph-ask-unsure .ph-button { padding-inline: 8px; font-size: 13px; color: var(--ph-muted); }
+
+/* On wide screens the paper moves a little left while a question is open, so the card has a wide margin. */
+.ph-stage { transition: padding-right .22s ease-out; }
+@media (min-width: 1241px) { .ph-workspace[data-asking]:not([data-panel]) .ph-stage { padding-right: 200px; } }
+/* Phones: the card stays clear of the message and dock when it grows. */
+@media (max-width: 620px) { .ph-ask { scroll-margin-bottom: 120px; } }
+@media (prefers-reduced-motion: reduce) {
+  .ph-ask, .ph-stage { transition: none; }
+  .ph-ask .ph-question { animation: none; }
+}
