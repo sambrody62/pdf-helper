@@ -1,4 +1,5 @@
 import { usePanels } from '../../shared/panels/PanelContext'
+import { Button } from '../../shared/pdf-ui'
 
 /**
  * "Add instructions" in the Fill panel: opens the Instructions and notes panel in its place.
@@ -8,7 +9,7 @@ export function AddInstructions() {
   const { show } = usePanels()
   return (
     <div className="ai-actions ai-add-instructions">
-      <button type="button" onClick={() => show({ id: 'notes' })}>Add instructions</button>
+      <Button tone="quiet" onClick={() => show({ id: 'notes' })}>Add instructions</Button>
     </div>
   )
 }
