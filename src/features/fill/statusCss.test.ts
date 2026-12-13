@@ -10,9 +10,19 @@ describe('tags and boxes on the paper (CSS)', () => {
     expect(status).toMatch(/@media \(min-width: 901px\)\s*\{\s*\.ph-workspace:not\(\[data-panel\]\) \.page-layer \.fill-margin\s*\{[^}]*left: calc\(100% \+ 14px\)/)
   })
 
-  it('with a panel open, tags stay under their boxes, never half under the panel', () => {
+  it('every margin rule names the panel state, so a tag never sits half under a panel', () => {
     expect(status).not.toMatch(/^\s*\.page-layer \.fill-margin\s*\{[^}]*left: calc/m)
     expect(status).not.toMatch(/1240px|1241px/)
+  })
+
+  it('with a panel open from 1356 px, the paper moves to the left so tags keep a 200 px margin before the panel', () => {
+    const wide = status.match(/@media \(min-width: 1356px\)\s*\{([\s\S]*?)\n\}/)?.[1] ?? ''
+    expect(wide).toMatch(/\.ph-workspace\[data-panel\] \.page-stack\s*\{\s*align-items: flex-start;?\s*\}/)
+    expect(wide).toMatch(/\.ph-workspace\[data-panel\] \.page-layer \.fill-margin\s*\{[^}]*left: calc\(100% \+ 14px\)[^}]*max-width: 200px/)
+  })
+
+  it('narrower with a panel open, only the tag of the box she is in shows, so tags never cover printed words', () => {
+    expect(status).toMatch(/@media \(max-width: 1355px\)\s*\{\s*\.ph-workspace\[data-panel\] \.page-layer \.fill-margin:not\(\[data-active\]\)\s*\{\s*display: none;?\s*\}/)
   })
 
   it('from 901 to 1240 px wide, the stage keeps 245 px on the right for the margin tags', () => {

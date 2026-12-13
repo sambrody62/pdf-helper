@@ -15,6 +15,8 @@ interface Props {
   /** Where the tag sits under its box on narrow screens, in px from the top of the page. */
   under: number
   status: FieldStatus | undefined
+  /** The box she is in: its tag stays when a panel covers the margin. */
+  active: boolean
   /** A "Check suggestion" or "Later" pill: open the box's question. */
   onAsk: () => void
 }
@@ -33,16 +35,17 @@ function placeTag(field: FormField, size: Props['size'], top: number, under: num
  * The tag beside a box: where its answer came from, "Check suggestion", or "Later". The pills open the box's
  * question card (Use this / Change it for a suggestion).
  */
-export function FieldNote({ kind, field, size, top, under, status, onAsk }: Props) {
+export function FieldNote({ kind, field, size, top, under, status, active, onAsk }: Props) {
   const style = placeTag(field, size, top, under)
+  const on = active ? { 'data-active': '' } : {}
   if (kind === 'review') {
-    return <button type="button" tabIndex={-1} className="fill-pill fill-margin" style={style} onClick={onAsk}>Check suggestion</button>
+    return <button type="button" tabIndex={-1} className="fill-pill fill-margin" style={style} {...on} onClick={onAsk}>Check suggestion</button>
   }
   if (kind === 'later') {
-    return <button type="button" tabIndex={-1} className="fill-pill fill-pill-later fill-margin" style={style} onClick={onAsk}>Later · {laterText(field.label)}</button>
+    return <button type="button" tabIndex={-1} className="fill-pill fill-pill-later fill-margin" style={style} {...on} onClick={onAsk}>Later · {laterText(field.label)}</button>
   }
   return (
-    <p className="fill-note fill-margin" style={style}>
+    <p className="fill-note fill-margin" style={style} {...on}>
       <Icon name={status?.kind === 'typed' ? 'edit' : 'file'} />{statusLine(status)}
     </p>
   )

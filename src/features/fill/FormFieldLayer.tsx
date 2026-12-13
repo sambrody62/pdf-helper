@@ -75,7 +75,7 @@ export function FormFieldLayer({ page, size }: Props) {
             onChange={value => dispatch({ type: 'setField', name: f.name, value })}
             onAccept={() => dispatch({ type: 'accept', name: f.name })} covers={typeof saved?.[f.name] === 'string' && hasValue(saved[f.name])} />,
           tag && <FieldNote key={`note-${f.name}`} kind={tag.kind} field={f} size={size} top={tag.top} under={tag.under}
-            status={pending(f)} onAsk={() => open(f.name)} />,
+            status={pending(f)} active={focused === f.name} onAsk={() => open(f.name)} />,
         ]
       })}
       {dateOffers(mine, f => !shown(f)).map(({ field, fill }) => (

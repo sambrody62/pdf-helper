@@ -232,6 +232,15 @@ describe('FormFieldLayer field status', () => {
     expect(screen.queryByText('From your details')).toBeNull()
   })
 
+  it('marks the tag of the box she is in as active, so it alone stays while a panel covers the margin', async () => {
+    withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }, { type: 'markLater', names: ['Notes'] }])
+    const pill = screen.getByRole('button', { name: 'Check suggestion' })
+    expect(pill).not.toHaveAttribute('data-active')
+    await userEvent.click(screen.getByRole('textbox', { name: 'Notes' }))
+    expect(screen.getByRole('button', { name: 'Later · Notes' })).toHaveAttribute('data-active')
+    expect(pill).not.toHaveAttribute('data-active')
+  })
+
   it('focusing a box she typed says so', async () => {
     withActions([])
     const box = screen.getByRole('textbox', { name: 'first name' })

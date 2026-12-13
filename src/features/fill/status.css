@@ -12,7 +12,7 @@ input[type='checkbox'].fill-field[data-state="review"], input[type='radio'].fill
 }
 
 /* Tags about a box: under it on phones and small tablets, beside its row in the margin from 901 px.
-   With a panel open the margin is under the panel, so tags stay under their boxes. */
+   With a panel open they keep a narrower margin from 1356 px; below that only the active box's tag shows. */
 .page-layer .fill-note, .page-layer .fill-pill {
   position: absolute; z-index: 2; margin: 3px 0 0; display: inline-flex; align-items: center; gap: 5px;
   white-space: nowrap; pointer-events: auto; font: 600 12px/1.2 var(--ph-font); color: #426184;
@@ -32,6 +32,19 @@ p.fill-note { pointer-events: none; }
     width: max-content; max-width: 250px; white-space: normal;
   }
   .ph-workspace:not([data-panel]) .page-layer .fill-note.fill-margin { border-radius: var(--ph-radius-small); }
+}
+/* With a panel open from 1356 px, the paper moves to the left so a 200 px margin stays before the panel. */
+@media (min-width: 1356px) {
+  .ph-workspace[data-panel] .page-stack { align-items: flex-start; }
+  .ph-workspace[data-panel] .page-layer .fill-margin {
+    left: calc(100% + 14px) !important; top: var(--top) !important; translate: 0 -50% !important; margin-top: 0;
+    width: max-content; max-width: 200px; white-space: normal;
+  }
+  .ph-workspace[data-panel] .page-layer .fill-note.fill-margin { border-radius: var(--ph-radius-small); }
+}
+/* Narrower, the panel leaves no margin: only the tag of the box she is in shows, under it. */
+@media (max-width: 1355px) {
+  .ph-workspace[data-panel] .page-layer .fill-margin:not([data-active]) { display: none; }
 }
 /* Under the box, a long tag stays short so it never runs off the paper. */
 @media (max-width: 900px) {
