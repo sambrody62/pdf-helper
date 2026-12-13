@@ -1,23 +1,27 @@
-# PDF Helper — build spec: AI fill and My documents
+# PDF Helper — build spec: AI fill and the You panel
 
 Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
 
-### ai — `AiFillHost`, `DetailsFillHost`, `MyDetailsHost` (and their old buttons)
+### ai — `AiFillHost`, `DetailsFillHost` (and their old buttons), `DetailsSection`, `PrivateNumbers`
 - Each window is exported as a host `({ onClose })` with no button of its own; `src/app` opens it
-  from the dock (Fill → `AiFillHost`) or the ••• menu (*temp*: Fill my details, My details).
+  from the dock (Fill → `AiFillHost`) or the ••• menu (*temp*: Fill my details).
   The old `…Button` components wrap these hosts and stay for their tests.
 - AI fill goes through a **hosted AI service** (Cloudflare Worker, see
   `server/`), so it works on any machine that opens the app. No local helper.
   Base URL from `import.meta.env.VITE_AI_SERVICE_URL`. Every call sends the
   header `X-Access-Code`. Client: `src/shared/aiService.ts` (`fill`, `extract`,
   `research`, `check`, `AiServiceError {code}`).
-- `MyDetailsButton`: "My details" — a simple form of her saved info in parts
-  (first, middle, last name; street, apartment, city, state, ZIP; phone; email;
-  date of birth; free "Other things to know"), stored in localStorage. Details
-  saved the old one-line way are read into the parts. Optional private numbers
-  (Social Security number, EIN (business tax ID), driver's license number and state) are shown as
-  •••-••-1234 with a "Show" button, are never sent to the AI (it gets placeholders like "[SSN]" and "[EIN]"), and say
-  "Kept only on this computer. Never sent anywhere." Shown always.
+- `DetailsSection` (You → Your details): her saved info in parts (first, middle, last name; street,
+  apartment, city, state, ZIP; phone; email; date of birth; free "Other things to know"), stored in
+  localStorage (`myDetails`). Filled ones show as rows "<label> · You typed this" with a pencil (opens
+  `DetailsForm` at that box) and X (clears it); "Add your details" / "Add or change details" opens the
+  form. Details saved the old one-line way are read into the parts. Saving the form keeps the private
+  numbers saved at that moment.
+- `PrivateNumbers` (You → Private numbers): SSN, EIN (business tax ID) and driver's license number
+  (+ state) as rows masked to the last 4 with Show/Hide and X, or "Not added" with [+ Add]. Adding
+  types into a dotted box (`SecretInput`, with Show) and needs exactly 9 digits for SSN and EIN
+  (saved as 123-45-6789 / 12-3456789). Saved only to `myDetails` on this device, never sent to the AI
+  (it gets placeholders like "[SSN]" and "[EIN]"): "Kept only on this device. Never sent anywhere."
 - `FillDetailsButton`: "Fill my details" — no AI, works offline. Matches the
   form's boxes to her saved details with `src/shared/matchDetails.ts` (pure,
   rules from label words and sections), then shows the same tick/edit review
@@ -80,9 +84,13 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   busy, too big, offline and other failures. Only for form boxes; if the PDF
   has none, say "This PDF has no boxes to fill. Use Type text instead."
 
-### documents — `DocumentsHost` ("My documents")
-- `DocumentsHost({ onClose })` is the window without its button, opened from ••• → My documents
-  (*temp*). `DocumentsButton` wraps it.
+### documents — `YouPanel` (the You panel)
+- `YouPanel({ step?, details, privateNumbers })`, opened from ••• → "You · details & papers", in
+  order: search (once a paper exists), "Your details" (the details slot, then every fact as a row
+  "<source>" + words with pencil and X: "You told us" or "From <paper>, page N", then "Add a fact"),
+  the private numbers slot, "Your papers" (one row each: read / read again, delete with "Are you
+  sure?"), [Add a paper] (`step:'addPaper'`: "Add a PDF or photo" and "Take a picture", the privacy
+  notes, Back; a good add goes back to the list) and "Backups". Messages go to the live message.
 - Her papers (PDFs, photos, camera pictures) saved in IndexedDB
   (`src/shared/factDb.ts`, database `pdf-helper-documents`), never uploaded.
   `src/shared/factStore.ts` holds documents and facts `{id, docId|null, text,
@@ -98,8 +106,9 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   page words kept and in every fact that comes back
   (`hideOnPaper` in `src/shared/privateNumbers.ts`; also the paper's title in
   the request; a gap of up to 3 spaces, dots or dashes between digits still
-  matches, as on boxed forms). Case numbers are left as they are. She ticks, fixes or unticks the
-  facts before they are saved. Facts can also be typed in by hand
+  matches, as on boxed forms). Case numbers are left as they are. She sees "Found N things on
+  <paper>. Remove any that are wrong." in place of the You panel (blank facts left out; a "label: [… on file]"
+  fact shows as the label over "•••• on file", with the lock line), taps X on wrong ones, then [Done] saves the rest. Facts can also be typed in by hand
   ("You told us"), changed and deleted. Deleting a paper asks first and
   deletes its facts.
 - Page words: reading a paper also keeps its words page by page on this
@@ -108,13 +117,16 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   `pages` the service writes out in `/v1/extract` (SSNs as "[SSN on file]").
   A paper read before this says 'Tap "Read it again" so you can search this
   paper.'
-- "Search your papers": a search box that finds passages (~600 letters) in
+- "Search your papers" (top of You; "No matches in your papers." when none): a search box that finds passages (~600 letters) in
   the kept page words on this device (`src/shared/paperSearch.ts`: folded
   words, rare words count more, words side by side count more), shown with
   the paper's title and page and the words marked. `selectExcerpts` picks up
   to 20 short passages for AI fill, hiding private numbers with a callback.
   `usePaperPages()` gives every kept page with its paper's title.
-- Form instructions (`src/shared/FormInstructions.tsx`, `formNotes.ts`):
+- Form instructions (`src/shared/NotesPanel.tsx`, `useFormNotes.ts`, `formNotes.ts`), ••• → Instructions
+  and notes (Fill with AI's "Add instructions" closes the window and opens this panel). Saved items are
+  rows ("Your note", or "From a file · N pages" that opens to its page words) with X; "Add a PDF or
+  photo"; "Type a note" + [Add note] → "Your note is added.":
   per form (keyed by SHA-256 of the form's original bytes, store
   `formNotes`), she adds the form's instructions or a letter (PDF or photo,
   read into page words the same way) or types a note. Before a photo is sent
@@ -132,6 +144,8 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
 - Backup: one .json file with papers (base64) and facts; loading it twice
   makes no copies. Page words are not in the backup: "Read it again" makes
   them.
-- Access code: `AccessCodeDialog` checks it with `POST /v1/check`, then keeps
-  it in localStorage (`pdf-helper.ai-code`). A refused code is forgotten.
+- Access code: `AccessCodeStep` (`src/shared`) checks it with `POST /v1/check`, then keeps
+  it in localStorage (`pdf-helper.ai-code`). A refused code is forgotten. Inside panels (reading a paper,
+  adding a photo of instructions, Help → Change access code) the step shows in place;
+  `AccessCodeDialog` is the old window around it, still used by Fill with AI until Stage 6.
 

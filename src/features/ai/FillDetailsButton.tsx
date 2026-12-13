@@ -6,6 +6,7 @@ import { DetailsForm } from './DetailsForm'
 import { SuggestionList } from './SuggestionList'
 import { useDetailsFill } from './useDetailsFill'
 
+const NUMBERS_LIVE_IN_YOU = 'Your SSN, EIN and license number go under You → Private numbers in the ••• menu.'
 const TWO_PEOPLE = 'Some boxes could be for you or for someone else, so we left them empty.'
 
 function Note({ show }: { show?: boolean }) {
@@ -26,7 +27,14 @@ function FillDetailsPanel({ onClose, editing, setEditing }: PanelProps) {
 
   useEffect(() => { void run() }, [run])
 
-  if (editing) return <DetailsForm onClose={onClose} onSaved={() => { setEditing(false); void run() }} />
+  if (editing) {
+    return (
+      <>
+        <p className="ai-note">{NUMBERS_LIVE_IN_YOU}</p>
+        <DetailsForm onClose={onClose} onSaved={() => { setEditing(false); void run() }} />
+      </>
+    )
+  }
   if (state.step === 'working') return <p className="ai-status" role="status">Looking for boxes for your details…</p>
   if (state.step === 'empty' || state.step === 'message') {
     return (

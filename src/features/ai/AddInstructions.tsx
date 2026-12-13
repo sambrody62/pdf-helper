@@ -1,35 +1,41 @@
 import { useEffect, useRef, useState } from 'react'
-import { FormInstructions } from '../../shared/FormInstructions'
+import { usePanels } from '../../shared/panels/PanelContext'
 
-interface Props { formBytes: Uint8Array | null; onFillAgain: () => void }
+interface Props {
+  formBytes: Uint8Array | null
+  /** Answers or questions are on screen; leaving drops them, so ask first. */
+  hasProgress: boolean
+  onClose: () => void
+}
 
-/** "Add instructions" in Fill with AI: opens the form's instructions box, then fills again so the AI reads them. */
-export function AddInstructions({ formBytes, onFillAgain }: Props) {
-  const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const button = useRef<HTMLButtonElement>(null)
-  const moved = useRef(false)
-  // Keep the keyboard where she is: into the box when it opens, back to its button when it closes.
-  useEffect(() => {
-    if (open) box.current?.querySelector<HTMLElement>('input, button')?.focus()
-    else if (moved.current) button.current?.focus()
-    moved.current = true
-  }, [open])
-  if (!formBytes) return null
-  if (!open) {
-    return (
-      <div className="ai-actions ai-add-instructions">
-        <button type="button" ref={button} onClick={() => setOpen(true)}>Add instructions</button>
-      </div>
-    )
-  }
+function Warning({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
+  const stay = useRef<HTMLButtonElement>(null)
+  useEffect(() => { stay.current?.focus() }, [])
   return (
-    <div ref={box}>
-      <FormInstructions formBytes={formBytes} />
+    <div className="ai-warning" role="group" aria-label="Add instructions?">
+      <p>Your answers so far will be cleared. Press Fill again after adding instructions.</p>
       <div className="ai-actions">
-        <button type="button" onClick={() => setOpen(false)}>Close instructions</button>
-        <button type="button" className="primary" onClick={() => { setOpen(false); onFillAgain() }}>Fill again with these</button>
+        <button type="button" onClick={onYes}>Continue</button>
+        <button type="button" ref={stay} className="primary" onClick={onNo}>Stay</button>
       </div>
+    </div>
+  )
+}
+
+/**
+ * "Add instructions" in Fill with AI: closes this window, then opens the
+ * Instructions and notes panel. Fill reads them the next time she fills.
+ */
+export function AddInstructions({ formBytes, hasProgress, onClose }: Props) {
+  const { show } = usePanels()
+  const [asking, setAsking] = useState(false)
+  if (!formBytes) return null
+  // The window closes (and hands focus back) first; the panel opens after, so it takes focus.
+  const open = () => { onClose(); setTimeout(() => show({ id: 'notes' })) }
+  if (asking) return <Warning onYes={open} onNo={() => setAsking(false)} />
+  return (
+    <div className="ai-actions ai-add-instructions">
+      <button type="button" onClick={() => (hasProgress ? setAsking(true) : open())}>Add instructions</button>
     </div>
   )
 }

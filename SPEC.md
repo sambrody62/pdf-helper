@@ -76,7 +76,8 @@ that box with CSS.
 
 One edge panel at a time. `src/shared/panels/types.ts` holds the `PanelRequest` union (what to show
 and what to do there): `{id:'pages'}`, `{id:'sign', targetBox?}`, `{id:'help'}`,
-`{id:'send', step?: 'email'|'unsaved', ask?: 'open'|'close'}`. Later stages add ids.
+`{id:'send', step?: 'email'|'unsaved', ask?: 'open'|'close'}`, `{id:'you', step?: 'addPaper'}`,
+`{id:'notes'}`, `{id:'welcome'}`. A later stage adds `fill`.
 `src/shared/panels/PanelContext.tsx`: `usePanels()` → `{ panel, show(p, opener?), close(returnFocus = true),
 toggle(p, opener?) }`. Showing a panel while one is open replaces it. Closing returns focus to whatever
 opened the first panel in the chain (the "More" button for a menu item), or to the first dock button
@@ -84,9 +85,18 @@ when that is gone or hidden (the file chooser); `close(false)` leaves focus alon
 takes focus on mount unless a step inside already took it (`autoFocus`). The open panel is the `panel` Escape layer.
 `src/app/PanelHost.tsx` puts the feature body inside the kit's `EdgePanel`, keyed by `panel.id` so
 focus moves into each new panel. Opened by: dock Sign (toggles Sign), dock Send (toggles Send),
-`requestSave()`, the unsaved-changes question, ••• → Pages, ••• → Help.
+`requestSave()`, the unsaved-changes question, ••• → Pages, ••• → "Add instructions" (named
+"Instructions and notes" once this form has one), ••• → "You · details & papers", ••• → Help, Welcome.
 Closing the PDF closes the panel. Help (`src/app/HelpPanel.tsx`) is five short lines saying where
-Fill, the ••• tools, Pages, Sign and Send are, and that private numbers stay on the device.
+Fill, the ••• tools, Pages, Sign and Send are, and that private numbers stay on the device, then
+"Change access code", which shows `AccessCodeStep` inside Help ("Your access code is saved.").
+- `you` (title "You"): `YouPanel` from documents, with `DetailsSection` and `PrivateNumbers` from ai passed
+  in as slots by `PanelHost` (documents never imports ai). See docs/SPEC_AI.md.
+- `notes` (title "Instructions and notes"): `src/shared/NotesPanel.tsx` for the open form's bytes.
+- `welcome` (title "Welcome", `src/app/WelcomePanel.tsx`): opened once by `useWelcome` the first time a
+  PDF is open, when localStorage `ph-welcomed` is unset (read and written in try/catch; blocked storage
+  shows it again) and no details, papers or facts are saved (the flag is set either way). "Add a paper that shows your name and address, like a bill.
+  Then they fill in by themselves." [Add a paper] → `{id:'you', step:'addPaper'}`, [Skip] closes.
 
 ### Live message
 
@@ -261,7 +271,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 
 ### ai and documents
 
-See [docs/SPEC_AI.md](docs/SPEC_AI.md): `AiFillHost`, `DetailsFillHost`, `MyDetailsHost` and `DocumentsHost` ("My documents").
+See [docs/SPEC_AI.md](docs/SPEC_AI.md): `AiFillHost`, `DetailsFillHost`, `DetailsSection`, `PrivateNumbers` and `YouPanel`.
 
 ## Not in this version
 Certified digital signatures, editing the PDF's own text, OCR, cloud storage.

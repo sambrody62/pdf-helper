@@ -38,8 +38,9 @@ function Probe() {
 /** Fires every ResizeObserver the workspace set up (jsdom never resizes anything). */
 export const resizer = { resize: () => {} }
 
-/** The workspace as the app mounts it, plus a probe on the document state. */
-export function renderWorkspace() {
+/** The workspace as the app mounts it, plus a probe on the document state. Welcome is already seen unless `welcomed` is false. */
+export function renderWorkspace({ welcomed = true } = {}) {
+  if (welcomed) localStorage.setItem('ph-welcomed', '1')
   installFakeObserver()
   resizer.resize = installFakeResizeObserver().resize
   return render(<DocProvider><EscapeRoot><NoticeProvider><PanelProvider><Workspace /></PanelProvider></NoticeProvider></EscapeRoot><Probe /></DocProvider>)

@@ -47,13 +47,14 @@
 .ai-group .ai-note { margin: 0; }
 .ai-field { display: flex; flex-direction: column; gap: 4px; }
 .ai-label { font-weight: 600; }
-.ai-secret { display: flex; align-items: center; gap: 12px; min-height: 44px; }
-.ai-masked { font-size: 1.1rem; letter-spacing: 0.05em; }
 .ai-check { color: var(--muted); font-style: italic; }
 .ai-status { margin: 8px 0 16px; font-size: 1.05rem; }
 .ai-error { margin: 0; color: var(--danger); }
 .ai-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .ai-add-instructions { justify-content: flex-start; margin: 0 0 12px; }
+.ai-warning { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--ph-inset, #f1f4f8); }
+.ai-warning p { margin: 0; }
+.ai-warning .ai-actions { justify-content: flex-start; margin-top: 10px; }
 .ai-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .ai-row {
   display: grid;

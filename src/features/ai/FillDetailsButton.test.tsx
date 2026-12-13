@@ -91,7 +91,7 @@ describe('FillDetailsButton', () => {
     await open(user)
     expect(await screen.findByText("You haven't saved your details yet.")).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Open My details' }))
-    expect(screen.getByRole('dialog', { name: 'My details' })).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'My details' })).toHaveTextContent('Your SSN, EIN and license number go under You → Private numbers in the ••• menu.')
     await user.type(screen.getByRole('textbox', { name: 'First name' }), 'Ann')
     await user.type(screen.getByRole('textbox', { name: 'Last name' }), 'Lee')
     await user.click(screen.getByRole('button', { name: 'Save' }))

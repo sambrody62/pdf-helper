@@ -1,0 +1,33 @@
+/* Lists and small forms inside panels (You, Instructions and notes, Help), from the mockup's panels.css and fill.css. */
+.ph-panel-heading { margin: 18px 0 6px; font-size: 15px; color: var(--ph-muted); }
+.ph-fine { display: flex; align-items: center; gap: 6px; margin: 4px 0 8px; font-size: 13px; color: var(--ph-muted); }
+.ph-fine svg { flex: none; width: 15px; height: 15px; }
+.ph-quiet-line { margin: 4px 0 8px; color: var(--ph-muted); }
+.ph-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ph-field-error { margin: 6px 0 0; color: var(--ph-danger); }
+
+.ph-rows { list-style: none; margin: 6px 0 12px; padding: 0; display: grid; gap: 2px; }
+.ph-rows > li { display: flex; align-items: center; gap: 4px; min-height: 52px; padding: 4px 4px 4px 10px; border-radius: var(--ph-radius-control); background: var(--ph-white); }
+.ph-rows > li > span, .ph-rows > li > details { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.ph-rows small { display: block; color: var(--ph-muted); font-size: 12px; font-weight: 600; }
+.ph-rows .ph-button--quiet:not(.ph-icon-button) { padding-inline: 8px; font-size: 14px; }
+.ph-rows > li:has(> form), .ph-rows > li:has(> .ph-row-body) { display: block; padding: 8px 10px; }
+.ph-secret-value { font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+
+/* A small form: a label above its box, buttons below. */
+.ph-mini-form { display: grid; gap: 8px; width: 100%; }
+.ph-mini-form label { display: grid; gap: 3px; font-weight: 600; font-size: 14px; }
+.ph-mini-form small { color: var(--ph-muted); font-size: 12px; font-weight: 600; }
+.ph-mini-form .ph-panel-actions { margin: 4px 0 0; }
+.ph-secret-field { display: grid; gap: 3px; }
+.ph-secret { display: flex; gap: 4px; align-items: center; }
+.ph-secret .ph-input { flex: 1; min-width: 0; letter-spacing: .08em; }
+
+.ph-code-step { display: grid; gap: 4px; }
+.ph-code-step > p { margin: 0 0 8px; }
+.ph-code-step label { font-weight: 600; font-size: 14px; }
+
+/* A real file picker that looks like a kit button: the input sits hidden inside its label. */
+.ph-file-button { position: relative; }
+.ph-file-button:focus-within { outline: 2px solid var(--ph-focus); outline-offset: 3px; }
+.ph-file-button input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }

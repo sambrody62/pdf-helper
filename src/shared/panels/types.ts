@@ -2,15 +2,18 @@
 export type Leaving = 'open' | 'close'
 
 /**
- * What the one edge panel shows, and what it should do there. Later stages add
- * `you`, `notes`, `welcome` and `fill` with their own steps.
+ * What the one edge panel shows, and what it should do there. A later stage adds `fill`.
  * `send` starts on its choices; `step: 'email'` shows the Gmail form, and
  * `step: 'unsaved'` asks about unsaved changes before `ask`.
+ * `you` starts on her details and papers; `step: 'addPaper'` opens the add-paper step.
  */
 export type PanelRequest =
   | { id: 'pages' }
   | { id: 'sign'; targetBox?: string }
   | { id: 'help' }
   | { id: 'send'; step?: 'email' | 'unsaved'; ask?: Leaving }
+  | { id: 'you'; step?: 'addPaper' }
+  | { id: 'notes' }
+  | { id: 'welcome' }
 
 export type PanelId = PanelRequest['id']

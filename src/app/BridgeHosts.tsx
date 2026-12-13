@@ -1,13 +1,10 @@
 import type { ReactNode } from 'react'
-import { AiFillHost, DetailsFillHost, MyDetailsHost } from '../features/ai'
-import { DocumentsHost } from '../features/documents'
+import { AiFillHost, DetailsFillHost } from '../features/ai'
 import type { BridgeId } from './useBridge'
 
 const HOSTS: Record<BridgeId, (p: { onClose: () => void }) => ReactNode> = {
   fill: AiFillHost,
   detailsFill: DetailsFillHost,
-  myDetails: MyDetailsHost,
-  documents: DocumentsHost,
 }
 
 /** The one open old window, outside the menu so it outlives the menu item that opened it. */

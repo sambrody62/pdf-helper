@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** The temporary bridges to the old windows, until each moves into its own panel. */
-export type BridgeId = 'fill' | 'detailsFill' | 'myDetails' | 'documents'
+export type BridgeId = 'fill' | 'detailsFill'
 
 export interface Bridge {
   open: BridgeId | null

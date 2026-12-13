@@ -1,0 +1,9 @@
+/* Instructions and notes, from the mockup's .demo-notes and .demo-note-form. */
+.notes-list > li { align-items: flex-start; }
+.notes-list > li > span { align-self: center; }
+.notes-list summary { min-height: 44px; display: flex; flex-direction: column; justify-content: center; cursor: pointer; overflow-wrap: anywhere; }
+.notes-list details p { margin: 6px 0 10px; font-size: 14px; white-space: pre-line; }
+.notes-form { display: grid; gap: 8px; justify-items: start; margin-top: 14px; }
+.notes-form label { font-weight: 600; font-size: 14px; }
+.notes-form textarea { resize: vertical; }
+.notes-panel .ph-fine { margin-top: 14px; align-items: flex-start; }

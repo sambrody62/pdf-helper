@@ -1,8 +1,10 @@
-import { useState, type FormEvent } from 'react'
+import { useId, useState, type FormEvent } from 'react'
+import { Button } from '../../shared/pdf-ui'
 
 /** Type a fact in by hand. */
 export function AddFact({ onAdd }: { onAdd: (text: string) => Promise<unknown> }) {
   const [text, setText] = useState('')
+  const id = useId()
 
   const submit = async (e: FormEvent) => {
     e.preventDefault()
@@ -12,13 +14,13 @@ export function AddFact({ onAdd }: { onAdd: (text: string) => Promise<unknown> }
   }
 
   return (
-    <form className="doc-add-fact" onSubmit={submit}>
-      <label>
-        Add a fact
-        <input type="text" value={text} placeholder="Example: My case number is 2025FA001234"
+    <form className="you-add-fact" onSubmit={e => void submit(e)}>
+      <label htmlFor={id}>Add a fact</label>
+      <span>
+        <input id={id} className="ph-input" type="text" value={text} placeholder="Like: My case number is 2025FA001234"
           onChange={e => setText(e.target.value)} />
-      </label>
-      <button type="submit" disabled={!text.trim()}>Add</button>
+        <Button type="submit" disabled={!text.trim()}>Add</Button>
+      </span>
     </form>
   )
 }

@@ -1,4 +1,5 @@
 import type { ChangeEvent } from 'react'
+import { Button, Icon } from '../../shared/pdf-ui'
 import { saveFile } from '../../shared/saveFile'
 import { makeFactBackup, readFactBackup } from '../../shared/factBackup'
 import { restore, type Fact, type StoredDocument } from '../../shared/factStore'
@@ -30,15 +31,15 @@ export function DocBackupButtons({ documents, facts, change, onMessage }: Props)
   }
 
   return (
-    <section className="doc-backup" aria-label="Backup">
-      <p className="dlg-note">A backup has your papers in it, so it can be big. Keep it somewhere safe.</p>
-      <div className="doc-row">
-        <button type="button" onClick={() => void backUp()} disabled={documents.length === 0 && facts.length === 0}>
+    <section aria-label="Backup">
+      <p className="ph-fine">A backup has your papers in it, so it can be big. Keep it somewhere safe.</p>
+      <div className="ph-panel-actions">
+        <Button icon="download" onClick={() => void backUp()} disabled={documents.length === 0 && facts.length === 0}>
           Back up my documents
-        </button>
-        <label className="doc-file-button">
-          Load a backup
-          <input type="file" accept=".json,application/json" className="doc-hidden-input" onChange={e => void load(e)} />
+        </Button>
+        <label className="ph-button ph-button--default ph-file-button">
+          <Icon name="upload" />Load a backup
+          <input type="file" accept=".json,application/json" onChange={e => void load(e)} />
         </label>
       </div>
     </section>
