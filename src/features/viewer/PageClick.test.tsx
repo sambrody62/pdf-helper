@@ -1,4 +1,6 @@
+/// <reference types="node" />
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
+import { readFileSync } from 'node:fs'
 import { screen, fireEvent, cleanup, act } from '@testing-library/react'
 import type { Dispatch, ReactNode } from 'react'
 
@@ -153,9 +155,19 @@ describe('clicking a page', () => {
       act(() => dispatch({ type: 'setTool', tool }))
       expect(hint).toHaveTextContent(words)
     }
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveClass('ph-button--quiet')
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
     expect(state.tool).toEqual({ kind: 'select' })
     expect(hint).toBeEmptyDOMElement()
+  })
+
+  it('on a phone the hint stays one line, clear below the zoom pill', () => {
+    // Vitest blanks CSS imports, so read the file.
+    const css = readFileSync(`${process.cwd()}/src/features/viewer/viewer.css`, 'utf8')
+    const phone = css.slice(css.indexOf('@media (max-width: 620px)'))
+    const rule = phone.match(/\.tool-hint\s*\{([^}]*)\}/)?.[1] ?? ''
+    expect(rule).toMatch(/white-space:\s*nowrap/)
+    expect(Number(rule.match(/top:\s*(-?\d+)px/)?.[1])).toBeGreaterThanOrEqual(6)
   })
 
   it('Esc puts the tool away', async () => {

@@ -1,4 +1,5 @@
 import { useDoc } from '../../shared/DocContext'
+import { Button } from '../../shared/pdf-ui'
 import type { Tool } from '../../shared/types'
 
 const WORDS: Record<Exclude<Tool['kind'], 'select'>, string> = {
@@ -17,7 +18,7 @@ export function ToolHint() {
       {kind !== 'select' && (
         <>
           <span>{WORDS[kind]}</span>
-          <button type="button" onClick={() => dispatch({ type: 'setTool', tool: { kind: 'select' } })}>Cancel</button>
+          <Button tone="quiet" onClick={() => dispatch({ type: 'setTool', tool: { kind: 'select' } })}>Cancel</Button>
         </>
       )}
     </div>

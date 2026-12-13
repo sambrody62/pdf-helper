@@ -10,6 +10,7 @@
 
 .tool-hint { position: absolute; top: 27px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 14px; color: var(--ph-ink); }
 .tool-hint:empty { display: none; }
+.tool-hint .ph-button { font-size: 14px; padding-inline: 12px; }
 /* A quiet pill, like the zoom pill: what to tap next, and Cancel. */
 .tool-hint:not(:empty) { padding: 4px 4px 4px 14px; border: 1px solid #fff; border-radius: 16px; background: #f9fbfeee; box-shadow: var(--ph-shadow-raised); }
 
@@ -33,7 +34,7 @@
   .zoom-bar button[aria-label] { font-size: 17px; }
   .zoom-value { min-width: 2.8em; }
   .zoom-fit-more { display: none; }
-  .tool-hint { top: -4px; }
+  .tool-hint { top: 8px; gap: 4px; font-size: 13px; white-space: nowrap; }
 }
 .page-outer { position: relative; flex: none; }
 .page-sheet { position: absolute; transform-origin: center center; background: #fff; border-radius: 5px; box-shadow: var(--ph-shadow-paper); }
