@@ -15,6 +15,8 @@ export interface Suggestion {
   source?: Source
   /** She changed it herself, so a later AI round leaves it alone. */
   edited?: boolean
+  /** Matched from her saved details on this device, not by the AI. */
+  local?: boolean
 }
 
 /** A passage's paper title, with its page when known. */
