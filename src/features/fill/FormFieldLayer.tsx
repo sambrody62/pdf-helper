@@ -102,7 +102,7 @@ export function FormFieldLayer({ page, size }: Props) {
         return [
           <FieldInput key={`${f.name}-${i}`} field={f} size={size} value={shown(f)} state={boxState(pending(f), later(f), answered(f, valueOf(f)))}
             onChange={value => dispatch({ type: 'setField', name: f.name, value })}
-            onAccept={() => dispatch({ type: 'accept', name: f.name })} />,
+            onAccept={() => dispatch({ type: 'accept', name: f.name })} covers={typeof saved?.[f.name] === 'string' && hasValue(saved[f.name])} />,
           tag && <FieldNote key={`note-${f.name}`} kind={tag.kind} field={f} size={size} top={tag.top} status={pending(f)}
             focused={focused === f.name && closed !== f.name} onAccept={() => keep(f)}
             onChangeIt={() => changeIt(f)} onShowBox={() => boxOf(f)?.focus()} onClose={() => closeCard(f)} />,

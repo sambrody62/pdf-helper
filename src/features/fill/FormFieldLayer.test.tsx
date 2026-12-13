@@ -130,6 +130,9 @@ describe('FormFieldLayer', () => {
     expect(screen.getByRole('combobox', { name: 'State' })).toHaveValue('TX')
     expect(screen.getByRole('checkbox', { name: 'Married: Yes' })).toBeChecked()
     expect(screen.getByRole('checkbox', { name: 'Married: No' })).not.toBeChecked()
+    // The page image already shows the PDF's own copy of the words, so the box covers it.
+    expect(screen.getByRole('textbox', { name: 'first name' })).toHaveAttribute('data-covers')
+    expect(screen.getByRole('textbox', { name: 'Notes' })).not.toHaveAttribute('data-covers')
   })
 
   it('marks each box with its form name so the AI questions can point at it', () => {

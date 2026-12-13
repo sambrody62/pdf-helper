@@ -8,6 +8,10 @@
 }
 .fill-field:hover { background: #3d6fc00d; border-bottom-color: #a9bbd5; }
 .fill-field:focus { background: #3d6fc01c; border-bottom-color: #688ab9; }
+/* The page image already shows words saved in the PDF; paper-white keeps them from showing twice. */
+.fill-field[data-covers] { background: #fff; }
+.fill-field[data-covers]:hover { background: #f6f8fc; }
+.fill-field[data-covers]:focus { background: #eef3fb; }
 textarea.fill-field { resize: none; line-height: 1.2; }
 input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color: var(--accent); cursor: pointer; }
 /* Helvetica like the saved PDF (Arimo on a Chromebook has the same widths); beats `.ph-theme input { font: inherit }`. */

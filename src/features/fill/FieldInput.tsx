@@ -16,6 +16,8 @@ interface Props {
   state: BoxState
   /** She kept the suggestion in a 'review' box. */
   onAccept?: () => void
+  /** The page image already shows words saved in the PDF here, so the box hides them under its own. */
+  covers?: boolean
 }
 
 /** Smallest tap area for a finger, in screen pixels. */
@@ -85,7 +87,8 @@ function ButtonInput({ field, value, size, onChange, state, onAccept }: Props) {
 const SUGGESTED = '\u0000suggested'
 
 /** A dropdown. In 'review' it shows the suggestion; picking that choice keeps it, any other is hers. */
-function ChoiceInput({ field, value, size, onChange, state, onAccept }: Props) {
+function ChoiceInput(props: Props) {
+  const { field, value, size, onChange, state, onAccept } = props
   const picked = typeof value === 'string' ? value : ''
   const waiting = state === 'review' && !!picked
   const options = field.options ?? []
@@ -96,7 +99,7 @@ function ChoiceInput({ field, value, size, onChange, state, onAccept }: Props) {
   }
   return (
     <select className="fill-field" style={place(field, size)} aria-label={field.label} data-field={field.name} data-state={state}
-      value={waiting ? SUGGESTED : picked} onChange={e => change(e.target.value)}>
+      data-covers={props.covers || undefined} value={waiting ? SUGGESTED : picked} onChange={e => change(e.target.value)}>
       {waiting && <option hidden value={SUGGESTED}>{options.find(o => o.value === picked)?.label ?? picked}</option>}
       <option value="" />
       {options.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -124,10 +127,10 @@ export function FieldInput(props: Props) {
       }
       if (field.multiline) {
         return <textarea className={className} style={style} aria-label={label} data-field={field.name} data-state={state}
-          value={text} onChange={e => onChange(e.target.value)} />
+          data-covers={props.covers || undefined} value={text} onChange={e => onChange(e.target.value)} />
       }
       return <input type="text" className={className} style={style} aria-label={label} data-field={field.name} data-state={state}
-        maxLength={field.comb} value={text} onChange={e => onChange(e.target.value)} />
+        data-covers={props.covers || undefined} maxLength={field.comb} value={text} onChange={e => onChange(e.target.value)} />
     }
   }
 }
