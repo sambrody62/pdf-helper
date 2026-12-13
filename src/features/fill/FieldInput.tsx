@@ -16,6 +16,8 @@ const fieldClass = (later?: boolean) => (later ? 'fill-field fill-later' : 'fill
 
 /** Smallest tap area for a finger, in screen pixels. */
 const HIT = 44
+/** In a digit box, the biggest a digit gets, as a share of the box width. */
+const COMB_FONT = 0.75
 
 /** Letter size in px: a blank line's own writing size (as the saved PDF draws it), else a share of the box. */
 function fontFor(field: FormField, boxPx: number, pageHeight: number): number {
@@ -26,7 +28,8 @@ function fontFor(field: FormField, boxPx: number, pageHeight: number): number {
 function place(field: FormField, size: Props['size']): CSSProperties {
   const { x, y, w, h } = field.box
   const boxPx = h * size.height
-  const font = fontFor(field, boxPx, size.height)
+  const cell = field.comb ? (w * size.width) / field.comb : Infinity
+  const font = Math.min(fontFor(field, boxPx, size.height), cell * COMB_FONT)
   return {
     left: `${x * size.width}px`,
     top: `${y * size.height}px`,

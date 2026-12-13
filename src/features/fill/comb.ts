@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 
 /** How wide a digit is in Helvetica, as a share of the letter size. */
 const DIGIT = 0.556
-/** The box's left and right border, in px. */
+/** The box's left and right border, in px (1 px each). */
 const BORDERS = 2
 
 /**
@@ -16,6 +16,6 @@ export function combStyle(width: number, cells: number, font: number): CSSProper
   const extra = gap / 2 + BORDERS
   return {
     width: `${width + extra}px`, clipPath: `inset(0px ${extra}px 0px 0px)`,
-    letterSpacing: `${gap}px`, paddingLeft: `${gap / 2}px`, paddingRight: 0, fontVariantNumeric: 'tabular-nums',
+    letterSpacing: `${gap}px`, paddingLeft: `${gap / 2 - BORDERS / 2}px`, paddingRight: 0, fontVariantNumeric: 'tabular-nums',
   }
 }

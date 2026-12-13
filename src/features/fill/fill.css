@@ -2,13 +2,15 @@
 .fill-field-layer { position: absolute; inset: 0; pointer-events: none; }
 .fill-field {
   position: absolute; margin: 0; padding: 0 2px; pointer-events: auto;
-  font-family: Helvetica, Arial, sans-serif; color: var(--text);
+  color: var(--text);
   background: rgba(219, 234, 254, 0.55); border: 1px solid transparent; border-radius: 2px;
 }
 .fill-field:hover { border-color: var(--accent); }
 .fill-field:focus { background: rgba(219, 234, 254, 0.85); }
 textarea.fill-field { resize: none; line-height: 1.2; }
 input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color: var(--accent); cursor: pointer; }
+/* Helvetica like the saved PDF (Arimo on a Chromebook has the same widths); beats `.ph-theme input { font: inherit }`. */
+.ph-theme .fill-field { font-family: Helvetica, Arial, Arimo, sans-serif; }
 /* Finger-sized tap area around a small checkbox or radio button. */
 .fill-hit {
   position: absolute; display: flex; align-items: center; justify-content: center;
@@ -33,8 +35,8 @@ select.fill-field { cursor: pointer; }
 .fill-text {
   display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; resize: none;
   overflow: hidden; white-space: pre; background: transparent; color: #000;
-  font-family: Helvetica, Arial, sans-serif;
 }
+.ph-theme .fill-text { font-family: Helvetica, Arial, Arimo, sans-serif; }
 .fill-text:focus-visible { outline: none; }
 .fill-item button {
   position: absolute; display: grid; place-items: center; min-height: 44px; min-width: 44px; padding: 0 8px;
