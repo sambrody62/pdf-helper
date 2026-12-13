@@ -4,6 +4,7 @@
 .you-search { margin: 4px 0 10px; }
 .you-search-box { position: relative; display: flex; align-items: center; }
 .you-search-box .ph-input { padding-right: 46px; }
+.you-search-box .ph-input::-webkit-search-cancel-button { appearance: none; }
 .you-search-box .ph-icon-button { position: absolute; right: 0; }
 .you-hits { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
 .you-hits li { padding: 8px 10px; border-radius: var(--ph-radius-control); background: var(--ph-white); font-size: 14px; overflow-wrap: anywhere; }
