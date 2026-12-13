@@ -141,4 +141,11 @@ describe('OverlayLayer', () => {
     expect(b.w / b.h).toBeCloseTo(0.3 / 0.075)
     expect(b.x).toBeCloseTo(0.2)
   })
+
+  it('a mark near the right edge of the page keeps its buttons on the paper side', () => {
+    setup(([a]) => [check(a), { id: 'c2', pageId: a, kind: 'check', box: { x: 0.93, y: 0.1, w: 0.03, h: 0.0225 } }])
+    const [left, right] = screen.getAllByRole('group', { name: 'Checkmark' })
+    expect(left).not.toHaveClass('is-edge')
+    expect(right).toHaveClass('is-edge')
+  })
 })

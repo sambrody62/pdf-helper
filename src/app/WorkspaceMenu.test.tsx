@@ -10,7 +10,7 @@ vi.mock('../shared/pdfjs', () => ({
 vi.mock('../shared/factDb', () => import('../shared/factDb.memory.testutil'))
 
 import { resetFactDb } from '../shared/factDb.memory.testutil'
-import { fakeFormPdf, live, openFromStart, pickFromMenu } from './testHarness'
+import { fakeFormPdf, openFromStart, pickFromMenu } from './testHarness'
 
 beforeEach(() => {
   localStorage.clear()
@@ -22,12 +22,12 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
 const menuNames = () => within(screen.getByRole('menu')).getAllByRole('menuitem').map(i => i.textContent)
 
 describe('the ••• menu', () => {
-  it('lists Open, Close, Pages, Add instructions, You, Help, then the temporary items; My details and My documents are gone', async () => {
+  it('lists Open, Close, Pages, Add instructions, You, Help, then Fill my details; adding text, a checkmark or a date moved to the paper', async () => {
     const user = await openFromStart()
     await user.click(screen.getByRole('button', { name: 'More' }))
     expect(menuNames()).toEqual([
       'Open', 'Close PDF', 'Pages', 'Add instructions', 'You · details & papers', 'Help',
-      'Fill my details', 'Add text', 'Add a checkmark', "Add today's date",
+      'Fill my details',
     ])
   })
 
@@ -66,16 +66,5 @@ describe('temporary menu items', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog', { name: 'Fill my details' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'More' })).toHaveFocus()
-  })
-
-  it.each([
-    ['Add text', 'text', /your words/],
-    ['Add a checkmark', 'check', /checkmark goes/],
-    ["Add today's date", 'date', /date goes/],
-  ] as const)('%s picks the tool and says to tap the page', async (item, kind, words) => {
-    const user = await openFromStart()
-    await pickFromMenu(user, item)
-    expect(live.state!.tool).toEqual({ kind })
-    expect(screen.getByRole('status', { name: 'What to do next' })).toHaveTextContent(words)
   })
 })

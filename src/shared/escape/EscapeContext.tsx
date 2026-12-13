@@ -1,7 +1,10 @@
 import { createContext, useContext, useEffect, useRef, type ReactNode } from 'react'
 
-/** Who Escape closes first, topmost first. The menu opens on top of a panel, so it ranks above it. */
-const ORDER = ['dialog', 'menu', 'panel', 'chooser', 'question', 'tool'] as const
+/**
+ * Who Escape closes first, topmost first. The menu opens on top of a panel, so it ranks above it.
+ * The chooser on the paper opens on top of whatever panel is beside it, so it ranks above the panel.
+ */
+const ORDER = ['dialog', 'menu', 'chooser', 'panel', 'question', 'tool'] as const
 export type EscapeLayer = (typeof ORDER)[number]
 
 interface Entry { rank: number; seq: number; run: () => void }

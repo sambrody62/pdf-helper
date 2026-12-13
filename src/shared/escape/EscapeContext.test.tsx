@@ -34,6 +34,21 @@ describe('Escape layers', () => {
     expect(panel).not.toHaveBeenCalled()
   })
 
+  it('ranks the chooser on the paper above a panel, and below the menu', () => {
+    const panel = vi.fn()
+    const chooser = vi.fn()
+    const menu = vi.fn()
+    renderWithEscape(<><Layer layer="chooser" onEscape={chooser} /><Layer layer="panel" onEscape={panel} /></>)
+    escape()
+    expect(chooser).toHaveBeenCalledTimes(1)
+    expect(panel).not.toHaveBeenCalled()
+    cleanup()
+    renderWithEscape(<><Layer layer="menu" onEscape={menu} /><Layer layer="chooser" onEscape={chooser} /></>)
+    escape()
+    expect(menu).toHaveBeenCalledTimes(1)
+    expect(chooser).toHaveBeenCalledTimes(1)
+  })
+
   it('skips a layer that is not active', () => {
     const tool = vi.fn()
     const dialog = vi.fn()

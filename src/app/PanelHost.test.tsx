@@ -72,6 +72,8 @@ describe('PanelHost', () => {
     }
     expect(help).toHaveTextContent(/Send saves your PDF\. Its More button has Email/)
     expect(help).not.toHaveTextContent(/has Pages, Email/)
+    expect(help).toHaveTextContent('Tap a blank spot to add text, a checkmark, or the date.')
+    expect(help).toHaveTextContent('Date boxes have a Use today button.')
   })
   it('Help has "Change access code", which shows the access code step inside Help', async () => {
     vi.stubEnv('VITE_AI_SERVICE_URL', 'https://ai.example.com')

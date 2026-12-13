@@ -14,6 +14,8 @@ interface Widget {
   rect: number[]
   hidden?: boolean
   multiLine?: boolean
+  comb?: boolean
+  maxLen?: number
   checkBox?: boolean
   radioButton?: boolean
   pushButton?: boolean
@@ -78,6 +80,8 @@ function toField(p: Placed, info: BoxInfo & { label: string }): FormField {
   if (section) field.section = section
   if (info.row) field.row = info.row
   if (type === 'text' && w.multiLine) field.multiline = true
+  if (type === 'text' && w.comb && w.maxLen) field.comb = w.maxLen
+  if (type === 'text' && w.maxLen) field.maxLength = w.maxLen
   if (type === 'choice') {
     field.options = (w.options ?? []).map(o => ({ value: o.exportValue, label: o.displayValue || o.exportValue }))
   }

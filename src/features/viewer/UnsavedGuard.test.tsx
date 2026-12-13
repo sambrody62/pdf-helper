@@ -8,7 +8,6 @@ vi.mock('../../shared/pdfjs', () => ({ loadPdf: (b: Uint8Array) => loadPdf(b), r
 
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { PanelProvider, usePanels } from '../../shared/panels/PanelContext'
-import { DATE_DRAG_TYPE } from '../../shared/dateTool'
 import { OpenScreen, OpenFileButton, CloseFileButton, FileHost, useFileActions } from './index'
 import { renderWithEscape } from '../../shared/escape/testUtils'
 
@@ -106,16 +105,6 @@ describe('dropping a PDF on the open workspace', () => {
     await setup({ changed: true })
     fireEvent.drop(document.body, { dataTransfer: { types: ['Files'], files: [pdfFile('dropped.pdf')] } })
     expect(await screen.findByText(asked('open'))).toBeInTheDocument()
-    expect(screen.getByText('open: w9.pdf')).toBeInTheDocument()
-  })
-
-  it('leaves the Date button alone when it is dropped off the page', async () => {
-    await setup({ changed: true })
-    const date = { types: [DATE_DRAG_TYPE], files: [] }
-    expect(fireEvent.dragOver(document.body, { dataTransfer: date })).toBe(true)
-    expect(fireEvent.drop(document.body, { dataTransfer: date })).toBe(true)
-    await act(async () => {})
-    expect(screen.getByText('no panel')).toBeInTheDocument()
     expect(screen.getByText('open: w9.pdf')).toBeInTheDocument()
   })
 })

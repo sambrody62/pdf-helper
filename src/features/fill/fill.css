@@ -1,17 +1,16 @@
-.fill-tool { display: inline-flex; align-items: center; gap: 6px; }
-.fill-tool-icon { font-weight: 700; color: var(--accent); }
-
 /* Real form boxes */
 .fill-field-layer { position: absolute; inset: 0; pointer-events: none; }
 .fill-field {
   position: absolute; margin: 0; padding: 0 2px; pointer-events: auto;
-  font-family: Helvetica, Arial, sans-serif; color: var(--text);
+  color: var(--text);
   background: rgba(219, 234, 254, 0.55); border: 1px solid transparent; border-radius: 2px;
 }
 .fill-field:hover { border-color: var(--accent); }
 .fill-field:focus { background: rgba(219, 234, 254, 0.85); }
 textarea.fill-field { resize: none; line-height: 1.2; }
 input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color: var(--accent); cursor: pointer; }
+/* Helvetica like the saved PDF (Arimo on a Chromebook has the same widths); beats `.ph-theme input { font: inherit }`. */
+.ph-theme .fill-field { font-family: Helvetica, Arial, Arimo, sans-serif; }
 /* Finger-sized tap area around a small checkbox or radio button. */
 .fill-hit {
   position: absolute; display: flex; align-items: center; justify-content: center;
@@ -22,35 +21,71 @@ select.fill-field { cursor: pointer; }
 /* A box she will find the answer for later. */
 .fill-field.fill-later { border: 2px dashed #f59e0b; }
 
-/* Text boxes, checkmarks and signatures */
+/* Text boxes, checkmarks and signatures: a dashed wash when picked, a grip on the left, a round × on the right. */
 .fill-overlay-layer { position: absolute; inset: 0; pointer-events: none; }
 .fill-item {
-  position: absolute; pointer-events: auto; touch-action: none; cursor: move;
+  position: absolute; pointer-events: auto; touch-action: none; cursor: grab; border-radius: 3px;
   outline: 1px dashed transparent; outline-offset: 2px;
 }
-.fill-item:hover, .fill-item.is-selected { outline-color: var(--accent); }
-.fill-item:focus-visible { outline: 3px solid var(--accent); }
+.fill-item:hover, .fill-item.is-selected { outline-color: #8fa6c6; background: #eef4fc99; }
+.fill-item:focus-visible { outline: 2px solid var(--ph-focus); }
 .fill-item-text { cursor: text; }
 .fill-check { display: block; width: 100%; height: 100%; color: #000; }
-.fill-signature { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+.fill-signature { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; mix-blend-mode: multiply; }
 .fill-text {
   display: block; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; resize: none;
   overflow: hidden; white-space: pre; background: transparent; color: #000;
-  font-family: Helvetica, Arial, sans-serif;
 }
+.ph-theme .fill-text { font-family: Helvetica, Arial, Arimo, sans-serif; }
 .fill-text:focus-visible { outline: none; }
 .fill-item button {
-  position: absolute; min-height: 44px; min-width: 44px; padding: 0 8px; font-size: 16px;
-  background: var(--bg); border: 1px solid var(--accent); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.2);
+  position: absolute; display: grid; place-items: center; min-height: 44px; min-width: 44px; padding: 0 8px;
+  font: 600 15px/1 var(--ph-font); color: var(--ph-ink);
+  background: #f8faff; border: 1px solid #fff; border-radius: 12px; box-shadow: var(--ph-shadow-raised);
 }
-.fill-delete { top: -50px; right: -6px; color: var(--danger); font-size: 22px !important; line-height: 1; }
-.fill-grip { top: -50px; left: -6px; cursor: move; touch-action: none; }
+.fill-item button svg { width: 16px; height: 16px; }
+/* The grip and the × are 32 px to see, with a 44 px area to tap. */
+.fill-grip, .fill-delete { width: 32px; min-width: 32px !important; min-height: 32px !important; height: 32px; padding: 0 !important; border-radius: 50% !important; top: 50%; }
+.fill-grip::after, .fill-delete::after { content: ''; position: absolute; inset: -6px; }
+.fill-grip { right: 100%; transform: translate(-6px, -50%); cursor: grab; touch-action: none; color: #6d84a5 !important; }
+/* The × sits clear of the resize corner. */
+.fill-delete { left: 100%; transform: translate(26px, -50%); }
 .fill-resize {
-  right: -22px; bottom: -22px; width: 44px; padding: 0 !important; border-radius: 50%;
+  right: -22px; bottom: -22px; width: 44px; padding: 0 !important; border-radius: 50% !important;
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
   cursor: nwse-resize; touch-action: none;
 }
-.fill-resize::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--accent); }
-.fill-text-size { position: absolute; top: -50px; left: 46px; display: flex; gap: 4px; }
+.fill-resize::after { content: ''; position: absolute; inset: 15px; border-radius: 50%; background: var(--ph-blue); box-shadow: 0 0 0 2px #fff; }
+.fill-text-size { position: absolute; top: -50px; left: 0; display: flex; gap: 4px; }
 .fill-text-size button { position: static; }
-/* Text boxes: × sits after A− A+ so short boxes (like a date) never stack it on A+. */
-.fill-item-text .fill-delete { right: auto; left: 144px; }
+/* Near the page's right edge the × and A−/A+ move to the paper side. */
+.fill-item.is-edge .fill-delete { left: auto; right: 100%; transform: translate(-6px, -50%); }
+.fill-item-text.is-edge .fill-delete { transform: translate(-48px, -50%); }
+.fill-item.is-edge .fill-text-size { left: auto; right: 0; }
+
+/* Tap blank paper: Add text / Checkmark / Date at the spot. */
+.fill-chooser {
+  position: absolute; z-index: 3; display: flex; gap: 2px; padding: 4px; transform-origin: 0 0;
+  border: 1px solid #fff; border-radius: 15px; background: #f8faff; cursor: default;
+  box-shadow: 0 7px 21px #344d7041, inset 0 1px 0 #fff; animation: fill-rise .16s ease-out;
+}
+.fill-chooser .ph-button { font-size: 14px; padding-inline: 10px; white-space: nowrap; }
+@keyframes fill-rise { from { opacity: 0; translate: 0 4px; } }
+@media (max-width: 620px) {
+  .fill-chooser { flex-direction: column; align-items: stretch; }
+}
+
+/* "Use today" under an empty date box: 32 px to see, 44 px to tap. */
+.page-layer .fill-today {
+  position: absolute; z-index: 2; margin-top: 3px; display: inline-flex; align-items: center; gap: 5px;
+  min-height: 32px; padding: 0 10px; white-space: nowrap; pointer-events: auto;
+  border: 1px solid #c8d7ec; border-radius: 999px; background: #eff5ff; box-shadow: var(--ph-shadow-raised);
+  font: 600 12px/1.2 var(--ph-font); color: var(--ph-blue-ink);
+}
+.fill-today.is-end { translate: -100% 0; }
+.fill-today svg { width: 14px; height: 14px; }
+.fill-today::after { content: ''; position: absolute; inset: -6px; }
+@media (max-width: 620px) {
+  .page-layer .fill-today { font-size: 11px; }
+  .fill-today-date { display: none; }
+}

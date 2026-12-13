@@ -1,5 +1,6 @@
 import { useRef, type PointerEvent, type ReactNode } from 'react'
 import { useDoc } from '../../shared/DocContext'
+import { Icon } from '../../shared/pdf-ui'
 import type { Box, Overlay, PageRef } from '../../shared/types'
 import { moveBox, resizeBox } from './geometry'
 import { useDrag } from './useDrag'
@@ -29,6 +30,9 @@ function Content({ overlay, size, selected }: Pick<Props, 'overlay' | 'size' | '
   }
 }
 
+/** A mark ending past this share of the page width puts its buttons on its left, so they stay on screen. */
+const EDGE = 0.85
+
 const stop = (e: { stopPropagation: () => void }) => e.stopPropagation()
 /** Pressing a handle must not pull focus out of the typing area. */
 const keepFocus = (e: { preventDefault: () => void }) => e.preventDefault()
@@ -54,7 +58,7 @@ export function OverlayItem({ overlay, page, size, selected }: Props) {
     <div
       role="group"
       aria-label={NAMES[overlay.kind]}
-      className={`fill-item fill-item-${overlay.kind}${selected ? ' is-selected' : ''}`}
+      className={`fill-item fill-item-${overlay.kind}${selected ? ' is-selected' : ''}${x + w > EDGE ? ' is-edge' : ''}`}
       style={{ left: `${x * size.width}px`, top: `${y * size.height}px`, width: `${w * size.width}px`, height: `${h * size.height}px` }}
       tabIndex={overlay.kind === 'text' ? undefined : 0}
       {...move}
@@ -66,10 +70,10 @@ export function OverlayItem({ overlay, page, size, selected }: Props) {
       {selected && (
         <>
           {overlay.kind === 'text' && (
-            <button type="button" className="fill-grip" aria-label="Move" onMouseDown={keepFocus} {...move}>✥</button>
+            <button type="button" className="fill-grip" aria-label="Move" onMouseDown={keepFocus} {...move}><Icon name="grid" /></button>
           )}
           <button type="button" className="fill-delete" aria-label="Delete this" onPointerDown={stop}
-            onClick={() => dispatch({ type: 'removeOverlay', id: overlay.id })}>×</button>
+            onClick={() => dispatch({ type: 'removeOverlay', id: overlay.id })}><Icon name="close" /></button>
           <button type="button" className="fill-resize" aria-label="Make bigger or smaller" onMouseDown={keepFocus} {...resize} />
         </>
       )}

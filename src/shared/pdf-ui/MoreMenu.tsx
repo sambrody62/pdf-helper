@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useEscapeLayer } from '../escape/EscapeContext'
 import { Button, IconButton } from './components'
 import type { IconName } from './icons'
@@ -10,7 +10,6 @@ export interface MenuItem {
   icon: IconName
   /** Runs after the menu has closed. `opener` is the "More" button, for focus to go back to. */
   onPick: (opener: HTMLElement | null) => void
-  onDragStart?: (e: DragEvent<HTMLButtonElement>) => void
 }
 
 /** Up and down arrows move between the items, like a real menu. */
@@ -46,7 +45,6 @@ export function MoreMenu({ items }: { items: MenuItem[] }) {
         <div className="ph-menu-list" role="menu" aria-label="More" onKeyDown={moveFocus}>
           {items.map(item => (
             <Button key={item.id} role="menuitem" icon={item.icon} tone="quiet"
-              draggable={item.onDragStart ? true : undefined} onDragStart={item.onDragStart}
               onClick={() => { setOpen(false); item.onPick(trigger()) }}>{item.label}</Button>
           ))}
         </div>

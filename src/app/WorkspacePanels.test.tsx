@@ -26,7 +26,7 @@ describe('the edge panel', () => {
   it('Pages starts closed, and the old pages sidebar is gone', async () => {
     await openFromStart()
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /show pages|hide pages/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^(show|hide) pages$/i })).not.toBeInTheDocument()
     expect(workspace()).not.toHaveAttribute('data-panel')
   })
 
@@ -74,12 +74,12 @@ describe('the edge panel', () => {
 
   it('Escape in the draw pad closes Sign and keeps the picked tool, and goes no further', async () => {
     const user = await openFromStart()
-    await pickFromMenu(user, 'Add text')
+    act(() => live.dispatch!({ type: 'setTool', tool: { kind: 'signature', dataUrl: 'data:,', aspect: 3 } }))
     await user.click(screen.getByRole('button', { name: 'Sign' }))
     await user.click(await screen.findByRole('button', { name: 'Draw it' }))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
-    expect(live.state!.tool.kind).toBe('text')
+    expect(live.state!.tool.kind).toBe('signature')
   })
 
   it('pressing Sign again closes the Sign panel', async () => {
