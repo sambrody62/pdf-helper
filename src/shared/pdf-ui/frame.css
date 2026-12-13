@@ -25,4 +25,3 @@
 .ph-step-title { margin: 0 0 6px; font-size: 18px; }
 .ph-edge-panel > p { margin: 0 0 10px; }
 /* Two fingers pinching the paper show Pages, so the browser's own pinch zoom stays off the desk. */
-.ph-workspace > .ph-desk { touch-action: pan-x pan-y; }

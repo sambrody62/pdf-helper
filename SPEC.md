@@ -71,7 +71,8 @@ that box with CSS.
 - `main.ph-desk` is the **only** scroll container for the pages. Lazy drawing watches against it.
 - Each page's outer element has `id="page-<PageRef.id>"` so the Pages panel and the page counter can
   scroll to it with `scrollIntoView`. Two fingers pinching in on the desk (`src/app/usePinch.ts`,
-  over 60 px) show Pages; the desk has `touch-action: pan-x pan-y`.
+  over 60 px) show Pages; spreading two fingers is the browser's own zoom (no `touch-action` on the
+  desk), and while zoomed in a pinch only zooms back out.
 
 ### Panels
 
