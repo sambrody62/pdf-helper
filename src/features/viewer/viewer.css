@@ -8,9 +8,10 @@
 .file-error { position: fixed; z-index: 7; top: 76px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 14px; border: 1px solid #fff; border-radius: 16px; background: #f9fbfe; box-shadow: var(--ph-shadow-raised); }
 
 
-.tool-hint { position: absolute; top: 27px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; display: flex; justify-content: center; align-items: center; gap: 12px; font-weight: 600; }
+.tool-hint { position: absolute; top: 27px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 14px; color: var(--ph-ink); }
 .tool-hint:empty { display: none; }
-.tool-hint:not(:empty) { padding: 6px 6px 6px 16px; border: 1px solid #fff; border-radius: 16px; background: var(--ph-blue-soft); box-shadow: var(--ph-shadow-raised); }
+/* A quiet pill, like the zoom pill: what to tap next, and Cancel. */
+.tool-hint:not(:empty) { padding: 4px 4px 4px 14px; border: 1px solid #fff; border-radius: 16px; background: #f9fbfeee; box-shadow: var(--ph-shadow-raised); }
 
 .page-column { min-width: 0; }
 .page-loading { padding: 24px; color: var(--muted); text-align: center; }

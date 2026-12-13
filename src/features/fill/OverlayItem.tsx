@@ -1,5 +1,6 @@
 import { useRef, type PointerEvent, type ReactNode } from 'react'
 import { useDoc } from '../../shared/DocContext'
+import { Icon } from '../../shared/pdf-ui'
 import type { Box, Overlay, PageRef } from '../../shared/types'
 import { moveBox, resizeBox } from './geometry'
 import { useDrag } from './useDrag'
@@ -66,10 +67,10 @@ export function OverlayItem({ overlay, page, size, selected }: Props) {
       {selected && (
         <>
           {overlay.kind === 'text' && (
-            <button type="button" className="fill-grip" aria-label="Move" onMouseDown={keepFocus} {...move}>✥</button>
+            <button type="button" className="fill-grip" aria-label="Move" onMouseDown={keepFocus} {...move}><Icon name="grid" /></button>
           )}
           <button type="button" className="fill-delete" aria-label="Delete this" onPointerDown={stop}
-            onClick={() => dispatch({ type: 'removeOverlay', id: overlay.id })}>×</button>
+            onClick={() => dispatch({ type: 'removeOverlay', id: overlay.id })}><Icon name="close" /></button>
           <button type="button" className="fill-resize" aria-label="Make bigger or smaller" onMouseDown={keepFocus} {...resize} />
         </>
       )}

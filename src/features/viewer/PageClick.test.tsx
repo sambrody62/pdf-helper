@@ -138,10 +138,10 @@ describe('clicking a page', () => {
     const hint = screen.getByRole('status', { name: 'What to do next' })
     expect(hint).toBeEmptyDOMElement()
     const cases = [
-      [{ kind: 'text' }, 'Now click the page where you want your words.'],
-      [{ kind: 'check' }, 'Now click the page where the checkmark goes.'],
-      [{ kind: 'date' }, 'Now click the page where the date goes.'],
-      [{ kind: 'signature', dataUrl: 'data:,', aspect: 3 }, 'Now click the page where your signature goes.'],
+      [{ kind: 'text' }, 'Tap the paper where your words go.'],
+      [{ kind: 'check' }, 'Tap the paper where the checkmark goes.'],
+      [{ kind: 'date' }, 'Tap the paper where the date goes.'],
+      [{ kind: 'signature', dataUrl: 'data:,', aspect: 3 }, 'Tap the paper where your signature goes.'],
     ] as const
     for (const [tool, words] of cases) {
       act(() => dispatch({ type: 'setTool', tool }))
