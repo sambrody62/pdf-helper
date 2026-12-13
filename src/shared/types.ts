@@ -1,6 +1,8 @@
 // Shared contracts between features. Every feature reads and writes the
 // document only through these shapes and the actions in docReducer.ts.
 
+import type { FieldStatus } from './fieldStatus'
+
 export type Rotation = 0 | 90 | 180 | 270
 
 /** One page in the working document, in display order. */
@@ -83,6 +85,8 @@ export interface OpenDoc {
   askedFields: AskedBox[]
   /** Boxes she said "I'll find it later" for, until they get an answer. */
   laterFields: string[]
+  /** Each box's status by field name: filled (with its source), waiting for her check, or typed by her. */
+  status: Record<string, FieldStatus>
 }
 
 export interface DocState {

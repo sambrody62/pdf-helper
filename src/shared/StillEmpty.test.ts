@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest'
 import { stillEmpty } from './StillEmpty'
 import type { OpenDoc } from './types'
 
-const base: OpenDoc = { name: 'a.pdf', bytes: new Uint8Array([1]), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [] }
+const base: OpenDoc = { name: 'a.pdf', bytes: new Uint8Array([1]), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [], status: {} }
 
 describe('stillEmpty', () => {
   it('lists asked and later boxes with no answer, once each, in the order asked', () => {
