@@ -31,5 +31,10 @@ describe('FieldInput', () => {
     expect(parseFloat(input.style.letterSpacing)).toBeCloseTo(20 - 0.556 * 10.4, 1)
     expect(parseFloat(input.style.paddingLeft)).toBeCloseTo((20 - 0.556 * 10.4) / 2, 1)
     expect(input).toHaveAttribute('maxLength', '3')
+    // The spacing after the last digit (and the border) gets room past the box, cut off from view,
+    // so the first digit never scrolls out of sight while she types.
+    const extra = (20 - 0.556 * 10.4) / 2 + 2
+    expect(parseFloat(input.style.width)).toBeCloseTo(60 + extra, 1)
+    expect(input.style.clipPath).toBe(`inset(0px ${extra}px 0px 0px)`)
   })
 })
