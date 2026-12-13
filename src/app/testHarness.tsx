@@ -1,0 +1,58 @@
+import { vi } from 'vitest'
+import { act, render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { Dispatch } from 'react'
+import { DocProvider, useDoc } from '../shared/DocContext'
+import type { DocAction } from '../shared/docReducer'
+import type { DocState } from '../shared/types'
+import { installFakeObserver, installFakeResizeObserver } from '../features/viewer/testHarness'
+import { EscapeRoot } from './EscapeRoot'
+import { Workspace } from './Workspace'
+
+// vi.mock('../shared/pdfjs', ...) stays in each test file; it hands out this fake.
+export function fakeFormPdf(numPages = 1) {
+  return {
+    numPages,
+    getPage: vi.fn(async () => ({
+      getViewport: ({ scale }: { scale: number }) => ({ width: 612 * scale, height: 792 * scale }),
+      getAnnotations: async () => [],
+      getTextContent: async () => ({ items: [] }),
+      getOperatorList: async () => ({ fnArray: [], argsArray: [] }),
+    })),
+  }
+}
+
+export const pdfFile = (name = 'w9.pdf') => new File(['%PDF-1.7\n'], name, { type: 'application/pdf' })
+
+export const live: { state: DocState | null; dispatch: Dispatch<DocAction> | null } = { state: null, dispatch: null }
+
+function Probe() {
+  const { state, dispatch } = useDoc()
+  live.state = state
+  live.dispatch = dispatch
+  return null
+}
+
+/** The workspace as the app mounts it, plus a probe on the document state. */
+export function renderWorkspace() {
+  installFakeObserver()
+  installFakeResizeObserver()
+  return render(<DocProvider><EscapeRoot><Workspace /></EscapeRoot><Probe /></DocProvider>)
+}
+
+/** Open a PDF from the start screen and wait for the frame. */
+export async function openFromStart(name = 'w9.pdf') {
+  const user = userEvent.setup()
+  renderWorkspace()
+  await user.upload(screen.getByLabelText(/choose a pdf/i), pdfFile(name))
+  await screen.findByRole('group', { name: 'Document actions' })
+  return user
+}
+
+/** Make an unsaved change, as typing in a box would. */
+export const change = () => act(() => live.dispatch!({ type: 'setField', name: 'Name', value: 'Jane' }))
+
+export async function pickFromMenu(user: ReturnType<typeof userEvent.setup>, item: string) {
+  await user.click(screen.getByRole('button', { name: 'More' }))
+  await user.click(screen.getByRole('menuitem', { name: item }))
+}
