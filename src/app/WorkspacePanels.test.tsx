@@ -102,4 +102,14 @@ describe('the paper beside an open panel', () => {
     const z = Number(css.match(/\.ph-workspace > \.ph-edge-panel\s*\{\s*z-index:\s*(\d+)/)?.[1])
     expect(z).toBeGreaterThan(5)
   })
+
+  it('the ••• menu opens above an open panel, so every item can be tapped', () => {
+    const menuCss = readFileSync(`${process.cwd()}/src/shared/pdf-ui/menu.css`, 'utf8')
+    const header = readFileSync(`${process.cwd()}/src/shared/pdf-ui/workspace.css`, 'utf8').match(/\.ph-header \{[^}]*\}/)![0]
+    const panelZ = Number(css.match(/\.ph-workspace > \.ph-edge-panel\s*\{\s*z-index:\s*(\d+)/)?.[1])
+    const menuZ = Number(menuCss.match(/\.ph-menu-list \{[^}]*z-index:\s*(\d+)/)?.[1])
+    expect(menuZ).toBeGreaterThan(panelZ)
+    // The header must not trap the menu in a lower stacking layer.
+    expect(header).not.toMatch(/z-index|isolation|transform|filter/)
+  })
 })
