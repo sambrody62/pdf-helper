@@ -40,3 +40,13 @@
 .page-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .page-layer { position: absolute; inset: 0; }
 .page-failed { position: absolute; inset: 0; margin: 0; display: flex; align-items: center; justify-content: center; color: var(--danger); text-align: center; padding: 16px; }
+
+/* The page counter: bottom-left of the desk on wide screens, inline left of the dock on phones. */
+.ph-pager { position: absolute; left: 0; display: flex; align-items: center; border: 1px solid #fff; border-radius: 14px; background: #f9fbfe; box-shadow: var(--ph-shadow-raised); color: var(--ph-muted); }
+.ph-pager .ph-icon-button { min-width: 40px; }
+.ph-page-count { min-width: 49px; min-height: 44px; border: 0; background: none; padding: 0 4px; color: var(--ph-muted); font-size: 14px; font-variant-numeric: tabular-nums; cursor: pointer; }
+.ph-pager[data-single] .ph-page-count { min-width: 72px; padding-inline: 12px; }
+@media (max-width: 620px) {
+  .ph-pager { position: static; }
+  .ph-pager .ph-icon-button { min-width: 32px; padding-inline: 4px; }
+}

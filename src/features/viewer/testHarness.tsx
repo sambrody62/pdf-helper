@@ -23,26 +23,28 @@ export function fakePdf(numPages: number, w = 600, h = 800) {
   }
 }
 
-/** Fake IntersectionObserver; call `show(el)` to report an element on screen. */
+type Entry = { isIntersecting: boolean; target: Element }
+
+/** Fake IntersectionObserver; call `show(el)` to report an element on screen to every observer watching it. */
 export function installFakeObserver() {
-  const watched = new Map<Element, (e: { isIntersecting: boolean; target: Element }[]) => void>()
+  const watched = new Map<Element, Set<(e: Entry[]) => void>>()
   const roots: (Element | Document | null | undefined)[] = []
   class FakeIO {
-    private cb: (e: { isIntersecting: boolean; target: Element }[]) => void
-    constructor(cb: (e: { isIntersecting: boolean; target: Element }[]) => void, opts?: IntersectionObserverInit) {
+    private cb: (e: Entry[]) => void
+    constructor(cb: (e: Entry[]) => void, opts?: IntersectionObserverInit) {
       this.cb = cb
       roots.push(opts?.root)
     }
-    observe(el: Element) { watched.set(el, this.cb) }
-    unobserve(el: Element) { watched.delete(el) }
-    disconnect() { /* each test starts fresh */ }
+    observe(el: Element) { watched.set(el, (watched.get(el) ?? new Set()).add(this.cb)) }
+    unobserve(el: Element) { watched.get(el)?.delete(this.cb) }
+    disconnect() { for (const cbs of watched.values()) cbs.delete(this.cb) }
   }
   vi.stubGlobal('IntersectionObserver', FakeIO)
   return {
     roots,
-    show(el: Element, on = true) { watched.get(el)?.([{ isIntersecting: on, target: el }]) },
+    show(el: Element, on = true) { for (const cb of watched.get(el) ?? []) cb([{ isIntersecting: on, target: el }]) },
     /** React sets watchers up just after drawing the page boxes; tests wait for this. */
-    isWatched(el: Element) { return watched.has(el) },
+    isWatched(el: Element) { return (watched.get(el)?.size ?? 0) > 0 },
   }
 }
 

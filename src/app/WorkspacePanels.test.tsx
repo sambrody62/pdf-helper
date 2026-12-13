@@ -26,7 +26,7 @@ describe('the edge panel', () => {
   it('Pages starts closed, and the old pages sidebar is gone', async () => {
     await openFromStart()
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /show pages|hide pages/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^(show|hide) pages$/i })).not.toBeInTheDocument()
     expect(workspace()).not.toHaveAttribute('data-panel')
   })
 

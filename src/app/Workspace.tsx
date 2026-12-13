@@ -5,7 +5,7 @@ import { usePanels } from '../shared/panels/PanelContext'
 import { LiveMessage } from '../shared/pdf-ui'
 import { useSaveRequest } from '../shared/saveRequest'
 import { useNotesFor } from '../shared/useFormNotes'
-import { OpenScreen, FileHost, PageList, useFileActions, type BlankTap } from '../features/viewer'
+import { OpenScreen, FileHost, PageList, Pager, useFileActions, type BlankTap } from '../features/viewer'
 import { Chooser, FormFieldLayer, OverlayLayer } from '../features/fill'
 import { BridgeHosts } from './BridgeHosts'
 import { Dock } from './Dock'
@@ -14,6 +14,7 @@ import { PanelHost } from './PanelHost'
 import { menuItems } from './menuItems'
 import { useBridge } from './useBridge'
 import { useFocusRescue } from './useFocusRescue'
+import { usePinch } from './usePinch'
 import { useWelcome } from './useWelcome'
 import type { Tool } from '../shared/types'
 
@@ -38,12 +39,14 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const hasNotes = !!useNotesFor(bytes).notes?.length
   const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, setTool, hasNotes })
   useSaveRequest(() => panels.show({ id: 'send' }))
+  const pinch = usePinch(() => panels.show({ id: 'pages' }))
+  const pageIds = (state.doc?.pages ?? []).map(p => p.id)
   useWelcome()
 
   return (
     <div className="ph-workspace" data-panel={panels.panel?.id}>
       <Header fileName={name} items={items} />
-      <main className="ph-desk" ref={desk}>
+      <main className="ph-desk" ref={desk} {...pinch}>
         <div className="ph-stage">
           <PageList
             scrollRoot={desk}
@@ -60,7 +63,8 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
       </main>
       <PanelHost />
       <Message />
-      <Dock show={bridge.show} />
+      <Dock show={bridge.show}
+        pager={<Pager pageIds={pageIds} scrollRoot={desk} onShowPages={opener => panels.toggle({ id: 'pages' }, opener)} />} />
       <BridgeHosts open={bridge.open} onClose={bridge.close} />
     </div>
   )
