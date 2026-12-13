@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { render, screen, cleanup, act, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import type { Dispatch } from 'react'
+import { useRef, type Dispatch } from 'react'
 
 const loadPdf = vi.fn()
 const renderPage = vi.fn()
@@ -11,6 +11,8 @@ vi.mock('../../shared/pdfjs', () => ({
 }))
 
 import { DocProvider } from '../../shared/DocContext'
+import { ZoomProvider, useZoomState } from '../../shared/ZoomContext'
+import { PageList } from './PageList'
 import type { DocAction } from '../../shared/docReducer'
 import type { DocState } from '../../shared/types'
 import { Desk, fakePdf, installFakeObserver, installFakeResizeObserver, Opener } from './testHarness'
@@ -42,6 +44,38 @@ beforeEach(() => {
   renderPage.mockResolvedValue({ width: 600, height: 800 })
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
+
+function BareDesk() {
+  const desk = useRef<HTMLElement>(null)
+  return <main ref={desk}><PageList scrollRoot={desk} renderLayers={(page, size) => <span>{`layer ${page.source}: ${size.width}x${size.height}`}</span>} /></main>
+}
+
+function ZoomFromOutside() {
+  const { setZoom, manualZoom } = useZoomState()
+  return <button type="button" onClick={() => { manualZoom.current = true; setZoom(2) }}>Zoom to 200</button>
+}
+
+describe('PageList zoom in ZoomContext', () => {
+  it('a zoom set from outside the page list resizes the pages, and survives a resize until Fit width', async () => {
+    loadPdf.mockImplementation(() => ({ promise: Promise.resolve(fakePdf(1)), destroy: vi.fn() }))
+    const spy = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1232)
+    render(
+      <DocProvider><ZoomProvider>
+        <Opener pages={1} onState={(s, d) => { state = s; dispatch = d }} />
+        <BareDesk />
+        <ZoomFromOutside />
+      </ZoomProvider></DocProvider>,
+    )
+    await screen.findByText('119%')
+    await userEvent.click(screen.getByRole('button', { name: 'Zoom to 200' }))
+    expect(screen.getByText('layer 0: 1200x1600')).toBeInTheDocument()
+    act(() => ro.resize())
+    expect(screen.getByText('200%')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /fit width/i }))
+    expect(screen.getByText('119%')).toBeInTheDocument()
+    spy.mockRestore()
+  })
+})
 
 describe('PageList layout', () => {
   it('shows every page with an id the sidebar can scroll to', async () => {

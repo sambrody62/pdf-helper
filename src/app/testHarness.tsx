@@ -10,6 +10,7 @@ import { EscapeRoot } from './EscapeRoot'
 import { NoticeProvider } from '../shared/notice/NoticeContext'
 import { PanelProvider } from '../shared/panels/PanelContext'
 import { FillProvider } from '../features/ai'
+import { ZoomProvider } from '../shared/ZoomContext'
 import { Workspace } from './Workspace'
 
 // vi.mock('../shared/pdfjs', ...) stays in each test file; it hands out this fake.
@@ -44,7 +45,7 @@ export function renderWorkspace({ welcomed = true } = {}) {
   if (welcomed) localStorage.setItem('ph-welcomed', '1')
   installFakeObserver()
   resizer.resize = installFakeResizeObserver().resize
-  return render(<DocProvider><EscapeRoot><NoticeProvider><PanelProvider><FillProvider><Workspace /></FillProvider></PanelProvider></NoticeProvider></EscapeRoot><Probe /></DocProvider>)
+  return render(<DocProvider><EscapeRoot><NoticeProvider><PanelProvider><FillProvider><ZoomProvider><Workspace /></ZoomProvider></FillProvider></PanelProvider></NoticeProvider></EscapeRoot><Probe /></DocProvider>)
 }
 
 /** Open a PDF from the start screen and wait for the frame. */

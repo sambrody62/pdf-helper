@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { useDoc } from '../../shared/DocContext'
+import { useZoomState } from '../../shared/ZoomContext'
 import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import { usePageSizes } from './usePageSizes'
 import { fitWidthZoom, zoomIn, zoomOut } from './zoom'
@@ -33,10 +34,9 @@ function useOnResize(ref: RefObject<HTMLElement | null>, onResize: () => void) {
   }, [ref])
 }
 
-/** The page size: fitted to the stage (refitted when it resizes), unless she picked a size by hand. */
+/** The page size (kept in `ZoomContext`): fitted to the stage (refitted when it resizes), unless picked by hand. */
 function useZoom(rootRef: RefObject<HTMLElement | null>, fitNow: () => number | null) {
-  const [zoom, setZoom] = useState(1)
-  const manual = useRef(false)
+  const { zoom, setZoom, manualZoom: manual } = useZoomState()
   const fit = () => {
     const z = fitNow()
     if (z !== null) setZoom(z)
