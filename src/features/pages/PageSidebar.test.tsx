@@ -25,6 +25,23 @@ describe('PageSidebar', () => {
   })
   afterEach(cleanup)
 
+  it('starts closed on a phone-sized screen, and opens with Show pages', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(max-width: 620px)' }))
+    renderWithDoc(<PageSidebar />, 2)
+    const show = await screen.findByRole('button', { name: 'Show pages' })
+    expect(screen.queryByRole('list', { name: 'Pages' })).not.toBeInTheDocument()
+    await userEvent.click(show)
+    expect(await screen.findByRole('list', { name: 'Pages' })).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
+  it('starts open on a wide screen', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false }))
+    renderWithDoc(<PageSidebar />, 2)
+    expect(await screen.findByRole('button', { name: 'Hide pages' })).toBeInTheDocument()
+    vi.unstubAllGlobals()
+  })
+
   it('lists every page in order with its number', async () => {
     renderWithDoc(<PageSidebar />, 3)
     const list = await screen.findByRole('list', { name: 'Pages' })

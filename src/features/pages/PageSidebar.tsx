@@ -25,10 +25,13 @@ function useFocusAfterDelete(count: number) {
   return { list, onDelete: (index: number) => { pending.current = index } }
 }
 
+/** On a phone-sized screen the list starts closed, so the paper gets the width. */
+const startOpen = () => !(typeof matchMedia === 'function' && matchMedia('(max-width: 620px)').matches)
+
 /** Side list of page pictures: go to, turn, delete and reorder pages. */
 export function PageSidebar() {
   const { state } = useDoc()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useState(startOpen)
   const { itemProps, dragging, mark } = usePageDrag()
   const pages = state.doc?.pages
   const afterDelete = useFocusAfterDelete(pages?.length ?? 0)
