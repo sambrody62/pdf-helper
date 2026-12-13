@@ -53,6 +53,8 @@ export default defineConfig({
     pdfjsAssets(),
     VitePWA({
       registerType: 'autoUpdate',
+      // src/main.tsx registers it, so a new version never reloads over an open PDF.
+      injectRegister: false,
       includeAssets: ['apple-touch-icon.png'],
       manifest: {
         name: 'PDF Helper',
@@ -73,6 +75,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,wasm,pfb,ttf,icc}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // autoUpdate sets these only when the plugin injects the registration; keep them with injectRegister: false.
+        skipWaiting: true,
+        clientsClaim: true,
       },
     }),
   ],
