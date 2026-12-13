@@ -7,8 +7,9 @@
 .email-chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; border: 1px solid var(--ph-border); border-radius: var(--ph-radius-small); padding: 6px; background: var(--ph-white); }
 .email-form .email-chips input { border: none; min-height: 36px; flex: 1; min-width: 160px; padding: 4px; }
 .email-chip { display: inline-flex; align-items: center; gap: 4px; background: var(--ph-blue-soft); border-radius: 999px; padding: 2px 4px 2px 12px; }
-.email-chip button { min-height: 44px; min-width: 44px; padding: 0; border: none; background: transparent; font-size: 1.2rem; border-radius: 999px; }
+.email-chip button { min-height: 44px; color: var(--ph-ink); cursor: pointer; min-width: 44px; padding: 0; border: none; background: transparent; font-size: 1.2rem; border-radius: 999px; }
 .email-ideas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.email-ideas button { min-height: 44px; color: var(--ph-blue); }
+.email-ideas button { min-height: 44px; padding: 0 14px; border: 1px solid var(--ph-border); border-radius: var(--ph-radius-control); background: var(--ph-white); color: var(--ph-blue); }
+.email-ideas button:hover { border-color: var(--ph-border-strong); }
 .email-hint-bad, .email-error { color: var(--ph-danger); margin: 6px 0 0; }
 .email-file { color: var(--ph-muted); margin: 0; font-size: 15px; }

@@ -59,3 +59,24 @@ export function overlayForTool(
     }
   }
 }
+
+/** A signature is this many times as tall as the line it sits on, within these bounds (page fractions). */
+const SIGN_TALL = 2.6
+const SIGN_MIN = 0.03
+const SIGN_MAX = 0.06
+/** How far it starts in from the line's left end, and how far its bottom dips below the line. */
+const SIGN_INSET = 0.01
+const SIGN_DIP = 0.15
+
+/**
+ * Her signature placed on a signature line or box: from its left end, the bottom of the ink on the line,
+ * sized to the line (smaller when the line is short). `imageAspect` and `pageAspect` are width / height.
+ */
+export function signatureOnBox(line: Box, pageId: string, dataUrl: string, imageAspect: number, pageAspect: number): Overlay {
+  let h = Math.max(SIGN_MIN, Math.min(line.h * SIGN_TALL, SIGN_MAX))
+  let w = (h * imageAspect) / pageAspect
+  const room = Math.max(line.w - SIGN_INSET, line.w / 2)
+  if (w > room) { w = room; h = (w * pageAspect) / imageAspect }
+  const x = line.x + Math.min(SIGN_INSET, line.w - w)
+  return { id: newId(), pageId, kind: 'signature', dataUrl, box: fit(x, line.y + line.h - h * (1 - SIGN_DIP), w, h) }
+}

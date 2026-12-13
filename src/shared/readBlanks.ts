@@ -1,5 +1,5 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import { blankFields } from './blankLines'
+import { blankFields, signLines, type SignLine } from './blankLines'
 import { findLines } from './blankRules'
 import { splitText } from './blankText'
 import { apply, shownFrame, type Matrix } from './matrix'
@@ -9,7 +9,9 @@ import type { FormField } from './types'
 interface Annot { subtype?: string; rect?: number[]; hidden?: boolean }
 
 const NO_DRAWING = { fnArray: [], argsArray: [] }
-const cache = new WeakMap<PDFDocumentProxy, Promise<FormField[]>>()
+interface Lines { fields: FormField[]; signs: SignLine[] }
+
+const cache = new WeakMap<PDFDocumentProxy, { fields: Promise<FormField[]>; signs: Promise<SignLine[]> }>()
 
 /** Annotations that put nothing on the page where they sit. */
 const NOT_WRITTEN = new Set(['Link', 'Popup', 'FileAttachment'])
@@ -23,29 +25,42 @@ function coveredRects(annots: Annot[], frame: Matrix): number[][] {
   })
 }
 
-async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<FormField[]> {
+async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<Lines> {
   const page = await pdf.getPage(source + 1)
   const { width, height, transform } = page.getViewport({ scale: 1 })
   const frame = shownFrame(transform, height)
   const text = await pageText(pdf, source)
   const { words, runs } = splitText(text.items, text.styles, frame)
   // A page with no words (a scan) has no labelled blanks; skip reading its drawing.
-  if (words.length === 0 && runs.length === 0) return []
+  if (words.length === 0 && runs.length === 0) return { fields: [], signs: [] }
   const covered = coveredRects((await page.getAnnotations()) as Annot[], frame)
   // A page whose drawing pdf.js can't read still has its typed blanks.
   const drawing = await page.getOperatorList().catch(() => NO_DRAWING)
-  return blankFields({ source, words, runs, ...findLines(drawing, frame), covered, width, height })
+  const scan = { source, words, runs, ...findLines(drawing, frame), covered, width, height }
+  return { fields: blankFields(scan), signs: signLines(scan) }
 }
 
-async function readAll(pdf: PDFDocumentProxy): Promise<FormField[]> {
-  const fields: FormField[] = []
-  for (let source = 0; source < pdf.numPages; source++) fields.push(...(await pageBlanks(pdf, source)))
-  return fields
+async function readAll(pdf: PDFDocumentProxy): Promise<Lines> {
+  const all: Lines = { fields: [], signs: [] }
+  for (let source = 0; source < pdf.numPages; source++) {
+    const page = await pageBlanks(pdf, source)
+    all.fields.push(...page.fields)
+    all.signs.push(...page.signs)
+  }
+  return all
+}
+
+function readLines(pdf: PDFDocumentProxy) {
+  let p = cache.get(pdf)
+  if (!p) {
+    const all = readAll(pdf)
+    cache.set(pdf, (p = { fields: all.then(l => l.fields), signs: all.then(l => l.signs) }))
+  }
+  return p
 }
 
 /** Blank lines to write on, on every page, as text boxes. Read once per PDF. */
-export function readBlanks(pdf: PDFDocumentProxy): Promise<FormField[]> {
-  let p = cache.get(pdf)
-  if (!p) cache.set(pdf, (p = readAll(pdf)))
-  return p
-}
+export const readBlanks = (pdf: PDFDocumentProxy): Promise<FormField[]> => readLines(pdf).fields
+
+/** Lines to sign on, on every page. Read with the blanks, once per PDF. */
+export const readSignLines = (pdf: PDFDocumentProxy): Promise<SignLine[]> => readLines(pdf).signs

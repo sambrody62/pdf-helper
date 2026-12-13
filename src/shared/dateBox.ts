@@ -1,5 +1,5 @@
-import { readLabel } from '../../shared/detailKinds'
-import type { FieldValues, FormField } from '../../shared/types'
+import { readLabel } from './detailKinds'
+import type { FieldValues, FormField } from './types'
 
 /** A text box that asks for today's date ("Date", "Date signed"). */
 const isDateBox = (field: FormField) => field.type === 'text' && readLabel(field.label).kind === 'today'

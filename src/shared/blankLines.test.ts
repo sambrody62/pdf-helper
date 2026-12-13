@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { blankFields, isBlankName, parseBlankName, type PageScan } from './blankLines'
+import { blankFields, isBlankName, parseBlankName, signLines, type PageScan } from './blankLines'
 import type { Piece } from './blankText'
 
 const word = (str: string, x1: number, x2: number, y: number, size = 10): Piece => ({ str, x1, x2, y, size })
@@ -149,6 +149,18 @@ describe('signature lines', () => {
     const fields = blankFields(scan({ rules, words }))
     expect(fields.map(f => f.label)).toEqual(['Date', 'Printed Name of Applicant'])
     expect(fields.map(f => f.name.split('@')[0])).toEqual(['blank:p0:1', 'blank:p0:4'])
+  })
+
+  it('keeps the lines for signing apart, each with its words, page and spot, named so they never mix with blanks', () => {
+    const words = [word('(SIGNATURE OF DECLARANT)', 330, 450, 588, 7), word('Date', 60, 80, 600), word("Employee's signature:", 60, 150, 400)]
+    const rules = [{ x1: 85, x2: 200, y: 598 }, { x1: 320, x2: 560, y: 598 }, { x1: 155, x2: 400, y: 398 }]
+    const lines = signLines(scan({ source: 2, rules, words }))
+    expect(lines.map(l => [l.name, l.label, l.source])).toEqual([
+      ['sign:p2:2', '(SIGNATURE OF DECLARANT)', 2], ['sign:p2:3', "Employee's signature", 2],
+    ])
+    expect(lines[0].box.x).toBeCloseTo(320 / 600)
+    expect(lines[0].box.w).toBeCloseTo(240 / 600)
+    expect(isBlankName(lines[0].name)).toBe(false)
   })
 })
 

@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, render, renderHook, screen } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { AccessCodeStep } from './AccessCodeStep'
-import { useAccessCode } from './useAccessCode'
-import { getAccessCode, setAccessCode } from './aiService'
+import { getAccessCode } from './aiService'
 
 const reply = (status: number, body: unknown) => Promise.resolve(new Response(JSON.stringify(body), { status }))
 const fetchMock = vi.fn()
@@ -66,13 +65,3 @@ describe('AccessCodeStep', () => {
   })
 })
 
-describe('useAccessCode', () => {
-  it('follows the saved code', () => {
-    const { result } = renderHook(() => useAccessCode())
-    expect(result.current.code).toBeNull()
-    act(() => setAccessCode('abc'))
-    expect(result.current.code).toBe('abc')
-    act(() => result.current.forget())
-    expect(result.current.code).toBeNull()
-  })
-})

@@ -5,6 +5,7 @@ import type { Question } from './fillClient'
 import { LookUp } from './LookUp'
 import { QuestionCard } from './QuestionCard'
 import { CheckAnswer, Choices, Draft } from './questionParts'
+import { BoxQuestion } from './QuestionModes'
 
 const CHECK_LINE = 'We weren’t sure. Is this right?'
 
@@ -39,6 +40,7 @@ export function ActiveQuestion() {
   const item = flow.item
   if (!item) return null
   if (item.kind === 'check') return <CheckCard key={`check-${item.name}`} name={item.name} />
+  if (item.kind !== 'ask') return <BoxQuestion key={`${item.kind}-${item.name}`} item={item} />
   const q = item.question
   return (
     <QuestionCard key={q.id} title={q.text} part={item.line} help={q.help || undefined} required={!!q.choices}

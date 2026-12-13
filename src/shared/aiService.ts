@@ -87,14 +87,6 @@ export class AiServiceError extends Error {
 
 export const ACCESS_CODE_KEY = 'pdf-helper.ai-code'
 
-const codeListeners = new Set<() => void>()
-
-/** Hear about the saved access code changing. Returns a function that stops listening. */
-export function onAccessCodeChange(listener: () => void): () => void {
-  codeListeners.add(listener)
-  return () => codeListeners.delete(listener)
-}
-
 export function getAccessCode(): string | null {
   try { return localStorage.getItem(ACCESS_CODE_KEY) } catch { return null }
 }
@@ -105,7 +97,6 @@ export function setAccessCode(code: string | null): void {
     if (clean) localStorage.setItem(ACCESS_CODE_KEY, clean)
     else localStorage.removeItem(ACCESS_CODE_KEY)
   } catch { /* storage blocked: the code lasts until the page closes */ }
-  codeListeners.forEach(l => l())
 }
 
 type Fetch = (url: string, init?: RequestInit) => Promise<Response>

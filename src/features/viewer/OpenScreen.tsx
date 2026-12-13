@@ -1,3 +1,4 @@
+import { Button } from '../../shared/pdf-ui'
 import { useState, type DragEvent } from 'react'
 import { useOpenPdf } from './useOpenPdf'
 import { FileInput } from './FileInput'
@@ -24,9 +25,9 @@ export function OpenScreen() {
       onDrop={onDrop}
     >
       <h1 className="open-title">PDF Helper</h1>
-      <button type="button" className="primary open-big" onClick={pick} disabled={busy}>
+      <Button tone="primary" icon="folder" className="open-big" onClick={pick} disabled={busy}>
         {busy ? 'Opening…' : 'Open a PDF'}
-      </button>
+      </Button>
       <p className="open-hint">Or drag a PDF file here.</p>
       {error && <p role="alert" className="viewer-error">{error}</p>}
       <FileInput inputRef={inputRef} onChange={onInputChange} />

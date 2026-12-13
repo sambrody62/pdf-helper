@@ -1,22 +1,4 @@
-/* The kit's --ph-* tokens exist only on .ph-theme, so the old names are aliases there, never on :root. */
+/* The page around the app. Everything else comes from the kit (shared/pdf-ui) and each feature's own styles. */
 :root { font-size: 16px; }
 html, body { margin: 0; background: #e7ebf1; }
-.ph-theme {
-  --accent: var(--ph-blue);
-  --accent-soft: var(--ph-blue-soft);
-  --text: var(--ph-ink);
-  --muted: var(--ph-muted);
-  --border: var(--ph-border);
-  --bg: var(--ph-white);
-  --canvas-bg: var(--ph-bg);
-  --danger: var(--ph-danger);
-  --radius: var(--ph-radius-control);
-}
 * { box-sizing: border-box; }
-/* The old controls inside dialogs and the sidebar. Kit buttons (.ph-button) keep their own look. */
-button:not(.ph-button) { font: inherit; min-height: 44px; padding: 0 14px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
-button:not(.ph-button):hover { border-color: var(--accent); }
-button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-button:not(.ph-button)[aria-pressed='true'] { background: var(--accent-soft); border-color: var(--accent); }
-button:disabled { opacity: 0.5; cursor: not-allowed; }

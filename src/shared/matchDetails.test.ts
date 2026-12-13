@@ -115,7 +115,7 @@ describe('matchDetails', () => {
 
   it('fills today in a date box, marked to check', () => {
     const r = matchDetails([box('Date signed')], me, today)
-    expect(r.proposals).toEqual([{ name: expect.any(String), value: '12/11/2026', confidence: 'check' }])
+    expect(r.proposals).toEqual([{ name: expect.any(String), value: '12/11/2026', confidence: 'check', kind: 'today' }])
   })
 
   it('skips blank lines on a page that has real boxes, but fills them on a page with none', () => {

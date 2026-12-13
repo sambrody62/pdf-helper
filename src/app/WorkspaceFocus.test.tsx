@@ -10,6 +10,7 @@ vi.mock('../shared/pdfjs', () => ({
 vi.mock('../shared/useFormFields', () => ({
   useFormFields: () => [{ name: 'county', label: 'County', type: 'text', source: 0, box: { x: 0.1, y: 0.2, w: 0.4, h: 0.05 } }],
   useFormValues: () => ({}),
+  useSignLines: () => [],
 }))
 
 import { change, fakeFormPdf, live, openFromStart, pickFromMenu } from './testHarness'

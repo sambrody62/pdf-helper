@@ -86,8 +86,9 @@ export function Meaning({ help }: { help: string }) {
   )
 }
 
-/** Not knowing is fine: each question can be left, and Send lists what is still empty. */
-export function NotKnowing({ required, onLeave }: { required?: boolean; onLeave: (pick: Pick) => void }) {
+/** Not knowing is fine: each question can be left, and Send lists what is still empty. A signature or date only waits. */
+export function NotKnowing({ required, simple, onLeave }: { required?: boolean; simple?: boolean; onLeave: (pick: Pick) => void }) {
+  if (simple) return <div className="ph-ask-unsure"><Button tone="quiet" onClick={() => onLeave(LATER)}>Do it later</Button></div>
   return (
     <div className="ph-ask-unsure" role="group" aria-label="If you don’t know">
       <Button tone="quiet" onClick={() => onLeave(DONT_KNOW)}>{DONT_KNOW}</Button>

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { overlayForTool } from './overlayForTool'
+import { overlayForTool, signatureOnBox } from './overlayForTool'
 
 describe('overlayForTool', () => {
   it('returns nothing for the select tool', () => {
@@ -71,5 +71,24 @@ describe('overlayForTool', () => {
     expect((o.box.w * 0.75) / o.box.h).toBeCloseTo(3)
     expect(o.box.x + o.box.w).toBeLessThanOrEqual(1)
     expect(o.box.y + o.box.h).toBeLessThanOrEqual(1)
+  })
+})
+
+describe('signatureOnBox', () => {
+  const line = { x: 0.5, y: 0.88, w: 0.42, h: 0.016 }
+  it('sits the signature on the line, starting at its left end, sized to the line and the picture', () => {
+    const o = signatureOnBox(line, 'p1', 'data:x', 3, 0.773)
+    expect(o).toMatchObject({ kind: 'signature', pageId: 'p1', dataUrl: 'data:x' })
+    expect(o.box.x).toBeGreaterThanOrEqual(line.x)
+    expect(o.box.x + o.box.w).toBeLessThanOrEqual(line.x + line.w)
+    expect(o.box.y + o.box.h).toBeGreaterThan(line.y + line.h - 0.005)
+    expect(o.box.y + o.box.h).toBeLessThan(line.y + line.h + 0.01)
+    expect((o.box.w / o.box.h) * 0.773).toBeCloseTo(3)
+  })
+
+  it('shrinks a wide signature to fit a short line', () => {
+    const o = signatureOnBox({ x: 0.1, y: 0.5, w: 0.1, h: 0.016 }, 'p1', 'data:x', 8, 0.773)
+    expect(o.box.w).toBeLessThanOrEqual(0.1)
+    expect((o.box.w / o.box.h) * 0.773).toBeCloseTo(8)
   })
 })

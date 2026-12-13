@@ -11,6 +11,7 @@ const form = vi.hoisted(() => ({ fields: null as FormField[] | null, values: {} 
 vi.mock('../../shared/useFormFields', () => ({
   useFormFields: () => form.fields,
   useFormValues: () => form.values,
+  useSignLines: () => [],
 }))
 
 const box = { x: 0.1, y: 0.2, w: 0.4, h: 0.05 }
@@ -219,6 +220,13 @@ describe('FormFieldLayer field status', () => {
     expect(agree).toBeChecked()
     expect(agree).toHaveAttribute('data-state', 'review')
     expect(current().doc!.fields['c1_1[0]']).toBeUndefined()
+  })
+
+  it('a private number from You shows "From You" with a lock', async () => {
+    withActions([{ type: 'fillSure', rows: [{ name: NAME, value: 'Jane', source: { kind: 'details', private: true } }] }])
+    await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
+    const note = screen.getByText('From You')
+    expect(note.querySelector('svg')).toHaveAttribute('data-icon', 'lock')
   })
 
   it('focusing a filled box shows where its answer came from', async () => {

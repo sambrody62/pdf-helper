@@ -2,8 +2,9 @@
 // typed underscores and drawn lines become text boxes she can type in.
 // A blank's name carries its page and box, so building the PDF can draw
 // her words on it without reading the page again.
-import { blankLabel, captionsUnder, forSigning, lineLabel, type Spot } from './blankLabels'
+import { blankLabel, captionsUnder, lineLabel, signingWords, type Spot } from './blankLabels'
 import { blankSections } from './blankSections'
+import { signSpaces } from './signSpaces'
 import type { Piece } from './blankText'
 import type { Rule, Wall } from './blankRules'
 import type { Box, FormField } from './types'
@@ -52,8 +53,12 @@ export function parseBlankName(name: string): { source: number; box: Box } | nul
 
 const overlap = (a1: number, a2: number, b1: number, b2: number) => Math.max(0, Math.min(a2, b2) - Math.max(a1, b1))
 
+/** An arrow printed at a line's start points at it ("► ______"); it is no word the line underlines. */
+const ARROW = /^[\s►▶➤→]+$/
+
 /** Words or underscores written on top of a drawn line: it underlines them. */
 function underlines(r: Rule, w: Piece): boolean {
+  if (ARROW.test(w.str)) return false
   const rise = w.y - r.y
   return rise >= -1 && rise <= 0.35 * w.size + 1 && overlap(r.x1, r.x2, w.x1, w.x2) > 0.5 * Math.min(r.x2 - r.x1, w.x2 - w.x1)
 }
@@ -208,20 +213,50 @@ function labels(spots: Spot[], scan: PageScan): (string | undefined)[] {
   return out.map(o => (!o.text ? o.text : o.line > 1 ? `${o.text} (line ${o.line})` : o.part > 1 ? `${o.text} (part ${o.part})` : o.text))
 }
 
-/**
- * The page's blank lines as text boxes, in reading order, each with the section it sits in.
- * Lines to sign on are left out (the Sign tool does that); the others keep their numbers.
- */
-export function blankFields(scan: PageScan): FormField[] {
+/** A line to sign on: the words that ask for the signature, its page and its spot. */
+export interface SignLine {
+  name: string
+  label: string
+  source: number
+  box: Box
+}
+
+/** The page's lines in reading order, each with its label and, for a line to sign on, the words that ask for it. */
+function readSpots(scan: PageScan) {
   const spots = readingOrder(spotsOf(scan).filter(s => !isCovered(s, scan.covered)))
   const named = labels(spots, scan)
+  const signing = spots.map((s, i) => signingWords(s, spots, scan.words, named[i]))
+  return { spots, named, signing }
+}
+
+/**
+ * The page's blank lines as text boxes, in reading order, each with the section it sits in.
+ * Lines to sign on are left out (see signLines); the others keep their numbers.
+ */
+export function blankFields(scan: PageScan): FormField[] {
+  const { spots, named, signing } = readSpots(scan)
   const sections = blankSections(spots, scan.words, named, scan.walls)
   return spots.flatMap((s, i) => {
-    if (forSigning(s, spots, scan.words, named[i])) return []
+    if (signing[i]) return []
     const box = toBox(s, scan.width, scan.height)
     const label = named[i] ?? `Blank ${i + 1} on page ${scan.source + 1}`
     const field: FormField = { name: blankName(scan.source, i + 1, box), type: 'text', source: scan.source, box, label }
     if (sections[i]) field.section = sections[i]
     return [field]
   })
+}
+
+/**
+ * The page's lines to sign on, named "sign:p<page>:<n>" with the same numbers as the blanks around them,
+ * then any room to sign with no line under it ("sign:p<page>:s<n>").
+ */
+export function signLines(scan: PageScan): SignLine[] {
+  const { spots, signing } = readSpots(scan)
+  const box = (s: Spot) => toBox(s, scan.width, scan.height)
+  const lines = spots.flatMap((s, i) => {
+    const label = signing[i]
+    return label ? [{ name: `sign:p${scan.source}:${i + 1}`, label, source: scan.source, box: box(s) }] : []
+  })
+  const spaces = signSpaces(scan.words, scan.rules, scan.runs, scan.width).filter(s => !isCovered(s, scan.covered))
+  return [...lines, ...spaces.map((s, i) => ({ name: `sign:p${scan.source}:s${i + 1}`, label: s.label, source: scan.source, box: box(s) }))]
 }

@@ -18,6 +18,12 @@
 /* A wide card puts four or more choices in two columns, so open help still fits without scrolling. */
 @container (min-width: 340px) { .ph-ask-choices[data-many] { grid-template-columns: 1fr 1fr; } }
 .ph-ask-draft .ph-input { box-sizing: border-box; width: 100%; margin-bottom: 10px; }
+/* A private number: the masked box with Show beside it, then "Keep it in You", from the mockup's SecretEntry. */
+.ph-ask-draft .ph-secret .ph-input { margin: 0; }
+.ph-ask-draft .ph-secret { margin-bottom: 10px; }
+.ph-ask-keep { display: flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ph-ink); font-size: 15px; cursor: pointer; }
+.ph-ask-keep input { width: 22px; height: 22px; margin: 0; flex: none; accent-color: var(--ph-blue); }
+.ph-ask-draft .ph-fine { margin: 0 0 12px; }
 .ph-ask-suggestion { margin: 2px 0 6px !important; color: var(--ph-ink); font-weight: 650; font-size: 16px; white-space: pre-line; overflow-wrap: anywhere; }
 .ph-ask-source { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-weight: 650; font-size: 12px; color: #426184; }
 .ph-ask-source svg, .ph-ask-caution svg { width: 15px; height: 15px; flex: none; }

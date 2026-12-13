@@ -8,7 +8,8 @@ vi.mock('../../shared/pdfjs', () => ({ loadPdf: (b: Uint8Array) => loadPdf(b), r
 
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { PanelProvider, usePanels } from '../../shared/panels/PanelContext'
-import { OpenScreen, OpenFileButton, CloseFileButton, FileHost, useFileActions } from './index'
+import { OpenScreen, FileHost, useFileActions } from './index'
+import { CloseFileButton, OpenFileButton } from './fileButtons.testUtils'
 import { renderWithEscape } from '../../shared/escape/testUtils'
 
 function Probe() {

@@ -10,6 +10,7 @@ const form = vi.hoisted(() => ({ fields: null as FormField[] | null, values: {} 
 vi.mock('../../shared/useFormFields', () => ({
   useFormFields: () => form.fields,
   useFormValues: () => form.values,
+  useSignLines: () => [],
 }))
 
 const DATE: FormField = { name: 'f_date', label: 'Date', type: 'text', source: 0, box: { x: 0.1, y: 0.8, w: 0.2, h: 0.02 } }

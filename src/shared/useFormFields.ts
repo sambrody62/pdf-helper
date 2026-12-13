@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useDoc } from './DocContext'
 import { readFormData, type FormData } from './formFields'
 import type { PDFDocumentProxy } from './pdfjs'
-import { readBlanks } from './readBlanks'
+import type { SignLine } from './blankLines'
+import { readBlanks, readSignLines } from './readBlanks'
 import type { FieldValues, FormField } from './types'
 
 const EMPTY: FormData = { fields: [], values: {} }
@@ -20,6 +21,7 @@ function formData(pdf: PDFDocumentProxy): Promise<FormData> {
 
 // A PDF whose blank lines can't be read is treated as having none.
 const blankLines = (pdf: PDFDocumentProxy) => readBlanks(pdf).catch((): FormField[] => [])
+const signLines = (pdf: PDFDocumentProxy) => readSignLines(pdf).catch((): SignLine[] => [])
 
 /** What `read` gives for the open PDF; null while it is still reading. */
 function useRead<T>(read: (pdf: PDFDocumentProxy) => Promise<T>): T | null {
@@ -47,4 +49,9 @@ export function useFormFields(): FormField[] | null {
 /** Values already saved in the open PDF's form boxes; null while loading. */
 export function useFormValues(): FieldValues | null {
   return useRead(formData)?.values ?? null
+}
+
+/** Lines to sign on in the open PDF (found with the blank lines); null while they are read. */
+export function useSignLines(): SignLine[] | null {
+  return useRead(signLines)
 }

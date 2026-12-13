@@ -1,15 +1,19 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { renderSignBody } from './signBody.testutil'
+import { renderSignBody, signSeen } from './signBody.testutil'
 import { failMemoryAdds, memoryRows, resetMemoryDb } from './memoryDb.testutil'
 import type { SavedSignature } from './types'
 
 afterEach(cleanup)
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 
-vi.mock('../../shared/pdfjs', () => ({ loadPdf: vi.fn() }))
+vi.mock('../../shared/pdfjs', () => ({ loadPdf: () => ({ promise: new Promise(() => {}), destroy: () => {} }) }))
 vi.mock('./signatureDb', () => import('./memoryDb.testutil'))
+vi.mock('../../shared/useFormFields', () => ({
+  useFormFields: () => [],
+  useSignLines: () => [{ name: 'sign:p0:4', label: 'Signature of applicant', source: 0, box: { x: 0.5, y: 0.88, w: 0.42, h: 0.016 } }],
+}))
 vi.mock('./canvasGlue', () => ({
   drawPadToSignature: vi.fn(() => ({ dataUrl: 'data:image/png;base64,DRAWN', aspect: 4 })),
   videoToSignature: vi.fn(),
@@ -104,5 +108,20 @@ describe('SignBody', () => {
     await user.click(screen.getByRole('button', { name: 'Use it anyway' }))
     expect(tool()).toEqual({ kind: 'signature', dataUrl: 'data:image/png;base64,DRAWN', aspect: 4 })
     expect(openPanel()).toBe('none')
+  })
+
+  it('from a sign question, puts the picked signature on its line and says it can be dragged', async () => {
+    resetMemoryDb([sig('s1', 'Full name')])
+    const user = userEvent.setup()
+    renderSignBody('sign:p0:4')
+    await user.click(await screen.findByRole('button', { name: 'Full name' }))
+    await waitFor(() => expect(signSeen.doc?.overlays).toHaveLength(1))
+    const [placed] = signSeen.doc!.overlays
+    expect(placed).toMatchObject({ kind: 'signature', dataUrl: PNG, pageId: signSeen.doc!.pages[0].id })
+    expect(placed.box.x).toBeGreaterThanOrEqual(0.5)
+    expect(placed.box.y + placed.box.h).toBeCloseTo(0.896, 1)
+    expect(tool()).toEqual({ kind: 'select' })
+    expect(openPanel()).toBe('none')
+    expect(screen.getByLabelText('message')).toHaveTextContent('Signature added. Drag it to move it.')
   })
 })

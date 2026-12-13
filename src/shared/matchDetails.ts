@@ -23,6 +23,8 @@ export interface Proposal {
   value: string
   /** 'check': a guess she should look at (today's date, her age, a home phone, a bare "Address"). */
   confidence: 'high' | 'check'
+  /** What the box asks for. */
+  kind: DetailKind
 }
 
 export interface MatchResult {
@@ -218,7 +220,7 @@ export function matchDetails(fields: MatchField[], person: PersonDetails, today 
   for (const b of usable) {
     const kind = b.read.kind!
     const value = split.has(b) ? split.get(b)! : valueFor(kind, person, contextFor(b, all, usable, today))
-    if (value) proposals.push({ name: b.f.name, value, confidence: CHECK.has(kind) ? 'check' : 'high' })
+    if (value) proposals.push({ name: b.f.name, value, confidence: CHECK.has(kind) ? 'check' : 'high', kind })
   }
   return { proposals, twoPeople: repeats || carried || party }
 }

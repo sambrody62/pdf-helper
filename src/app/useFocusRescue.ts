@@ -20,6 +20,6 @@ export function useFocusRescue(toolOn: boolean, hasDoc: boolean) {
   useEffect(() => {
     const closed = hadDoc.current && !hasDoc
     hadDoc.current = hasDoc
-    if (closed && lost()) find('.open-screen button.primary')?.focus()
+    if (closed && lost()) find('.open-screen .open-big')?.focus()
   }, [hasDoc])
 }

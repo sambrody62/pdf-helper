@@ -1,3 +1,4 @@
+import { Button } from '../../shared/pdf-ui'
 import { useRef, useState } from 'react'
 import { useCamera } from './useCamera'
 import { videoToSignature } from './canvasGlue'
@@ -18,8 +19,8 @@ function ShotPreview({ shot, onKeep, onRetake }: { shot: SignatureImage; onKeep:
       <p>Does this look right?</p>
       <div className="sig-checker"><img src={shot.dataUrl} alt="Your signature" /></div>
       <div className="sig-row">
-        <button type="button" className="primary" onClick={onKeep}>Keep it</button>
-        <button type="button" onClick={onRetake}>Take again</button>
+        <Button tone="primary" onClick={onKeep}>Keep it</Button>
+        <Button onClick={onRetake}>Take again</Button>
       </div>
     </div>
   )
@@ -57,9 +58,9 @@ export function CameraCapture({ onDone, onBack }: Props) {
         </>
       )}
       <div className="sig-row">
-        {error && <button type="button" className="primary" onClick={retry}>Try again</button>}
-        {!error && stream && <button type="button" className="primary" onClick={take}>Take picture</button>}
-        <button type="button" onClick={onBack}>Back</button>
+        {error && <Button tone="primary" onClick={retry}>Try again</Button>}
+        {!error && stream && <Button tone="primary" onClick={take}>Take picture</Button>}
+        <Button onClick={onBack}>Back</Button>
       </div>
     </div>
   )

@@ -17,7 +17,7 @@ export function AddFact({ onAdd }: { onAdd: (text: string) => Promise<unknown> }
     <form className="you-add-fact" onSubmit={e => void submit(e)}>
       <label htmlFor={id}>Add a fact</label>
       <span>
-        <input id={id} className="ph-input" type="text" value={text} placeholder="Like: My case number is 2025FA001234"
+        <input id={id} className="ph-input" type="text" value={text} placeholder="Like: My case number is FA1234"
           onChange={e => setText(e.target.value)} />
         <Button type="submit" disabled={!text.trim()}>Add</Button>
       </span>

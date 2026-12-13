@@ -1,3 +1,4 @@
+import { Button } from '../../shared/pdf-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useSavedSignatures } from './useSavedSignatures'
 import { SavedItem } from './SavedItem'
@@ -6,11 +7,16 @@ import { DrawPad } from './DrawPad'
 import { CameraCapture } from './CameraCapture'
 import type { SignatureImage } from './types'
 import { useDoc } from '../../shared/DocContext'
+import { useNotice } from '../../shared/notice/NoticeContext'
+import { signatureOnBox } from '../../shared/overlayForTool'
 import { usePanels } from '../../shared/panels/PanelContext'
+import { pageAspect } from '../../shared/pdfjs'
+import { signBoxes } from '../../shared/signDateBoxes'
+import { useFormFields, useSignLines } from '../../shared/useFormFields'
 import './signatures.css'
 
 interface Props {
-  /** The signature box a sign question points at. Only marked on the body until the sign questions arrive. */
+  /** The signature line or box a sign question points at: the picked signature goes there. */
   targetBox?: string
 }
 
@@ -27,13 +33,40 @@ function nextName(names: string[]): string {
   return `Signature ${n}`
 }
 
-/** Picking a signature makes it the tool and closes the panel, so she can tap the paper. */
-function usePick() {
-  const { dispatch } = useDoc()
+/** A US Letter page, for a page whose size can't be read. */
+const LETTER = 612 / 792
+const PLACED = 'Signature added. Drag it to move it.'
+
+/** The place to sign that a sign question points at, and the page it is on. */
+function useTarget(targetBox: string | undefined) {
+  const { state } = useDoc()
+  const all = signBoxes(useFormFields() ?? [], useSignLines() ?? [])
+  const sign = targetBox ? all.find(b => b.name === targetBox) : undefined
+  const page = sign && state.doc?.pages.find(p => p.source === sign.source)
+  return sign && page ? { sign, pageId: page.id } : null
+}
+
+/**
+ * Picking a signature closes the panel. From a sign question it goes on that line; otherwise it becomes
+ * the tool, so she taps the paper where it goes.
+ */
+function usePick(targetBox: string | undefined) {
+  const { pdf, dispatch } = useDoc()
   const { close } = usePanels()
-  return (img: SignatureImage) => {
-    dispatch({ type: 'setTool', tool: { kind: 'signature', dataUrl: img.dataUrl, aspect: img.aspect } })
+  const { say } = useNotice()
+  const target = useTarget(targetBox)
+  return async (img: SignatureImage) => {
+    if (!target) {
+      dispatch({ type: 'setTool', tool: { kind: 'signature', dataUrl: img.dataUrl, aspect: img.aspect } })
+      close()
+      return
+    }
+    const aspect = pdf ? await pageAspect(pdf, target.sign.source).catch(() => LETTER) : LETTER
+    const overlay = signatureOnBox(target.sign.box, target.pageId, img.dataUrl, img.aspect, aspect)
+    dispatch({ type: 'addOverlay', overlay })
+    dispatch({ type: 'selectOverlay', id: overlay.id })
     close()
+    say({ text: PLACED, tone: 'success', keep: true })
   }
 }
 
@@ -51,7 +84,8 @@ function useFocusOnViewChange(view: View) {
 /** The Sign panel's body: saved signatures, draw, camera and backups. The edge panel closes it. */
 export function SignBody({ targetBox }: Props) {
   const saved = useSavedSignatures()
-  const onPick = usePick()
+  const pick = usePick(targetBox)
+  const onPick = (img: SignatureImage) => void pick(img)
   const [view, setView] = useState<View>('list')
   const [message, setMessage] = useState<Message>(null)
   const [unsaved, setUnsaved] = useState<SignatureImage | null>(null)
@@ -71,7 +105,7 @@ export function SignBody({ targetBox }: Props) {
       {view === 'list' && unsaved && (
         <div className="sig-row">
           <p role="alert" className="sig-error">{NOT_KEPT}</p>
-          <button type="button" className="primary" onClick={() => onPick(unsaved)}>Use it anyway</button>
+          <Button tone="primary" onClick={() => onPick(unsaved)}>Use it anyway</Button>
         </div>
       )}
       {view === 'list' && (
@@ -109,8 +143,8 @@ function ListView({ saved, message, setMessage, onPick, setView }: ListProps) {
       {error && <p role="alert" className="sig-error">{error}</p>}
       <h3>Add a signature</h3>
       <div className="sig-options">
-        <button type="button" className="primary" onClick={() => setView('draw')}>Draw it</button>
-        <button type="button" onClick={() => setView('camera')}>Use the camera</button>
+        <Button tone="primary" onClick={() => setView('draw')}>Draw it</Button>
+        <Button onClick={() => setView('camera')}>Use the camera</Button>
       </div>
       <h3>Keep them safe</h3>
       <BackupButtons saved={saved} onMessage={(text, isError) => setMessage({ text, isError })} />

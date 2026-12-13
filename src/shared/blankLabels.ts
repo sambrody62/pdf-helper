@@ -148,9 +148,14 @@ const NOT_SIGNING = /^\W*dated?\b|\b(print|printed|type|typed|name)\b/i
 /** The words ask for a signature ("Signature of Applicant"), not a date or a printed name. */
 export const asksToSign = (t: string | undefined) => !!t && SIGN.test(t) && !NOT_SIGNING.test(t)
 
-/** A line to sign on, by its label or the caption under it: signing is done with the Sign tool, not typed. */
-export function forSigning(s: Spot, blanks: Spot[], words: Piece[], label: string | undefined): boolean {
-  return asksToSign(label) || asksToSign(phrase(captionWords(s, blanks, words)))
+/**
+ * The words that make this a line to sign on (its label, or the caption under it), or undefined when it is not one.
+ * Signing is done with the Sign tool, not typed.
+ */
+export function signingWords(s: Spot, blanks: Spot[], words: Piece[], label: string | undefined): string | undefined {
+  if (asksToSign(label)) return label
+  const caption = phrase(captionWords(s, blanks, words))
+  return asksToSign(caption) ? shorten(caption!) : undefined
 }
 
 /** What a blank asks for, from the words around it; undefined when none are close. */

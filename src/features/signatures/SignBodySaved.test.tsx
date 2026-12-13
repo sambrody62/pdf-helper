@@ -9,7 +9,7 @@ import type { SavedSignature } from './types'
 
 afterEach(cleanup)
 
-vi.mock('../../shared/pdfjs', () => ({ loadPdf: vi.fn() }))
+vi.mock('../../shared/pdfjs', () => ({ loadPdf: () => ({ promise: new Promise(() => {}), destroy: () => {} }) }))
 vi.mock('./signatureDb', () => import('./memoryDb.testutil'))
 vi.mock('./canvasGlue', () => ({ drawPadToSignature: vi.fn(), videoToSignature: vi.fn() }))
 vi.mock('../../shared/saveFile', () => ({ saveFile: vi.fn(async () => true) }))

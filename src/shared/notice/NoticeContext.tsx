@@ -6,6 +6,8 @@ export interface Notice {
   text: string
   tone: NoticeTone
   action?: { label: string; run: () => void }
+  /** Says what she just did ("Signature added…"): the questions' closing message does not replace it. */
+  keep?: boolean
 }
 
 export interface Notices {
