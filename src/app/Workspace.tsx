@@ -12,6 +12,7 @@ import { Dock } from './Dock'
 import { Header } from './Header'
 import { PanelHost } from './PanelHost'
 import { menuItems } from './menuItems'
+import { useUpdateNotice, useUpdateWhenClosed } from './useAppUpdate'
 import { useBridge } from './useBridge'
 import { useFocusRescue } from './useFocusRescue'
 import { usePinch } from './usePinch'
@@ -40,6 +41,7 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const pinch = usePinch(() => panels.show({ id: 'pages' }))
   const pageIds = (state.doc?.pages ?? []).map(p => p.id)
   useWelcome()
+  useUpdateNotice(askClose)
 
   return (
     <div className="ph-workspace" data-panel={panels.panel?.id}>
@@ -75,6 +77,7 @@ export function Workspace() {
   const { close } = usePanels()
   const { dismiss } = useNotice()
   useFocusRescue(state.tool.kind !== 'select', hasDoc)
+  useUpdateWhenClosed(hasDoc)
   // A panel belongs to the open PDF; closing the PDF closes it.
   useEffect(() => { if (!hasDoc) close(false) }, [hasDoc, close])
   // So does the live message: a new or closed PDF clears it (and its Try again).
