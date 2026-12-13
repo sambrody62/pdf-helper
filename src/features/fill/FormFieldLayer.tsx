@@ -1,7 +1,9 @@
+import { Fragment } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { useFormFields, useFormValues } from '../../shared/useFormFields'
 import type { PageRef } from '../../shared/types'
 import { FieldInput } from './FieldInput'
+import { isDateBox, UseTodayPill } from './UseTodayPill'
 import './fill.css'
 
 interface Props {
@@ -20,16 +22,16 @@ export function FormFieldLayer({ page, size }: Props) {
   if (mine.length === 0) return null
   return (
     <div className="fill-field-layer">
-      {mine.map((f, i) => (
-        <FieldInput
-          key={`${f.name}-${i}`}
-          field={f}
-          size={size}
-          value={f.name in values ? values[f.name] : saved?.[f.name]}
-          onChange={value => dispatch({ type: 'setField', name: f.name, value })}
-          later={laterFields.includes(f.name)}
-        />
-      ))}
+      {mine.map((f, i) => {
+        const value = f.name in values ? values[f.name] : saved?.[f.name]
+        const set = (v: string | boolean) => dispatch({ type: 'setField', name: f.name, value: v })
+        return (
+          <Fragment key={`${f.name}-${i}`}>
+            <FieldInput field={f} size={size} value={value} onChange={set} later={laterFields.includes(f.name)} />
+            {!value && isDateBox(f) && <UseTodayPill field={f} size={size} onUse={set} />}
+          </Fragment>
+        )
+      })}
     </div>
   )
 }

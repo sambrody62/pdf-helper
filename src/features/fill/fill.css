@@ -66,3 +66,18 @@ select.fill-field { cursor: pointer; }
 @media (max-width: 620px) {
   .fill-chooser { flex-direction: column; align-items: stretch; }
 }
+
+/* "Use today" under an empty date box: 32 px to see, 44 px to tap. */
+.fill-today {
+  position: absolute; z-index: 2; margin-top: 3px; display: inline-flex; align-items: center; gap: 5px;
+  min-height: 32px; padding: 0 10px; white-space: nowrap; pointer-events: auto;
+  border: 1px solid #c8d7ec; border-radius: 999px; background: #eff5ff; box-shadow: var(--ph-shadow-raised);
+  font: 600 12px/1.2 var(--ph-font); color: var(--ph-blue-ink);
+}
+.fill-today.is-end { translate: -100% 0; }
+.fill-today svg { width: 14px; height: 14px; }
+.fill-today::after { content: ''; position: absolute; inset: -6px; }
+@media (max-width: 620px) {
+  .fill-today { font-size: 11px; }
+  .fill-today-date { display: none; }
+}
