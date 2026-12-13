@@ -66,7 +66,7 @@ function usePick(targetBox: string | undefined) {
     dispatch({ type: 'addOverlay', overlay })
     dispatch({ type: 'selectOverlay', id: overlay.id })
     close()
-    say({ text: PLACED, tone: 'success' })
+    say({ text: PLACED, tone: 'success', keep: true })
   }
 }
 

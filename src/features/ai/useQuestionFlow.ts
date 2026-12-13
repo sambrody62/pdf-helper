@@ -158,7 +158,7 @@ function useDoneMessage(done: boolean, s: State, boxes: Boxes) {
   useEffect(() => {
     if (!done) return
     s.setOn(false)
-    if (!s.shown.current || notice?.tone === 'warning' || notice?.tone === 'error') return
+    if (!s.shown.current || notice?.keep || notice?.tone === 'warning' || notice?.tone === 'error') return
     const later = doc?.laterFields.length ?? 0
     const waiting = checksOf(doc?.status ?? {}, boxes.order).length
     const signed = !!doc?.overlays.some(o => o.kind === 'signature')
