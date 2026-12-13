@@ -1,3 +1,4 @@
+import { Button } from '../../shared/pdf-ui'
 import type { ChangeEvent } from 'react'
 import { saveFile } from '../../shared/saveFile'
 import { makeBackup, readBackup } from './backup'
@@ -32,10 +33,10 @@ export function BackupButtons({ saved, onMessage }: Props) {
 
   return (
     <div className="sig-options">
-      <button type="button" onClick={backUp} disabled={list.length === 0}>Back up my signatures</button>
-      <label className="sig-file-button">
+      <Button onClick={backUp} disabled={list.length === 0}>Back up my signatures</Button>
+      <label className="ph-button ph-button--default ph-file-button">
         Load a backup
-        <input type="file" accept=".json,application/json" onChange={load} className="sig-hidden-input" />
+        <input type="file" accept=".json,application/json" onChange={load} />
       </label>
     </div>
   )

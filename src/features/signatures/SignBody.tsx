@@ -1,3 +1,4 @@
+import { Button } from '../../shared/pdf-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useSavedSignatures } from './useSavedSignatures'
 import { SavedItem } from './SavedItem'
@@ -104,7 +105,7 @@ export function SignBody({ targetBox }: Props) {
       {view === 'list' && unsaved && (
         <div className="sig-row">
           <p role="alert" className="sig-error">{NOT_KEPT}</p>
-          <button type="button" className="primary" onClick={() => onPick(unsaved)}>Use it anyway</button>
+          <Button tone="primary" onClick={() => onPick(unsaved)}>Use it anyway</Button>
         </div>
       )}
       {view === 'list' && (
@@ -142,8 +143,8 @@ function ListView({ saved, message, setMessage, onPick, setView }: ListProps) {
       {error && <p role="alert" className="sig-error">{error}</p>}
       <h3>Add a signature</h3>
       <div className="sig-options">
-        <button type="button" className="primary" onClick={() => setView('draw')}>Draw it</button>
-        <button type="button" onClick={() => setView('camera')}>Use the camera</button>
+        <Button tone="primary" onClick={() => setView('draw')}>Draw it</Button>
+        <Button onClick={() => setView('camera')}>Use the camera</Button>
       </div>
       <h3>Keep them safe</h3>
       <BackupButtons saved={saved} onMessage={(text, isError) => setMessage({ text, isError })} />

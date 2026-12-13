@@ -3,7 +3,7 @@
 /* See-through like the paper: a light wash and an underline on hover, a stronger wash when she is in the box. */
 .fill-field {
   position: absolute; margin: 0; padding: 0 2px; pointer-events: auto;
-  color: var(--text);
+  color: var(--ph-ink);
   background: transparent; border: 1px solid transparent; border-radius: 2px 2px 0 0;
 }
 .fill-field:hover { background: #3d6fc00d; border-bottom-color: #a9bbd5; }
@@ -13,7 +13,7 @@
 .fill-field[data-covers]:hover { background: #f6f8fc; }
 .fill-field[data-covers]:focus { background: #eef3fb; }
 textarea.fill-field { resize: none; line-height: 1.2; }
-input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color: var(--accent); cursor: pointer; }
+input[type='checkbox'].fill-field, input[type='radio'].fill-field { accent-color: var(--ph-blue); cursor: pointer; }
 /* Helvetica like the saved PDF (Arimo on a Chromebook has the same widths); beats `.ph-theme input { font: inherit }`. */
 .ph-theme .fill-field { font-family: Helvetica, Arial, Arimo, sans-serif; }
 /* Finger-sized tap area around a small checkbox or radio button. */

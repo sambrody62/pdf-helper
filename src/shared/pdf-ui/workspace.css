@@ -17,14 +17,6 @@
 .ph-dock .ph-button { padding-inline: 18px; }
 /* Fill keeps the width of "Filling…", so the dock never shifts while it works. */
 .ph-dock .ph-button:first-child { min-width: 7.75em; }
-.ph-paper { position: relative; width: min(100%, 712px); margin-inline: auto; min-height: 820px; border: 1px solid #dee4ed; border-radius: 5px; background: white; color: #243248; box-shadow: var(--ph-shadow-paper); }
-.ph-paper-field { min-width: 0; position: relative; scroll-margin: 105px; }
-.ph-paper-field__label { display: block; margin-bottom: 4px; font-weight: 650; color: #465873; font-size: 13px; }
-.ph-paper-field input { width: 100%; min-height: var(--ph-target); padding: 5px 8px; border: 1px solid transparent; border-bottom-color: #b9c5d6; border-radius: 5px 5px 0 0; background: #f5f7fa; color: var(--ph-ink); }
-.ph-paper-field[data-state="filled"] input { background: #fafbfd; }
-.ph-paper-field[data-state="review"] input { background: #eff5fe; border-bottom-color: #688ab9; }
-.ph-paper-field:focus-within input, .ph-paper-field:hover input { border-bottom-color: var(--ph-blue); background: #edf3fc; }
-.ph-paper-field[data-state="review"] { animation: ph-review 1.6s ease-in-out 2; }
 @keyframes ph-review { 50% { filter: drop-shadow(0 2px 7px #769ed964); } }
 .ph-question { position: relative; background: linear-gradient(#fcfdff, #f5f8fd); border: 1px solid #fff; border-radius: var(--ph-radius-panel); padding: 12px 15px 15px; box-shadow: 0 7px 22px #344d7026, 0 2px 4px #344d7012; color: var(--ph-ink); }
 .ph-question__head, .ph-question__actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }

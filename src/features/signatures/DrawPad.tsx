@@ -1,3 +1,4 @@
+import { Button } from '../../shared/pdf-ui'
 import { useState } from 'react'
 import { usePad } from './usePad'
 import { drawPadToSignature } from './canvasGlue'
@@ -32,9 +33,9 @@ export function DrawPad({ onDone, onBack }: Props) {
       />
       {problem && <p role="alert" className="sig-error">{problem}</p>}
       <div className="sig-row">
-        <button type="button" className="primary" onClick={use} disabled={!hasInk}>Use this</button>
-        <button type="button" onClick={clear}>Clear</button>
-        <button type="button" onClick={onBack}>Back</button>
+        <Button tone="primary" onClick={use} disabled={!hasInk}>Use this</Button>
+        <Button onClick={clear}>Clear</Button>
+        <Button onClick={onBack}>Back</Button>
       </div>
     </div>
   )

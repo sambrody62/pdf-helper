@@ -1,3 +1,4 @@
+import { Button } from '../../shared/pdf-ui'
 import { useState, type FormEvent } from 'react'
 import type { SavedSignature } from './types'
 
@@ -27,10 +28,10 @@ export function SavedItem({ sig, onUse, onRename, onDelete }: Props) {
         <form className="sig-row" onSubmit={save}>
           <label className="sig-field">
             New name
-            <input value={name} onChange={e => setName(e.target.value)} autoFocus />
+            <input className="ph-input" value={name} onChange={e => setName(e.target.value)} autoFocus />
           </label>
-          <button type="submit" className="primary">Save name</button>
-          <button type="button" onClick={() => { setName(sig.name); setMode('show') }}>Cancel</button>
+          <Button tone="primary" type="submit">Save name</Button>
+          <Button onClick={() => { setName(sig.name); setMode('show') }}>Cancel</Button>
         </form>
       </li>
     )
@@ -45,13 +46,13 @@ export function SavedItem({ sig, onUse, onRename, onDelete }: Props) {
       {mode === 'confirmDelete' ? (
         <div className="sig-row">
           <span>Delete this signature? It can't come back.</span>
-          <button type="button" className="sig-danger" onClick={onDelete}>Yes, delete</button>
-          <button type="button" onClick={() => setMode('show')} autoFocus>No, keep it</button>
+          <Button tone="danger" icon="trash" onClick={onDelete}>Yes, delete</Button>
+          <Button onClick={() => setMode('show')} autoFocus>No, keep it</Button>
         </div>
       ) : (
         <div className="sig-row">
-          <button type="button" aria-label={`Rename ${sig.name}`} onClick={() => setMode('rename')}>Rename</button>
-          <button type="button" aria-label={`Delete ${sig.name}`} onClick={() => setMode('confirmDelete')}>Delete</button>
+          <Button tone="quiet" icon="edit" aria-label={`Rename ${sig.name}`} onClick={() => setMode('rename')}>Rename</Button>
+          <Button tone="quiet" icon="trash" aria-label={`Delete ${sig.name}`} onClick={() => setMode('confirmDelete')}>Delete</Button>
         </div>
       )}
     </li>

@@ -47,7 +47,7 @@ export function DetailsForm({ onClose, onSaved = onClose, focus = 'firstName' }:
     else setError("Your details couldn't be saved on this computer. Check that Chrome isn't in guest mode.")
   }
   return (
-    <form className="ai-form ph-mini-form" onSubmit={e => { e.preventDefault(); save() }}
+    <form className="ph-mini-form" onSubmit={e => { e.preventDefault(); save() }}
       onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}>
       <p className="ai-note">These are kept on this computer. Fill sends them to the AI to fill a form, but never your private numbers.</p>
       {DETAIL_FIELDS.map(f => <Input key={f.key} field={f} value={d[f.key]} focus={f.key === focus} onChange={v => set(f.key, v)} />)}

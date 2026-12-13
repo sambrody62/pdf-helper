@@ -6,7 +6,8 @@ const loadPdf = vi.fn()
 vi.mock('../../shared/pdfjs', () => ({ loadPdf: (b: Uint8Array) => loadPdf(b), renderPage: vi.fn() }))
 
 import { DocProvider, useDoc } from '../../shared/DocContext'
-import { OpenScreen, OpenFileButton, FileHost } from './index'
+import { OpenScreen, FileHost } from './index'
+import { OpenFileButton } from './fileButtons.testUtils'
 import { PanelProvider } from '../../shared/panels/PanelContext'
 import { MESSAGES } from './openFile'
 
@@ -62,8 +63,8 @@ describe('OpenScreen', () => {
   })
 })
 
-describe('OpenFileButton', () => {
-  it('opens another PDF from the toolbar', async () => {
+describe('Open from the menu', () => {
+  it('opens another PDF', async () => {
     render(<DocProvider><PanelProvider><FileHost><OpenFileButton /></FileHost><Probe /></PanelProvider></DocProvider>)
     expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument()
     await userEvent.upload(screen.getByLabelText(/choose a pdf/i), pdfFile('other.pdf'))

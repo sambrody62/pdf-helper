@@ -1,6 +1,6 @@
 /// <reference types="node" />
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 
 // Vitest blanks CSS imports (even ?raw), so read the file itself.
 const css = readFileSync(`${process.cwd()}/src/index.css`, 'utf8')
@@ -13,22 +13,25 @@ function block(selector: string): string | null {
   return css.slice(open + 1, css.indexOf('}', open))
 }
 
-describe('old colour names inside the new theme', () => {
-  it('declares the old tokens as aliases of the kit tokens under .ph-theme', () => {
-    const theme = block('.ph-theme')
-    expect(theme).not.toBeNull()
-    for (const [old, kit] of [['--accent', '--ph-blue'], ['--border', '--ph-border'], ['--text', '--ph-ink'], ['--danger', '--ph-danger']]) {
-      expect(theme).toMatch(new RegExp(`${old}:\\s*var\\(${kit}\\)`))
-    }
+/** Every stylesheet in src, with its path. */
+function allCss(dir = `${process.cwd()}/src`): [string, string][] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const path = `${dir}/${e.name}`
+    if (e.isDirectory()) return allCss(path)
+    return e.name.endsWith('.css') ? [[path, readFileSync(path, 'utf8')] as [string, string]] : []
+  })
+}
+
+describe('one set of colour names: the kit tokens', () => {
+  it('no stylesheet reads the old names (--accent, --text, --border…) any more', () => {
+    const old = /var\(--(accent|accent-soft|text|muted|border|bg|canvas-bg|danger|radius)\)/
+    expect(allCss().filter(([, text]) => old.test(text)).map(([path]) => path)).toEqual([])
   })
 
-  it('never puts them on :root, where the kit tokens do not exist', () => {
+  it('declares no old names, keeps no old button look, and the old toolbar is gone', () => {
+    expect(block('.ph-theme')).toBeNull()
     expect(block(':root') ?? '').not.toMatch(/--accent|--border|--text/)
-  })
-
-  it('keeps the old button look off the kit buttons, and the old toolbar is gone', () => {
-    expect(css).toMatch(/button:not\(\.ph-button\)\s*\{/)
-    expect(css).not.toMatch(/(^|\n)button\s*\{/)
+    expect(css).not.toMatch(/(^|\n)button[\s:.{]/)
     expect(css).not.toMatch(/\.toolbar\b/)
   })
 })
