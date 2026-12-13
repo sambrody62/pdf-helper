@@ -51,7 +51,8 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      `instructionsFor(form bytes)`; `excerpts` are the best short passages from her papers
      (`selectExcerpts`, searched on this device for the boxes' words, sections and the questions
      asked). Private numbers hidden everywhere. One call per round: the daily limit counts rounds.
-  3. Questions ("N questions to answer, part by part.", plus "N answers to check first." when some wait),
+  3. Questions ("N questions to answer, part by part.", plus "N answers to check first." when some wait,
+     dropped once the checks are done),
      up to 5 a round, show **one at a time** in a card
      beside their box (`useQuestionFlow`, `ActiveQuestion`, `QuestionCard`): answers to check first (in form
      order), then the questions grouped by section in reading order. The card reads title, then
@@ -62,15 +63,21 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      [Use this] / [Change it]). Then "What does this mean?" (the help, then "This tells what the words mean.
      It is not legal advice."; never advises) and "I don't know" / "I'll find it later" / "Not for me" (not
      for a choice: a required choice like W-9 line 3a is never left blank in silence; the AI picks it when
-     the facts decide it, else asks). A new part says "Part 1 done.". After the round's last question the
-     answers go back together (`next`) for more answers and questions. The card holds back while a panel
-     is open or Fill is working; Escape or its X closes it (the dock's Fill brings it back). Focus moves
+     the facts decide it, else asks: the AI sends `choices` only for required choices), and "That's all for
+     now" (`finish`: ends the round; the next Fill starts fresh). A check card is titled by its box's words
+     without a line number (`shortLabel`). A new part says "Part 1 done.". After the round's last question the
+     answers go back together (`next`) for more answers and questions; if that fails, Fill (nothing left to
+     ask) sends them again. A question whose boxes she has all typed on the paper counts as answered with
+     those words (`paperAnswers`). A look-up that returns after she answered is dropped. The card holds back
+     while a panel is open or Fill is working; Escape or its X closes it (the dock's Fill brings it back). Focus moves
      into each new card (its answer box, first choice, or Use this) unless she is typing in its box; when
      the last card goes away, focus goes back to its box. At the end:
      "Done for now. N boxes are left for later." (or All set). Answers she types are saved as
-     facts with source "You told us" (`saveReplies`). "I'll find it later" sends nothing, is not
+     facts with source "You told us" the moment she presses Save (`saveAnswer` → `keepFacts`), once. "I'll find it later" sends nothing, is not
      asked again in that fill, and marks the box later at once: a dashed "Later" pill that reopens the
-     question (her answer then goes to the AI) until the box has an answer. The boxes asked about (not "Not for me") are kept on the open document
+     question (her answer then goes to the AI) until the box has an answer. With no round open, a reopened
+     question is a round of its own (dropped on a new round, a new Fill or a new PDF); "I don't know" or
+     "Not for me" there just settles the box (no AI round). The boxes asked about (not "Not for me") are kept on the open document
      (`askedFields`, `laterFields`) for the still-empty step in Send, which also lists every
      "Check suggestion" box she hasn't kept.
 - **Where answers go** (`applyRows`, `sureRule.isSure`). Boxes she typed (`typed`), or that already
