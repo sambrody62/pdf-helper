@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { EMPTY_DETAILS } from '../../shared/myDetails'
 import type { FormField, OpenDoc } from '../../shared/types'
-import { boxItems, taxIdValues, type BoxInputs } from './boxQuestions'
+import { boxItems, itemFor, taxIdValues, type BoxInputs } from './boxQuestions'
 
 const at = (y: number) => ({ x: 0.1, y, w: 0.3, h: 0.02 })
 const text = (name: string, label: string, y: number, source = 0): FormField => ({ name, label, type: 'text', source, box: at(y) })
@@ -47,5 +47,14 @@ describe('taxIdValues', () => {
   it('puts the 9 digits into the number’s own boxes the way Fill would', () => {
     expect(taxIdValues(W9, 'ein', '123456789')).toEqual({ e1: '12', e2: '3456789' })
     expect(taxIdValues(W9, 'ssn', '123456789')).toEqual({ s1: '123', s2: '45', s3: '6789' })
+  })
+})
+
+describe('itemFor', () => {
+  it('finds a box’s question; one of the EIN boxes gives the EIN question, pointed at its first box', () => {
+    const items = boxItems(input())
+    expect(itemFor(items, 'date')).toMatchObject({ kind: 'date', name: 'date' })
+    expect(itemFor(items, 'e2')).toMatchObject({ kind: 'secret', name: 'e1', kinds: ['ein'] })
+    expect(itemFor(items, 'name')).toBeNull()
   })
 })

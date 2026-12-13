@@ -59,11 +59,12 @@ function SecretEntry({ title, onSave }: { title: string; onSave: (digits: string
 /** "Which number goes on this form?" when it takes an SSN or an EIN; then that number, unless You has it. */
 function NumberCard({ item }: { item: Of<'secret'> }) {
   const { boxes, questions } = useFlow()
-  const [kind, setKind] = useState<TaxIdKind | null>(item.kinds.length === 1 ? item.kinds[0] : null)
+  const kind = item.kinds.length === 1 ? item.kinds[0] : null
   const leave = (later: boolean) => boxes.leave(item, later)
   const close = () => questions.close()
   if (!kind) {
-    const pick = (k: TaxIdKind) => { if (!boxes.pickNumber(item, k)) setKind(k) }
+    // Not in You: the card moves to that number's boxes and asks for it there.
+    const pick = (k: TaxIdKind) => { if (!boxes.pickNumber(item, k)) questions.open(item.groups[k]![0]) }
     return (
       <QuestionCard title="Which number goes on this form?" body="People use their Social Security number. Businesses use their EIN."
         required onLeave={pick => leave(pick === LATER)} onClose={close}>

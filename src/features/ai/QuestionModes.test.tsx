@@ -105,4 +105,19 @@ describe('questions from the paper’s boxes', () => {
     expect(seen.doc?.laterFields).toEqual(['sign:p0:7'])
     expect(await card('What date goes here?')).toBeInTheDocument()
   })
+
+  it('on a form that takes an SSN or an EIN, asks which; a number in You fills in, else the card moves to its boxes', async () => {
+    const W9 = [NAME, text('s1', 'Social security number (part 1)', 0.4), text('s2', 'Social security number (part 2)', 0.4),
+      text('s3', 'Social security number (part 3)', 0.4), text('e1', 'Employer identification number (part 1)', 0.45),
+      text('e2', 'Employer identification number (part 2)', 0.45)]
+    const user = await fillWith(W9, [])
+    const which = await card('Which number goes on this form?')
+    await user.click(within(which).getByRole('button', { name: 'EIN (business tax ID)' }))
+    const ask = await card('What is the business’s EIN?')
+    expect(seen.questions?.active).toBe('e1')
+    await user.type(within(ask).getByLabelText('What is the business’s EIN?'), '123456789')
+    await user.click(within(ask).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect([seen.fields.e1, seen.fields.e2]).toEqual(['12', '3456789']))
+    expect(loadDetails().ein).toBe('12-3456789')
+  })
 })

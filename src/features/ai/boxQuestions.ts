@@ -55,7 +55,7 @@ function secretItem(i: BoxInputs, open: (name: string) => boolean): BoxItem[] {
   const kinds = (Object.keys(groups) as TaxIdKind[])
   if (!kinds.length || kinds.some(k => !groups[k]!.every(open))) return []
   const first = groups[kinds[0]]![0]
-  if (i.skip.has(first)) return []
+  if (kinds.some(k => groups[k]!.some(n => i.skip.has(n)))) return []
   if (kinds.length === 1 && i.details[kinds[0]].trim()) return []
   return [{ kind: 'secret', name: first, kinds, groups }]
 }
@@ -74,4 +74,15 @@ export function boxItems(i: BoxInputs): BoxItem[] {
     .filter(d => !skip.has(d.field.name))
     .map(d => ({ at: d.field, item: { kind: 'date' as const, name: d.field.name, label: d.field.label, fill: d.fill } }))
   return [...secretItem(i, open), ...[...signs, ...dates].sort((a, b) => byPlace(a.at, b.at)).map(x => x.item)]
+}
+
+/** The question about `name`; a box of one number's boxes gives that number's question, pointed at its first box. */
+export function itemFor(items: BoxItem[], name: string): BoxItem | null {
+  for (const item of items) {
+    if (item.name === name && item.kind !== 'secret') return item
+    if (item.kind !== 'secret') continue
+    const kind = item.kinds.find(k => item.groups[k]!.includes(name))
+    if (kind) return item.kinds.length === 1 ? item : { ...item, name: item.groups[kind]![0], kinds: [kind] }
+  }
+  return null
 }

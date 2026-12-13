@@ -6,7 +6,7 @@ import { usePanels } from '../../shared/panels/PanelContext'
 import { taxIdText, type TaxIdKind } from '../../shared/privateDigits'
 import type { FieldValues } from '../../shared/types'
 import { useFormFields, useFormValues, useSignLines } from '../../shared/useFormFields'
-import { boxItems, taxIdValues, type BoxItem } from './boxQuestions'
+import { boxItems, itemFor, taxIdValues, type BoxItem } from './boxQuestions'
 
 type Of<K extends BoxItem['kind']> = Extract<BoxItem, { kind: K }>
 
@@ -34,7 +34,7 @@ export function useBoxItems(skip: ReadonlySet<string>) {
   if (!doc) return { items: [], find: () => null }
   const inputs = { fields, lines, doc, saved, details }
   const items = boxItems({ ...inputs, skip: new Set([...skip, ...doc.laterFields]) })
-  const find = (name: string): BoxItem | null => boxItems({ ...inputs, skip: new Set() }).find(i => i.name === name) ?? null
+  const find = (name: string): BoxItem | null => itemFor(boxItems({ ...inputs, skip: new Set() }), name)
   return { items, find }
 }
 

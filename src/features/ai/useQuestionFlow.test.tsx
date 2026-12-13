@@ -5,6 +5,7 @@ import * as service from '../../shared/aiService'
 import * as facts from '../../shared/factStore'
 import * as describe_ from './describeFields'
 import type { AiField } from './describeFields'
+import { statusLine } from '../../shared/fieldStatus'
 import { reply, seen, setup } from './aiFill.testUtils'
 
 vi.mock('../../shared/pdfjs', () => ({
@@ -178,5 +179,18 @@ describe('questions one at a time', () => {
     expect(seen.doc?.askedFields.map(b => b.label)).toEqual([
       phone.text, 'When was the judgment dated? (box 1 of 2)', 'When was the judgment dated? (box 2 of 2)',
     ])
+  })
+
+  it('a question from her note (a maiden name) is answered in the card, and the box says "You told us this"', async () => {
+    const maiden = ask('q6', 'What was your last name before you married?', ['phone'])
+    vi.mocked(service.fillForm).mockReset()
+      .mockResolvedValueOnce(reply({ questions: [maiden] }))
+      .mockResolvedValueOnce(reply({ values: { phone: 'Smith' }, sources: { phone: 'answer' } }))
+    const user = await fill()
+    await user.type(within(await card(maiden.text)).getByRole('textbox', { name: `Answer: ${maiden.text}` }), 'Smith')
+    await save(user)
+    await waitFor(() => expect(seen.fields.phone).toBe('Smith'))
+    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([{ question: maiden.text, answer: 'Smith' }])
+    expect(statusLine(seen.doc?.status.phone)).toBe('You told us this')
   })
 })
