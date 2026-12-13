@@ -95,7 +95,7 @@ Fill, the ••• tools, Pages, Sign and Send are, and that private numbers st
 - `notes` (title "Instructions and notes"): `src/shared/NotesPanel.tsx` for the open form's bytes.
 - `welcome` (title "Welcome", `src/app/WelcomePanel.tsx`): opened once by `useWelcome` the first time a
   PDF is open, when localStorage `ph-welcomed` is unset (read and written in try/catch; blocked storage
-  shows it again) and no details are saved. "Add a paper that shows your name and address, like a bill.
+  shows it again) and no details, papers or facts are saved (the flag is set either way). "Add a paper that shows your name and address, like a bill.
   Then they fill in by themselves." [Add a paper] → `{id:'you', step:'addPaper'}`, [Skip] closes.
 
 ### Live message

@@ -107,7 +107,8 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   (`hideOnPaper` in `src/shared/privateNumbers.ts`; also the paper's title in
   the request; a gap of up to 3 spaces, dots or dashes between digits still
   matches, as on boxed forms). Case numbers are left as they are. She sees "Found N things on
-  <paper>. Remove any that are wrong." and taps X on wrong ones, then [Done] saves the rest. Facts can also be typed in by hand
+  <paper>. Remove any that are wrong." in place of the You panel (blank facts left out; a "label: [… on file]"
+  fact shows as the label over "•••• on file", with the lock line), taps X on wrong ones, then [Done] saves the rest. Facts can also be typed in by hand
   ("You told us"), changed and deleted. Deleting a paper asks first and
   deletes its facts.
 - Page words: reading a paper also keeps its words page by page on this
