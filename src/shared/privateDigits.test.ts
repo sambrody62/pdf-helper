@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { einText, splitDigits } from './privateDigits'
+import { einText, splitDigits, taxIdText } from './privateDigits'
 
 describe('splitDigits', () => {
   it('cuts an SSN into 3, 2 and 4 digits for three boxes', () => {
@@ -28,5 +28,13 @@ describe('einText', () => {
     expect(einText('123456789')).toBe('12-3456789')
     expect(einText('12 3456789')).toBe('12-3456789')
     expect(einText('1234')).toBe('')
+  })
+})
+
+describe('taxIdText', () => {
+  it('writes an SSN as 123-45-6789 and an EIN as 12-3456789, else nothing', () => {
+    expect(taxIdText('ssn', '123456789')).toBe('123-45-6789')
+    expect(taxIdText('ein', '123456789')).toBe('12-3456789')
+    expect(taxIdText('ssn', '1234')).toBe('')
   })
 })

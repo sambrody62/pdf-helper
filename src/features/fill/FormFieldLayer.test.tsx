@@ -11,6 +11,7 @@ const form = vi.hoisted(() => ({ fields: null as FormField[] | null, values: {} 
 vi.mock('../../shared/useFormFields', () => ({
   useFormFields: () => form.fields,
   useFormValues: () => form.values,
+  useSignLines: () => [],
 }))
 
 const box = { x: 0.1, y: 0.2, w: 0.4, h: 0.05 }

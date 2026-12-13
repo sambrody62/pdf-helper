@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Button } from '../../shared/pdf-ui'
 import type { MyDetails } from '../../shared/myDetails'
-import { einText } from '../../shared/privateDigits'
+import { taxIdText } from '../../shared/privateDigits'
 import { US_STATES } from '../../shared/usStates'
 import { SecretInput } from './SecretInput'
 
@@ -17,9 +17,7 @@ function cleaned(kind: NumberKind, raw: string): string | null {
     const s = raw.trim().toUpperCase()
     return s.length >= 4 ? s : null
   }
-  const d = raw.replace(/\D/g, '')
-  if (d.length !== 9) return null
-  return kind === 'ein' ? einText(d) : `${d.slice(0, 3)}-${d.slice(3, 5)}-${d.slice(5)}`
+  return taxIdText(kind, raw) || null
 }
 
 interface Props {

@@ -1,13 +1,15 @@
 import type { FieldStatus } from '../../shared/fieldStatus'
+import type { BoxItem } from './boxQuestions'
 import type { AiField } from './describeFields'
 import { isAnswered, type Draft } from './drafts'
 import type { Question } from './fillClient'
 import { toParts, type Part } from './sections'
 
-/** What the card shows: a suggestion to check on one box, or one of the AI's questions. */
+/** What the card shows: a suggestion to check on one box, one of the AI's questions, or a question from a box. */
 export type Item =
   | { kind: 'check'; name: string }
   | { kind: 'ask'; question: Question; part: number; line?: string }
+  | BoxItem
 
 /** Each round's questions get their own name, so her drafts never carry over to a new round. */
 const rounds = new WeakMap<readonly Question[], string>()
@@ -44,9 +46,9 @@ export function openAsks(questions: Question[], fields: AiField[], drafts: Recor
     .map(question => ({ kind: 'ask' as const, question, part: i, line: lineOf(parts, i) })))
 }
 
-/** The box a card is about: the check's box, or the question's first box. */
+/** The box a card is about: the question's first box, or the box the check or box question is on. */
 export const boxOf = (item: Item | null): string | null =>
-  !item ? null : item.kind === 'check' ? item.name : item.question.fields[0] ?? null
+  !item ? null : item.kind === 'ask' ? item.question.fields[0] ?? null : item.name
 
 const words = (v: unknown) => (typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v ?? '').trim())
 

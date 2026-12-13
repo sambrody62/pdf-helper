@@ -1,0 +1,108 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import * as service from '../../shared/aiService'
+import * as facts from '../../shared/factStore'
+import { todayText } from '../../shared/dateTool'
+import { loadDetails } from '../../shared/myDetails'
+import type { FormField } from '../../shared/types'
+import { useFormFields, useSignLines } from '../../shared/useFormFields'
+import * as describe_ from './describeFields'
+import { reply, seen, setup } from './aiFill.testUtils'
+
+vi.mock('../../shared/pdfjs', () => ({
+  loadPdf: () => ({ promise: Promise.resolve({ numPages: 2 }), destroy: () => {} }),
+}))
+vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fillForm: vi.fn(), research: vi.fn() }))
+vi.mock('../../shared/factStore', async orig => ({ ...(await orig()), listFacts: vi.fn(), addFacts: vi.fn() }))
+vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
+vi.mock('../../shared/useFormFields', () => ({ useFormFields: vi.fn(), useSignLines: vi.fn(), useFormValues: () => ({}) }))
+
+const at = (y: number) => ({ x: 0.1, y, w: 0.3, h: 0.02 })
+const text = (name: string, label: string, y: number): FormField => ({ name, label, type: 'text', source: 0, box: at(y) })
+const NAME = text('name', 'Full name', 0.1)
+const SSN = text('ssn', 'Social Security number', 0.2)
+const DATE = text('date', 'Date', 0.8)
+const SIGN = { name: 'sign:p0:7', label: 'Signature of applicant', source: 0, box: at(0.79) }
+
+const card = (name: string) => screen.findByRole('region', { name })
+
+async function fillWith(fields: FormField[], lines = [SIGN]) {
+  vi.mocked(useFormFields).mockReturnValue(fields)
+  vi.mocked(useSignLines).mockReturnValue(lines)
+  const user = userEvent.setup()
+  setup()
+  await user.click(await screen.findByRole('button', { name: 'Fill' }))
+  return user
+}
+
+describe('questions from the paper’s boxes', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    vi.mocked(describe_.readAiFields).mockResolvedValue([{ name: 'name', type: 'text', page: 1, label: 'Full name' }])
+    vi.mocked(facts.listFacts).mockResolvedValue([])
+    vi.mocked(service.fillForm).mockReset().mockResolvedValue(reply())
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('Save for a private number works only at 9 digits, keeps it in You, and sends nothing anywhere', async () => {
+    const fetchSpy = vi.fn()
+    vi.stubGlobal('fetch', fetchSpy)
+    const user = await fillWith([NAME, SSN], [])
+    const ask = await card('What is your Social Security number?')
+    const save = within(ask).getByRole('button', { name: 'Save' })
+    const entry = within(ask).getByLabelText('What is your Social Security number?')
+    expect(entry).toHaveAttribute('type', 'password')
+    expect(within(ask).getByText('Kept only on this device. Never sent anywhere.')).toBeInTheDocument()
+    await user.type(entry, '12345678')
+    expect(save).toBeDisabled()
+    await user.type(entry, '9')
+    expect(save).toBeEnabled()
+    expect(within(ask).getByRole('checkbox', { name: 'Keep it in You for next time' })).toBeChecked()
+    await user.click(save)
+    await waitFor(() => expect(seen.fields.ssn).toBe('123-45-6789'))
+    expect(seen.doc?.status.ssn).toEqual({ kind: 'filled', source: { kind: 'details' } })
+    expect(loadDetails().ssn).toBe('123-45-6789')
+    expect(fetchSpy).not.toHaveBeenCalled()
+    expect(JSON.stringify(vi.mocked(service.fillForm).mock.calls)).not.toContain('6789')
+  })
+
+  it('with "Keep it" unticked, fills the box and keeps nothing', async () => {
+    const user = await fillWith([NAME, SSN], [])
+    const ask = await card('What is your Social Security number?')
+    await user.click(within(ask).getByRole('checkbox', { name: 'Keep it in You for next time' }))
+    await user.type(within(ask).getByLabelText('What is your Social Security number?'), '123-45-6789')
+    await user.click(within(ask).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(seen.fields.ssn).toBe('123-45-6789'))
+    expect(seen.doc?.status.ssn).toEqual({ kind: 'typed' })
+    expect(loadDetails().ssn).toBe('')
+  })
+
+  it('Use today fills the date box', async () => {
+    const user = await fillWith([NAME, DATE], [])
+    const ask = await card('What date goes here?')
+    expect(within(ask).queryByRole('button', { name: "I don't know" })).not.toBeInTheDocument()
+    await user.click(within(ask).getByRole('button', { name: `Use today · ${todayText(new Date())}` }))
+    await waitFor(() => expect(seen.fields.date).toBe(todayText(new Date())))
+  })
+
+  it('Type a date writes what she typed', async () => {
+    const user = await fillWith([NAME, DATE], [])
+    const ask = await card('What date goes here?')
+    await user.click(within(ask).getByRole('button', { name: 'Type a date' }))
+    await user.type(within(ask).getByRole('textbox', { name: 'Date' }), '01/02/2026')
+    await user.click(within(ask).getByRole('button', { name: 'Save' }))
+    await waitFor(() => expect(seen.fields.date).toBe('01/02/2026'))
+  })
+
+  it('Sign opens the Sign panel pointed at the signature line; Do it later leaves it for later', async () => {
+    const user = await fillWith([NAME, DATE])
+    const ask = await card('Sign the form')
+    await user.click(within(ask).getByRole('button', { name: 'Sign' }))
+    expect(seen.panel).toEqual({ id: 'sign', targetBox: 'sign:p0:7' })
+    await user.click(screen.getByRole('button', { name: 'Close panel' }))
+    await user.click(within(await card('Sign the form')).getByRole('button', { name: 'Do it later' }))
+    expect(seen.doc?.laterFields).toEqual(['sign:p0:7'])
+    expect(await card('What date goes here?')).toBeInTheDocument()
+  })
+})

@@ -13,6 +13,7 @@ import { allSet, leftForLater, partDone, toAnswer, toCheck } from './fillMessage
 import { boxOf, checksOf, openAsks, paperAnswers, reopen, roundOf, type Item } from './questionQueue'
 import type { Pick } from './questionParts'
 import type { FillSession } from './useFill'
+import { useBoxAnswers, useBoxItems, type BoxAnswers } from './useBoxQuestions'
 
 export interface Flow {
   /** What the card shows now; null while a panel is open, Fill is working, or the card is closed. */
@@ -33,6 +34,8 @@ export interface Flow {
   shownOf: (name: string, value: string | boolean) => string
   /** Words about a question's boxes, sent with a look-up so it knows what is asked. */
   contextOf: (q: Question) => string
+  /** The date, sign and private-number cards. */
+  boxes: BoxAnswers
 }
 
 const NONE: Question[] = []
@@ -128,9 +131,12 @@ function useQueue(fill: FillSession, s: State, boxes: Boxes) {
   const asks = openAsks(all, fill.fields(), drafts)
   const isCheck = (n: string) => status[n]?.kind === 'review'
   const checks = checksOf(status, boxes.order).filter(n => !s.skipped.has(n))
+  const fromBoxes = useBoxItems(s.skipped)
   const pinnedItem: Item | null = !s.pinned ? null
-    : isCheck(s.pinned) ? { kind: 'check', name: s.pinned } : asks.find(a => a.question.fields.includes(s.pinned!)) ?? null
-  const next: Item | null = checks.length ? { kind: 'check', name: checks[0] } : asks[0] ?? null
+    : isCheck(s.pinned) ? { kind: 'check', name: s.pinned }
+      : asks.find(a => a.question.fields.includes(s.pinned!)) ?? fromBoxes.find(s.pinned)
+  // The paper's own questions (number, signature, date) come after the AI's.
+  const next: Item | null = checks.length ? { kind: 'check', name: checks[0] } : asks[0] ?? (round.length ? null : fromBoxes.items[0] ?? null)
   const held = !doc || !!panel || fill.busy || fill.state.step === 'working' || fill.state.step === 'code'
   const item = held ? null : pinnedItem ?? (s.on ? next : null)
   const done = s.on && !held && !next && !pinnedItem && fill.state.step === 'idle'
@@ -202,7 +208,8 @@ function useAnswers(fill: FillSession, s: State, queue: Queue) {
   const accept = (name: string) => { dispatch({ type: 'accept', name }); moveOn() }
   const changeIt = (name: string) => { s.setPinned(name); editBox(name) }
   const draftOf = (q: Question) => drafts[q.id] ?? EMPTY_DRAFT
-  return { keep, answer, send, stop, leaveCheck, accept, changeIt, draftOf }
+  const boxes = useBoxAnswers(name => { s.setSkipped(was => new Set(was).add(name)); moveOn() })
+  return { keep, answer, send, stop, leaveCheck, accept, changeIt, draftOf, boxes }
 }
 
 /** Once the checks are done, the message stops saying how many are left to check first. */

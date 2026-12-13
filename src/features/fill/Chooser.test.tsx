@@ -10,7 +10,7 @@ import type { FormField, Rotation } from '../../shared/types'
 
 vi.mock('../../shared/DocContext', async () => (await import('./testHarness')).docContextMock)
 const fields: { now: FormField[] | null } = { now: null }
-vi.mock('../../shared/useFormFields', () => ({ useFormFields: () => fields.now }))
+vi.mock('../../shared/useFormFields', () => ({ useFormFields: () => fields.now, useSignLines: () => [] }))
 
 const SIZE = { width: 600, height: 800 }
 
