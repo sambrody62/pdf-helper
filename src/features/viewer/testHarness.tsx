@@ -1,8 +1,16 @@
-import { useEffect, type Dispatch, type ReactNode } from 'react'
+import { useEffect, useRef, type Dispatch, type ReactNode } from 'react'
 import { vi } from 'vitest'
 import { useDoc } from '../../shared/DocContext'
 import type { DocAction } from '../../shared/docReducer'
 import type { DocState } from '../../shared/types'
+import { PageList } from './PageList'
+import type { RenderLayers } from './PageView'
+
+/** `PageList` inside a desk: the one scroll box the pages sit in, as in the app. */
+export function Desk({ renderLayers }: { renderLayers: RenderLayers }) {
+  const desk = useRef<HTMLElement>(null)
+  return <main ref={desk}><PageList scrollRoot={desk} renderLayers={renderLayers} /></main>
+}
 
 /** A fake pdf.js document whose pages are all `w` × `h` at scale 1. */
 export function fakePdf(numPages: number, w = 600, h = 800) {
@@ -35,6 +43,20 @@ export function installFakeObserver() {
     /** React sets watchers up just after drawing the page boxes; tests wait for this. */
     isWatched(el: Element) { return watched.has(el) },
   }
+}
+
+/** Fake ResizeObserver; call `resize()` to report that every watched box changed size. */
+export function installFakeResizeObserver() {
+  const callbacks = new Set<() => void>()
+  class FakeRO {
+    private cb: () => void
+    constructor(cb: () => void) { this.cb = cb }
+    observe() { callbacks.add(this.cb) }
+    unobserve() { callbacks.delete(this.cb) }
+    disconnect() { callbacks.delete(this.cb) }
+  }
+  vi.stubGlobal('ResizeObserver', FakeRO)
+  return { resize() { for (const cb of callbacks) cb() } }
 }
 
 /** Opens a document on mount and hands the test the live state + dispatch. */

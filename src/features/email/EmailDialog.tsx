@@ -3,6 +3,7 @@ import { AddressInput } from './AddressInput'
 import { formatSize, loadRecent, takeAddresses } from './addresses'
 import { EmailError, GOOGLE_WARNING_STEPS, messageFor } from './errors'
 import { useSendEmail, type SendState } from './useSendEmail'
+import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import './email.css'
 
 export type PdfState =
@@ -59,6 +60,7 @@ export function EmailDialog({ filename, subject: startSubject, pdf, clientId, on
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => { box.current?.querySelector('input')?.focus() }, [])
+  useEscapeLayer('dialog', true, onClose)
 
   function onSend() {
     if (pdf.status !== 'ready') return
@@ -70,8 +72,7 @@ export function EmailDialog({ filename, subject: startSubject, pdf, clientId, on
 
   return (
     <div className="email-backdrop">
-      <div ref={box} className="email-dialog" role="dialog" aria-modal="true" aria-labelledby={id}
-        onKeyDown={e => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }}>
+      <div ref={box} className="email-dialog" role="dialog" aria-modal="true" aria-labelledby={id}>
         <h2 id={id}>Email this PDF</h2>
         {state.step === 'sent' ? (
           <p className="email-ok" role="status">{state.message}</p>

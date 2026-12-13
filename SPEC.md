@@ -15,8 +15,9 @@ Cloudflare, opened with an access code; her private numbers never leave).
   touchscreen, a trackpad and a keyboard. Chromebook screens are often 1366×768.
 - Every error is a plain sentence that says what to do next, shown in the app.
   **Never use `window.alert`, `confirm` or `prompt`.**
-- Colours: white background, blue accent `#2563eb`, dark text `#0f172a`,
-  soft grey borders `#e2e8f0`. Defined as CSS variables in `src/index.css`.
+- Look: the paper-first kit in `src/shared/pdf-ui/` (copied from the mockup; `--ph-*` tokens on
+  `.ph-theme`, the app's root element). The old names (`--accent`, `--border`, `--text`, …) are
+  aliases of the kit tokens, declared under `.ph-theme` in `src/index.css`, never on `:root`.
 
 ## Tech
 
@@ -32,7 +33,9 @@ Run `npx vitest run` and `npx tsc -b`.
 - Code lives by feature in `src/features/<name>/`. A feature **never imports
   another feature**. Shared code is in `src/shared/`. Features talk only
   through `src/shared/` (types, `DocContext`, reducer actions).
-- Each feature's public API is its `index.ts`. `App.tsx` imports only those.
+- Each feature's public API is its `index.ts`. `src/app/` is the composition root (frame,
+  menu, dock, bridge hosts, the one Escape listener): it and `App.tsx` are the only code that
+  imports more than one feature.
 - Test with role-based queries (`getByRole`) and `findBy`/`waitFor` for async.
 - Things jsdom can't do (canvas drawing, camera, pdf.js rendering): put the
   logic in pure functions that you can test, and keep the browser-only glue thin.
@@ -59,29 +62,49 @@ that box with CSS.
 
 ### DOM convention
 
-Each page's outer element has `id="page-<PageRef.id>"` so the sidebar can
-scroll to it with `scrollIntoView`.
+- The app's root element has class `ph-theme`; every dialog renders inside it (no portals).
+- Frame: `.ph-workspace` > `header.ph-header` (brand, file name, ••• menu) > `.ph-body`
+  (pages sidebar + `main.ph-desk`) > `.ph-stage` > the page column; the dock
+  (`[role=group][aria-label="Document actions"]`: Fill · Sign · Send) floats in `.ph-controls`.
+- `main.ph-desk` is the **only** scroll container for the pages. Lazy drawing watches against it.
+- Each page's outer element has `id="page-<PageRef.id>"` so the sidebar can
+  scroll to it with `scrollIntoView`.
+
+### Escape
+
+`src/shared/escape/EscapeContext.tsx`: `useEscapeLayer(layer, active, onEscape)`. Layers,
+topmost first: `dialog` → `menu` → `panel` → `chooser` → `question` → `tool`; within a layer
+the newest wins. `src/app/EscapeRoot.tsx` holds the only listener (on `document`): it runs
+the topmost active layer and stops the key. Nothing else listens for Escape on `window` or
+`document`; small inline confirms may still stop it in their own `onKeyDown`. Tests that press
+Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 
 ## Features and their public API
 
-### viewer — `OpenScreen`, `OpenFileButton`, `PageList`
+### viewer — `OpenScreen`, `FileHost`, `useFileActions`, `PageList`
 - `OpenScreen`: shown when no file is open. A big "Open a PDF" button plus
   drag-and-drop. Reads the file, gets the page count with `loadPdf`, then
   `dispatch({type:'open', ...})`. Clear messages for not-a-PDF,
   password-protected and broken files.
-- `OpenFileButton`: same thing, small, for the toolbar ("Open").
-- `PageList({ renderLayers })`: all pages stacked, scrolling. For each
+- `FileHost`: always mounted while a PDF is open, outside the menu. Owns the hidden file
+  chooser, PDFs dropped on the window, the tab-close guard and both "your changes will be
+  lost" questions. `useFileActions()` → `{ pick, askClose, busy }` for the menu's Open and
+  Close PDF. `OpenFileButton`/`CloseFileButton` are plain triggers kept for their tests.
+- `PageList({ renderLayers, scrollRoot })`: all pages stacked; `scrollRoot` is the desk. For each
   `PageRef`, draw the page with `renderPage` into a canvas at the current zoom.
   Put an absolutely positioned layer the same size over it and call
   `renderLayers(page, {width, height})` (CSS px of the unrotated page). Turn the
   whole page box by `page.rotation` (and give it the right outer size so
-  rotated pages don't overlap). Zoom: −, +, "Fit width". Only render pages
-  near the viewport (IntersectionObserver) so 50-page files stay fast.
+  rotated pages don't overlap). Zoom: a small pill (−, size, +, "Fit width") at the top-left of
+  the desk. Fit makes the widest page as wide as the page column but never wider than 712 px,
+  and refits when the column resizes (ResizeObserver) unless she picked a size with − or +;
+  "Fit width" clears that. Only render pages near the desk's view (IntersectionObserver) so
+  50-page files stay fast.
 - Clicking a page when `state.tool.kind !== 'select'`: turn the click into
   page fractions in the unrotated frame, call `overlayForTool`, dispatch
   `addOverlay`, then set the tool back to `select`. Clicking empty page in
   select mode dispatches `selectOverlay(null)`. Crosshair cursor while a tool
-  is active. Esc sets the tool back to select.
+  is active. Esc (the `tool` layer) sets the tool back to select.
 
 ### fill — `FillTools`, `FormFieldLayer`, `OverlayLayer`, plus `src/shared/formFields.ts`
 - `src/shared/formFields.ts` (fill owns it; AI also uses it):
@@ -100,7 +123,9 @@ scroll to it with `scrollIntoView`.
 - `FormFieldLayer`: real form boxes as real inputs placed over the page —
   text, multi-line text, checkbox, radio, dropdown. Values read/written with
   `setField`. Font scales with zoom.
-- `FillTools`: toolbar buttons "Type text", "Checkmark" and "Date" that set the tool
+- Tools are picked from ••• (*temp*): "Add text", "Add a checkmark", "Add today's date" (the
+  date item can also be dragged onto a page). `FillTools` (the old buttons) is no longer mounted.
+- `FillTools`: buttons "Type text", "Checkmark" and "Date" that set the tool
   (highlighted while active). "Date" places today's date (MM/DD/YYYY) as an
   ordinary text box; it can also be dragged onto a page (drag type in
   `src/shared/dateTool.ts`; the viewer's page drop puts it where it lands).
@@ -111,8 +136,8 @@ scroll to it with `scrollIntoView`.
   have A−/A+ for size. A new empty text box gets focus at once; if it is left
   empty and loses focus, remove it.
 
-### signatures — `SignButton`
-- Opens a panel: saved signatures (click one → `setTool({kind:'signature',
+### signatures — `SignDialogHost`
+- `SignDialogHost({ onClose })`, opened by the dock's Sign (`SignButton` wraps it). A panel: saved signatures (click one → `setTool({kind:'signature',
   dataUrl, aspect})` and close), "Add a signature" with two ways:
   - **Draw**: canvas pad with pointer events (finger, stylus, trackpad), smooth
     lines, "Clear", "Use this".
@@ -135,9 +160,9 @@ scroll to it with `scrollIntoView`.
 - Per page: "Turn" (rotate 90° clockwise), "Delete" (in-app confirm; the last
   page can't be deleted — button disabled with a hint), move up / move down,
   and drag-and-drop reordering. Keyboard reachable.
-- Collapsible so small screens have room.
+- Collapsible so small screens have room; starts closed at 620 px wide or less.
 
-### export — `SaveButton`, plus `src/shared/buildPdf.ts`
+### export — `SaveHost`, plus `src/shared/buildPdf.ts`
 - `src/shared/buildPdf.ts` (export owns it; email also uses it):
   `buildPdf(doc: OpenDoc): Promise<Uint8Array>` with pdf-lib:
   1. Load the original bytes (`ignoreEncryption: true`).
@@ -153,7 +178,8 @@ scroll to it with `scrollIntoView`.
   Test it by building real PDFs with pdf-lib in the test, then reading the
   result back with pdf-lib (page count, order, rotation, form values or text
   present, image embedded).
-- `SaveButton` opens **"Check before saving"**: the finished document drawn
+- `SaveHost` is always mounted with no button: any `requestSave()` (the dock's Send, "Save
+  first") runs the still-empty check, then opens **"Check before saving"**: the finished document drawn
   page by page (build it, then render it with pdf.js), plus a choice:
   PDF / Pictures (PNG) / Pictures (JPG) / Word. "Save" uses `saveFile`.
   Pictures: one file if one page, else a `.zip` (fflate). Word: each page as a
@@ -161,8 +187,9 @@ scroll to it with `scrollIntoView`.
   in one line that Word pages are pictures. File names from `fileName`
   (e.g. `lease-filled.pdf`). Show progress for big files.
 
-### email — `EmailButton`
-- Opens "Email this PDF": To (several addresses, chips, remembers recent
+### email — `EmailHost`
+- `EmailHost({ onClose })`, from ••• → Email (*temp*), checks for empty boxes first (going back
+  closes it), then opens "Email this PDF": To (several addresses, chips, remembers recent
   addresses in localStorage and suggests them), Subject (defaults to the file
   name), Note, the attachment name and size. Send.
 - Gmail with Google Identity Services token flow (load
@@ -183,7 +210,7 @@ scroll to it with `scrollIntoView`.
 
 ### ai and documents
 
-See [docs/SPEC_AI.md](docs/SPEC_AI.md): `AiFillButton`, `FillDetailsButton`, `MyDetailsButton` and `DocumentsButton` ("My documents").
+See [docs/SPEC_AI.md](docs/SPEC_AI.md): `AiFillHost`, `DetailsFillHost`, `MyDetailsHost` and `DocumentsHost` ("My documents").
 
 ## Not in this version
 Certified digital signatures, editing the PDF's own text, OCR, cloud storage.

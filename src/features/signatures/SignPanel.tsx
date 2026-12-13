@@ -5,6 +5,7 @@ import { BackupButtons } from './BackupButtons'
 import { DrawPad } from './DrawPad'
 import { CameraCapture } from './CameraCapture'
 import type { SignatureImage } from './types'
+import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import './signatures.css'
 
 interface Props {
@@ -25,21 +26,6 @@ function nextName(names: string[]): string {
   return `Signature ${n}`
 }
 
-/** Escape closes the panel wherever focus is, and goes no further. */
-function useEscape(onClose: () => void) {
-  const latest = useRef(onClose)
-  useEffect(() => { latest.current = onClose })
-  useEffect(() => {
-    const onKey = (e: globalThis.KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.stopPropagation()
-      latest.current()
-    }
-    document.addEventListener('keydown', onKey, true)
-    return () => document.removeEventListener('keydown', onKey, true)
-  }, [])
-}
-
 export function SignPanel({ onPick, onClose }: Props) {
   const saved = useSavedSignatures()
   const [view, setView] = useState<View>('list')
@@ -48,7 +34,7 @@ export function SignPanel({ onPick, onClose }: Props) {
   const box = useRef<HTMLDivElement>(null)
 
   useEffect(() => { box.current?.focus() }, [view])
-  useEscape(onClose)
+  useEscapeLayer('dialog', true, onClose)
 
   const keepNew = async (img: SignatureImage) => {
     const name = nextName((saved.list ?? []).map(s => s.name))

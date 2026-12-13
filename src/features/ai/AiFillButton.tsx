@@ -3,22 +3,26 @@ import { AccessCodeDialog } from '../../shared/AccessCodeDialog'
 import { AiDialog } from './AiDialog'
 import { AiFillPanel } from './AiFillPanel'
 
-type Stage = 'closed' | 'open' | 'code'
-
-/** "Fill with AI". Always shown; the first time, it asks for the access code. */
-export function AiFillButton() {
-  const [stage, setStage] = useState<Stage>('closed')
-  const close = useCallback(() => setStage('closed'), [])
+/** The "Fill with AI" window without a button. The first time, it asks for the access code. */
+export function AiFillHost({ onClose }: { onClose: () => void }) {
+  const [stage, setStage] = useState<'open' | 'code'>('open')
   const needCode = useCallback(() => setStage('code'), [])
+  if (stage === 'code') return <AccessCodeDialog onDone={() => setStage('open')} onCancel={onClose} />
+  return (
+    <AiDialog title="Fill with AI" onClose={onClose} side>
+      <AiFillPanel onClose={onClose} onNeedCode={needCode} />
+    </AiDialog>
+  )
+}
+
+/** "Fill with AI" button plus its window. */
+export function AiFillButton() {
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
   return (
     <>
-      <button type="button" onClick={() => setStage('open')}>Fill with AI</button>
-      {stage === 'open' && (
-        <AiDialog title="Fill with AI" onClose={close} side>
-          <AiFillPanel onClose={close} onNeedCode={needCode} />
-        </AiDialog>
-      )}
-      {stage === 'code' && <AccessCodeDialog onDone={() => setStage('open')} onCancel={close} />}
+      <button type="button" onClick={() => setOpen(true)}>Fill with AI</button>
+      {open && <AiFillHost onClose={close} />}
     </>
   )
 }

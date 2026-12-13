@@ -17,16 +17,20 @@ describe('zoom steps', () => {
 })
 
 describe('fitWidthZoom', () => {
-  it('fits the widest page (as shown) into the space, less the gutters', () => {
+  it('fits the widest page (as shown) into the space', () => {
     const sizes = [{ width: 600, height: 800 }, { width: 400, height: 1000 }]
-    // second page turned 90° is 1000 wide
-    expect(fitWidthZoom(1032, sizes, [0, 90], 16)).toBeCloseTo(1)
+    // second page turned 90° is 1000 wide; a wide cap keeps the space as the limit
+    expect(fitWidthZoom(1000, sizes, [0, 90], 2000)).toBeCloseTo(1)
+  })
+  it('never makes the paper wider than the cap (712 px by default)', () => {
+    expect(fitWidthZoom(1232, [{ width: 600, height: 800 }], [0])).toBeCloseTo(712 / 600)
+    expect(fitWidthZoom(366, [{ width: 612, height: 792 }], [0])).toBeCloseTo(366 / 612)
   })
   it('falls back to 1 when the space is unknown', () => {
-    expect(fitWidthZoom(0, [{ width: 600, height: 800 }], [0], 16)).toBe(1)
+    expect(fitWidthZoom(0, [{ width: 600, height: 800 }], [0])).toBe(1)
   })
   it('stays inside the zoom limits', () => {
-    expect(fitWidthZoom(100000, [{ width: 600, height: 800 }], [0], 16)).toBe(MAX_ZOOM)
-    expect(fitWidthZoom(40, [{ width: 600, height: 800 }], [0], 16)).toBe(MIN_ZOOM)
+    expect(fitWidthZoom(100000, [{ width: 100, height: 800 }], [0], 100000)).toBe(MAX_ZOOM)
+    expect(fitWidthZoom(40, [{ width: 600, height: 800 }], [0])).toBe(MIN_ZOOM)
   })
 })

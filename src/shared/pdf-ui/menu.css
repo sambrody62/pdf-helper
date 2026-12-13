@@ -1,0 +1,9 @@
+/* Ported from the mockup's .demo-menu rules (demo/panels.css, demo/demo.css). */
+.ph-menu { position: relative; }
+.ph-menu-trigger svg { stroke-width: 3; }
+.ph-header__actions .ph-menu-trigger.ph-button svg { display: block; }
+.ph-header__actions .ph-menu-trigger.ph-button { padding-inline: 0; }
+.ph-menu-list { position: absolute; z-index: 6; right: 0; top: calc(100% + 6px); display: grid; min-width: 230px; max-height: calc(100dvh - 90px); overflow: auto; padding: 6px; border: 1px solid #fff;
+  border-radius: var(--ph-radius-panel); background: #f8faff; box-shadow: 0 7px 21px #344d7041, inset 0 1px 0 #fff; animation: ph-rise .16s ease-out; }
+.ph-menu-list .ph-button { justify-content: flex-start; }
+@keyframes ph-rise { from { opacity: 0; transform: translateY(-4px); } }

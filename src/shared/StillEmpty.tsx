@@ -42,8 +42,9 @@ function StillEmptyDialog({ boxes, anyway, onAnyway, onJump, onClose }: Props) {
 /**
  * Before Save or Email: `check` goes straight on when nothing is left empty;
  * otherwise `dialog` lists the empty boxes, with `anyway` (e.g. "Save anyway") to go on.
+ * `onStop` runs when she goes back or jumps to a box instead.
  */
-export function useStillEmpty(anyway: string, go: () => void): { check: () => void; dialog: ReactNode } {
+export function useStillEmpty(anyway: string, go: () => void, onStop?: () => void): { check: () => void; dialog: ReactNode } {
   const { state } = useDoc()
   const [boxes, setBoxes] = useState<AskedBox[] | null>(null)
   const check = () => {
@@ -53,9 +54,9 @@ export function useStillEmpty(anyway: string, go: () => void): { check: () => vo
   }
   const close = () => setBoxes(null)
   const dialog = boxes && (
-    <StillEmptyDialog boxes={boxes} anyway={anyway} onClose={close}
+    <StillEmptyDialog boxes={boxes} anyway={anyway} onClose={() => { close(); onStop?.() }}
       onAnyway={() => { close(); go() }}
-      onJump={b => { close(); jumpTo(b) }} />
+      onJump={b => { close(); onStop?.(); jumpTo(b) }} />
   )
   return { check, dialog }
 }

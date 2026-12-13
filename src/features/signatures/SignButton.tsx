@@ -4,25 +4,29 @@ import { SignPanel } from './SignPanel'
 import type { SignatureImage } from './types'
 import './signatures.css'
 
-/** Toolbar "Sign" button: pick or add a signature, then tap the page to place it. */
-export function SignButton() {
-  const { state, dispatch } = useDoc()
-  const [open, setOpen] = useState(false)
-  const button = useRef<HTMLButtonElement>(null)
-  const signing = state.tool.kind === 'signature'
-
-  const close = () => { setOpen(false); button.current?.focus() }
+/** The Sign window without a button: pick or add a signature, then tap the page to place it. */
+export function SignDialogHost({ onClose }: { onClose: () => void }) {
+  const { dispatch } = useDoc()
   const pick = (img: SignatureImage) => {
     dispatch({ type: 'setTool', tool: { kind: 'signature', dataUrl: img.dataUrl, aspect: img.aspect } })
-    close()
+    onClose()
   }
+  return <SignPanel onPick={pick} onClose={onClose} />
+}
+
+/** "Sign" button plus its window. */
+export function SignButton() {
+  const { state } = useDoc()
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const close = () => { setOpen(false); button.current?.focus() }
 
   return (
     <>
-      <button ref={button} type="button" aria-pressed={signing} aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <button ref={button} type="button" aria-pressed={state.tool.kind === 'signature'} aria-haspopup="dialog" onClick={() => setOpen(true)}>
         Sign
       </button>
-      {open && <SignPanel onPick={pick} onClose={close} />}
+      {open && <SignDialogHost onClose={close} />}
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { PageItem } from './PageItem'
 import { usePageDrag } from './usePageDrag'
@@ -25,10 +25,26 @@ function useFocusAfterDelete(count: number) {
   return { list, onDelete: (index: number) => { pending.current = index } }
 }
 
+const PHONE = '(max-width: 620px)'
+const hasMedia = () => typeof matchMedia === 'function'
+
+/** On a phone-sized screen the list starts closed, and closes when the window gets that narrow, so the paper gets the width. */
+function useOpenUnlessNarrow() {
+  const [open, setOpen] = useState(() => !(hasMedia() && matchMedia(PHONE).matches))
+  useEffect(() => {
+    if (!hasMedia()) return
+    const media = matchMedia(PHONE)
+    const onChange = (e: { matches: boolean }) => { if (e.matches) setOpen(false) }
+    media.addEventListener('change', onChange)
+    return () => media.removeEventListener('change', onChange)
+  }, [])
+  return [open, setOpen] as const
+}
+
 /** Side list of page pictures: go to, turn, delete and reorder pages. */
 export function PageSidebar() {
   const { state } = useDoc()
-  const [open, setOpen] = useState(true)
+  const [open, setOpen] = useOpenUnlessNarrow()
   const { itemProps, dragging, mark } = usePageDrag()
   const pages = state.doc?.pages
   const afterDelete = useFocusAfterDelete(pages?.length ?? 0)

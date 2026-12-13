@@ -9,7 +9,7 @@ const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } })
 
 function fakeFetch(...replies: (Response | Error | DOMException)[]) {
-  return vi.fn(async (_url: string, _init?: RequestInit) => {
+  return vi.fn<(url: string, init?: RequestInit) => Promise<Response>>(async () => {
     const next = replies.shift()
     if (!next) throw new Error('no more replies')
     if (!(next instanceof Response)) throw next

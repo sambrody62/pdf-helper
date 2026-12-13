@@ -1,0 +1,19 @@
+import { createContext, useContext } from 'react'
+
+export interface FileActions {
+  /** Opens the file chooser. */
+  pick: () => void
+  /** Closes the PDF, asking first if she has unsaved changes. */
+  askClose: () => void
+  /** True while a picked file is being checked. */
+  busy: boolean
+}
+
+export const FileActionsContext = createContext<FileActions | null>(null)
+
+/** Open and Close for any button or menu item, served by the always-mounted `FileHost`. */
+export function useFileActions(): FileActions {
+  const actions = useContext(FileActionsContext)
+  if (!actions) throw new Error('useFileActions must be used inside <FileHost>')
+  return actions
+}

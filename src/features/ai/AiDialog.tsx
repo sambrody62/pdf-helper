@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import './ai.css'
 
 interface Props {
@@ -13,18 +14,14 @@ interface Props {
 export function AiDialog({ title, onClose, children, side }: Props) {
   const titleId = useId()
   const box = useRef<HTMLDivElement>(null)
+  useEscapeLayer('dialog', true, onClose)
 
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null
     const first = box.current?.querySelector<HTMLElement>('input, textarea, select, button')
     ;(first ?? box.current)?.focus()
-    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onClose() } }
-    document.addEventListener('keydown', onKey)
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      opener?.focus?.()
-    }
-  }, [onClose])
+    return () => { opener?.focus?.() }
+  }, [])
 
   return (
     <div className={side ? 'ai-backdrop ai-side' : 'ai-backdrop'} onClick={e => { if (e.target === e.currentTarget) onClose() }}>

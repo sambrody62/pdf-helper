@@ -1,1 +1,1 @@
-export { DocumentsButton } from './DocumentsButton'
+export { DocumentsButton, DocumentsHost } from './DocumentsButton'

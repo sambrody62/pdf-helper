@@ -60,20 +60,25 @@ function FillDetailsPanel({ onClose, editing, setEditing }: PanelProps) {
   )
 }
 
-/** "Fill my details": fills boxes from her saved details. No AI, works offline. Always shown. */
-export function FillDetailsButton() {
-  const [open, setOpen] = useState(false)
+/** The "Fill my details" window without a button: fills boxes from her saved details. No AI, works offline. */
+export function DetailsFillHost({ onClose }: { onClose: () => void }) {
   // While she edits her details inside this window, its heading says so.
   const [editing, setEditing] = useState(false)
-  const close = useCallback(() => { setOpen(false); setEditing(false) }, [])
+  return (
+    <AiDialog title={editing ? 'My details' : 'Fill my details'} onClose={onClose}>
+      <FillDetailsPanel onClose={onClose} editing={editing} setEditing={setEditing} />
+    </AiDialog>
+  )
+}
+
+/** "Fill my details" button plus its window. */
+export function FillDetailsButton() {
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>Fill my details</button>
-      {open && (
-        <AiDialog title={editing ? 'My details' : 'Fill my details'} onClose={close}>
-          <FillDetailsPanel onClose={close} editing={editing} setEditing={setEditing} />
-        </AiDialog>
-      )}
+      {open && <DetailsFillHost onClose={close} />}
     </>
   )
 }

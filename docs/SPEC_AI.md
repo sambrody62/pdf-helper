@@ -2,7 +2,10 @@
 
 Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
 
-### ai — `AiFillButton`, `FillDetailsButton`, `MyDetailsButton`
+### ai — `AiFillHost`, `DetailsFillHost`, `MyDetailsHost` (and their old buttons)
+- Each window is exported as a host `({ onClose })` with no button of its own; `src/app` opens it
+  from the dock (Fill → `AiFillHost`) or the ••• menu (*temp*: Fill my details, My details).
+  The old `…Button` components wrap these hosts and stay for their tests.
 - AI fill goes through a **hosted AI service** (Cloudflare Worker, see
   `server/`), so it works on any machine that opens the app. No local helper.
   Base URL from `import.meta.env.VITE_AI_SERVICE_URL`. Every call sends the
@@ -29,7 +32,7 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   an SSN and an EIN (W-9 Part I) gets neither when she saved both: she picks. A box whose PDF name says a different thing
   than its label ("First name" labelled "Name") is skipped. Prefers missing over wrong. Shown
   always. Score it on the eval cases with `npx tsx eval/details.ts` (no API).
-- `AiFillButton`: "Fill with AI". Always in the toolbar. The first time (or
+- `AiFillHost`: "Fill with AI", opened by the dock's Fill. The first time (or
   when the service says the code is wrong) it opens `AccessCodeDialog`
   (`src/shared/`) and then carries on.
   1. Reads the boxes (`readAiFields`: labels, sections, table rows).
@@ -76,7 +79,9 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   busy, too big, offline and other failures. Only for form boxes; if the PDF
   has none, say "This PDF has no boxes to fill. Use Type text instead."
 
-### documents — `DocumentsButton` ("My documents")
+### documents — `DocumentsHost` ("My documents")
+- `DocumentsHost({ onClose })` is the window without its button, opened from ••• → My documents
+  (*temp*). `DocumentsButton` wraps it.
 - Her papers (PDFs, photos, camera pictures) saved in IndexedDB
   (`src/shared/factDb.ts`, database `pdf-helper-documents`), never uploaded.
   `src/shared/factStore.ts` holds documents and facts `{id, docId|null, text,

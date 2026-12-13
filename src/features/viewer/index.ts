@@ -1,4 +1,6 @@
 export { OpenScreen } from './OpenScreen'
 export { OpenFileButton } from './OpenFileButton'
 export { CloseFileButton } from './CloseFileButton'
+export { FileHost } from './FileHost'
+export { useFileActions } from './useFileActions'
 export { PageList } from './PageList'

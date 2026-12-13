@@ -1,0 +1,86 @@
+.ph-theme {
+  color-scheme: light;
+  --ph-font: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ph-bg: #e7ebf1;
+  --ph-shell: #f1f3f7;
+  --ph-surface: #f7f8fb;
+  --ph-white: #fff;
+  --ph-inset: #eaedf3;
+  --ph-border: #d9e0ea;
+  --ph-border-strong: #a8b8cd;
+  --ph-ink: #26364e;
+  --ph-muted: #53647b;
+  --ph-blue: #365b92;
+  --ph-blue-hover: #2c4c7e;
+  --ph-blue-soft: #e4edf9;
+  --ph-blue-ink: #345887;
+  --ph-green-soft: #e0efe7;
+  --ph-green-ink: #31664f;
+  --ph-amber-soft: #f9eddb;
+  --ph-amber-ink: #7b4c1d;
+  --ph-danger: #982e3e;
+  --ph-focus: #315f9e;
+  --ph-shadow-shell: 0 22px 65px #273e6324, 0 3px 10px #273e6310, inset 0 1px 0 #fff;
+  --ph-shadow-raised: 0 3px 5px #2d466014, 0 1px 2px #2d466015, inset 0 1px 0 #fff;
+  --ph-shadow-paper: 0 12px 28px #324b6e24, 0 2px 4px #324b6e18;
+  --ph-radius-small: 8px;
+  --ph-radius-control: 12px;
+  --ph-radius-panel: 16px;
+  --ph-radius-shell: 24px;
+  --ph-target: 44px;
+  font: 400 16px/1.45 var(--ph-font);
+  color: var(--ph-ink);
+}
+.ph-theme *, .ph-theme *::before, .ph-theme *::after { box-sizing: border-box; }
+.ph-theme button, .ph-theme input, .ph-theme textarea, .ph-theme select { font: inherit; }
+.ph-theme button:not(:disabled) { cursor: pointer; }
+.ph-theme button:disabled { opacity: .5; cursor: default; }
+.ph-theme :focus-visible { outline: 2px solid var(--ph-focus); outline-offset: 3px; }
+.ph-theme [hidden] { display: none !important; }
+.ph-button {
+  min-height: var(--ph-target); display: inline-flex; align-items: center; justify-content: center;
+  gap: 8px; padding: 0 13px; border: 1px solid var(--ph-border); border-radius: var(--ph-radius-control);
+  background: linear-gradient(var(--ph-white), #f0f3f8); box-shadow: var(--ph-shadow-raised);
+  color: var(--ph-ink); font-weight: 600 !important; white-space: nowrap;
+}
+.ph-button svg { flex: none; width: 18px; height: 18px; color: var(--ph-blue-ink); }
+.ph-button:hover:not(:disabled), .ph-button[aria-pressed="true"] { border-color: var(--ph-border-strong); background: var(--ph-blue-soft); }
+.ph-button--primary { background: linear-gradient(#4c72a8, var(--ph-blue)); border-color: #365b92; color: white; box-shadow: 0 3px 6px #304e7e38, inset 0 1px 0 #ffffff30; }
+.ph-button--primary svg { color: white; }
+.ph-button--primary:hover:not(:disabled) { background: var(--ph-blue-hover); border-color: var(--ph-blue-hover); }
+.ph-button--accent { background: linear-gradient(#eff5ff, #e2ecfa); color: var(--ph-blue-ink); border-color: #c8d7ec; }
+.ph-button--quiet { background: transparent; border-color: transparent; box-shadow: none; }
+.ph-button--danger, .ph-button--danger svg { color: var(--ph-danger); }
+.ph-icon-button { width: var(--ph-target); padding: 0; flex: none; }
+.ph-surface { background: var(--ph-surface); border: 1px solid #fff; border-radius: var(--ph-radius-panel); box-shadow: var(--ph-shadow-raised); }
+.ph-status { display: inline-flex; align-items: center; gap: 7px; padding: 4px 9px; border-radius: 999px; background: var(--ph-inset); color: var(--ph-muted); font-size: 13px; font-weight: 650; white-space: nowrap; }
+.ph-status > span { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.ph-status--success { background: var(--ph-green-soft); color: var(--ph-green-ink); }
+.ph-status--warning { background: var(--ph-amber-soft); color: var(--ph-amber-ink); }
+.ph-progress { height: 9px; overflow: hidden; border-radius: 999px; background: #dce4ef; box-shadow: inset 0 1px 2px #53678426; }
+.ph-progress > span { display: block; height: 100%; border-radius: inherit; background: #6e9e89; }
+.ph-page-tile { display: grid; justify-items: center; gap: 8px; width: 100%; padding: 10px 8px 8px; border-radius: 13px; border: 1px solid transparent; background: transparent; color: var(--ph-muted); }
+.ph-page-tile:hover { background: var(--ph-surface); }
+.ph-page-tile[aria-current="page"] { border-color: #aec2e0; background: var(--ph-blue-soft); color: var(--ph-blue-ink); font-weight: 650; }
+.ph-page-art { display: block; width: 67px; height: 85px; overflow: hidden; background: var(--ph-white); border: 1px solid #e3e8f0; border-radius: 3px; box-shadow: 0 3px 6px #344d6c21; }
+.ph-page-caption { font-size: 14px; }
+.ph-field-row { width: 100%; min-height: 58px; display: flex; align-items: center; text-align: start; padding: 9px 10px; gap: 10px; background: transparent; border: 1px solid transparent; border-radius: var(--ph-radius-control); color: var(--ph-ink); }
+.ph-field-row:hover { background: var(--ph-inset); }
+.ph-field-row[data-current] { background: var(--ph-blue-soft); border-color: #c5d6ed; }
+.ph-field-row__state { flex: none; display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; background: #e9edf4; color: var(--ph-muted); }
+.ph-field-row__state[data-filled] { background: var(--ph-green-soft); color: var(--ph-green-ink); }
+.ph-field-row__state svg { width: 15px; height: 15px; }
+.ph-field-row__state > span { width: 9px; height: 9px; border: 1.5px solid #70819a; border-radius: 50%; }
+.ph-field-row__content { min-width: 0; flex: 1; }
+.ph-field-row__content > * { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ph-field-row__content strong { font-weight: 650; }
+.ph-field-row__content > span { font-size: 13px; color: var(--ph-muted); }
+.ph-field-row__arrow { width: 15px; height: 15px; color: var(--ph-muted); }
+.ph-dialog { width: min(440px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 18px; color: var(--ph-ink); border: 1px solid white; border-radius: var(--ph-radius-panel); background: var(--ph-surface); box-shadow: var(--ph-shadow-shell); }
+.ph-dialog::backdrop { background: #283c5780; }
+.ph-dialog__top, .ph-dialog__actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ph-dialog__top h2 { margin: 0; font-size: 21px; }
+.ph-dialog__body { padding: 8px 0 15px; }
+.ph-dialog__body p { margin: 0 0 10px; color: var(--ph-muted); }
+.ph-dialog__actions { justify-content: flex-end; flex-wrap: wrap; }
+.ph-input { width: 100%; min-height: var(--ph-target); padding: 8px 10px; border: 1px solid var(--ph-border-strong); border-radius: var(--ph-radius-small); background: white; color: var(--ph-ink); }

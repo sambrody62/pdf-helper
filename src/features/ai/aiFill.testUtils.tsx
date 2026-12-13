@@ -1,10 +1,10 @@
 import { useEffect } from 'react'
-import { render } from '@testing-library/react'
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import type { FillResponse } from '../../shared/aiService'
 import type { OpenDoc } from '../../shared/types'
 import type { AiField } from './describeFields'
 import { AiFillButton } from './AiFillButton'
+import { renderWithEscape } from '../../shared/escape/testUtils'
 
 export const fields: AiField[] = [
   { name: 'name', type: 'text', page: 1, label: 'Full name' },
@@ -27,4 +27,4 @@ function Harness() {
   return state.doc ? <AiFillButton /> : null
 }
 
-export const setup = () => render(<DocProvider><Harness /></DocProvider>)
+export const setup = () => renderWithEscape(<DocProvider><Harness /></DocProvider>)

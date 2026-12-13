@@ -1,1 +1,1 @@
-export { SignButton } from './SignButton'
+export { SignButton, SignDialogHost } from './SignButton'

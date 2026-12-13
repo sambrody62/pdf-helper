@@ -1,8 +1,9 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest'
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MyDetailsButton } from './MyDetailsButton'
 import { loadDetails } from '../../shared/myDetails'
+import { renderWithEscape } from '../../shared/escape/testUtils'
 
 describe('MyDetailsButton', () => {
   beforeEach(() => localStorage.clear())
@@ -10,7 +11,7 @@ describe('MyDetailsButton', () => {
 
   it('opens a form, saves the details and closes', async () => {
     const user = userEvent.setup()
-    render(<MyDetailsButton />)
+    renderWithEscape(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
     const dialog = screen.getByRole('dialog', { name: 'My details' })
     expect(dialog).toBeInTheDocument()
@@ -27,7 +28,7 @@ describe('MyDetailsButton', () => {
   it('shows a saved Social Security number hidden, with a Show button', async () => {
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ ssn: '123-45-6789' }))
     const user = userEvent.setup()
-    render(<MyDetailsButton />)
+    renderWithEscape(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
     expect(screen.getByText('Kept only on this computer. Never sent anywhere.')).toBeInTheDocument()
     expect(screen.getByText('•••-••-6789')).toBeInTheDocument()
@@ -45,7 +46,7 @@ describe('MyDetailsButton', () => {
   it('keeps an EIN (business tax ID) with the private numbers, hidden like the SSN', async () => {
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ ein: '12-3456789' }))
     const user = userEvent.setup()
-    render(<MyDetailsButton />)
+    renderWithEscape(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
     expect(screen.getByText('••-•••6789')).toBeInTheDocument()
     expect(screen.queryByDisplayValue('12-3456789')).not.toBeInTheDocument()
@@ -60,7 +61,7 @@ describe('MyDetailsButton', () => {
   it('reads details saved the old way into the new boxes', async () => {
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ name: 'Jane Q. Doe', address: '12 Elm St, Trenton, NJ 08608' }))
     const user = userEvent.setup()
-    render(<MyDetailsButton />)
+    renderWithEscape(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
     expect(screen.getByRole('textbox', { name: 'Middle name' })).toHaveValue('Q.')
     expect(screen.getByRole('textbox', { name: 'ZIP code' })).toHaveValue('08608')
@@ -69,7 +70,7 @@ describe('MyDetailsButton', () => {
   it('shows saved details next time and Cancel keeps the old ones', async () => {
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ phone: '555-1234' }))
     const user = userEvent.setup()
-    render(<MyDetailsButton />)
+    renderWithEscape(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
     const phone = screen.getByRole('textbox', { name: 'Phone' })
     expect(phone).toHaveValue('555-1234')
@@ -80,7 +81,7 @@ describe('MyDetailsButton', () => {
 
   it('closes with the Escape key', async () => {
     const user = userEvent.setup()
-    render(<MyDetailsButton />)
+    renderWithEscape(<MyDetailsButton />)
     await user.click(screen.getByRole('button', { name: 'My details' }))
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
