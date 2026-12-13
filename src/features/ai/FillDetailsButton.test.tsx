@@ -12,6 +12,8 @@ vi.mock('../../shared/pdfjs', () => ({
   loadPdf: () => ({ promise: Promise.resolve({ numPages: 1 }), destroy: () => {} }),
 }))
 vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
+const saved = vi.hoisted(() => ({ values: {} as Record<string, string | boolean> }))
+vi.mock('../../shared/useFormFields', async orig => ({ ...(await orig()), useFormValues: () => saved.values }))
 
 const KEY = 'pdf-helper.my-details'
 const fields: AiField[] = [
@@ -39,6 +41,7 @@ const open = async (user: ReturnType<typeof userEvent.setup>) =>
 describe('FillDetailsButton', () => {
   beforeEach(() => {
     localStorage.clear()
+    saved.values = {}
     localStorage.setItem(KEY, JSON.stringify({ firstName: 'Jane', lastName: 'Doe', phone: '609-555-0142' }))
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
   })
@@ -75,13 +78,35 @@ describe('FillDetailsButton', () => {
     expect(statusSeen.ph).toEqual({ kind: 'filled', source: { kind: 'details' } })
   })
 
-  it('never writes over a box she typed herself', async () => {
+  it('never writes over a box she typed herself, and leaves it out of the list', async () => {
     const user = userEvent.setup()
     setup([{ type: 'setField', name: 'ph', value: '555-0000' }])
     await open(user)
     await screen.findByRole('textbox', { name: 'Answer for Full name' })
+    expect(screen.queryByRole('checkbox', { name: 'Use: Phone' })).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Put these in' }))
     expect(fieldsSeen).toEqual({ nm: 'Jane Doe', ph: '555-0000' })
+  })
+
+  it('leaves an answer already saved in the PDF alone', async () => {
+    saved.values = { ph: '555-1111' }
+    const user = userEvent.setup()
+    setup()
+    await open(user)
+    await screen.findByRole('textbox', { name: 'Answer for Full name' })
+    expect(screen.queryByRole('checkbox', { name: 'Use: Phone' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Put these in' }))
+    expect(fieldsSeen).toEqual({ nm: 'Jane Doe' })
+    expect(statusSeen.ph).toBeUndefined()
+  })
+
+  it('says so when every box for her details already has an answer', async () => {
+    saved.values = { nm: 'Jane Doe', ph: '555-1111' }
+    const user = userEvent.setup()
+    setup()
+    await open(user)
+    expect(await screen.findByText('Your details are already in this form.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Put these in' })).not.toBeInTheDocument()
   })
 
   it('says so when no box matches her details', async () => {

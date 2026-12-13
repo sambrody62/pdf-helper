@@ -17,6 +17,8 @@ vi.mock('../../shared/AccessCodeDialog', () => ({
     <div role="dialog" aria-label="Access code"><button onClick={() => onDone('c')}>Code ok</button><button onClick={onCancel}>No code</button></div>,
 }))
 vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
+const saved = vi.hoisted(() => ({ values: {} as Record<string, string | boolean> }))
+vi.mock('../../shared/useFormFields', async orig => ({ ...(await orig()), useFormValues: () => saved.values }))
 
 const open = async (user: ReturnType<typeof userEvent.setup>) => {
   setup()
@@ -26,6 +28,7 @@ const open = async (user: ReturnType<typeof userEvent.setup>) => {
 describe('AiFillButton', () => {
   beforeEach(() => {
     localStorage.clear()
+    saved.values = {}
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ firstName: 'Jane', ssn: '123-45-6789' }))
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
     vi.mocked(facts.listFacts).mockResolvedValue([{ id: 'k1', docId: 'd1', page: 2, edited: false, text: 'Case number: 2025FA1', source: 'Court letter' }])
@@ -105,13 +108,28 @@ describe('AiFillButton', () => {
     expect(seen.doc?.status.state).toMatchObject({ kind: 'review', value: 'ny' })
   })
 
-  it('never writes over a box she typed herself', async () => {
+  it('never writes over a box she typed herself, and leaves it out of the list', async () => {
     const user = userEvent.setup()
     setup([{ type: 'setField', name: 'name', value: 'Janet' }])
     await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
+    await screen.findByRole('checkbox', { name: 'Use: I agree' })
+    expect(screen.queryByRole('checkbox', { name: 'Use: Full name' })).not.toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Put these in' }))
     expect(seen.fields.name).toBe('Janet')
     expect(seen.doc?.status.name).toEqual({ kind: 'typed' })
+  })
+
+  it('leaves an answer already saved in the PDF alone: not listed, not written, not suggested', async () => {
+    saved.values = { name: 'Janet Saved', agree: false }
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { name: 'Jane', agree: true, state: 'ny' }, sources: { state: 'k1' }, unsure: ['name'] }))
+    const user = userEvent.setup()
+    await open(user)
+    await screen.findByRole('checkbox', { name: 'Use: I agree' })
+    expect(screen.queryByRole('checkbox', { name: 'Use: Full name' })).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Put these in' }))
+    expect(seen.fields.name).toBeUndefined()
+    expect(seen.doc?.status.name).toBeUndefined()
+    expect(seen.doc?.status.agree).toMatchObject({ kind: 'review', value: true })
   })
 
   it('an answer she changed in the list goes in as hers', async () => {

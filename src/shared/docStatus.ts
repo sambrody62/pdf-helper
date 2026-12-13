@@ -29,8 +29,17 @@ export function typedValues(doc: OpenDoc, values: FieldValues): OpenDoc {
   return withValues(doc, values, status)
 }
 
-/** A box filling may not touch: she typed it, or it already has an answer. */
-const taken = (doc: OpenDoc, name: string) => doc.status[name]?.kind === 'typed' || hasValue(doc.fields[name])
+/** An answer saved inside the PDF: words, or a ticked box ("Off" and false are unticked). */
+const savedAnswer = (v: string | boolean | undefined) => v === true || (typeof v === 'string' && hasValue(v) && v !== 'Off')
+
+/**
+ * A box filling may not touch: she typed it, it already has an answer, or the PDF came with
+ * one (`saved`) that she hasn't changed.
+ */
+export function taken(doc: OpenDoc, name: string, saved: FieldValues = {}): boolean {
+  if (doc.status[name]?.kind === 'typed') return true
+  return name in doc.fields ? hasValue(doc.fields[name]) : savedAnswer(saved[name])
+}
 
 function fillSure(doc: OpenDoc, rows: SourcedValue[]): OpenDoc {
   const free = rows.filter(r => !taken(doc, r.name))
