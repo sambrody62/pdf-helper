@@ -14,13 +14,13 @@ const OTHER = [
 /** Also someone else's when they name a single box (but a whole section can carry them). */
 const OTHER_IN_LABEL = ['court', 'business', 'company', 'school', 'bank', 'owner', 'manager']
 const USE_ONLY = /\b(office|staff|official|court|clerk|agency|department|preparer|internal|administrative)\s+use\b/
-const OTHER_PHRASES = /\b(other party|person served|co applicant|co signer|next of kin)\b/
+const OTHER_PHRASES = /\b(other party|person served|co applicant|co signer|next of kin|proof of service|not a party|person who served)\b/
 
 /** "Employer identification number" is a business's tax ID (EIN), not a box about an employer. */
 export const EIN_PHRASE = /\b(employer|federal) (identification|id) (number|no)\b/g
 
-/** "party without attorney" and "self-represented" mean the box is hers, not a lawyer's. */
-export const SELF_PHRASES = /\b(attorney or )?party without (an )?attorney\b|\bself represented\b|\bpro se\b/g
+/** "party without attorney", "party or attorney" and "self-represented" mean the box is hers, not a lawyer's. */
+export const SELF_PHRASES = /\b(attorney or )?party without (an )?attorney\b|\bparty or attorney\b|\bself represented\b|\bpro se\b/g
 
 const otherSet = new Set(OTHER)
 const labelOtherSet = new Set([...OTHER, ...OTHER_IN_LABEL])

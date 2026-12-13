@@ -4,7 +4,7 @@ import { matchDetails } from '../../shared/matchDetails'
 import type { MyDetails } from '../../shared/myDetails'
 import { EMPTY_PERSON } from '../../shared/personDetails'
 import { taxIdText, type TaxIdKind } from '../../shared/privateDigits'
-import { herDates, isSigned, signBoxes } from '../../shared/signDateBoxes'
+import { herDates, isSigned, onPages, signBoxes } from '../../shared/signDateBoxes'
 import type { Box, FieldValues, FormField, OpenDoc } from '../../shared/types'
 
 /**
@@ -67,10 +67,10 @@ export function boxItems(i: BoxInputs): BoxItem[] {
   const { doc, saved, skip } = i
   const open = (name: string) => !hasValue(doc.fields[name]) && !hasValue(saved[name]) && !doc.status[name]
   const signs = signBoxes(i.fields, i.lines)
-    .filter(s => open(s.name) && !skip.has(s.name) && !isSigned(s, doc))
+    .filter(s => onPages(doc)(s) && open(s.name) && !skip.has(s.name) && !isSigned(s, doc))
     .map(s => ({ at: s, item: { kind: 'sign' as const, name: s.name, label: s.label } }))
   const dates = herDates(i.fields, i.lines, f => open(f.name))
-    .filter(d => !skip.has(d.field.name))
+    .filter(d => onPages(doc)(d.field) && !skip.has(d.field.name))
     .map(d => ({ at: d.field, item: { kind: 'date' as const, name: d.field.name, label: d.field.label, fill: d.fill } }))
   return [...secretItem(i, open), ...[...signs, ...dates].sort((a, b) => byPlace(a.at, b.at)).map(x => x.item)]
 }

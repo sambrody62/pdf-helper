@@ -44,6 +44,11 @@ describe('boxItems', () => {
 })
 
 describe('taxIdValues', () => {
+  it('asks nothing about a signature or date on a page she deleted', () => {
+    const fields = [text('sig', 'Signature', 0.5, 1), text('d', 'Date', 0.5, 1), text('n', 'Name', 0.1)]
+    expect(boxItems(input({ fields, lines: [] }))).toEqual([])
+  })
+
   it('puts the 9 digits into the number’s own boxes the way Fill would', () => {
     expect(taxIdValues(W9, 'ein', '123456789')).toEqual({ e1: '12', e2: '3456789' })
     expect(taxIdValues(W9, 'ssn', '123456789')).toEqual({ s1: '123', s2: '45', s3: '6789' })

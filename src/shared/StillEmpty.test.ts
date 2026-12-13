@@ -59,3 +59,21 @@ describe('stillEmpty date suggestions', () => {
     expect(stillEmpty(doc, fields)).toEqual([{ name: 'd', label: 'Date', pageId: 'p0', check: true }])
   })
 })
+
+describe('stillEmpty dates that are not hers to sign by', () => {
+  it('keeps a date she left for later, or the AI asked about, on a page she does not sign', () => {
+    const pages = [{ id: 'p0', source: 0, rotation: 0 }, { id: 'p1', source: 1, rotation: 0 }]
+    const at = { x: 0.6, y: 0.9, w: 0.2, h: 0.02 }
+    const fields: FormField[] = [
+      { name: 'd1', label: 'Date', type: 'text', source: 1, box: at },
+      { name: 'd2', label: 'Date signed', type: 'text', source: 1, box: { ...at, y: 0.5 } },
+    ]
+    const lines = [{ name: 'sign:p0:1', label: 'Signature', source: 0, box: at }]
+    const doc: OpenDoc = { ...base, pages, laterFields: ['d1'], askedFields: [{ name: 'd2', label: 'Date signed' }] }
+    expect(stillEmpty(doc, fields, lines)).toEqual([
+      { name: 'd2', label: 'Date signed' },
+      { name: 'd1', label: 'Date', pageId: 'p1' },
+      { name: 'sign:p0:1', label: 'Signature', pageId: 'p0' },
+    ])
+  })
+})

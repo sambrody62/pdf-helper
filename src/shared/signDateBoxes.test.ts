@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest'
 import type { SignLine } from './blankLines'
 import { dateOffers } from './dateBox'
-import { isSigned, signBoxes, signDateEmpty } from './signDateBoxes'
+import { herDates, isSigned, signBoxes, signDateEmpty } from './signDateBoxes'
 import type { FormField, OpenDoc, SignatureOverlay } from './types'
 
 const box = { x: 0.1, y: 0.8, w: 0.4, h: 0.02 }
-const text = (name: string, label: string, source = 0): FormField => ({ name, label, type: 'text', source, box })
-const line = (name: string, label: string, source = 0): SignLine => ({ name, label, source, box })
+const text = (name: string, label: string, source = 0, at = box): FormField => ({ name, label, type: 'text', source, box: at })
+const line = (name: string, label: string, source = 0, at = box): SignLine => ({ name, label, source, box: at })
+const high = { x: 0.5, y: 0.3, w: 0.4, h: 0.02 }
+const low = { x: 0.5, y: 0.8, w: 0.4, h: 0.02 }
 const doc = (p: Partial<OpenDoc> = {}): OpenDoc => ({
   name: 'a.pdf', bytes: new Uint8Array([1]), pages: [{ id: 'p0', source: 0, rotation: 0 }, { id: 'p1', source: 1, rotation: 0 }],
   overlays: [], fields: {}, askedFields: [], laterFields: [], status: {}, ...p,
@@ -17,7 +19,7 @@ const signature = (pageId: string, at = { x: 0.15, y: 0.77, w: 0.2, h: 0.05 }): 
 describe('signBoxes', () => {
   it('finds a line to sign on and a form box that asks for a signature, never someone else’s', () => {
     const fields = [text('n', 'Name'), text('sig', 'Signature of U.S. person'), text('lawyer', 'Signature of attorney')]
-    const lines = [line('sign:p0:4', 'Signature of applicant'), line('sign:p1:2', '(SIGNATURE OF ATTORNEY)', 1)]
+    const lines = [line('sign:p0:4', 'Signature of applicant', 0, low), line('sign:p1:2', '(SIGNATURE OF ATTORNEY)', 1)]
     expect(signBoxes(fields, lines).map(b => [b.name, b.label])).toEqual([
       ['sig', 'Signature of U.S. person'], ['sign:p0:4', 'Signature of applicant'],
     ])
@@ -60,5 +62,34 @@ describe('signDateEmpty', () => {
     const rows = signDateEmpty(doc(), [text('d0', 'Date'), text('d1', 'Date', 1)], lines)
     expect(rows.map(r => r.name)).toEqual(['sign:p0:1', 'd0'])
     expect(signDateEmpty(doc(), [text('d1', 'Date', 1)], []).map(r => r.name)).toEqual(['d1'])
+  })
+})
+
+describe('herDates', () => {
+  it('a date goes with the signature nearest it: hers is asked, a lawyer’s on the same page is not', () => {
+    const lines = [line('sign:p0:1', 'Signature', 0, high), line('sign:p0:2', 'Signature of attorney', 0, low)]
+    const fields = [text('d1', 'Date', 0, { ...high, x: 0.1 }), text('d2', 'Date', 0, { ...low, x: 0.1 })]
+    expect(herDates(fields, lines, () => true).map(d => d.field.name)).toEqual(['d1'])
+  })
+
+  it('leaves out a date in a part of the form for someone else', () => {
+    const fields = [{ ...text('d', 'Date'), section: 'THIS SECTION TO BE COMPLETED BY EMPLOYER ONLY' }]
+    expect(herDates(fields, [], () => true)).toEqual([])
+  })
+})
+
+describe('signBoxes, two finds of one place', () => {
+  it('keeps the form’s signature box and drops a line found just under it', () => {
+    const lines = [line('sign:p0:2', 'Signature', 0, { ...box, y: box.y + 0.025 })]
+    expect(signBoxes([text('sig', 'Signature of applicant')], lines).map(s => s.name)).toEqual(['sig'])
+    expect(signBoxes([text('sig', 'Signature of applicant', 1)], lines).map(s => s.name)).toEqual(['sig', 'sign:p0:2'])
+  })
+})
+
+describe('signDateEmpty after a page is deleted', () => {
+  it('lists nothing from a page no longer in the document', () => {
+    const fields = [text('sig', 'Signature', 1), text('d', 'Date', 1), text('s0', 'Signature')]
+    const rows = signDateEmpty(doc({ pages: [{ id: 'p0', source: 0, rotation: 0 }] }), fields, [])
+    expect(rows.map(r => r.name)).toEqual(['s0'])
   })
 })
