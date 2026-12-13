@@ -8,6 +8,7 @@
   .ph-controls .ph-dock { gap: 1px; padding: 4px; }
   .ph-controls .ph-dock .ph-button { min-width: var(--ph-target); padding-inline: 8px; gap: 4px; font-size: 14px; }
   .ph-controls .ph-dock svg { display: none; }
+  .ph-controls .ph-dock .ph-button:first-child { min-width: 5.6em; }
 }
 /* Below 1241 px the paper fills the width, so the stage keeps room on the right for tags beside the boxes. */
 @media (min-width: 901px) and (max-width: 1240px) {

@@ -57,8 +57,8 @@ export function FillPanel() {
   const box = useRef<HTMLDivElement>(null)
   const s = fill.state
   useEffect(() => () => focusBox(undefined, undefined), [])
-  // The questions went away with the button she pressed: keep the keyboard in the panel.
-  useEffect(() => { if (s.step !== 'asking' && focusLost()) box.current?.focus() }, [s.step])
+  // The questions went away with the button she pressed: keep the keyboard in the panel, its heading still in view.
+  useEffect(() => { if (s.step !== 'asking' && focusLost()) box.current?.focus({ preventScroll: true }) }, [s.step])
   if (panel?.id === 'fill' && panel.step === 'code') return <CodeStep />
   const waiting = !!doc && Object.values(doc.status).some(x => x.kind === 'review')
   return (
