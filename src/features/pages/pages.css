@@ -53,3 +53,6 @@
 .page-confirm { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
 .page-confirm p { margin: 0; font-weight: 600; }
 button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+@media (max-width: 620px) {
+  .page-sidebar.is-closed { padding: 4px 2px; border-right: 0; background: transparent; }
+}

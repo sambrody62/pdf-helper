@@ -70,11 +70,11 @@ export function PageList({ renderLayers, scrollRoot }: Props) {
   useEffect(() => { if (sizes) fitRef.current() }, [sizes])
 
   if (!pdf || !sizes) {
-    return <div ref={rootRef} className="page-list"><p role="status" className="page-loading">Opening your PDF…</p></div>
+    return <div ref={rootRef} className="page-column"><p role="status" className="page-loading">Opening your PDF…</p></div>
   }
 
   return (
-    <div ref={rootRef} className="page-list">
+    <div ref={rootRef} className="page-column">
       <div className="page-top">
         <ZoomBar zoom={zoom} onZoomOut={() => byHand(zoomOut)} onZoomIn={() => byHand(zoomIn)} onFit={fit} />
         <ToolHint />

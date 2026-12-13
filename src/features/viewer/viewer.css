@@ -13,23 +13,28 @@
 .unsaved-dialog p { margin: 0 0 16px; }
 .unsaved-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
-.tool-hint { position: absolute; top: 54px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; display: flex; justify-content: center; align-items: center; gap: 12px; font-weight: 600; }
+.tool-hint { position: absolute; top: 27px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; display: flex; justify-content: center; align-items: center; gap: 12px; font-weight: 600; }
 .tool-hint:empty { display: none; }
 .tool-hint:not(:empty) { padding: 6px 6px 6px 16px; border: 1px solid #fff; border-radius: 16px; background: var(--ph-blue-soft); box-shadow: var(--ph-shadow-raised); }
 
-.page-list { min-width: 0; }
+.page-column { min-width: 0; }
 .page-loading { padding: 24px; color: var(--muted); text-align: center; }
 /* A quiet zoom pill pinned to the top-left of the desk; it takes no room from the paper. */
-.page-top { position: sticky; top: 10px; z-index: 5; height: 0; margin-top: -26px; pointer-events: none; }
+/* Zero height and stuck where the stage's top padding ends; the pill rides up into that padding. */
+.page-top { position: sticky; top: 36px; z-index: 5; height: 0; pointer-events: none; }
 .page-top > * { pointer-events: auto; }
-.zoom-bar { position: absolute; top: 0; left: -16px; display: flex; align-items: center; gap: 0; padding: 2px; border: 1px solid #fff; border-radius: 14px; background: #f9fbfeee; box-shadow: var(--ph-shadow-raised); color: var(--ph-muted); }
+.zoom-bar { position: absolute; top: -27px; left: -16px; display: flex; align-items: center; gap: 0; padding: 2px; border: 1px solid #fff; border-radius: 14px; background: #f9fbfeee; box-shadow: var(--ph-shadow-raised); color: var(--ph-muted); }
 .zoom-bar button { border: 0; background: none; padding: 0 10px; font-size: 14px; color: var(--ph-muted); }
 .zoom-bar button[aria-label] { min-width: 44px; font-size: 20px; padding: 0; }
 .zoom-value { min-width: 3.2em; text-align: center; font-size: 14px; font-variant-numeric: tabular-nums; }
 .page-stack { display: flex; flex-direction: column; align-items: center; gap: 24px; width: max-content; min-width: 100%; }
+/* On a phone the pill sits above the paper at first, so it never hides the top of the form. */
 @media (max-width: 620px) {
-  .page-top { margin-top: -10px; top: 6px; }
-  .zoom-bar { left: -6px; }
+  .page-column { padding-top: 46px; }
+  .page-top { top: 62px; }
+  .zoom-bar { top: -56px; left: -6px; }
+  .zoom-bar button { padding: 0 8px; }
+  .tool-hint { top: -4px; }
 }
 .page-outer { position: relative; flex: none; }
 .page-sheet { position: absolute; transform-origin: center center; background: #fff; border-radius: 5px; box-shadow: var(--ph-shadow-paper); }
