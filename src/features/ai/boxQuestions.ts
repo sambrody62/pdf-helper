@@ -86,8 +86,11 @@ export function itemFor(items: BoxItem[], name: string): BoxItem | null {
   return null
 }
 
-/** A line's caption as plain words: "(SIGNATURE OF DECLARANT)" → "Signature of declarant". */
+/**
+ * A line's caption as plain words: "(SIGNATURE OF DECLARANT)" → "Signature of declarant"; what comes after it on
+ * the line ("Employee’s Signature: Date: / / ") or a note in brackets after it is left off.
+ */
 export function plainLabel(label: string): string {
-  const bare = label.trim().replace(/^\((.*)\)$/, '$1').trim()
-  return bare === bare.toUpperCase() ? bare.charAt(0) + bare.slice(1).toLowerCase() : bare
+  const bare = label.trim().replace(/^\((.*)\)$/, '$1').replace(/^…/, '').split(/[:(]|\bdate\b/i)[0].trim()
+  return bare.charAt(0).toUpperCase() + (bare === bare.toUpperCase() ? bare.slice(1).toLowerCase() : bare.slice(1))
 }

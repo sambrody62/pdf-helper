@@ -222,6 +222,13 @@ describe('FormFieldLayer field status', () => {
     expect(current().doc!.fields['c1_1[0]']).toBeUndefined()
   })
 
+  it('a private number from You shows "From You" with a lock', async () => {
+    withActions([{ type: 'fillSure', rows: [{ name: NAME, value: 'Jane', source: { kind: 'details', private: true } }] }])
+    await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
+    const note = screen.getByText('From You')
+    expect(note.querySelector('svg')).toHaveAttribute('data-icon', 'lock')
+  })
+
   it('focusing a filled box shows where its answer came from', async () => {
     withActions([{ type: 'fillSure', rows: [{ name: NAME, value: 'Jane', source: { kind: 'details' } }] }])
     const box = screen.getByRole('textbox', { name: 'first name' })

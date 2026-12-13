@@ -62,7 +62,7 @@ describe('stillEmpty date suggestions', () => {
 
 describe('stillEmpty dates that are not hers to sign by', () => {
   it('keeps a date she left for later, or the AI asked about, on a page she does not sign', () => {
-    const pages = [{ id: 'p0', source: 0, rotation: 0 }, { id: 'p1', source: 1, rotation: 0 }]
+    const pages: OpenDoc['pages'] = [{ id: 'p0', source: 0, rotation: 0 }, { id: 'p1', source: 1, rotation: 0 }]
     const at = { x: 0.6, y: 0.9, w: 0.2, h: 0.02 }
     const fields: FormField[] = [
       { name: 'd1', label: 'Date', type: 'text', source: 1, box: at },

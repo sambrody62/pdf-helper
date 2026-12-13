@@ -72,13 +72,15 @@ describe('Private numbers', () => {
     expect(fetchSpy).not.toHaveBeenCalled()
   })
 
-  it('the typing box hides the number until she taps Show', async () => {
+  it('the typing box hides the number until she taps Show, and is no password box (Chrome never offers to save it)', async () => {
     const user = show()
     await user.click(screen.getByRole('button', { name: 'Add Social Security number' }))
     const box = screen.getByLabelText(/^Social Security number/)
-    expect(box).toHaveAttribute('type', 'password')
-    await user.click(screen.getByRole('button', { name: 'Show' }))
     expect(box).toHaveAttribute('type', 'text')
+    expect(box).toHaveAttribute('data-masked')
+    expect(box).toHaveAttribute('autocomplete', 'off')
+    await user.click(screen.getByRole('button', { name: 'Show' }))
+    expect(box).not.toHaveAttribute('data-masked')
   })
 
   it('adds a driver\'s license with its state, and Cancel adds nothing', async () => {

@@ -46,7 +46,8 @@ export function useBoxAnswers(done: (name: string) => void): BoxAnswers {
   const fields = useFormFields() ?? []
   const write = (item: BoxItem, values: FieldValues) => { dispatch({ type: 'setFields', values }); done(item.name) }
   const fromYou = (item: BoxItem, values: FieldValues) => {
-    dispatch({ type: 'fillSure', rows: Object.entries(values).map(([name, value]) => ({ name, value, source: { kind: 'details' } })) })
+    const source = { kind: 'details', private: true } as const
+    dispatch({ type: 'fillSure', rows: Object.entries(values).map(([name, value]) => ({ name, value, source })) })
     done(item.name)
   }
   return {

@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { todayText } from '../../shared/dateTool'
 import { Button, Icon } from '../../shared/pdf-ui'
 import type { TaxIdKind } from '../../shared/privateDigits'
@@ -6,6 +6,7 @@ import { plainLabel, type BoxItem } from './boxQuestions'
 import { LATER } from './drafts'
 import { useFlow } from './FillProvider'
 import { QuestionCard } from './QuestionCard'
+import { SecretInput } from './SecretInput'
 import { Choices, Draft } from './questionParts'
 
 type Of<K extends BoxItem['kind']> = Extract<BoxItem, { kind: K }>
@@ -39,27 +40,25 @@ interface Typed { value: string; keep: boolean }
 /** The 9 digits she typed, or null while there are fewer. */
 const digitsOf = (value: string) => { const d = value.replace(/\D/g, ''); return d.length === DIGITS ? d : null }
 
+/** Where the number goes, said plainly: on the form and in the saved PDF; in You only when ticked. */
+const WHERE = 'It goes on this form and in the PDF you save.'
+const KEPT = (keep: boolean) => (keep ? 'It is also kept in You, only on this device.' : 'It is not kept in You.')
+
 /** A private number: dots while typed (Show/Hide), kept in You unless she unticks it. Save waits for all 9 digits. */
 function SecretEntry({ title, typed, onType, onSave }: {
   title: string; typed: Typed; onType: (t: Typed) => void; onSave: (digits: string, keep: boolean) => void
 }) {
   const { value, keep } = typed
-  const [shown, setShown] = useState(false)
   const digits = digitsOf(value)
-  const ready = digits !== null
-  const submit = (e: FormEvent) => { e.preventDefault(); if (digits) onSave(digits, keep) }
+  const save = () => { if (digits) onSave(digits, keep) }
   return (
-    <form className="ph-ask-draft" onSubmit={submit}>
-      <div className="ph-secret">
-        <input className="ph-input" type={shown ? 'text' : 'password'} inputMode="numeric" autoComplete="off" spellCheck={false}
-          data-1p-ignore aria-label={title} value={value} onChange={e => onType({ value: e.target.value, keep })} />
-        <Button tone="quiet" aria-pressed={shown} onClick={() => setShown(!shown)}>{shown ? 'Hide' : 'Show'}</Button>
-      </div>
+    <div className="ph-ask-draft">
+      <SecretInput label={title} labelHidden numeric value={value} onChange={v => onType({ value: v, keep })} onEnter={save} />
       <label className="ph-ask-keep"><input type="checkbox" checked={keep} onChange={e => onType({ value, keep: e.target.checked })} />
         Keep it in You for next time</label>
-      <p className="ph-fine"><Icon name="lock" /> Kept only on this device. Never sent anywhere.</p>
-      <div className="ph-question__actions"><Button type="submit" tone="primary" disabled={!ready}>Save</Button></div>
-    </form>
+      <p className="ph-fine"><Icon name="lock" /> {WHERE} {KEPT(keep)} The AI never sees it.</p>
+      <div className="ph-question__actions"><Button tone="primary" disabled={!digits} onClick={save}>Save</Button></div>
+    </div>
   )
 }
 

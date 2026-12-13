@@ -2,8 +2,8 @@
 // "Later" is not a status: it is read only from OpenDoc.laterFields.
 
 export type Source =
-  /** Her saved details (You → Your details). */
-  | { kind: 'details' }
+  /** Her saved details (You → Your details); `private` for a private number (SSN, EIN, license). */
+  | { kind: 'details'; private?: true }
   /** The form's instructions she added, with the page when known. */
   | { kind: 'instructions'; page?: number }
   /** A note she typed about this form. */
@@ -35,7 +35,7 @@ const at = (page?: number) => (page ? `, page ${page}` : '')
 /** The words under a box that say where its answer came from. */
 export function sourceLine(source: Source): string {
   switch (source.kind) {
-    case 'details': return 'From your details'
+    case 'details': return source.private ? 'From You' : 'From your details'
     case 'instructions': return `From the form’s instructions${at(source.page)}`
     case 'note': return 'From your note'
     case 'answer': return 'You told us this'

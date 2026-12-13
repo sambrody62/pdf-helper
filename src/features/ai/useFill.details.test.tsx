@@ -86,6 +86,22 @@ describe('Fill: her saved details first, on this device', () => {
     expect(seen.fields).not.toHaveProperty('addr')
   })
 
+  it('leaves a date to sign by empty, for the date question to ask (no "today" from her details)', async () => {
+    vi.mocked(describe_.readAiFields).mockResolvedValue([...fields, { name: 'd', type: 'text', page: 1, label: 'Date' }])
+    await fill()
+    await waitFor(() => expect(seen.fields.nm).toBe('Jane Doe'))
+    expect(seen.fields).not.toHaveProperty('d')
+    expect(seen.doc?.status.d).toBeUndefined()
+  })
+
+  it('marks a private number from her details as private (shown as "From You" with a lock)', async () => {
+    localStorage.setItem(KEY, JSON.stringify({ firstName: 'Jane', lastName: 'Doe', ssn: '123-45-6789' }))
+    vi.mocked(describe_.readAiFields).mockResolvedValue([...fields, { name: 'ssn', type: 'text', page: 1, label: 'Social Security number' }])
+    await fill()
+    await waitFor(() => expect(seen.doc?.status.ssn).toEqual({ kind: 'filled', source: { kind: 'details', private: true } }))
+    expect(seen.doc?.status.nm).toEqual({ kind: 'filled', source: { kind: 'details' } })
+  })
+
   it('warns when it left boxes empty because they could be someone else\'s, and the warning stays', async () => {
     vi.mocked(describe_.readAiFields).mockResolvedValue([...fields, { name: 'p', type: 'text', page: 1, label: 'PETITIONER' }, { name: 'sig', type: 'text', page: 1, label: 'Print name' }])
     await fill()

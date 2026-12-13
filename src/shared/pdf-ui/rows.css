@@ -22,6 +22,8 @@
 .ph-secret-field { display: grid; gap: 3px; }
 .ph-secret { display: flex; gap: 4px; align-items: center; }
 .ph-secret .ph-input { flex: 1; min-width: 0; letter-spacing: .08em; }
+/* Dots while hidden, on a plain text box: a password box would make the browser offer to save the number. */
+.ph-secret .ph-input[data-masked] { -webkit-text-security: disc; }
 
 .ph-code-step { display: grid; gap: 4px; }
 .ph-code-step > p { margin: 0 0 8px; }

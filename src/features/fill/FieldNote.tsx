@@ -31,6 +31,12 @@ function placeTag(field: FormField, size: Props['size'], top: number, under: num
   }
 }
 
+/** A pencil for what she typed, a lock for a private number from You, else a page. */
+function iconOf(status: FieldStatus | undefined) {
+  const name = status?.kind === 'typed' ? 'edit' : status?.source.kind === 'details' && status.source.private ? 'lock' : 'file'
+  return { name, 'data-icon': name } as const
+}
+
 /**
  * The tag beside a box: where its answer came from, "Check suggestion", or "Later". The pills open the box's
  * question card (Use this / Change it for a suggestion).
@@ -46,7 +52,7 @@ export function FieldNote({ kind, field, size, top, under, status, active, onAsk
   }
   return (
     <p className="fill-note fill-margin" style={style} {...on}>
-      <Icon name={status?.kind === 'typed' ? 'edit' : 'file'} />{statusLine(status)}
+      <Icon {...iconOf(status)} />{statusLine(status)}
     </p>
   )
 }
