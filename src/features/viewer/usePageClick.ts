@@ -4,7 +4,7 @@ import { overlayForTool } from '../../shared/overlayForTool'
 import type { PageRef } from '../../shared/types'
 import { clickToFraction, type Size } from './geometry'
 
-const INTERACTIVE = 'input, textarea, select, button, a, [role], [tabindex], [contenteditable], [data-overlay-id]'
+const INTERACTIVE = 'input, textarea, select, button, label, a, [role], [tabindex], [contenteditable], [data-overlay-id]'
 
 /** True if the click landed on something on the page (a box, a signature…), not bare paper. */
 export function hitSomething(target: Element, sheet: Element): boolean {

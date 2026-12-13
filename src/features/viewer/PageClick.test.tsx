@@ -36,6 +36,7 @@ async function setup(above: ReactNode = null) {
         <>
           <button type="button">existing box</button>
           <input type="checkbox" aria-label="I agree" />
+          <label>tap area<input type="checkbox" aria-label="Small box" /></label>
         </>
       )} />
     </DocProvider>,
@@ -119,6 +120,12 @@ describe('clicking a page', () => {
     fireEvent.click(screen.getByRole('button', { name: 'existing box' }))
     act(() => dispatch({ type: 'setTool', tool: { kind: 'check' } }))
     fireEvent.click(sheet, { clientX: 300, clientY: 400 })
+    expect(onBlankTap).not.toHaveBeenCalled()
+  })
+
+  it('a tap on the padding around a small box (its label) is not a blank tap', async () => {
+    await setup()
+    fireEvent.click(screen.getByText('tap area'), { clientX: 300, clientY: 400 })
     expect(onBlankTap).not.toHaveBeenCalled()
   })
 
