@@ -16,3 +16,12 @@ export function focusBox(name: string | undefined, pageId: string | undefined): 
   }
   if (pageId) document.getElementById(`page-${pageId}`)?.scrollIntoView?.({ block: 'start', behavior: 'smooth' })
 }
+
+/** The cursor goes into the box on the paper, its words picked so typing replaces them. */
+export function editBox(name: string): void {
+  const box = findBox(name)
+  if (!box) return
+  box.scrollIntoView?.({ block: 'center' })
+  box.focus()
+  if (box instanceof HTMLInputElement || box instanceof HTMLTextAreaElement) box.select()
+}

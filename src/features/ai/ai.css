@@ -28,7 +28,6 @@
 .ai-status { margin: 8px 0 16px; font-size: 1.05rem; }
 .ai-error { margin: 0; color: var(--danger); }
 .ai-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
-.ai-add-instructions { justify-content: flex-start; margin: 0 0 12px; }
 .ai-warning { margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: var(--ph-inset, #f1f4f8); }
 .ai-warning p { margin: 0; }
 .ai-warning .ai-actions { justify-content: flex-start; margin-top: 10px; }

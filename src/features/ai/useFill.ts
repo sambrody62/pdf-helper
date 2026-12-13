@@ -94,6 +94,7 @@ function useRunner() {
       show: s => { if (alive()) setHeld({ file: on, step: s }) },
       say: n => { if (alive()) live.current.say(n) },
       openPanel: p => { if (alive()) live.current.panels.show(p) },
+      closeFill: () => { if (alive() && live.current.panels.panel?.id === 'fill') live.current.panels.close(false) },
       retry: () => launch(step),
       needCode: () => { run.show({ step: 'code' }); run.openPanel({ id: 'fill', step: 'code' }) },
     }

@@ -10,6 +10,8 @@ import { NoticeProvider, useNotice } from '../../shared/notice/NoticeContext'
 import { PanelProvider, usePanels } from '../../shared/panels/PanelContext'
 import type { PanelRequest } from '../../shared/panels/types'
 import { LiveMessage } from '../../shared/pdf-ui'
+import { useQuestions, type Questions } from '../../shared/questions/QuestionContext'
+import { ActiveQuestion } from './ActiveQuestion'
 import { FillPanel } from './FillPanel'
 import { FillProvider, useFillSession } from './FillProvider'
 
@@ -24,20 +26,26 @@ export const fields: AiField[] = [
 export const reply = (p: Partial<FillResponse> = {}): FillResponse => ({ values: {}, sources: {}, unsure: [], questions: [], ...p })
 
 /** What the open document's form values (and the whole document) are, as last rendered. */
-export const seen: { fields: Record<string, unknown>; doc: OpenDoc | null; panel: PanelRequest | null } = { fields: {}, doc: null, panel: null }
+export const seen: { fields: Record<string, unknown>; doc: OpenDoc | null; panel: PanelRequest | null; questions: Questions | null } =
+  { fields: {}, doc: null, panel: null, questions: null }
 
-/** The dock's Fill button, the Fill panel when open, and the live message, as the app wires them. */
+/** The dock's Fill button, the Fill panel when open, the open question's card, and the live message, as the app wires them. */
 function FillWiring() {
   const fill = useFillSession()
-  const { panel, toggle, close } = usePanels()
+  const questions = useQuestions()
+  const { panel, show, close } = usePanels()
   const { notice, dismiss } = useNotice()
-  const onFill = () => (fill.state.step === 'asking' ? toggle({ id: 'fill' }) : fill.start())
+  seen.questions = questions
+  const onFill = () => (fill.state.step === 'asking' ? questions.open() : fill.start())
   return (
     <>
       <button type="button" disabled={fill.busy} onClick={onFill}>{fill.busy ? 'Filling…' : 'Fill'}</button>
+      <button type="button" onClick={() => show({ id: 'help' })}>Help</button>
       {panel?.id === 'fill' && (
         <aside aria-label="Fill"><h2>Fill</h2><button type="button" onClick={() => close()}>Close panel</button><FillPanel /></aside>
       )}
+      {panel && panel.id !== 'fill' && <aside aria-label={panel.id}><button type="button" onClick={() => close()}>Close panel</button></aside>}
+      {questions.showing && <div id="active-question"><ActiveQuestion /></div>}
       <LiveMessage notice={notice} onDismiss={dismiss} />
     </>
   )

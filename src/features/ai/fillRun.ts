@@ -8,7 +8,7 @@ import { readAiFields, type AiField } from './describeFields'
 import { detailRows } from './detailRows'
 import { plainError, type Question } from './fillClient'
 import {
-  CANT_READ, FILLING, NO_AI, NO_AI_WROTE, NO_BOXES, NOT_READY, NOTHING_NEW, OFFLINE, READING, TWO_PEOPLE, allSet, checkBelow, toAnswer, toCheck,
+  CANT_READ, FILLING, NO_AI, NO_AI_WROTE, NO_BOXES, NOT_READY, NOTHING_NEW, OFFLINE, READING, TWO_PEOPLE, allSet, checkFirst, toAnswer, toCheck,
 } from './fillMessages'
 import type { Evidence } from './sureRule'
 
@@ -31,6 +31,8 @@ export interface Run extends Target {
   show: (s: FillStep) => void
   say: (n: Notice) => void
   openPanel: (p: PanelRequest) => void
+  /** Closes the Fill panel if it is open, so the questions beside their boxes can show. */
+  closeFill: () => void
   /** Runs this same step again (Try again). */
   retry: () => void
   /** The AI needs an access code: ask for it, then go on with this step. */
@@ -63,13 +65,13 @@ function waitingIn(r: Run): number {
   return new Set([...earlier, ...[...r.tally.current.waiting].filter(n => !acted(n))]).size
 }
 
-/** The end of a Fill: one message saying how it went; the Fill panel opens when answers wait for her check. */
+/** The end of a Fill: one message saying how it went. Answers waiting for her check show one at a time on the paper. */
 export function endRun(r: Run) {
   const doc = r.doc()
   const t = r.tally.current
   const waiting = waitingIn(r)
   r.show({ step: 'idle' })
-  if (waiting) r.openPanel({ id: 'fill' })
+  r.closeFill()
   const check = waiting ? toCheck(waiting) : ''
   const warning = [t.offline && OFFLINE, t.twoPeople && TWO_PEOPLE].filter(Boolean).join(' ')
   if (warning) r.say({ text: [warning, check].filter(Boolean).join(' '), tone: 'warning' })
@@ -88,9 +90,9 @@ export async function aiRound(r: Run, keep?: Question[]) {
     if (r.signal.aborted) return
     if (!questions.length) return endRun(r)
     r.show({ step: 'asking', questions })
-    r.openPanel({ id: 'fill' })
+    r.closeFill()
     const waiting = waitingIn(r)
-    r.say({ text: [toAnswer(questions.length), waiting && checkBelow(waiting)].filter(Boolean).join(' '), tone: 'info' })
+    r.say({ text: [toAnswer(questions.length), waiting && checkFirst(waiting)].filter(Boolean).join(' '), tone: 'info' })
   } catch (e) {
     if (r.signal.aborted) return
     if (e instanceof AiServiceError && e.code === 'code') return r.needCode()

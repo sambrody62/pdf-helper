@@ -1,7 +1,8 @@
-import { useRef, useState, type FocusEvent } from 'react'
+import { useState, type FocusEvent } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { hasValue } from '../../shared/docReducer'
 import type { FieldStatus } from '../../shared/fieldStatus'
+import { useQuestions } from '../../shared/questions/QuestionContext'
 import { useFormFields, useFormValues } from '../../shared/useFormFields'
 import type { FormField, PageRef } from '../../shared/types'
 import { FieldInput, type BoxState } from './FieldInput'
@@ -26,24 +27,19 @@ function answered(f: FormField, value: string | boolean | undefined): boolean {
 const boxState = (status: FieldStatus | undefined, later: boolean, filled: boolean): BoxState =>
   status?.kind === 'review' ? 'review' : later ? 'later' : filled ? 'filled' : 'empty'
 
-/**
- * The box (or the tag button) that has focus, by field name; null when focus leaves the layer.
- * `closed` is the box whose suggestion card she closed with Escape, until focus moves to another box.
- */
-function useFocusedName() {
+/** The box that has focus, by field name; null when focus leaves the layer. A box with a suggestion opens its check. */
+function useFocusedName(isReview: (name: string) => boolean) {
+  const { open } = useQuestions()
   const [focused, setFocused] = useState<string | null>(null)
-  const [closed, setClosed] = useState<string | null>(null)
   const onFocus = (e: FocusEvent<HTMLElement>) => {
-    const name = e.target.dataset.field ?? e.target.dataset.for ?? null
+    const name = e.target.dataset.field ?? null
     setFocused(name)
-    setClosed(c => (c === name ? c : null))
+    if (name && isReview(name)) open(name)
   }
   const onBlur = (e: FocusEvent<HTMLElement>) => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return
-    setFocused(null)
-    setClosed(null)
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(null)
   }
-  return { focused, closed, setClosed, onFocus, onBlur }
+  return { focused, onFocus, onBlur }
 }
 
 /**
@@ -54,37 +50,32 @@ export function FormFieldLayer({ page, size }: Props) {
   const { state, dispatch } = useDoc()
   const fields = useFormFields()
   const saved = useFormValues()
-  const layer = useRef<HTMLDivElement>(null)
-  const { focused, closed, setClosed, onFocus, onBlur } = useFocusedName()
   const doc = state.doc
+  const { active, open } = useQuestions()
+  const { focused, onFocus, onBlur } = useFocusedName(name => doc?.status[name]?.kind === 'review')
   const mine = fields && doc ? fields.filter(f => f.source === page.source) : []
   const later = (f: FormField) => !!doc?.laterFields.includes(f.name)
-  const tags = tagsFor(mine, f => noteKind(doc?.status[f.name], later(f), focused === f.name), f => doc?.status[f.name], size, focused)
+  // The box being asked about has the card beside it instead of a pill.
+  const kindOf = (f: FormField) => (f.name === active ? null : noteKind(doc?.status[f.name], later(f), focused === f.name))
+  const tags = tagsFor(mine, kindOf, f => doc?.status[f.name], size, focused)
   if (!doc || mine.length === 0) return null
   const { fields: values, status } = doc
   const valueOf = (f: FormField) => (f.name in values ? values[f.name] : saved?.[f.name])
   const pending = (f: FormField) => status[f.name]
   const shown = (f: FormField) => { const s = pending(f); return s?.kind === 'review' ? s.value : valueOf(f) }
-  const boxOf = (f: FormField) => layer.current?.querySelector<HTMLElement>(`[data-field="${f.name.replace(/["\\]/g, '\\$&')}"]`)
-  const changeIt = (f: FormField) => { const el = boxOf(f); el?.focus(); if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.select() }
-  // Leaving the box first saves words she changed as hers; then the cursor goes back in the (new) box.
-  const keep = (f: FormField) => {
-    boxOf(f)?.blur()
-    dispatch({ type: 'accept', name: f.name })
-    setTimeout(() => boxOf(f)?.focus(), 0)
-  }
-  const closeCard = (f: FormField) => { setClosed(f.name); boxOf(f)?.focus() }
+  // A radio group's first button stands for the group.
+  const first = (f: FormField) => mine.find(m => m.name === f.name) === f
   return (
-    <div className="fill-field-layer" ref={layer} onFocus={onFocus} onBlur={onBlur}>
+    <div className="fill-field-layer" onFocus={onFocus} onBlur={onBlur}>
       {mine.map((f, i) => {
         const tag = tags.get(f)
         return [
           <FieldInput key={`${f.name}-${i}`} field={f} size={size} value={shown(f)} state={boxState(pending(f), later(f), answered(f, valueOf(f)))}
+            asked={f.name === active && first(f)}
             onChange={value => dispatch({ type: 'setField', name: f.name, value })}
             onAccept={() => dispatch({ type: 'accept', name: f.name })} covers={typeof saved?.[f.name] === 'string' && hasValue(saved[f.name])} />,
-          tag && <FieldNote key={`note-${f.name}`} kind={tag.kind} field={f} size={size} top={tag.top} under={tag.under} status={pending(f)}
-            focused={focused === f.name && closed !== f.name} onAccept={() => keep(f)}
-            onChangeIt={() => changeIt(f)} onShowBox={() => boxOf(f)?.focus()} onClose={() => closeCard(f)} />,
+          tag && <FieldNote key={`note-${f.name}`} kind={tag.kind} field={f} size={size} top={tag.top} under={tag.under}
+            status={pending(f)} onAsk={() => open(f.name)} />,
         ]
       })}
       {dateOffers(mine, f => !shown(f)).map(({ field, fill }) => (

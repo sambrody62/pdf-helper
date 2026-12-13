@@ -18,7 +18,13 @@ interface Props {
   onAccept?: () => void
   /** The page image already shows words saved in the PDF here, so the box hides them under its own. */
   covers?: boolean
+  /** The open question is about this box: it shows as waiting and points to the card. */
+  asked?: boolean
 }
+
+/** `data-state`, plus the link to the open question's card when it is about this box. */
+const marks = ({ state, asked }: Props) =>
+  ({ 'data-state': asked ? 'review' : state, 'aria-describedby': asked ? 'active-question' : undefined })
 
 /** Smallest tap area for a finger, in screen pixels. */
 const HIT = 44
@@ -64,7 +70,8 @@ function hitArea(field: FormField, size: Props['size']): CSSProperties {
  * A lone checkbox saves true/false; a radio or a box in a checkbox group saves
  * its own value ('' when a group box is unticked). Clicking the suggested button keeps the suggestion.
  */
-function ButtonInput({ field, value, size, onChange, state, onAccept }: Props) {
+function ButtonInput(props: Props) {
+  const { field, value, size, onChange, state, onAccept } = props
   const { width, height } = place(field, size)
   const own = field.exportValue
   const radio = field.type === 'radio'
@@ -74,7 +81,7 @@ function ButtonInput({ field, value, size, onChange, state, onAccept }: Props) {
   const pick = (on: boolean) => onChange(own === undefined ? on : on ? own : '')
   return (
     <label className="fill-hit" style={hitArea(field, size)}>
-      <input type={radio ? 'radio' : 'checkbox'} className="fill-field" data-state={state} style={{ width, height }}
+      <input type={radio ? 'radio' : 'checkbox'} className="fill-field" {...marks(props)} style={{ width, height }}
         name={radio ? `fill-${field.name}` : undefined} aria-label={name} data-field={field.name}
         checked={checked} onChange={e => (keep ? onAccept?.() : pick(e.target.checked))}
         // A picked radio button sends no change when clicked again.
@@ -98,7 +105,7 @@ function ChoiceInput(props: Props) {
     else onChange(v)
   }
   return (
-    <select className="fill-field" style={place(field, size)} aria-label={field.label} data-field={field.name} data-state={state}
+    <select className="fill-field" style={place(field, size)} aria-label={field.label} data-field={field.name} {...marks(props)}
       data-covers={props.covers || undefined} value={waiting ? SUGGESTED : picked} onChange={e => change(e.target.value)}>
       {waiting && <option hidden value={SUGGESTED}>{options.find(o => o.value === picked)?.label ?? picked}</option>}
       <option value="" />
@@ -123,13 +130,14 @@ export function FieldInput(props: Props) {
       const text = typeof value === 'string' ? value : ''
       if (state === 'review') {
         return <ReviewText key={text} suggestion={text} multiline={field.multiline} className={className} style={style}
-          label={label} name={field.name} maxLength={field.comb} onChange={onChange} onAccept={() => props.onAccept?.()} />
+          label={label} name={field.name} maxLength={field.comb} describedBy={marks(props)['aria-describedby']}
+          onChange={onChange} onAccept={() => props.onAccept?.()} />
       }
       if (field.multiline) {
-        return <textarea className={className} style={style} aria-label={label} data-field={field.name} data-state={state}
+        return <textarea className={className} style={style} aria-label={label} data-field={field.name} {...marks(props)}
           data-covers={props.covers || undefined} value={text} onChange={e => onChange(e.target.value)} />
       }
-      return <input type="text" className={className} style={style} aria-label={label} data-field={field.name} data-state={state}
+      return <input type="text" className={className} style={style} aria-label={label} data-field={field.name} {...marks(props)}
         data-covers={props.covers || undefined} maxLength={field.comb} value={text} onChange={e => onChange(e.target.value)} />
     }
   }

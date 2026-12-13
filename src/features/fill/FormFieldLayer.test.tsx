@@ -186,20 +186,10 @@ describe('FormFieldLayer field status', () => {
     expect(current().doc!.fields[NAME]).toBeUndefined()
   })
 
-  it('Use this puts the suggestion in with its source', async () => {
+  it('typing over the suggestion and pressing Enter saves her words as typed', async () => {
     const { current } = withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }])
-    await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
-    expect(screen.getByText('From Lease, page 2')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Use this' }))
-    expect(current().doc!.fields[NAME]).toBe('Jane')
-    expect(current().doc!.status[NAME]).toEqual({ kind: 'filled', source: PAPER })
-    expect(screen.getByRole('textbox', { name: 'first name' })).toHaveAttribute('data-state', 'filled')
-  })
-
-  it('Change it lets her type her own answer, saved as typed when she presses Enter', async () => {
-    const { current } = withActions([{ type: 'suggest', rows: [{ name: NAME, value: 'Jane', source: PAPER }] }])
-    await userEvent.click(screen.getByRole('textbox', { name: 'first name' }))
-    await userEvent.click(screen.getByRole('button', { name: 'Change it' }))
+    const box = screen.getByRole('textbox', { name: 'first name' })
+    await userEvent.tripleClick(box)
     await userEvent.keyboard('Joan')
     expect(current().doc!.fields[NAME]).toBeUndefined()
     await userEvent.keyboard('{Enter}')

@@ -12,8 +12,6 @@ vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil
 vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fillForm: vi.fn(), research: vi.fn() }))
 vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
 
-const county = { id: 'q1', text: 'What county do you live in?', fields: ['county'], help: '', researchable: false }
-
 const fill = async () => {
   const user = userEvent.setup()
   setup()
@@ -21,7 +19,7 @@ const fill = async () => {
   return user
 }
 
-describe('the Fill panel', () => {
+describe('the Fill panel and checks on the paper', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
@@ -29,73 +27,50 @@ describe('the Fill panel', () => {
   })
   afterEach(() => vi.unstubAllGlobals())
 
-  it('opens with answers to check, each with its box, page, value and source', async () => {
-    await fill()
-    const list = await screen.findByRole('region', { name: 'Check these' })
-    const rows = within(list).getAllByRole('listitem')
-    expect(rows.map(r => r.textContent)).toEqual([
-      expect.stringMatching(/Full name · page 1JaneFrom your details/),
-      expect.stringMatching(/State · page 1New YorkOur best guess/),
-    ])
+  it('answers to check show one at a time in the card, not in a panel', async () => {
+    const user = await fill()
+    const check = await screen.findByRole('region', { name: 'Full name' })
+    expect(within(check).getByText('Jane')).toBeInTheDocument()
+    expect(within(check).getByText('From your details')).toBeInTheDocument()
+    expect(screen.queryByRole('complementary', { name: 'Fill' })).not.toBeInTheDocument()
     expect(screen.getByText('Check 2 answers we weren’t sure of. They’re marked on the paper.')).toBeInTheDocument()
+    await user.click(within(check).getByRole('button', { name: 'Use this: Full name' }))
+    const next = await screen.findByRole('region', { name: 'State' })
+    expect(within(next).getByText('New York')).toBeInTheDocument()
+    expect(within(next).getByText('Our best guess')).toBeInTheDocument()
   })
 
-  it('Use this accepts a waiting box: it is written in with its source and leaves the list', async () => {
+  it('Use this writes the answer in with its source; the last one says All set', async () => {
     const user = await fill()
     await user.click(await screen.findByRole('button', { name: 'Use this: Full name' }))
     expect(seen.fields.name).toBe('Jane')
     expect(seen.doc?.status.name).toEqual({ kind: 'filled', source: { kind: 'details' } })
-    expect(screen.queryByRole('button', { name: 'Use this: Full name' })).not.toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Use this: State' }))
+    expect(screen.queryByRole('region')).not.toBeInTheDocument()
+    expect(await screen.findByText('All set. Sign when you’re ready.')).toBeInTheDocument()
   })
 
-  it('Change it closes the panel and puts the cursor in the box on the paper', async () => {
-    const box = document.createElement('input')
-    box.dataset.field = 'name'
-    box.value = 'Jane'
-    document.body.append(box)
+  it('a check left for later is marked later and keeps its suggestion', async () => {
     const user = await fill()
-    await user.click(await screen.findByRole('button', { name: 'Change it: Full name' }))
-    expect(screen.queryByRole('complementary', { name: 'Fill' })).not.toBeInTheDocument()
-    await waitFor(() => expect(box).toHaveFocus())
-    box.remove()
+    await user.click(within(await screen.findByRole('region', { name: 'Full name' })).getByRole('button', { name: "I'll find it later" }))
+    expect(seen.doc?.laterFields).toEqual(['name'])
+    expect(seen.doc?.status.name).toMatchObject({ kind: 'review', value: 'Jane' })
+    expect(await screen.findByRole('region', { name: 'State' })).toBeInTheDocument()
   })
 
-  it('after Use this, the keyboard moves to the next answer\'s Use this, then to the panel heading', async () => {
+  it('Not for me drops the suggestion', async () => {
     const user = await fill()
-    await user.click(await screen.findByRole('button', { name: 'Use this: Full name' }))
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Use this: State' })).toHaveFocus())
-    await user.keyboard('{Enter}')
-    await waitFor(() => expect(screen.getByRole('heading', { name: 'Fill' })).toHaveFocus())
+    await user.click(within(await screen.findByRole('region', { name: 'Full name' })).getByRole('button', { name: 'Not for me' }))
+    expect(seen.doc?.status.name).toBeUndefined()
+    await screen.findByRole('region', { name: 'State' })
   })
 
-  it('says there is nothing to check once every answer is settled', async () => {
-    const user = await fill()
-    await user.click(await screen.findByRole('button', { name: 'Use this: Full name' }))
-    await user.click(screen.getByRole('button', { name: 'Use this: State' }))
-    expect(screen.queryByRole('region', { name: 'Check these' })).not.toBeInTheDocument()
-    expect(screen.getByText('Nothing to check right now. Press Fill to fill in this form.')).toBeInTheDocument()
-  })
-
-  it('Add instructions opens the Instructions and notes panel in its place', async () => {
-    const user = await fill()
-    await user.click(await screen.findByRole('button', { name: 'Add instructions' }))
-    expect(seen.panel).toEqual({ id: 'notes' })
-  })
-
-  it('keeps her questions and answers when she closes the panel; Fill opens it again where she was', async () => {
-    vi.mocked(service.fillForm).mockReset().mockResolvedValueOnce(reply({ values: { state: 'ny' }, questions: [county] }))
-      .mockResolvedValueOnce(reply({ values: { county: 'Mercer' }, sources: { county: 'answer' } }))
-    const user = await fill()
-    await user.type(await screen.findByRole('textbox', { name: `Answer: ${county.text}` }), 'Mer')
-    await user.click(screen.getByRole('button', { name: 'Close panel' }))
-    expect(screen.queryByRole('complementary', { name: 'Fill' })).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Fill' }))
-    const answer = await screen.findByRole('textbox', { name: `Answer: ${county.text}` })
-    expect(within(screen.getByRole('complementary', { name: 'Fill' })).getByText('New York')).toBeInTheDocument()
-    expect(service.fillForm).toHaveBeenCalledTimes(1)
-    await user.type(answer, 'cer')
-    await user.click(screen.getByRole('button', { name: 'Next' }))
-    await waitFor(() => expect(seen.fields.county).toBe('Mercer'))
-    expect(vi.mocked(service.fillForm).mock.calls[1][0].answers).toEqual([{ question: county.text, answer: 'Mercer' }])
+  it('the Fill panel says where questions show when nothing is running', async () => {
+    vi.mocked(service.fillForm).mockResolvedValue(reply())
+    setup()
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Fill' }))
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Fill' })).toBeEnabled())
+    expect(seen.panel).toBeNull()
   })
 })
