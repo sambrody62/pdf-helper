@@ -11,9 +11,12 @@ vi.mock('../shared/pdfjs', () => ({
 vi.mock('../shared/factDb', () => import('../shared/factDb.memory.testutil'))
 
 import { fakeFormPdf, pdfFile, renderWorkspace } from './testHarness'
+import { resetFactDb } from '../shared/factDb.memory.testutil'
+import { YOU_TOLD_US, addDocument, addFacts } from '../shared/factStore'
 
 beforeEach(() => {
   localStorage.clear()
+  resetFactDb()
   loadPdf.mockImplementation(() => ({ promise: Promise.resolve(fakeFormPdf(1)), destroy: vi.fn() }))
 })
 afterEach(() => { cleanup(); vi.restoreAllMocks() })
@@ -44,6 +47,33 @@ describe('Welcome', () => {
   it('does not show for someone who already saved her details', async () => {
     localStorage.setItem('pdf-helper.my-details', JSON.stringify({ firstName: 'Jane' }))
     await openFirstTime()
+    expect(screen.queryByRole('complementary', { name: 'Welcome' })).not.toBeInTheDocument()
+  })
+
+  it('stays away later, too, for someone who had saved her details when she first came', async () => {
+    localStorage.setItem('pdf-helper.my-details', JSON.stringify({ firstName: 'Jane' }))
+    await openFirstTime()
+    await screen.findByRole('group', { name: 'Document actions' })
+    expect(localStorage.getItem('ph-welcomed')).not.toBeNull()
+    localStorage.removeItem('pdf-helper.my-details')
+    cleanup()
+    await openFirstTime()
+    await new Promise(r => setTimeout(r, 0))
+    expect(screen.queryByRole('complementary', { name: 'Welcome' })).not.toBeInTheDocument()
+  })
+
+  it('does not show for someone with saved facts', async () => {
+    await addFacts([{ docId: null, text: 'Name: Jane', source: YOU_TOLD_US, edited: false }])
+    await openFirstTime()
+    await new Promise(r => setTimeout(r, 0))
+    expect(screen.queryByRole('complementary', { name: 'Welcome' })).not.toBeInTheDocument()
+    expect(localStorage.getItem('ph-welcomed')).not.toBeNull()
+  })
+
+  it('does not show for someone with saved papers', async () => {
+    await addDocument({ title: 'Bill', kind: 'pdf', blob: new Blob(['x']) })
+    await openFirstTime()
+    await new Promise(r => setTimeout(r, 0))
     expect(screen.queryByRole('complementary', { name: 'Welcome' })).not.toBeInTheDocument()
   })
 

@@ -7,7 +7,7 @@ export function WelcomePanel() {
   return (
     <>
       <p>Add a paper that shows your name and address, like a bill. Then they fill in by themselves.</p>
-      <div className="ph-panel-actions ph-panel-actions--stack">
+      <div className="ph-panel-actions">
         <Button tone="primary" icon="upload" onClick={() => show({ id: 'you', step: 'addPaper' })}>Add a paper</Button>
         <Button tone="quiet" onClick={() => close()}>Skip</Button>
       </div>
