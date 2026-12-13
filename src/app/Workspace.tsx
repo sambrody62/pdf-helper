@@ -9,6 +9,7 @@ import { Dock } from './Dock'
 import { Header } from './Header'
 import { menuItems } from './menuItems'
 import { useBridge } from './useBridge'
+import { useFocusRescue } from './useFocusRescue'
 
 const moreButton = () => document.querySelector<HTMLElement>('.ph-menu-trigger')
 
@@ -48,6 +49,7 @@ function OpenDocument({ name }: { name: string }) {
 /** The paper-first frame: header, desk (the one scroller) and dock, or the Open screen inside it. */
 export function Workspace() {
   const { state } = useDoc()
+  useFocusRescue(state.tool.kind !== 'select', state.doc !== null)
   if (!state.doc) {
     return (
       <div className="ph-workspace">
