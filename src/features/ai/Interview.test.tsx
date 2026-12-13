@@ -63,6 +63,12 @@ describe('Fill questions', () => {
     expect(scroll.mock.calls).toEqual([[{ block: 'nearest' }], [{ block: 'nearest' }]])
   })
 
+  it('when the questions arrive, the keyboard goes to their heading', async () => {
+    const user = userEvent.setup()
+    await open(user)
+    await waitFor(() => expect(screen.getByRole('heading', { name: 'A few questions' })).toHaveFocus())
+  })
+
   it('moves focus to the new questions after Next, so the keyboard is not lost', async () => {
     const pets = { id: 'q1', text: 'Do you have any pets?', fields: ['county'], help: '', researchable: false }
     vi.mocked(service.fillForm).mockReset()

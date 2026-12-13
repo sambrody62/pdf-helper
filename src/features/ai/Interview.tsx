@@ -24,6 +24,9 @@ interface Props {
 /** True when the focused button went away (it was removed or turned off), so the keyboard has no place. */
 export const focusLost = () => !document.activeElement || document.activeElement === document.body
 
+/** She is typing somewhere (a box on the paper): new questions don't take the keyboard from her. */
+const typing = () => !!document.activeElement?.matches('input, textarea, select, [contenteditable="true"]')
+
 const count = (n: number) => `${n} ${n === 1 ? 'question' : 'questions'}`
 
 /**
@@ -35,7 +38,7 @@ export function Interview({ questions, fields, busy, drafts, at, onProgress, onN
   const parts = useMemo(() => toParts(questions, fields), [questions, fields])
   const heading = useRef<HTMLHeadingElement>(null)
   const cards = useRef<HTMLDivElement>(null)
-  useEffect(() => { if (focusLost()) heading.current?.focus() }, [])
+  useEffect(() => { if (!typing()) heading.current?.focus() }, [])
   useEffect(() => { if (at > 0) cards.current?.querySelector<HTMLElement>('input, .ai-choice')?.focus() }, [at])
   const part = parts[at] ?? { questions: [] }
   const open = questions.filter(q => !isAnswered(drafts[q.id])).length
