@@ -127,4 +127,6 @@ export interface FormField {
   /** The words beside this button, e.g. "Married" for exportValue "1". */
   exportLabel?: string
   multiline?: boolean
+  /** A row of printed digit boxes (a comb field): how many boxes, one character each. */
+  comb?: number
 }

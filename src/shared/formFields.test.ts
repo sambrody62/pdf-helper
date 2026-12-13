@@ -34,6 +34,20 @@ async function makeForm(rotate = 0): Promise<PDFDocumentProxy> {
 }
 
 describe('readFormFields', () => {
+  it('reads a digit-box (comb) text box with how many boxes it has', async () => {
+    const doc = await PDFDocument.create()
+    const page = doc.addPage([600, 800])
+    const ssn = doc.getForm().createTextField('SSN part 1')
+    ssn.setMaxLength(3)
+    ssn.enableCombing()
+    ssn.addToPage(page, { x: 60, y: 700, width: 60, height: 20, borderWidth: 0 })
+    doc.getForm().createTextField('Name').addToPage(page, { x: 60, y: 600, width: 200, height: 20, borderWidth: 0 })
+    const pdf = (await pdfjs.getDocument({ data: await doc.save() }).promise) as unknown as PDFDocumentProxy
+    const [digits, name] = await readFormFields(pdf)
+    expect(digits.comb).toBe(3)
+    expect(name.comb).toBeUndefined()
+  })
+
   it('finds text, multi-line, checkbox, radio and dropdown boxes, skipping buttons', async () => {
     const fields = await readFormFields(await makeForm())
     expect(fields.map(f => [f.name, f.type])).toEqual([

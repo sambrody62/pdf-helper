@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
+import { TALL, isBlankName } from '../../shared/blankLines'
 import type { FormField } from '../../shared/types'
+import { combStyle } from './comb'
 
 interface Props {
   field: FormField
@@ -15,16 +17,23 @@ const fieldClass = (later?: boolean) => (later ? 'fill-field fill-later' : 'fill
 /** Smallest tap area for a finger, in screen pixels. */
 const HIT = 44
 
+/** Letter size in px: a blank line's own writing size (as the saved PDF draws it), else a share of the box. */
+function fontFor(field: FormField, boxPx: number, pageHeight: number): number {
+  const font = field.multiline ? pageHeight * 0.014 : isBlankName(field.name) ? boxPx / TALL : boxPx * 0.65
+  return Math.max(6, Math.min(font, 32))
+}
+
 function place(field: FormField, size: Props['size']): CSSProperties {
   const { x, y, w, h } = field.box
   const boxPx = h * size.height
-  const font = field.multiline ? size.height * 0.014 : boxPx * 0.65
+  const font = fontFor(field, boxPx, size.height)
   return {
     left: `${x * size.width}px`,
     top: `${y * size.height}px`,
     width: `${w * size.width}px`,
     height: `${boxPx}px`,
-    fontSize: `${Math.max(6, Math.min(font, 32))}px`,
+    fontSize: `${font}px`,
+    ...(field.comb ? combStyle(w * size.width, field.comb, font) : {}),
   }
 }
 
@@ -86,7 +95,7 @@ export function FieldInput(props: Props) {
           value={text} onChange={e => onChange(e.target.value)} />
       }
       return <input type="text" className={className} style={style} aria-label={label} data-field={field.name}
-        value={text} onChange={e => onChange(e.target.value)} />
+        maxLength={field.comb} value={text} onChange={e => onChange(e.target.value)} />
     }
   }
 }
