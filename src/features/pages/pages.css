@@ -4,7 +4,10 @@
 .page-item.is-dragging { opacity: 0.4; }
 .page-item.drop-before { box-shadow: -4px 0 0 var(--ph-blue); }
 .page-item.drop-after { box-shadow: 4px 0 0 var(--ph-blue); }
-.page-item .ph-page-tile { cursor: inherit; }
+/* The kit's tile look again: index.css's plain-button rule (button:not(.ph-button)) outranks .ph-page-tile. */
+.page-item .ph-page-tile { cursor: inherit; padding: 10px 8px 8px; border-color: transparent; background: transparent; }
+.page-item .ph-page-tile:hover { border-color: transparent; background: var(--ph-surface); }
+.page-item .ph-page-tile[aria-current="page"] { border-color: #aec2e0; background: var(--ph-blue-soft); }
 
 .page-thumb-frame { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; overflow: hidden; }
 .page-thumb { background: #fff; transition: transform 0.15s; }
