@@ -8,7 +8,7 @@ import { saveFile } from '../../shared/saveFile'
 import { loadPdf } from '../../shared/pdfjs'
 import { requestSave } from '../../shared/saveRequest'
 import { openPageImages } from './pageImages'
-import { SaveButton } from '.'
+import { SaveButton, SaveHost } from '.'
 import { escapeFromBody, renderWithEscape, ToolLayer } from '../../shared/escape/testUtils'
 
 vi.mock('../../shared/pdfjs', () => ({
@@ -41,14 +41,14 @@ vi.mock('./pageImages', () => ({
   })),
 }))
 
-function Opener({ bytes, later }: { bytes: Uint8Array; later?: string[] }) {
+function Opener({ bytes, later, bare }: { bytes: Uint8Array; later?: string[]; bare?: boolean }) {
   const { state, dispatch } = useDoc()
   useEffect(() => {
     dispatch({ type: 'open', name: 'lease.pdf', bytes, pageCount: 2 })
     dispatch({ type: 'setField', name: 'Name', value: 'Jane' })
     if (later) dispatch({ type: 'markLater', names: later })
   }, [dispatch, bytes, later])
-  return <><SaveButton /><output aria-label="changed">{String(state.dirty)}</output></>
+  return <>{bare ? <SaveHost /> : <SaveButton />}<output aria-label="changed">{String(state.dirty)}</output></>
 }
 
 async function openDialog(bytes?: Uint8Array, under: ReactNode = null) {
@@ -168,6 +168,14 @@ describe('SaveButton', () => {
     escapeFromBody()
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(tool).not.toHaveBeenCalled()
+  })
+
+  it('SaveHost has no button of its own and opens on a save request', async () => {
+    renderWithEscape(<DocProvider><Opener bytes={await numberedPdf(2)} bare /></DocProvider>)
+    await screen.findByLabelText('changed')
+    expect(screen.queryByRole('button', { name: 'Save' })).not.toBeInTheDocument()
+    act(() => requestSave())
+    expect(await screen.findByRole('dialog', { name: 'Check before saving' })).toBeInTheDocument()
   })
 
   it('says so in plain words when the pages cannot be drawn', async () => {

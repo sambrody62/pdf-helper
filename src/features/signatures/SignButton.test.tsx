@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DocProvider, useDoc } from '../../shared/DocContext'
-import { SignButton } from './index'
+import { SignButton, SignDialogHost } from './index'
 import { resetMemoryDb } from './memoryDb.testutil'
 import type { SavedSignature } from './types'
 import { renderWithEscape } from '../../shared/escape/testUtils'
@@ -32,6 +32,17 @@ function setup() {
 }
 
 beforeEach(() => resetMemoryDb([saved]))
+
+describe('SignDialogHost', () => {
+  it('shows the Sign window at once; picking a signature sets the tool and closes it', async () => {
+    const onClose = vi.fn()
+    const user = userEvent.setup()
+    renderWithEscape(<DocProvider><SignDialogHost onClose={onClose} /><ToolProbe /></DocProvider>)
+    await user.click(await within(screen.getByRole('dialog', { name: 'Sign' })).findByRole('button', { name: 'Full name' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(JSON.parse(screen.getByLabelText('tool').textContent!)).toEqual({ kind: 'signature', dataUrl: PNG, aspect: 3 })
+  })
+})
 
 describe('SignButton', () => {
   it('opens a panel listing saved signatures', async () => {

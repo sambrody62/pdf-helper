@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { EmailButton } from './index'
+import { EmailButton, EmailHost } from './index'
 import { finishedPdf } from './finishedPdf'
 import { sendPdfEmail } from './send'
 import { EmailError } from './errors'
@@ -41,6 +41,31 @@ async function openDialog() {
   await screen.findByText(/lease\.pdf · 340 KB/)
   return user
 }
+
+describe('EmailHost', () => {
+  it('opens the email window at once, without its button', async () => {
+    renderWithEscape(<EmailHost onClose={vi.fn()} />)
+    expect(await screen.findByText(/lease\.pdf · 340 KB/)).toBeInTheDocument()
+    expect(screen.getByRole('dialog', { name: 'Email this PDF' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Email' })).not.toBeInTheDocument()
+  })
+
+  it('checks for empty boxes first, and "Go back" closes the host', async () => {
+    doc = { ...blank, askedFields: [{ name: 'county', label: 'County' }] }
+    const onClose = vi.fn()
+    renderWithEscape(<EmailHost onClose={onClose} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Go back' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(finishedPdf).not.toHaveBeenCalled()
+  })
+
+  it('Cancel in the email window closes the host', async () => {
+    const onClose = vi.fn()
+    renderWithEscape(<EmailHost onClose={onClose} />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancel' }))
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+})
 
 describe('EmailButton', () => {
   it('opens "Email this PDF" with the subject filled in and the attachment shown', async () => {

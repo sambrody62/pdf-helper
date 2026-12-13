@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { fileName } from '../../shared/saveFile'
 import { useStillEmpty } from '../../shared/StillEmpty'
@@ -9,11 +9,12 @@ import { loadGis } from './googleAuth'
 
 const clientId = (): string => import.meta.env.VITE_GOOGLE_CLIENT_ID ?? ''
 
-export function EmailButton() {
+/** The email window without a button. It checks for empty boxes first; going back closes it. */
+export function EmailHost({ onClose }: { onClose: () => void }) {
   const { state } = useDoc()
   const [pdf, setPdf] = useState<PdfState | null>(null)
   const openCount = useRef(0)
-  const button = useRef<HTMLButtonElement>(null)
+  const started = useRef(false)
   const doc = state.doc
 
   function open() {
@@ -30,16 +31,15 @@ export function EmailButton() {
     if (clientId()) loadGis().catch(() => undefined)
   }
 
-  const gate = useStillEmpty('Send anyway', open)
-
-  function close() {
-    setPdf(null)
-    button.current?.focus()
-  }
+  const gate = useStillEmpty('Send anyway', open, onClose)
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    gate.check()
+  })
 
   return (
     <>
-      <button ref={button} type="button" onClick={gate.check} disabled={!doc}>Email</button>
       {gate.dialog}
       {doc && pdf && (
         <EmailDialog
@@ -47,9 +47,28 @@ export function EmailButton() {
           subject={doc.name.replace(/\.[^.]+$/, '')}
           pdf={pdf}
           clientId={clientId()}
-          onClose={close}
+          onClose={() => { setPdf(null); onClose() }}
         />
       )}
+    </>
+  )
+}
+
+/** "Email" button plus its window. */
+export function EmailButton() {
+  const { state } = useDoc()
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+
+  function close() {
+    setOpen(false)
+    button.current?.focus()
+  }
+
+  return (
+    <>
+      <button ref={button} type="button" onClick={() => setOpen(true)} disabled={!state.doc}>Email</button>
+      {open && <EmailHost onClose={close} />}
     </>
   )
 }
