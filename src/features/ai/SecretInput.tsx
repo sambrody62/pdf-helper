@@ -1,32 +1,27 @@
-import { useState } from 'react'
-import { maskNumber } from '../../shared/myDetails'
+import { useId, useState } from 'react'
+import { Button } from '../../shared/pdf-ui'
 
 interface Props {
   label: string
+  /** Shown small after the label, like "9 numbers". */
+  hint?: string
   value: string
+  numeric: boolean
   onChange: (value: string) => void
 }
 
-/** A private number: shown as •••-••-1234 until she taps "Show". */
-export function SecretInput({ label, value, onChange }: Props) {
-  const [shown, setShown] = useState(!value)
-  // After "Show", the box takes the place of the button, so keyboard focus moves into it.
-  const [revealed, setRevealed] = useState(false)
-  if (!shown) {
-    return (
-      <div className="ai-field">
-        <span className="ai-label">{label}</span>
-        <div className="ai-secret">
-          <span className="ai-masked">{maskNumber(value)}</span>
-          <button type="button" aria-label={`Show ${label}`} onClick={() => { setShown(true); setRevealed(true) }}>Show</button>
-        </div>
-      </div>
-    )
-  }
+/** A box for a private number: dots until she taps Show. */
+export function SecretInput({ label, hint, value, numeric, onChange }: Props) {
+  const [shown, setShown] = useState(false)
+  const id = useId()
   return (
-    <label>
-      {label}
-      <input type="text" autoFocus={revealed} autoComplete="off" spellCheck={false} value={value} onChange={e => onChange(e.target.value)} />
-    </label>
+    <div className="ph-secret-field">
+      <label htmlFor={id}><small>{label}{hint ? ` · ${hint}` : ''}</small></label>
+      <span className="ph-secret">
+        <input id={id} className="ph-input" type={shown ? 'text' : 'password'} inputMode={numeric ? 'numeric' : 'text'}
+          autoComplete="off" spellCheck={false} autoFocus data-1p-ignore value={value} onChange={e => onChange(e.target.value)} />
+        <Button tone="quiet" aria-pressed={shown} onClick={() => setShown(s => !s)}>{shown ? 'Hide' : 'Show'}</Button>
+      </span>
+    </div>
   )
 }

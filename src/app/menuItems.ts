@@ -31,7 +31,6 @@ export function menuItems({ pick, askClose, show, showPanel, setTool }: Wiring):
     { id: 'pages', label: 'Pages', icon: 'pages', onPick: opener => showPanel({ id: 'pages' }, opener) },
     { id: 'help', label: 'Help', icon: 'help', onPick: opener => showPanel({ id: 'help' }, opener) },
     bridge('fill-details', 'Fill my details', 'spark', 'detailsFill'),
-    bridge('my-details', 'My details', 'user', 'myDetails'),
     bridge('documents', 'My documents', 'file', 'documents'),
     { id: 'text', label: 'Add text', icon: 'type', onPick: () => setTool({ kind: 'text' }) },
     { id: 'check', label: 'Add a checkmark', icon: 'check', onPick: () => setTool({ kind: 'check' }) },

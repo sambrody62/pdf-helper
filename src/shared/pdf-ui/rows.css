@@ -19,6 +19,7 @@
 .ph-mini-form label { display: grid; gap: 3px; font-weight: 600; font-size: 14px; }
 .ph-mini-form small { color: var(--ph-muted); font-size: 12px; font-weight: 600; }
 .ph-mini-form .ph-panel-actions { margin: 4px 0 0; }
+.ph-secret-field { display: grid; gap: 3px; }
 .ph-secret { display: flex; gap: 4px; align-items: center; }
 .ph-secret .ph-input { flex: 1; min-width: 0; letter-spacing: .08em; }
 
