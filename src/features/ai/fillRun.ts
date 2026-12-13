@@ -84,7 +84,7 @@ export async function aiRound(r: Run, keep?: Question[]) {
   try {
     const { rows, questions } = await askRound(s, r.signal)
     if (r.signal.aborted) return
-    record(r, await applyRows(rows, evidenceOf(s), s.fields, r))
+    record(r, await applyRows(rows, evidenceOf(s), s.fields, r, !r.tally.current.wrote))
     if (r.signal.aborted) return
     if (!questions.length) return endRun(r)
     r.show({ step: 'asking', questions })
@@ -122,7 +122,7 @@ export async function firstRound(r: Run, pdf: PDFDocumentProxy | null, sources: 
   if (r.signal.aborted) return
   const local = detailRows(fields)
   r.tally.current = { ...newTally(), twoPeople: local.twoPeople }
-  record(r, await applyRows(local.rows, NO_EVIDENCE, fields, r))
+  record(r, await applyRows(local.rows, NO_EVIDENCE, fields, r, true))
   if (r.signal.aborted) return
   if (offline()) {
     r.tally.current.offline = true

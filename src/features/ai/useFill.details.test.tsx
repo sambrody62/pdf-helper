@@ -50,6 +50,18 @@ describe('Fill: her saved details first, on this device', () => {
     expect(seen.fields).not.toHaveProperty('boss')
   })
 
+  it('brings the first box about to be written into view when Fill starts, at once with reduced motion', async () => {
+    const box = document.createElement('input')
+    box.dataset.field = 'nm'
+    document.body.append(box)
+    const scroll = vi.fn()
+    box.scrollIntoView = scroll
+    await fill()
+    await waitFor(() => expect(seen.fields.nm).toBe('Jane Doe'))
+    expect(scroll).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' })
+    box.remove()
+  })
+
   it('offline, fills from her details only and says so', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     await fill()

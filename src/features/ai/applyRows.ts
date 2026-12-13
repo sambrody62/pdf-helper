@@ -7,7 +7,7 @@ import type { FieldValues, OpenDoc } from '../../shared/types'
 import type { AiField } from './describeFields'
 import type { Suggestion } from './fillRows'
 import { isSure, type Evidence } from './sureRule'
-import { writeInOrder, type Placed } from './writeInOrder'
+import { inReadingOrder, lessMotion, writeInOrder, type Placed } from './writeInOrder'
 
 /** Where rows go: the open document (read fresh each time), the answers saved in the PDF, and its dispatch. */
 export interface Target {
@@ -18,6 +18,15 @@ export interface Target {
 }
 
 const FRESH_MS = 600
+
+const boxEl = (name: string) => document.querySelector<HTMLElement>(`[data-field="${name.replace(/["\\]/g, '\\$&')}"]`)
+
+/** Brings a box into view (or its page, when the box isn't drawn yet), at once when she asked for less motion. */
+function reveal(name: string, pageId: string | undefined) {
+  const behavior = lessMotion() ? 'auto' : 'smooth'
+  const el = boxEl(name) ?? (pageId ? document.getElementById(`page-${pageId}`) : null)
+  el?.scrollIntoView?.({ block: 'center', behavior })
+}
 
 /** Marks a box just filled so it wipes in (fill.css `[data-fresh]`). */
 function markFresh(name: string) {
@@ -32,14 +41,16 @@ function markFresh(name: string) {
 /**
  * Puts rows on the paper. Boxes she typed, or that already have an answer (even one saved in the PDF),
  * are left alone. Her private numbers go back in on this device. Sure rows write in one by one, in the
- * form's order; the rest wait on the paper as suggestions. Gives how many were written and which wait.
+ * form's order (`show`: the first is brought into view); then the rest wait on the paper as suggestions.
+ * Gives how many were written and which wait.
  */
-export async function applyRows(rows: Suggestion[], ev: Evidence, order: AiField[], to: Target): Promise<{ wrote: number; waiting: string[] }> {
+export async function applyRows(rows: Suggestion[], ev: Evidence, order: AiField[], to: Target, show = false): Promise<{ wrote: number; waiting: string[] }> {
   const doc = to.doc()
   if (!doc) return { wrote: 0, waiting: [] }
   const free = rows.filter(r => !taken(doc, r.field.name, to.saved()))
   const raw: FieldValues = Object.fromEntries(free.map(r => [r.field.name, r.value]))
-  const values = putBackPrivate(raw, loadDetails(), free.map(r => r.field))
+  // All the form's boxes, so a number split over parts she partly typed still splits right.
+  const values = putBackPrivate(raw, loadDetails(), order)
   const index = new Map(order.map((f, i) => [f.name, i]))
   const sure: Placed[] = []
   const check: SourcedValue[] = []
@@ -50,7 +61,10 @@ export async function applyRows(rows: Suggestion[], ev: Evidence, order: AiField
     if (isSure(r, ev)) sure.push({ row, page: r.field.page, order: index.get(name) ?? 0 })
     else check.push(row)
   }
-  if (check.length) to.dispatch({ type: 'suggest', rows: check })
+  const first = inReadingOrder(sure)[0]
+  const page = first && order.find(f => f.name === first.name)?.page
+  if (show && first) reveal(first.name, page ? doc.pages[page - 1]?.id : undefined)
   await writeInOrder(sure, to.dispatch, to.signal, markFresh)
+  if (check.length && !to.signal.aborted) to.dispatch({ type: 'suggest', rows: check })
   return { wrote: sure.length, waiting: check.map(c => c.name) }
 }
