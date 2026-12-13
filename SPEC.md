@@ -94,8 +94,9 @@ One message for the whole app, in a pill above the dock. `src/shared/notice/Noti
 `NoticeProvider` (mounted in `App`) and `useNotice()` → `{ notice, say({text, tone, action?}), dismiss() }`.
 Tones: `success` fades after 6 s; `info` stays until the next message replaces it; `warning` and
 `error` stay until she taps the X or the action button (`action: {label, run}`, e.g. "Try again").
-A new message replaces the old one. `src/shared/pdf-ui/LiveMessage.tsx` draws it (`.ph-message`,
-`role="status"`, errors `role="alert"`); `Workspace` renders it. Typing mistakes stay beside their input.
+A new message replaces the old one. `src/shared/pdf-ui/LiveMessage.tsx` draws it: one `role="status"`
+and one `role="alert"` region always on the page (empty when quiet); errors go in the alert, the rest in
+the status. `Workspace` renders it and clears it when a PDF opens or closes. Typing mistakes stay beside their input.
 
 ### Escape
 
@@ -225,8 +226,10 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   it as it is.", one row per box (ending "· you said later" for `laterFields`), [Save anyway]/[Send
   anyway] (focused) and [Back]. Tapping a row closes the panel and puts the cursor in that box.
 - A finished save says "PDF saved." ("Pictures saved.", "Word file saved.") in the live message,
-  marks the document saved and keeps the panel open. A failed save shows "Couldn’t save the PDF.
-  Try again." in the panel and as an error with Try again in the live message.
+  keeps the panel open and marks the document saved (`markSaved` carries the saved doc; changes
+  made during the save stay unsaved). A failed save shows "Couldn’t save the PDF. Try again." in the
+  panel (quiet) and as an error in the live message, whose Try again opens Send so the next save has
+  her latest changes. Each time the choices show, focus goes to Save PDF (the panel while it waits).
 
 ### email — `EmailBody`
 - `EmailBody({ onBack })`, the Send panel at `step:'email'` (Send → More → Email PDF, after the
