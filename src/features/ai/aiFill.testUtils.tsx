@@ -26,8 +26,9 @@ export const fields: AiField[] = [
 export const reply = (p: Partial<FillResponse> = {}): FillResponse => ({ values: {}, sources: {}, unsure: [], questions: [], ...p })
 
 /** What the open document's form values (and the whole document) are, as last rendered. */
-export const seen: { fields: Record<string, unknown>; doc: OpenDoc | null; panel: PanelRequest | null; questions: Questions | null } =
-  { fields: {}, doc: null, panel: null, questions: null }
+export const seen: {
+  fields: Record<string, unknown>; doc: OpenDoc | null; panel: PanelRequest | null; questions: Questions | null; dispatch: (a: DocAction) => void
+} = { fields: {}, doc: null, panel: null, questions: null, dispatch: () => {} }
 
 /** The dock's Fill button, the Fill panel when open, the open question's card, and the live message, as the app wires them. */
 function FillWiring() {
@@ -59,6 +60,7 @@ function Harness({ first }: { first: DocAction[] }) {
   }, [dispatch, first])
   seen.fields = state.doc?.fields ?? {}
   seen.doc = state.doc
+  seen.dispatch = dispatch
   seen.panel = usePanels().panel
   return state.doc ? <FillWiring /> : null
 }

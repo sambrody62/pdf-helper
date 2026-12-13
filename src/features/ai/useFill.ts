@@ -3,7 +3,7 @@ import { useDoc } from '../../shared/DocContext'
 import { useNotice } from '../../shared/notice/NoticeContext'
 import { usePanels } from '../../shared/panels/PanelContext'
 import { useFormValues } from '../../shared/useFormFields'
-import { emptySession, saveReplies, type Reply } from './aiSession'
+import { emptySession, keepFacts, saveReplies, type Reply } from './aiSession'
 import type { AiField } from './describeFields'
 import type { BoxMarks, Progress, ProgressUpdate } from './drafts'
 import { aiRound, endRun, firstRound, newTally, type FillStep, type Run } from './fillRun'
@@ -17,7 +17,9 @@ export interface FillSession {
   start: () => void
   /** Her answers to this part's questions: another round with the AI. */
   next: (replies: Reply[], marks: BoxMarks) => void
-  /** "That's all": stop asking. */
+  /** Keeps one answer she typed as a fact for next time, as soon as she saves it. */
+  saveAnswer: (question: string, answer: string) => void
+  /** "That's all for now": stop asking. */
   finish: (marks: BoxMarks) => void
   codeSaved: () => void
   codeCancelled: () => void
@@ -138,6 +140,8 @@ export function useFill(): FillSession {
     })
   }, [remember, launch, state, session])
 
+  const saveAnswer = useCallback((question: string, answer: string) =>
+    void keepFacts([{ question, answer, save: true }], session.current), [session])
   const finish = useCallback((marks: BoxMarks) => { remember(marks); launch(endRun) }, [remember, launch])
   const codeSaved = useCallback(() => { live.current.panels.show({ id: 'fill' }); launch(last.current) }, [launch, last, live])
   const codeCancelled = useCallback(() => {
@@ -147,6 +151,6 @@ export function useFill(): FillSession {
   const fields = useCallback(() => session.current.fields, [session])
   const { progress, updateProgress } = useProgress()
 
-  return useMemo(() => ({ state, busy, start, next, finish, codeSaved, codeCancelled, fields, progress, updateProgress }),
-    [state, busy, start, next, finish, codeSaved, codeCancelled, fields, progress, updateProgress])
+  return useMemo(() => ({ state, busy, start, next, saveAnswer, finish, codeSaved, codeCancelled, fields, progress, updateProgress }),
+    [state, busy, start, next, saveAnswer, finish, codeSaved, codeCancelled, fields, progress, updateProgress])
 }

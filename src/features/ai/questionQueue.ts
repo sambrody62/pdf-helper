@@ -47,3 +47,19 @@ export function openAsks(questions: Question[], fields: AiField[], drafts: Recor
 /** The box a card is about: the check's box, or the question's first box. */
 export const boxOf = (item: Item | null): string | null =>
   !item ? null : item.kind === 'check' ? item.name : item.question.fields[0] ?? null
+
+const words = (v: unknown) => (typeof v === 'boolean' ? (v ? 'Yes' : 'No') : String(v ?? '').trim())
+
+/**
+ * A question whose boxes she has all typed on the paper herself counts as answered with her words there, so the
+ * card never asks it again and the AI gets what the paper says.
+ */
+export function paperAnswers(questions: Question[], drafts: Record<string, Draft>, status: Record<string, FieldStatus>,
+  values: Record<string, unknown>): Record<string, Draft> {
+  const out = { ...drafts }
+  for (const q of questions) {
+    if (isAnswered(drafts[q.id]) || !q.fields.length || !q.fields.every(f => status[f]?.kind === 'typed')) continue
+    out[q.id] = { text: q.fields.map(f => words(values[f])).filter(Boolean).join(', ') }
+  }
+  return out
+}

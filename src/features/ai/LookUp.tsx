@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AiServiceError, research } from '../../shared/aiService'
 import { loadDetails } from '../../shared/myDetails'
 import { Button, Icon } from '../../shared/pdf-ui'
@@ -43,12 +43,16 @@ export function LookUp({ question, draft, context, keep, answer }: Props) {
   const [typing, setTyping] = useState(false)
   const [looking, setLooking] = useState(false)
   const [error, setError] = useState('')
+  // Once she has answered and the card moved on, a late look-up result is dropped.
+  const here = useRef(true)
+  useEffect(() => { here.current = true; return () => { here.current = false } }, [])
   const lookUp = async () => {
     setLooking(true)
     setError('')
     try {
       const d = loadDetails()
-      keep({ ...draft, found: await research({ question: hideNumbers(question.search ?? question.text, d), context: hideNumbers(context, d) }) })
+      const found = await research({ question: hideNumbers(question.search ?? question.text, d), context: hideNumbers(context, d) })
+      if (here.current) keep({ ...draft, found })
     } catch (e) {
       setError(e instanceof AiServiceError && e.code === 'cap' ? OUT_FOR_TODAY : CANT_LOOK)
     }

@@ -5,11 +5,12 @@ import { editBox, findBox } from '../../shared/focusBox'
 import { useNotice } from '../../shared/notice/NoticeContext'
 import { usePanels } from '../../shared/panels/PanelContext'
 import type { Questions } from '../../shared/questions/QuestionContext'
+import { shortLabel } from '../../shared/tagLabel'
 import { useFormFields } from '../../shared/useFormFields'
-import { EMPTY_DRAFT, LATER, NOT_FOR_ME, boxMarks, isAnswered, toReplies, type Draft } from './drafts'
+import { DONT_KNOW, EMPTY_DRAFT, LATER, NOT_FOR_ME, boxMarks, isAnswered, toReplies, type Draft } from './drafts'
 import type { Question } from './fillClient'
-import { allSet, leftForLater, partDone, toCheck } from './fillMessages'
-import { boxOf, checksOf, openAsks, reopen, roundOf, type Item } from './questionQueue'
+import { allSet, leftForLater, partDone, toAnswer, toCheck } from './fillMessages'
+import { boxOf, checksOf, openAsks, paperAnswers, reopen, roundOf, type Item } from './questionQueue'
 import type { Pick } from './questionParts'
 import type { FillSession } from './useFill'
 
@@ -22,6 +23,8 @@ export interface Flow {
   keep: (q: Question, d: Draft) => void
   /** Answers the question and goes on; after the round's last one, sends the answers to the AI. */
   answer: (q: Question, d: Draft) => void
+  /** "That's all for now": ends this round of questions; the next Fill starts fresh. */
+  stop: () => void
   accept: (name: string) => void
   changeIt: (name: string) => void
   leaveCheck: (name: string, pick: Pick) => void
@@ -40,7 +43,7 @@ function useBoxes(fill: FillSession) {
   const form = useFormFields() ?? []
   const ai = fill.fields()
   const order = [...form.map(f => f.name), ...ai.map(f => f.name)]
-  const labelOf = (name: string) => form.find(f => f.name === name)?.label || ai.find(f => f.name === name)?.label || name
+  const labelOf = (name: string) => shortLabel(form.find(f => f.name === name)?.label || ai.find(f => f.name === name)?.label || name)
   const contextOf = (q: Question) => ai.filter(f => q.fields.includes(f.name)).map(f => f.label ?? f.name).join('; ')
   const shownOf = (name: string, value: string | boolean) => {
     if (typeof value === 'boolean') return value ? 'Checked' : 'Not checked'
@@ -50,22 +53,38 @@ function useBoxes(fill: FillSession) {
   return { order, labelOf, contextOf, shownOf }
 }
 
-/** The flow's own state: showing or not, the box opened from the paper, checks skipped, questions reopened. */
-function useFlowState(step: string) {
+const NO_EXTRA = { key: '', list: [] as Question[] }
+
+/**
+ * The flow's own state: showing or not, the box opened from the paper, checks skipped, questions reopened from
+ * Later pills (`extra`, dropped when the round changes) and the question behind each Later pill (`laterAsked`).
+ */
+function useFlowState(step: string, roundKey: string) {
   const [on, setOn] = useState(false)
   const [pinned, setPinned] = useState<string | null>(null)
   const [skipped, setSkipped] = useState(SKIPPED)
-  const [extra, setExtra] = useState<{ key: string; list: Question[] }>({ key: '', list: [] })
+  const [extra, setExtra] = useState(NO_EXTRA)
   const shown = useRef(false)
+  const laterAsked = useRef(new Map<string, Question>())
+  const file = useDoc().state.doc?.bytes
   // A new Fill starts the cards again from the top.
   useEffect(() => {
     if (step !== 'working') return
     setOn(true)
     setPinned(null)
     setSkipped(SKIPPED)
+    setExtra(NO_EXTRA)
     shown.current = false
   }, [step])
-  return { on, setOn, pinned, setPinned, skipped, setSkipped, extra, setExtra, shown }
+  useEffect(() => setExtra(NO_EXTRA), [roundKey])
+  // A new PDF forgets everything about the last one.
+  useEffect(() => {
+    setPinned(null)
+    setSkipped(SKIPPED)
+    setExtra(NO_EXTRA)
+    laterAsked.current.clear()
+  }, [file])
+  return { on, setOn, pinned, setPinned, skipped, setSkipped, extra, setExtra, shown, laterAsked: laterAsked.current }
 }
 
 /** Says "Part 1 done." when the card moves on to a later part of the same round. */
@@ -100,10 +119,11 @@ function useQueue(fill: FillSession, s: State, boxes: Boxes) {
   const { panel } = usePanels()
   const doc = useDoc().state.doc
   const status = doc?.status ?? {}
-  const round = fill.state.step === 'asking' ? fill.state.questions : NONE
-  const key = roundOf(round)
+  const round = roundIn(fill)
+  // With no round, a question reopened from a Later pill is a round of its own.
+  const key = round.length ? roundOf(round) : s.extra.key || roundOf(round)
   const all = [...round, ...(s.extra.key === key ? s.extra.list : [])]
-  const { drafts } = fill.progress(key)
+  const drafts = paperAnswers(all, fill.progress(key).drafts, status, doc?.fields ?? {})
   const asks = openAsks(all, fill.fields(), drafts)
   const isCheck = (n: string) => status[n]?.kind === 'review'
   const checks = checksOf(status, boxes.order).filter(n => !s.skipped.has(n))
@@ -113,8 +133,10 @@ function useQueue(fill: FillSession, s: State, boxes: Boxes) {
   const held = !doc || !!panel || fill.busy || fill.state.step === 'working' || fill.state.step === 'code'
   const item = held ? null : pinnedItem ?? (s.on ? next : null)
   const done = s.on && !held && !next && !pinnedItem && fill.state.step === 'idle'
-  return { round, key, all, drafts, asks, isCheck, item, done }
+  return { round, key, all, drafts, asks, isCheck, item, done, next, checks: checks.length }
 }
+
+const roundIn = (fill: FillSession) => (fill.state.step === 'asking' ? fill.state.questions : NONE)
 
 /** Once Fill is done and nothing is left to show, says how it ended, unless a warning is still up. */
 function useDoneMessage(done: boolean, s: State, boxes: Boxes) {
@@ -133,23 +155,41 @@ function useDoneMessage(done: boolean, s: State, boxes: Boxes) {
 
 type Queue = ReturnType<typeof useQueue>
 
-/** What her taps on the card do. After the round's last answer, the answers go to the AI. */
-function useAnswers(fill: FillSession, s: State, queue: Queue, laterAsked: Map<string, Question>) {
+/** Replies that tell the AI something: not only "I don't know" or "Not for me". */
+const tellsSomething = (answer: string) => answer !== DONT_KNOW && answer !== NOT_FOR_ME
+
+/**
+ * What her taps on the card do. After the round's last answer, the answers go to the AI (her typed ones were
+ * already kept as facts when she saved them). A reopened question answered only "I don't know" or "Not for me"
+ * just settles its box, without an AI round.
+ */
+function useAnswers(fill: FillSession, s: State, queue: Queue) {
   const { dispatch } = useDoc()
   const { key, drafts, all, round } = queue
   const moveOn = () => { s.shown.current = true; s.setPinned(null) }
   const keep = (q: Question, d: Draft) => fill.updateProgress(key, p => ({ ...p, drafts: { ...p.drafts, [q.id]: d } }))
+  const send = (after: Record<string, Draft>) => {
+    const replies = toReplies(all, after)
+    const marks = boxMarks(all, after)
+    if (!round.length && !replies.length) return
+    if (!round.length && !replies.some(r => tellsSomething(r.answer))) return fill.next([], marks)
+    s.setOn(true)
+    fill.next(replies.map(r => ({ ...r, save: false })), marks)
+  }
   const answer = (q: Question, d: Draft) => {
     const after = { ...drafts, [q.id]: d }
     keep(q, d)
+    if (d.text.trim() && !d.pick) fill.saveAnswer(q.text, d.text.trim())
     if (d.pick === LATER) {
       dispatch({ type: 'markLater', names: q.fields })
-      q.fields.forEach(f => laterAsked.set(f, q))
+      q.fields.forEach(f => s.laterAsked.set(f, q))
     }
     moveOn()
-    if (!all.every(x => isAnswered(after[x.id]))) return
-    const replies = toReplies(all, after)
-    if (round.length || replies.length) fill.next(replies, boxMarks(all, after))
+    if (all.every(x => isAnswered(after[x.id]))) send(after)
+  }
+  const stop = () => {
+    moveOn()
+    fill.finish(boxMarks(all.filter(q => isAnswered(drafts[q.id])), drafts))
   }
   const leaveCheck = (name: string, pick: Pick) => {
     if (pick === LATER) dispatch({ type: 'markLater', names: [name] })
@@ -160,20 +200,33 @@ function useAnswers(fill: FillSession, s: State, queue: Queue, laterAsked: Map<s
   const accept = (name: string) => { dispatch({ type: 'accept', name }); moveOn() }
   const changeIt = (name: string) => { s.setPinned(name); editBox(name) }
   const draftOf = (q: Question) => drafts[q.id] ?? EMPTY_DRAFT
-  return { keep, answer, leaveCheck, accept, changeIt, draftOf }
+  return { keep, answer, send, stop, leaveCheck, accept, changeIt, draftOf }
+}
+
+/** Once the checks are done, the message stops saying how many are left to check first. */
+function useChecksDone(checks: number, round: readonly Question[]) {
+  const { notice, say } = useNotice()
+  const was = useRef(checks)
+  useEffect(() => {
+    const before = was.current
+    was.current = checks
+    const first = toAnswer(round.length)
+    if (before > 0 && checks === 0 && round.length && notice?.text.startsWith(`${first} `)) say({ text: first, tone: 'info' })
+  })
 }
 
 /**
  * One question or check at a time beside its box: answers to check first, then the AI's questions part by part.
  * After the round's last question her answers go back to the AI. It holds back while a panel is open or Fill
- * is working, and Escape (the `question` layer) closes the card back to its box.
+ * is working, and Escape (the `question` layer) closes the card back to its box. Fill with nothing left to ask
+ * (sending failed) sends her answers again.
  */
 export function useQuestionFlow(fill: FillSession): Flow {
   const boxes = useBoxes(fill)
-  const s = useFlowState(fill.state.step)
-  const laterAsked = useRef(new Map<string, Question>())
+  const s = useFlowState(fill.state.step, roundOf(roundIn(fill)))
   const queue = useQueue(fill, s, boxes)
-  const { item, key, asks, isCheck } = queue
+  const { item, key, asks, isCheck, round } = queue
+  const answers = useAnswers(fill, s, queue)
 
   const close = (returnFocus = true) => {
     const box = boxOf(item)
@@ -182,10 +235,15 @@ export function useQuestionFlow(fill: FillSession): Flow {
     if (returnFocus && box) findBox(box)?.focus()
   }
   const open = (name?: string) => {
-    if (!name) return s.setOn(true)
-    const q = laterAsked.current.get(name)
+    if (!name) {
+      s.setOn(true)
+      if (fill.state.step === 'asking' && !fill.busy && !queue.next) answers.send(queue.drafts)
+      return
+    }
+    const q = s.laterAsked.get(name)
     if (q && !isCheck(name) && !asks.some(a => a.question.fields.includes(name))) {
-      s.setExtra(e => ({ key, list: [...(e.key === key ? e.list : []), reopen(q)] }))
+      const again = reopen(q)
+      s.setExtra(e => (round.length ? { key, list: [...(e.key === key ? e.list : []), again] } : { key: again.id, list: [again] }))
     }
     s.setPinned(name)
   }
@@ -193,6 +251,6 @@ export function useQuestionFlow(fill: FillSession): Flow {
   useEscapeLayer('question', item !== null, () => close())
   usePartDone(item, key)
   useDoneMessage(queue.done, s, boxes)
-  const answers = useAnswers(fill, s, queue, laterAsked.current)
+  useChecksDone(queue.checks, round)
   return { item, questions, ...answers, labelOf: boxes.labelOf, shownOf: boxes.shownOf, contextOf: boxes.contextOf }
 }

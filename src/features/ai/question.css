@@ -32,6 +32,7 @@
 .ph-ask-fine { font-size: 13px; color: var(--ph-muted); }
 .ph-ask-unsure { display: flex; flex-wrap: wrap; gap: 0 2px; margin-top: 8px; padding-top: 6px; border-top: 1px solid #e1e7f0; }
 .ph-ask-unsure .ph-button { padding-inline: 8px; font-size: 13px; color: var(--ph-muted); }
+.ph-ask .ph-ask-stop { padding-inline: 8px; font-size: 13px; color: var(--ph-muted); }
 
 /* On wide screens the paper moves a little left while a question is open, so the card has a wide margin. */
 .ph-stage { transition: padding-right .22s ease-out; }

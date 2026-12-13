@@ -42,7 +42,7 @@ export function ActiveQuestion() {
   const q = item.question
   return (
     <QuestionCard key={q.id} title={q.text} part={item.line} help={q.help || undefined} required={!!q.choices}
-      onLeave={pick => flow.answer(q, { text: '', pick })} onClose={() => flow.questions.close()}>
+      onLeave={pick => flow.answer(q, { text: '', pick })} onStop={flow.stop} onClose={() => flow.questions.close()}>
       <Answer question={q} />
     </QuestionCard>
   )
