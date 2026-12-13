@@ -7,7 +7,9 @@ import { applyRows, type Target } from './applyRows'
 import { readAiFields, type AiField } from './describeFields'
 import { detailRows } from './detailRows'
 import { plainError, type Question } from './fillClient'
-import { CANT_READ, FILLING, NO_BOXES, NOT_READY, NOTHING_NEW, OFFLINE, READING, TWO_PEOPLE, allSet, toAnswer, toCheck } from './fillMessages'
+import {
+  CANT_READ, FILLING, NO_AI, NO_AI_WROTE, NO_BOXES, NOT_READY, NOTHING_NEW, OFFLINE, READING, TWO_PEOPLE, allSet, checkBelow, toAnswer, toCheck,
+} from './fillMessages'
 import type { Evidence } from './sureRule'
 
 /** Where one Fill is: working, waiting for the access code, asking her questions, or not running. */
@@ -17,10 +19,10 @@ export type FillStep =
   | { step: 'code' }
   | { step: 'asking'; questions: Question[]; busy?: boolean }
 
-/** What this Fill has done so far, for the message at the end. */
-export interface Tally { wrote: number; twoPeople: boolean; offline: boolean; waiting: Set<string> }
+/** What this Fill has done so far, for the message at the end. `noAi`: she cancelled the access code. */
+export interface Tally { wrote: number; twoPeople: boolean; offline: boolean; noAi: boolean; waiting: Set<string> }
 
-export const newTally = (): Tally => ({ wrote: 0, twoPeople: false, offline: false, waiting: new Set() })
+export const newTally = (): Tally => ({ wrote: 0, twoPeople: false, offline: false, noAi: false, waiting: new Set() })
 
 /** One run of Fill: where answers go, and how it talks to her. Nothing shows once `signal` aborts. */
 export interface Run extends Target {
@@ -50,17 +52,29 @@ function record(r: Run, done: { wrote: number; waiting: string[] }) {
   done.waiting.forEach(n => r.tally.current.waiting.add(n))
 }
 
+/**
+ * Answers on the paper still waiting for her check, from an earlier Fill or this one (this run's may not
+ * show in the document yet): any she used or typed over since don't count.
+ */
+function waitingIn(r: Run): number {
+  const status = r.doc()?.status ?? {}
+  const acted = (n: string) => ['filled', 'typed'].includes(status[n]?.kind ?? '')
+  const earlier = Object.keys(status).filter(n => status[n].kind === 'review')
+  return new Set([...earlier, ...[...r.tally.current.waiting].filter(n => !acted(n))]).size
+}
+
 /** The end of a Fill: one message saying how it went; the Fill panel opens when answers wait for her check. */
 export function endRun(r: Run) {
   const doc = r.doc()
   const t = r.tally.current
-  const acted = (n: string) => ['filled', 'typed'].includes(doc?.status[n]?.kind ?? '')
-  const waiting = [...t.waiting].filter(n => !acted(n)).length
+  const waiting = waitingIn(r)
   r.show({ step: 'idle' })
   if (waiting) r.openPanel({ id: 'fill' })
+  const check = waiting ? toCheck(waiting) : ''
   const warning = [t.offline && OFFLINE, t.twoPeople && TWO_PEOPLE].filter(Boolean).join(' ')
-  if (warning) r.say({ text: warning, tone: 'warning' })
-  else if (waiting) r.say({ text: toCheck(waiting), tone: 'info' })
+  if (warning) r.say({ text: [warning, check].filter(Boolean).join(' '), tone: 'warning' })
+  else if (check) r.say({ text: check, tone: 'info' })
+  else if (t.noAi) r.say({ text: t.wrote ? NO_AI_WROTE : NO_AI, tone: 'info' })
   else r.say({ text: t.wrote ? allSet(!!doc?.overlays.some(o => o.kind === 'signature')) : NOTHING_NEW, tone: 'success' })
 }
 
@@ -75,7 +89,8 @@ export async function aiRound(r: Run, keep?: Question[]) {
     if (!questions.length) return endRun(r)
     r.show({ step: 'asking', questions })
     r.openPanel({ id: 'fill' })
-    r.say({ text: toAnswer(questions.length), tone: 'info' })
+    const waiting = waitingIn(r)
+    r.say({ text: [toAnswer(questions.length), waiting && checkBelow(waiting)].filter(Boolean).join(' '), tone: 'info' })
   } catch (e) {
     if (r.signal.aborted) return
     if (e instanceof AiServiceError && e.code === 'code') return r.needCode()

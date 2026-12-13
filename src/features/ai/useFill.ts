@@ -139,7 +139,10 @@ export function useFill(): FillSession {
 
   const finish = useCallback((marks: BoxMarks) => { remember(marks); launch(endRun) }, [remember, launch])
   const codeSaved = useCallback(() => { live.current.panels.show({ id: 'fill' }); launch(last.current) }, [launch, last, live])
-  const codeCancelled = useCallback(() => { live.current.panels.close(); launch(endRun) }, [launch, live])
+  const codeCancelled = useCallback(() => {
+    live.current.panels.close()
+    launch(r => { r.tally.current.noAi = true; endRun(r) })
+  }, [launch, live])
   const fields = useCallback(() => session.current.fields, [session])
   const { progress, updateProgress } = useProgress()
 

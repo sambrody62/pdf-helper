@@ -161,7 +161,7 @@ describe('Fill: the AI part', () => {
   it('never shows a technical error from reading the PDF, and offers Try again', async () => {
     vi.mocked(describe_.readAiFields).mockRejectedValue(new Error('bad XRef entry'))
     await fill()
-    expect(await screen.findByText(/couldn't read the boxes on this PDF/)).toBeInTheDocument()
+    expect(await screen.findByText(/couldn’t read the boxes on this PDF/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
     expect(message()).not.toMatch(/XRef/)
   })
@@ -196,6 +196,20 @@ describe('Fill: the AI part', () => {
     answer(reply({ values: { county: 'Mercer' }, sources: { county: 'k1' } }))
     await screen.findByRole('button', { name: 'Fill' })
     expect(vi.mocked(service.fillForm).mock.calls[0][1]?.signal?.aborted).toBe(false)
+  })
+
+  it('with questions waiting, also says how many answers wait below to check', async () => {
+    const q = { id: 'q1', text: 'What county do you live in?', fields: ['county'], help: '', researchable: false }
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { state: 'ny', agree: true }, sources: { state: 'k1' }, questions: [q] }))
+    await fill()
+    expect(await screen.findByText('1 question to answer, part by part. 2 answers to check below.')).toBeInTheDocument()
+  })
+
+  it('cancelling the code after her details filled never says All set', async () => {
+    vi.mocked(service.fillForm).mockRejectedValueOnce(new AiServiceError('code'))
+    const user = await fill()
+    await user.click(await screen.findByRole('button', { name: 'Cancel' }))
+    expect(await screen.findByText('Filled what’s saved on this device. The AI didn’t fill the rest.')).toBeInTheDocument()
   })
 
   it('says All set when it wrote answers, and Nothing new when the AI found nothing', async () => {

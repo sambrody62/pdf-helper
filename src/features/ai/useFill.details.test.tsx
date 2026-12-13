@@ -53,7 +53,7 @@ describe('Fill: her saved details first, on this device', () => {
   it('offline, fills from her details only and says so', async () => {
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false)
     await fill()
-    expect(await screen.findByText("You're offline. Filled what's saved on this device.")).toBeInTheDocument()
+    expect(await screen.findByText('You’re offline. Filled what’s saved on this device.')).toBeInTheDocument()
     expect(seen.fields).toEqual({ nm: 'Jane Doe', ph: '(609) 555-0142' })
     expect(service.fillForm).not.toHaveBeenCalled()
   })
