@@ -29,6 +29,7 @@ p.fill-note { pointer-events: none; }
 .page-layer .fill-review-card {
   z-index: 3; flex-wrap: wrap; gap: 6px; padding: 6px; border: 1px solid #fff; border-radius: 15px;
   background: #f8faff; box-shadow: 0 7px 21px #344d7041, inset 0 1px 0 #fff;
+  width: max-content; max-width: min(340px, calc(100vw - 32px));
 }
 .fill-review-card > span { display: inline-flex; align-items: center; gap: 5px; padding: 0 4px; }
 .fill-review-card .ph-button { font-size: 14px; padding-inline: 12px; }
@@ -38,6 +39,10 @@ p.fill-note { pointer-events: none; }
     width: max-content; max-width: 250px; white-space: normal;
   }
   .page-layer .fill-note.fill-margin:not(.fill-review-card) { border-radius: var(--ph-radius-small); }
+}
+/* Under the box, a long tag stays short so it never runs off the paper. */
+@media (max-width: 1240px) {
+  .page-layer .fill-pill { display: inline-block; width: max-content; max-width: 200px; overflow: hidden; text-overflow: ellipsis; line-height: 30px; }
 }
 @media (max-width: 620px) {
   .page-layer .fill-note, .page-layer .fill-pill { font-size: 11px; }

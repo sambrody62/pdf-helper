@@ -17,8 +17,14 @@ interface Props {
   size: { width: number; height: number }
 }
 
-const boxState = (status: FieldStatus | undefined, later: boolean, value: string | boolean | undefined): BoxState =>
-  status?.kind === 'review' ? 'review' : later ? 'later' : hasValue(value) ? 'filled' : 'empty'
+/** A tick box counts as filled only when something is ticked; other boxes when they have words. */
+function answered(f: FormField, value: string | boolean | undefined): boolean {
+  if (f.type !== 'checkbox' && f.type !== 'radio') return hasValue(value)
+  return value === true || (typeof value === 'string' && hasValue(value) && value !== 'Off')
+}
+
+const boxState = (status: FieldStatus | undefined, later: boolean, filled: boolean): BoxState =>
+  status?.kind === 'review' ? 'review' : later ? 'later' : filled ? 'filled' : 'empty'
 
 /** The box (or the tag button) that has focus, by field name; null when focus leaves the layer. */
 function useFocusedName() {
@@ -62,7 +68,7 @@ export function FormFieldLayer({ page, size }: Props) {
       {mine.map((f, i) => {
         const tag = tags.get(f)
         return [
-          <FieldInput key={`${f.name}-${i}`} field={f} size={size} value={shown(f)} state={boxState(pending(f), later(f), valueOf(f))}
+          <FieldInput key={`${f.name}-${i}`} field={f} size={size} value={shown(f)} state={boxState(pending(f), later(f), answered(f, valueOf(f)))}
             onChange={value => dispatch({ type: 'setField', name: f.name, value })}
             onAccept={() => dispatch({ type: 'accept', name: f.name })} />,
           tag && <FieldNote key={`note-${f.name}`} kind={tag.kind} field={f} size={size} top={tag.top} status={pending(f)}

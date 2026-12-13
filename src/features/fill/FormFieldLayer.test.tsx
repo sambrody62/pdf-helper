@@ -246,6 +246,16 @@ describe('FormFieldLayer field status', () => {
     expect(screen.getByText('You typed this')).toBeInTheDocument()
   })
 
+  it('an unticked checkbox counts as empty, a ticked one as filled', async () => {
+    form.values = { 'c1_1[0]': false, married: 'Off' }
+    withActions([])
+    const agree = screen.getByRole('checkbox', { name: 'Agree' })
+    expect(agree).toHaveAttribute('data-state', 'empty')
+    expect(screen.getByRole('checkbox', { name: 'Married: Yes' })).toHaveAttribute('data-state', 'empty')
+    await userEvent.click(agree)
+    expect(agree).toHaveAttribute('data-state', 'filled')
+  })
+
   it('a box left for later shows the dashed Later pill', () => {
     withActions([{ type: 'markLater', names: ['Notes'] }])
     expect(screen.getByRole('textbox', { name: 'Notes' })).toHaveAttribute('data-state', 'later')
