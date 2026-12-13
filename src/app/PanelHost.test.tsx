@@ -65,5 +65,7 @@ describe('PanelHost', () => {
     for (const words of [/Fill/, /Sign/, /Send/, /Pages/, /Private numbers stay on this device/]) {
       expect(within(help).getAllByText(words).length).toBeGreaterThan(0)
     }
+    expect(help).toHaveTextContent(/Send saves your PDF\. Its More button has Email/)
+    expect(help).not.toHaveTextContent(/has Pages, Email/)
   })
 })

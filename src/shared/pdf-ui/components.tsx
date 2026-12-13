@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ComponentProps<'button'> & {
   icon?: IconName
   tone?: 'default' | 'primary' | 'accent' | 'quiet' | 'danger'
 }
@@ -90,7 +90,8 @@ export function PaperQuestion({title, children, actions, onClose}: {
 
 export function EdgePanel({title, children, onClose}: {title: string; children: ReactNode; onClose: () => void}) {
   const panel = useRef<HTMLElement>(null)
-  useEffect(() => { panel.current?.focus() }, [])
+  // A step inside that already took focus (autoFocus runs first) keeps it.
+  useEffect(() => { if (!panel.current?.contains(document.activeElement)) panel.current?.focus() }, [])
   return <aside ref={panel} tabIndex={-1} className="ph-edge-panel" aria-label={title}>
     <div className="ph-edge-panel__head"><h2>{title}</h2><IconButton label="Close panel" icon="close" tone="quiet" onClick={onClose} /></div>
     {children}

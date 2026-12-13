@@ -7,11 +7,6 @@
 .viewer-error { color: var(--danger); margin: 0; max-width: 32em; }
 .file-error { position: fixed; z-index: 7; top: 76px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 8px 14px; border: 1px solid #fff; border-radius: 16px; background: #f9fbfe; box-shadow: var(--ph-shadow-raised); }
 
-.unsaved-backdrop { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(15 23 42 / 0.4); }
-.unsaved-dialog { width: min(480px, 100%); padding: 20px 24px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: 0 10px 30px rgb(15 23 42 / 0.2); }
-.unsaved-dialog h2 { margin: 0 0 8px; font-size: 1.35rem; }
-.unsaved-dialog p { margin: 0 0 16px; }
-.unsaved-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 
 .tool-hint { position: absolute; top: 27px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; display: flex; justify-content: center; align-items: center; gap: 12px; font-weight: 600; }
 .tool-hint:empty { display: none; }

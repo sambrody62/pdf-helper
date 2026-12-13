@@ -14,10 +14,13 @@ export interface Panels {
 const Ctx = createContext<Panels | null>(null)
 
 const firstDockButton = () => document.querySelector<HTMLElement>('.ph-dock button')
+/** Gone, the page itself, or hidden (the file chooser) cannot take focus back. */
+const canTakeFocus = (el: HTMLElement | null): el is HTMLElement =>
+  !!el && el.isConnected && el !== document.body && !el.closest('[hidden]')
 
 /**
  * One panel at a time. Closing returns focus to whatever opened the first panel
- * in a chain, or to the first dock button when that is gone. Escape (the
+ * in a chain, or to the first dock button when that is gone or hidden. Escape (the
  * `panel` layer) closes it.
  */
 export function PanelProvider({ children }: { children: ReactNode }) {
@@ -49,7 +52,7 @@ export function PanelProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (panel !== null || !refocus.current) return
     refocus.current = false
-    const back = origin.current?.isConnected && origin.current !== document.body ? origin.current : firstDockButton()
+    const back = canTakeFocus(origin.current) ? origin.current : firstDockButton()
     back?.focus()
   }, [panel])
 

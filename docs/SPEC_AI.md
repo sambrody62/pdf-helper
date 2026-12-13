@@ -68,9 +68,10 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      asked again in that fill, and gives the box a gentle dashed mark until it
      has an answer; a new fill asks again. The boxes asked about (not "Not for
      me") are kept on the open document (`askedFields`, `laterFields`).
-     Before Save or Email, if any of them is still empty: "3 boxes are still
-     empty" with each box (tap to go to it), "Go back" and "Save anyway" /
-     "Send anyway".
+     Before Save PDF (or another save) or Email PDF, if any of them is still
+     empty, the Send panel shows "3 boxes are still empty." with each box (tap
+     to go to it; "· you said later" on later ones), "Save anyway" / "Send
+     anyway" and "Back".
   5. "Put these in": her real private numbers are swapped back in on this
      device, then `setFields`. The AI writes the same placeholder in every part
      of a split box; the device puts the right digits in each part (SSN 3-2-4,

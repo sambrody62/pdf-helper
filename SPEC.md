@@ -75,15 +75,28 @@ that box with CSS.
 ### Panels
 
 One edge panel at a time. `src/shared/panels/types.ts` holds the `PanelRequest` union (what to show
-and what to do there): `{id:'pages'}`, `{id:'sign', targetBox?}`, `{id:'help'}`. Later stages add ids.
+and what to do there): `{id:'pages'}`, `{id:'sign', targetBox?}`, `{id:'help'}`,
+`{id:'send', step?: 'email'|'unsaved', ask?: 'open'|'close'}`. Later stages add ids.
 `src/shared/panels/PanelContext.tsx`: `usePanels()` → `{ panel, show(p, opener?), close(returnFocus = true),
 toggle(p, opener?) }`. Showing a panel while one is open replaces it. Closing returns focus to whatever
 opened the first panel in the chain (the "More" button for a menu item), or to the first dock button
-when that is gone; `close(false)` leaves focus alone. The open panel is the `panel` Escape layer.
+when that is gone or hidden (the file chooser); `close(false)` leaves focus alone. The kit's `EdgePanel`
+takes focus on mount unless a step inside already took it (`autoFocus`). The open panel is the `panel` Escape layer.
 `src/app/PanelHost.tsx` puts the feature body inside the kit's `EdgePanel`, keyed by `panel.id` so
-focus moves into each new panel. Opened by: dock Sign (toggles Sign), ••• → Pages, ••• → Help.
+focus moves into each new panel. Opened by: dock Sign (toggles Sign), dock Send (toggles Send),
+`requestSave()`, the unsaved-changes question, ••• → Pages, ••• → Help.
 Closing the PDF closes the panel. Help (`src/app/HelpPanel.tsx`) is five short lines saying where
 Fill, the ••• tools, Pages, Sign and Send are, and that private numbers stay on the device.
+
+### Live message
+
+One message for the whole app, in a pill above the dock. `src/shared/notice/NoticeContext.tsx`:
+`NoticeProvider` (mounted in `App`) and `useNotice()` → `{ notice, say({text, tone, action?}), dismiss() }`.
+Tones: `success` fades after 6 s; `info` stays until the next message replaces it; `warning` and
+`error` stay until she taps the X or the action button (`action: {label, run}`, e.g. "Try again").
+A new message replaces the old one. `src/shared/pdf-ui/LiveMessage.tsx` draws it: one `role="status"`
+and one `role="alert"` region always on the page (empty when quiet); errors go in the alert, the rest in
+the status. `Workspace` renders it and clears it when a PDF opens or closes. Typing mistakes stay beside their input.
 
 ### Escape
 
@@ -102,9 +115,11 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   `dispatch({type:'open', ...})`. Clear messages for not-a-PDF,
   password-protected and broken files.
 - `FileHost`: always mounted while a PDF is open, outside the menu. Owns the hidden file
-  chooser, PDFs dropped on the window, the tab-close guard and both "your changes will be
-  lost" questions. `useFileActions()` → `{ pick, askClose, busy }` for the menu's Open and
-  Close PDF. `OpenFileButton`/`CloseFileButton` are plain triggers kept for their tests.
+  chooser, PDFs dropped on the window and the tab-close guard. With unsaved changes, a picked or
+  dropped PDF, or Close PDF, first shows `{id:'send', step:'unsaved', ask}` ("Open a new PDF?" /
+  "Close this PDF?" with Save first · Open/Close anyway · Keep working, focus on Keep working;
+  Escape = Keep working; `src/app/UnsavedStep.tsx`). `useFileActions()` → `{ pick, askClose,
+  goAnyway, busy }`; `goAnyway` runs the waiting open or close. `OpenFileButton`/`CloseFileButton` are plain triggers kept for their tests.
 - `PageList({ renderLayers, scrollRoot })`: all pages stacked; `scrollRoot` is the desk. For each
   `PageRef`, draw the page with `renderPage` into a canvas at the current zoom.
   Put an absolutely positioned layer the same size over it and call
@@ -181,7 +196,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   Drag a tile onto another to reorder (right half = after it). After a delete, the page that took
   its place is picked and has focus. Keyboard reachable. Every control at least 44 px.
 
-### export — `SaveHost`, plus `src/shared/buildPdf.ts`
+### export — `SendPanel`, plus `src/shared/buildPdf.ts`
 - `src/shared/buildPdf.ts` (export owns it; email also uses it):
   `buildPdf(doc: OpenDoc): Promise<Uint8Array>` with pdf-lib:
   1. Load the original bytes (`ignoreEncryption: true`).
@@ -197,20 +212,33 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   Test it by building real PDFs with pdf-lib in the test, then reading the
   result back with pdf-lib (page count, order, rotation, form values or text
   present, image embedded).
-- `SaveHost` is always mounted with no button: any `requestSave()` (the dock's Send, "Save
-  first") runs the still-empty check, then opens **"Check before saving"**: the finished document drawn
-  page by page (build it, then render it with pdf.js), plus a choice:
-  PDF / Pictures (PNG) / Pictures (JPG) / Word. "Save" uses `saveFile`.
-  Pictures: one file if one page, else a `.zip` (fflate). Word: each page as a
-  full-page picture in a `.docx` (`docx` library), page size matched — tell her
-  in one line that Word pages are pictures. File names from `fileName`
-  (e.g. `lease-filled.pdf`). Show progress for big files.
+- `SendPanel({ emailAction })`, the Send panel's body (dock Send, `requestSave()`, "Save first").
+  "Save a copy of this form as a PDF. It looks just like the paper, filled in." **[Save PDF]** is
+  greyed and reads "Getting it ready…" until the finished PDF is built (`useBuiltPdf`, rebuilt on
+  every change); the click calls `useSaving.save` with no `await` first, so Chrome's "Save as" window
+  opens on the click ("Saving…" / "Making page N of M…" while it works). **[More]** (`aria-expanded`)
+  lists Email PDF (the `emailAction` slot), Save as PNG, Save as JPG, Save as Word and See it first
+  (the finished pages drawn in the panel, with Back); the save buttons follow the same ready rule.
+  Pictures: one file if one page, else a `.zip` (fflate). Word: each page as a full-page picture in
+  a `.docx`, page size matched. File names from `fileName` (e.g. `lease-filled.pdf`).
+- Before any save or Email PDF, empty asked/later boxes show the still-empty step
+  (`src/shared/StillEmptyStep.tsx`): "N boxes are still empty." / "Tap one to fill it in. Or save
+  it as it is.", one row per box (ending "· you said later" for `laterFields`), [Save anyway]/[Send
+  anyway] (focused) and [Back]. Tapping a row closes the panel and puts the cursor in that box.
+- A finished save says "PDF saved." ("Pictures saved.", "Word file saved.") in the live message,
+  keeps the panel open and marks the document saved (`markSaved` carries the saved doc; changes
+  made during the save stay unsaved). A failed save shows "Couldn’t save the PDF. Try again." in the
+  panel (quiet) and as an error in the live message, whose Try again opens Send so the next save has
+  her latest changes. Each time the choices show, focus goes to Save PDF (the panel while it waits).
 
-### email — `EmailHost`
-- `EmailHost({ onClose })`, from ••• → Email (*temp*), checks for empty boxes first (going back
-  closes it), then opens "Email this PDF": To (several addresses, chips, remembers recent
+### email — `EmailBody`
+- `EmailBody({ onBack })`, the Send panel at `step:'email'` (Send → More → Email PDF, after the
+  still-empty step): "Email this PDF": To (several addresses, chips, remembers recent
   addresses in localStorage and suggests them), Subject (defaults to the file
-  name), Note, the attachment name and size. Send.
+  name), Note, the attachment name and size, [Send email] and [Back]. A sent email says
+  "Sent to …" in the live message and goes back to the Send choices. A failed send shows its plain
+  message as a live-message error, with Try again unless trying again can't help (too big, not set
+  up, no PDF).
 - Gmail with Google Identity Services token flow (load
   `https://accounts.google.com/gsi/client` on demand), scope
   `https://www.googleapis.com/auth/gmail.send` only, client id from
@@ -221,7 +249,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   76). `sendGmail(token, raw)` → POST
   `https://gmail.googleapis.com/gmail/v1/users/me/messages/send`. Plain
   messages for offline, cancelled sign-in, missing client id ("Email isn't set
-  up yet"), 401, and attachments over the 25 MB limit. Success says "Sent to …".
+  up yet"), 401, and attachments over the 25 MB limit.
 - Write `docs/GMAIL_SETUP.md`: steps to make the Google Cloud OAuth client
   (test mode, add her as a test user, JavaScript origins for the hosted
   URL and `http://localhost:5173`), and the "Google hasn't verified this app"

@@ -33,7 +33,6 @@ export function menuItems({ pick, askClose, show, showPanel, setTool }: Wiring):
     bridge('fill-details', 'Fill my details', 'spark', 'detailsFill'),
     bridge('my-details', 'My details', 'user', 'myDetails'),
     bridge('documents', 'My documents', 'file', 'documents'),
-    bridge('email', 'Email', 'mail', 'email'),
     { id: 'text', label: 'Add text', icon: 'type', onPick: () => setTool({ kind: 'text' }) },
     { id: 'check', label: 'Add a checkmark', icon: 'check', onPick: () => setTool({ kind: 'check' }) },
     { id: 'date', label: "Add today's date", icon: 'calendar', onPick: () => setTool({ kind: 'date' }), onDragStart: startDateDrag },

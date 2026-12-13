@@ -14,8 +14,8 @@ export type DocAction =
   | { type: 'deletePage'; pageId: string }
   | { type: 'movePage'; pageId: string; to: number }
   | { type: 'rotatePage'; pageId: string }
-  /** The file was saved: nothing is lost if she leaves now. */
-  | { type: 'markSaved' }
+  /** `doc` was saved: nothing is lost if she leaves now, unless she changed it since. */
+  | { type: 'markSaved'; doc: OpenDoc }
   /** The AI asked her about these boxes. Not a change to the file. */
   | { type: 'markAsked'; boxes: AskedBox[] }
   /** She will find these answers later. Not a change to the file. */
@@ -96,7 +96,7 @@ export function docReducer(state: DocState, action: DocAction): DocState {
     case 'selectOverlay':
       return { ...state, selectedOverlayId: action.id }
     case 'markSaved':
-      return { ...state, dirty: false }
+      return action.doc === doc ? { ...state, dirty: false } : state
     case 'markAsked':
     case 'markLater':
     case 'clearLater':

@@ -1,1 +1,1 @@
-export { SaveButton, SaveHost } from './SaveButton'
+export { SendPanel } from './SendPanel'

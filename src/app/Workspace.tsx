@@ -1,9 +1,11 @@
 import { useEffect, useRef } from 'react'
 import { useDoc } from '../shared/DocContext'
+import { useNotice } from '../shared/notice/NoticeContext'
 import { usePanels } from '../shared/panels/PanelContext'
+import { LiveMessage } from '../shared/pdf-ui'
+import { useSaveRequest } from '../shared/saveRequest'
 import { OpenScreen, FileHost, PageList, useFileActions } from '../features/viewer'
 import { FormFieldLayer, OverlayLayer } from '../features/fill'
-import { SaveHost } from '../features/export'
 import { BridgeHosts } from './BridgeHosts'
 import { Dock } from './Dock'
 import { Header } from './Header'
@@ -15,6 +17,12 @@ import type { Tool } from '../shared/types'
 
 const moreButton = () => document.querySelector<HTMLElement>('.ph-menu-trigger')
 
+/** The app's one live message, above the dock. */
+function Message() {
+  const { notice, dismiss } = useNotice()
+  return <LiveMessage notice={notice} onDismiss={dismiss} />
+}
+
 function OpenDocument({ name }: { name: string }) {
   const { dispatch } = useDoc()
   const { pick, askClose } = useFileActions()
@@ -23,6 +31,7 @@ function OpenDocument({ name }: { name: string }) {
   const panels = usePanels()
   const setTool = (tool: Tool) => dispatch({ type: 'setTool', tool })
   const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, setTool })
+  useSaveRequest(() => panels.show({ id: 'send' }))
 
   return (
     <div className="ph-workspace" data-panel={panels.panel?.id}>
@@ -41,9 +50,9 @@ function OpenDocument({ name }: { name: string }) {
         </div>
       </main>
       <PanelHost />
+      <Message />
       <Dock show={bridge.show} />
       <BridgeHosts open={bridge.open} onClose={bridge.close} />
-      <SaveHost />
     </div>
   )
 }
@@ -53,14 +62,19 @@ export function Workspace() {
   const { state } = useDoc()
   const hasDoc = state.doc !== null
   const { close } = usePanels()
+  const { dismiss } = useNotice()
   useFocusRescue(state.tool.kind !== 'select', hasDoc)
   // A panel belongs to the open PDF; closing the PDF closes it.
   useEffect(() => { if (!hasDoc) close(false) }, [hasDoc, close])
+  // So does the live message: a new or closed PDF clears it (and its Try again).
+  const file = state.doc?.bytes
+  useEffect(() => dismiss(), [file, dismiss])
   if (!state.doc) {
     return (
       <div className="ph-workspace">
         <Header />
         <main className="ph-desk"><OpenScreen /></main>
+        <Message />
       </div>
     )
   }

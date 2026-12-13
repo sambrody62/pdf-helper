@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest'
-import { cleanup, screen } from '@testing-library/react'
+import { act, cleanup, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { PanelProvider, usePanels } from './PanelContext'
@@ -20,8 +20,11 @@ function Shown() {
   )
 }
 
+const opener: { show: ((p: { id: 'help' }) => void) | null } = { show: null }
+
 function Openers() {
   const { show, toggle } = usePanels()
+  opener.show = show
   const [gone, setGone] = useState(false)
   return (
     <>
@@ -74,6 +77,19 @@ describe('panels', () => {
     await click(user, 'Remove Pages button')
     await click(user, 'Close it')
     expect(screen.getByRole('button', { name: 'Fill' })).toHaveFocus()
+  })
+
+  it('a hidden opener (the file chooser) hands focus to the first dock button', async () => {
+    const user = setup()
+    const chooser = document.createElement('input')
+    chooser.type = 'file'
+    chooser.hidden = true
+    document.body.append(chooser)
+    chooser.focus()
+    act(() => { opener.show!({ id: 'help' }) })
+    await click(user, 'Close it')
+    expect(screen.getByRole('button', { name: 'Fill' })).toHaveFocus()
+    chooser.remove()
   })
 
   it('close(false) leaves focus alone', async () => {

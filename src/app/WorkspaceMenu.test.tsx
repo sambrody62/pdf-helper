@@ -22,7 +22,6 @@ describe('temporary menu items that open a window', () => {
     ['Fill my details', 'Fill my details'],
     ['My details', 'My details'],
     ['My documents', 'My documents'],
-    ['Email', 'Email this PDF'],
   ])('%s opens its window, which stays after the menu closes; closing it puts focus on More', async (item, title) => {
     const user = await openFromStart()
     await pickFromMenu(user, item)

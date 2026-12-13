@@ -7,6 +7,7 @@ vi.mock('../../shared/pdfjs', () => ({ loadPdf: (b: Uint8Array) => loadPdf(b), r
 
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { OpenScreen, OpenFileButton, FileHost } from './index'
+import { PanelProvider } from '../../shared/panels/PanelContext'
 import { MESSAGES } from './openFile'
 
 function Probe() {
@@ -63,7 +64,7 @@ describe('OpenScreen', () => {
 
 describe('OpenFileButton', () => {
   it('opens another PDF from the toolbar', async () => {
-    render(<DocProvider><FileHost><OpenFileButton /></FileHost><Probe /></DocProvider>)
+    render(<DocProvider><PanelProvider><FileHost><OpenFileButton /></FileHost><Probe /></PanelProvider></DocProvider>)
     expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument()
     await userEvent.upload(screen.getByLabelText(/choose a pdf/i), pdfFile('other.pdf'))
     expect(await screen.findByText('open: other.pdf (3)')).toBeInTheDocument()
@@ -71,7 +72,7 @@ describe('OpenFileButton', () => {
 
   it('shows a plain message when the file is broken', async () => {
     loadPdf.mockImplementation(() => ({ promise: Promise.reject(new Error('bad')), destroy: vi.fn() }))
-    render(<DocProvider><FileHost><OpenFileButton /></FileHost><Probe /></DocProvider>)
+    render(<DocProvider><PanelProvider><FileHost><OpenFileButton /></FileHost><Probe /></PanelProvider></DocProvider>)
     await userEvent.upload(screen.getByLabelText(/choose a pdf/i), pdfFile())
     expect(await screen.findByRole('alert')).toHaveTextContent(MESSAGES.broken)
   })

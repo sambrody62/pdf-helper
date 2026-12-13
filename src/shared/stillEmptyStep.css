@@ -1,0 +1,6 @@
+/* From the mockup's .demo-empty rules. */
+.ph-still-empty h3 { margin: 0 0 6px; font-size: 18px; }
+.ph-still-empty p { margin: 0 0 8px; color: var(--ph-muted); }
+.ph-still-empty ul { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 2px; }
+.ph-still-empty li .ph-button { width: 100%; justify-content: flex-start; background: var(--ph-white); text-align: start; white-space: normal; }
+.ph-still-empty li small { color: var(--ph-muted); font-weight: 500; }
