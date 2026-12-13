@@ -2,7 +2,8 @@
 export type Leaving = 'open' | 'close'
 
 /**
- * What the one edge panel shows, and what it should do there. A later stage adds `fill`.
+ * What the one edge panel shows, and what it should do there.
+ * `fill` shows Fill's questions and answers to check; `step: 'code'` asks for the AI access code.
  * `send` starts on its choices; `step: 'email'` shows the Gmail form, and
  * `step: 'unsaved'` asks about unsaved changes before `ask`.
  * `you` starts on her details and papers; `step: 'addPaper'` opens the add-paper step.
@@ -15,5 +16,6 @@ export type PanelRequest =
   | { id: 'you'; step?: 'addPaper' }
   | { id: 'notes' }
   | { id: 'welcome' }
+  | { id: 'fill'; step?: 'code' }
 
 export type PanelId = PanelRequest['id']

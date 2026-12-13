@@ -7,12 +7,24 @@ describe('tags and boxes on the paper (CSS)', () => {
   const status = read('src/features/fill/status.css')
 
   it('from 901 px wide, tags sit in the margin beside their row, never on the printed words', () => {
-    expect(status).toMatch(/@media \(min-width: 901px\)\s*\{\s*\.page-layer \.fill-margin\s*\{[^}]*left: calc\(100% \+ 14px\)/)
+    expect(status).toMatch(/@media \(min-width: 901px\)\s*\{\s*\.ph-workspace:not\(\[data-panel\]\) \.page-layer \.fill-margin\s*\{[^}]*left: calc\(100% \+ 14px\)/)
+  })
+
+  it('with a panel open, tags stay under their boxes, never half under the panel', () => {
+    expect(status).not.toMatch(/^\s*\.page-layer \.fill-margin\s*\{[^}]*left: calc/m)
     expect(status).not.toMatch(/1240px|1241px/)
   })
 
   it('from 901 to 1240 px wide, the stage keeps 245 px on the right for the margin tags', () => {
     expect(read('src/shared/pdf-ui/frame.css')).toMatch(/@media \(min-width: 901px\) and \(max-width: 1240px\)\s*\{\s*\.ph-stage\s*\{\s*padding-right: 245px;?\s*\}/)
+  })
+
+  it('on phones, a live message pushes the open panel up instead of covering its content', () => {
+    expect(read('src/shared/pdf-ui/message.css')).toMatch(/\.ph-workspace:has\(\.ph-message\) > \.ph-edge-panel\s*\{[^}]*bottom: 130px/)
+  })
+
+  it('the dock\'s Fill button keeps one width, so "Filling…" never shifts the dock', () => {
+    expect(read('src/shared/pdf-ui/workspace.css')).toMatch(/\.ph-dock \.ph-button:first-child\s*\{[^}]*min-width:/)
   })
 
   it('boxes are see-through, with a light wash only on hover or focus', () => {

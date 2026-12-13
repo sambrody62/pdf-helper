@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, screen, waitFor, within } from '@testing-library/react'
 
 const loadPdf = vi.fn()
 vi.mock('../shared/pdfjs', () => ({
@@ -22,12 +22,11 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
 const menuNames = () => within(screen.getByRole('menu')).getAllByRole('menuitem').map(i => i.textContent)
 
 describe('the ••• menu', () => {
-  it('lists Open, Close, Pages, Add instructions, You, Help, then Fill my details; adding text, a checkmark or a date moved to the paper', async () => {
+  it('lists Open, Close, Pages, Add instructions, You and Help; Fill my details moved into Fill, and adding text, a checkmark or a date moved to the paper', async () => {
     const user = await openFromStart()
     await user.click(screen.getByRole('button', { name: 'More' }))
     expect(menuNames()).toEqual([
       'Open', 'Close PDF', 'Pages', 'Add instructions', 'You · details & papers', 'Help',
-      'Fill my details',
     ])
   })
 
@@ -52,19 +51,6 @@ describe('the ••• menu', () => {
     expect(within(panel).getByRole('button', { name: 'Add your details' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus()
-  })
-})
-
-describe('temporary menu items', () => {
-  it('Fill my details opens its window, which stays after the menu closes; closing it puts focus on More', async () => {
-    const user = await openFromStart()
-    await pickFromMenu(user, 'Fill my details')
-    await act(async () => { await new Promise(r => setTimeout(r, 20)) })
-    expect(screen.queryByRole('menu')).not.toBeInTheDocument()
-    expect(await screen.findByRole('dialog', { name: 'Fill my details' })).toBeInTheDocument()
-    await user.keyboard('{Escape}')
-    expect(screen.queryByRole('dialog', { name: 'Fill my details' })).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'More' })).toHaveFocus()
   })
 })

@@ -31,8 +31,11 @@ export interface MatchResult {
   twoPeople: boolean
 }
 
-/** A field with its place in the list, what it asks, its block (run) and whether it is hers. */
-interface Box { f: MatchField; i: number; read: LabelRead; page: number; run: number; mine: boolean }
+/**
+ * A field with its place in the list, what it asks, its block (run), whether it is hers, and whether it is
+ * someone else's (another person's block or section, or a table row of people).
+ */
+interface Box { f: MatchField; i: number; read: LabelRead; page: number; run: number; mine: boolean; theirs: boolean }
 
 const CHECK = new Set<DetailKind>(['today', 'age', 'homePhone', 'address'])
 
@@ -77,7 +80,7 @@ function placeBoxes(fields: MatchField[]): Box[] {
     const leftover = isBlankLine(f) && boxedPages.has(page)
     // A box in a table row is one of a list of people (household, children).
     const fillable = (f.type === 'text' || f.type === 'choice') && !f.readOnly && read.kind !== null && !leftover && !f.row && !nameDisagrees(f, read)
-    return { f, i, read, page, run: inBlock ? run : -1, mine: fillable && !other }
+    return { f, i, read, page, run: inBlock ? run : -1, mine: fillable && !other, theirs: other || !!f.row }
   })
 }
 
@@ -184,6 +187,16 @@ function onlySure(boxes: Box[], all: Box[]): Box[] {
   const signerRuns = new Set(all.filter(b => b.read.self).map(b => b.run))
   const firstParty = all.find(b => b.read.party)!.i
   return boxes.filter(b => signerRuns.has(b.run) || b.i < firstParty)
+}
+
+/**
+ * The boxes the match reads as someone else's: another person's block or section, a table row of people,
+ * or on a two-sided form every block but the filer's and the one she signs.
+ */
+export function othersBoxes(fields: MatchField[]): Set<string> {
+  const all = placeBoxes(fields)
+  const sure = all.some(b => b.read.party) ? new Set(onlySure(all, all)) : null
+  return new Set(all.filter(b => b.theirs || (sure && !sure.has(b))).map(b => b.f.name))
 }
 
 /**

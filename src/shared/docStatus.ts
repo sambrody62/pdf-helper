@@ -3,10 +3,13 @@ import type { FieldStatus, SourcedValue } from './fieldStatus'
 import type { FieldValues, OpenDoc } from './types'
 
 export type StatusAction =
-  /** Answers backed by her data: written in, except over a box she typed or one that has an answer. */
-  | { type: 'fillSure'; rows: SourcedValue[] }
-  /** Answers for her to check: shown on the paper, nothing written until she accepts. */
-  | { type: 'suggest'; rows: SourcedValue[] }
+  /**
+   * Answers backed by her data: written in, except over a box she typed or one that has an answer.
+   * `file`: the PDF they were made for (its bytes); ignored when another PDF is open now.
+   */
+  | { type: 'fillSure'; rows: SourcedValue[]; file?: Uint8Array }
+  /** Answers for her to check: shown on the paper, nothing written until she accepts. `file` as for fillSure. */
+  | { type: 'suggest'; rows: SourcedValue[]; file?: Uint8Array }
   | { type: 'accept'; name: string }
   | { type: 'dismiss'; name: string }
 
@@ -63,6 +66,7 @@ function suggest(doc: OpenDoc, rows: SourcedValue[]): OpenDoc {
 
 /** The document after a status action, and whether the file itself changed. */
 export function statusDoc(doc: OpenDoc, action: StatusAction): { doc: OpenDoc; changed: boolean } {
+  if ('file' in action && action.file && action.file !== doc.bytes) return { doc, changed: false }
   const pending = 'name' in action ? doc.status[action.name] : undefined
   switch (action.type) {
     case 'fillSure': {

@@ -13,19 +13,20 @@ vi.mock('../../shared/factDb', () => import('../../shared/factDb.memory.testutil
 vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fillForm: vi.fn() }))
 vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
 
-describe('Fill with AI without an access code', () => {
+describe('Fill without an access code', () => {
   beforeEach(() => {
     localStorage.clear()
     vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
     vi.mocked(service.fillForm).mockReset().mockRejectedValue(new AiServiceError('code'))
   })
 
-  it('still asks for one: the old window shows the access code step', async () => {
+  it('asks for one in the Fill panel, with the keyboard in the code box', async () => {
     const user = userEvent.setup()
     setup()
-    await user.click(await screen.findByRole('button', { name: 'Fill with AI' }))
-    const dialog = await screen.findByRole('dialog', { name: 'Access code' })
-    expect(within(dialog).getByRole('textbox', { name: 'Access code' })).toHaveFocus()
-    expect(within(dialog).getByRole('button', { name: 'Save code' })).toBeDisabled()
+    await user.click(await screen.findByRole('button', { name: 'Fill' }))
+    const panel = await screen.findByRole('complementary', { name: 'Fill' })
+    expect(within(panel).getByRole('heading', { name: 'Access code' })).toBeInTheDocument()
+    expect(within(panel).getByRole('textbox', { name: 'Access code' })).toHaveFocus()
+    expect(within(panel).getByRole('button', { name: 'Save code' })).toBeDisabled()
   })
 })

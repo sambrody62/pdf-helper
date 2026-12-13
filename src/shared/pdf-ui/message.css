@@ -21,4 +21,6 @@
   .ph-message__text { flex: 1; }
   /* The panel covers the screen here; room at its foot keeps its last buttons clear of the message. */
   .ph-workspace > .ph-edge-panel { padding-bottom: 130px; }
+  /* While a message shows, the panel ends above it (and the dock), so the message never covers its content. */
+  .ph-workspace:has(.ph-message) > .ph-edge-panel { bottom: 130px; padding-bottom: 17px; border-radius: 17px 0 0 17px; }
 }

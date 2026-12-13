@@ -101,9 +101,9 @@ const FAILED = "The AI couldn't fill this form right now. Wait a minute and try 
 /** A plain sentence for a failed AI call, and whether trying again can help. */
 export function plainError(e: unknown): { text: string; canRetry: boolean } {
   const code = e instanceof AiServiceError ? e.code : ''
-  if (code === 'cap') return { text: 'The AI has done all it can for today. Try again tomorrow, or use "Fill my details".', canRetry: false }
+  if (code === 'cap') return { text: 'The AI has done all it can for today. Try again tomorrow.', canRetry: false }
   if (code === 'busy') return { text: 'The AI is busy. Wait a minute and try again.', canRetry: true }
-  if (code === 'too_big') return { text: 'This form is too big for the AI. Fill it in yourself, or use Type text.', canRetry: false }
+  if (code === 'too_big') return { text: 'This form is too big for the AI. Tap the boxes to fill it in yourself.', canRetry: false }
   if (code === 'offline') return { text: "You're not connected to the internet. Connect, then try again.", canRetry: true }
   return { text: FAILED, canRetry: true }
 }

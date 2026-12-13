@@ -37,6 +37,20 @@ describe('docReducer field status', () => {
     expect(s.dirty).toBe(true)
   })
 
+  it('ignores answers and suggestions meant for another PDF (one opened before this one)', () => {
+    const before = new Uint8Array([9])
+    const s = run([
+      { type: 'fillSure', file: before, rows: [{ name: 'Name', value: 'Jane', source: DETAILS }] },
+      { type: 'suggest', file: before, rows: [{ name: 'City', value: 'Austin', source: DETAILS }] },
+    ])
+    expect(s.doc!.fields).toEqual({})
+    expect(s.doc!.status).toEqual({})
+    expect(s.dirty).toBe(false)
+    const mine = run([])
+    const t = docReducer(mine, { type: 'fillSure', file: mine.doc!.bytes, rows: [{ name: 'Name', value: 'Jane', source: DETAILS }] })
+    expect(t.doc!.fields).toEqual({ Name: 'Jane' })
+  })
+
   it('a fill that changes nothing leaves the file unchanged', () => {
     const s = run([{ type: 'fillSure', rows: [] }])
     expect(s.dirty).toBe(false)

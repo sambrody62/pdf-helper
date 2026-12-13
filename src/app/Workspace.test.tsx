@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 const loadPdf = vi.fn()
@@ -10,7 +10,7 @@ vi.mock('../shared/pdfjs', () => ({
 }))
 
 import App from '../App'
-import { change, fakeFormPdf, live, openFromStart, pdfFile, pickFromMenu, renderWorkspace } from './testHarness'
+import { change, fakeFormPdf, openFromStart, pdfFile, pickFromMenu, renderWorkspace } from './testHarness'
 
 beforeEach(() => {
   localStorage.clear()
@@ -95,17 +95,5 @@ describe('the dock', () => {
     await user.click(screen.getByRole('button', { name: 'Send' }))
     expect(screen.getByRole('complementary', { name: 'Send' })).toBeInTheDocument()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-
-  it('Escape with the AI window open closes only the window; the picked signature stays', async () => {
-    const user = await openFromStart()
-    act(() => live.dispatch!({ type: 'setTool', tool: { kind: 'signature', dataUrl: 'data:,', aspect: 3 } }))
-    await user.click(screen.getByRole('button', { name: 'Fill' }))
-    expect(await screen.findByRole('dialog')).toBeInTheDocument()
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(live.state!.tool.kind).toBe('signature')
-    expect(screen.getByRole('status', { name: 'What to do next' })).toHaveTextContent('Tap the paper where your signature goes.')
-    expect(screen.getByRole('button', { name: 'Fill' })).toHaveFocus()
   })
 })

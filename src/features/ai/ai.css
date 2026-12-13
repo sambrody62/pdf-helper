@@ -1,29 +1,6 @@
-.ai-backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgb(15 23 42 / 0.4);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  z-index: 50;
-}
-.ai-dialog {
-  background: var(--bg);
-  color: var(--text);
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  width: min(560px, 100%);
-  max-height: calc(100vh - 32px);
-  overflow: auto;
-  padding: 20px 24px;
-  box-shadow: 0 10px 30px rgb(15 23 42 / 0.2);
-}
-.ai-dialog h2 { margin: 0 0 12px; font-size: 1.35rem; }
 .ai-form { display: flex; flex-direction: column; gap: 12px; }
 .ai-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
-.ai-dialog input[type='text'], .ai-dialog input[type='tel'], .ai-dialog input[type='email'], .ai-dialog input[type='date'],
-.ai-dialog textarea, .ai-dialog select {
+.ai-fill input[type='text'], .ai-fill textarea, .ai-fill select {
   font: inherit;
   font-weight: 400;
   min-height: 44px;
@@ -71,8 +48,6 @@
 @media (max-width: 520px) {
   .ai-row { grid-template-columns: 1fr; }
 }
-.ai-side { justify-content: flex-end; background: rgb(15 23 42 / 0.15); }
-.ai-side .ai-dialog { width: min(520px, 100%); max-height: calc(100vh - 32px); }
 .ai-interview { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
 .ai-interview h3 { margin: 0; font-size: 1.15rem; }
 .ai-interview .ai-note, .ai-interview .ai-status { margin: 0; }
@@ -88,3 +63,20 @@
 .ai-found-answer { font-weight: 600; }
 .ai-sources { margin: 0; padding-left: 20px; }
 .ai-sources a { display: inline-block; min-height: 44px; line-height: 44px; color: var(--accent); }
+/* The Fill panel: what Fill is doing, its questions, then answers to check. */
+.ai-fill { display: flex; flex-direction: column; gap: 14px; }
+.ph-theme .ai-fill:focus { outline: none; }
+.ai-fill .ai-status { margin: 0; }
+.ai-fill .ai-interview { margin-top: 0; }
+.ai-fill input[type='text'], .ai-fill textarea { width: 100%; box-sizing: border-box; }
+.ai-checks h3 { margin: 0 0 8px; font-size: 1.05rem; }
+.ai-check-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid var(--ph-line, #dfe6f0); border-radius: 12px; background: #fff; }
+.ai-check-row p { margin: 0; }
+.ai-check-row small { color: var(--ph-muted, #5d7391); }
+.ai-check-value { font-weight: 600; color: var(--ph-blue-ink); overflow-wrap: anywhere; }
+.ai-check-row .ai-actions { justify-content: flex-start; margin-top: 2px; }
+
+/* A box Fill just wrote wipes in, left to right. */
+.fill-field[data-fresh] { animation: ai-ink .5s ease-out both; }
+@keyframes ai-ink { from { clip-path: inset(0 100% 0 0); opacity: .35; } to { clip-path: inset(0 0 0 0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .fill-field[data-fresh] { animation: none; } }
