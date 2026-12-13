@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useDoc } from '../../shared/DocContext'
 import { useNotice } from '../../shared/notice/NoticeContext'
 import { usePanels } from '../../shared/panels/PanelContext'
@@ -41,16 +41,29 @@ function useProgress() {
   return { progress, updateProgress }
 }
 
-/** The latest of what a run reads after it starts: the open document, its saved answers, and the app's wiring. */
+/**
+ * The latest of what a run reads after it starts: the open document, its saved answers (null while they
+ * load), and the app's wiring. Updated as the screen changes, before any timer or reply can see it.
+ */
 function useLive() {
   const { state, dispatch, pdf } = useDoc()
   const { say } = useNotice()
   const panels = usePanels()
   const saved = useFormValues()
-  const now = { doc: state.doc, saved: saved ?? {}, pdf, dispatch, say, panels }
+  const now = { doc: state.doc, saved, pdf, dispatch, say, panels }
   const live = useRef(now)
-  useEffect(() => { live.current = now })
-  return { live, file: state.doc?.bytes ?? null }
+  const waiting = useRef<(() => void)[]>([])
+  useLayoutEffect(() => {
+    live.current = now
+    if (now.saved) waiting.current.splice(0).forEach(go => go())
+  })
+  /** Resolves once the PDF's saved answers are read, or when `signal` aborts. */
+  const savedRead = useCallback((signal: AbortSignal) => new Promise<void>(go => {
+    if (live.current.saved) return go()
+    waiting.current.push(go)
+    signal.addEventListener('abort', () => go(), { once: true })
+  }), [])
+  return { live, savedRead, file: state.doc?.bytes ?? null }
 }
 
 /**
@@ -58,13 +71,13 @@ function useLive() {
  * once a newer run starts or the PDF changes; the step it shows belongs to the PDF it started on.
  */
 function useRunner() {
-  const { live, file } = useLive()
+  const { live, savedRead, file } = useLive()
   const [held, setHeld] = useState<{ file: Uint8Array | null; step: FillStep }>({ file: null, step: IDLE })
   const session = useRef(emptySession())
   const tally = useRef(newTally())
   const ctrl = useRef<AbortController | null>(null)
   const last = useRef<Step>(() => {})
-  useEffect(() => () => ctrl.current?.abort(), [file])
+  useLayoutEffect(() => () => ctrl.current?.abort(), [file])
 
   const launch = useCallback((step: Step) => {
     ctrl.current?.abort()
@@ -74,8 +87,10 @@ function useRunner() {
     const on = live.current.doc?.bytes ?? null
     const alive = () => !stop.signal.aborted
     const run: Run = {
-      doc: () => live.current.doc, saved: () => live.current.saved, signal: stop.signal, session, tally,
-      dispatch: a => { if (alive()) live.current.dispatch(a) },
+      doc: () => live.current.doc, saved: () => live.current.saved ?? {}, ready: () => savedRead(stop.signal),
+      signal: stop.signal, session, tally,
+      // Answers carry the PDF they were made for, so they never land in one opened since.
+      dispatch: a => { if (alive()) live.current.dispatch(a.type === 'fillSure' || a.type === 'suggest' ? { ...a, file: on ?? undefined } : a) },
       show: s => { if (alive()) setHeld({ file: on, step: s }) },
       say: n => { if (alive()) live.current.say(n) },
       openPanel: p => { if (alive()) live.current.panels.show(p) },
@@ -83,7 +98,7 @@ function useRunner() {
       needCode: () => { run.show({ step: 'code' }); run.openPanel({ id: 'fill', step: 'code' }) },
     }
     void step(run)
-  }, [live])
+  }, [live, savedRead])
 
   const state = held.file !== null && held.file === file ? held.step : IDLE
   return { state, launch, last, live, session }

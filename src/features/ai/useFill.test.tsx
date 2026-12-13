@@ -13,7 +13,7 @@ vi.mock('../../shared/pdfjs', () => ({
 vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fillForm: vi.fn(), research: vi.fn() }))
 vi.mock('../../shared/factStore', async orig => ({ ...(await orig()), listFacts: vi.fn(), addFacts: vi.fn() }))
 vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
-const saved = vi.hoisted(() => ({ values: {} as Record<string, string | boolean> }))
+const saved = vi.hoisted(() => ({ values: {} as Record<string, string | boolean> | null }))
 vi.mock('../../shared/useFormFields', async orig => ({ ...(await orig()), useFormValues: () => saved.values }))
 
 const fill = async (first: Parameters<typeof setup>[0] = []) => {
@@ -110,6 +110,20 @@ describe('Fill: the AI part', () => {
     await waitFor(() => expect(seen.doc?.status.agree).toMatchObject({ kind: 'review', value: true }))
     expect(seen.fields.name).toBeUndefined()
     expect(seen.doc?.status.name).toBeUndefined()
+  })
+
+  it('waits for the answers saved in the PDF before filling, so a quick Fill never writes over them', async () => {
+    saved.values = null
+    const user = userEvent.setup()
+    const view = setup()
+    await user.click(await screen.findByRole('button', { name: 'Fill' }))
+    await new Promise(r => setTimeout(r, 50))
+    expect(seen.fields).toEqual({})
+    expect(service.fillForm).not.toHaveBeenCalled()
+    saved.values = { name: 'Janet Saved' }
+    view.refresh()
+    await waitFor(() => expect(seen.doc?.status.county?.kind).toBe('filled'))
+    expect(seen.fields.name).toBeUndefined()
   })
 
   it('a missing code opens the Fill panel at the code step; once saved, the fill goes on', async () => {

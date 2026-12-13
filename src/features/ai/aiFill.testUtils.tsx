@@ -61,7 +61,8 @@ const lessMotion = () => vi.stubGlobal('matchMedia', (q: string) => ({ matches: 
 /** Fill on an open document, after `first` (for example, a box she typed). */
 export function setup(first: DocAction[] = []) {
   lessMotion()
-  return renderWithEscape(
-    <DocProvider><NoticeProvider><PanelProvider><FillProvider><Harness first={first} /></FillProvider></PanelProvider></NoticeProvider></DocProvider>,
-  )
+  const tree = () => <DocProvider><NoticeProvider><PanelProvider><FillProvider><Harness first={first} /></FillProvider></PanelProvider></NoticeProvider></DocProvider>
+  const view = renderWithEscape(tree())
+  /** Renders again, as when something the app reads (like the PDF's saved answers) arrives. */
+  return { ...view, refresh: () => view.rerender(tree()) }
 }

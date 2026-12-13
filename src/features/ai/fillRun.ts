@@ -24,6 +24,8 @@ export const newTally = (): Tally => ({ wrote: 0, twoPeople: false, offline: fal
 
 /** One run of Fill: where answers go, and how it talks to her. Nothing shows once `signal` aborts. */
 export interface Run extends Target {
+  /** Resolves once the answers saved in the PDF are read (or the run stops): until then nothing is written. */
+  ready: () => Promise<void>
   show: (s: FillStep) => void
   say: (n: Notice) => void
   openPanel: (p: PanelRequest) => void
@@ -101,6 +103,8 @@ export async function firstRound(r: Run, pdf: PDFDocumentProxy | null, sources: 
   const fields = await readFields(r, pdf, sources)
   if (!fields || r.signal.aborted) return
   if (fields.every(f => f.readOnly)) return fail(r, NO_BOXES, false)
+  await r.ready()
+  if (r.signal.aborted) return
   const local = detailRows(fields)
   r.tally.current = { ...newTally(), twoPeople: local.twoPeople }
   record(r, await applyRows(local.rows, NO_EVIDENCE, fields, r))
