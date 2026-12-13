@@ -83,11 +83,28 @@ describe('SendPanel', () => {
     const user = renderSendPanel(await numberedPdf(2))
     await user.click(await readySave())
     const panel = screen.getByRole('complementary', { name: 'Send' })
-    expect(await within(panel).findByRole('alert')).toHaveTextContent('Couldn’t save the PDF. Try again.')
-    const message = screen.getAllByRole('alert').find(a => !panel.contains(a))!
-    await user.click(within(message).getByRole('button', { name: 'Try again' }))
-    expect(saveFile).toHaveBeenCalledTimes(2)
-    expect(await screen.findByRole('status')).toHaveTextContent('PDF saved.')
+    expect(await within(panel).findByText('Couldn’t save the PDF. Try again.')).toBeInTheDocument()
+    // Read out once, by the live message; the copy in the panel is not a second alert.
+    expect(within(panel).queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t save the PDF. Try again.')
+    expect(within(screen.getByRole('alert')).getByRole('button', { name: 'Try again' })).toBeInTheDocument()
+  })
+
+  it('typing during a long save is not counted as saved', async () => {
+    let finish: (ok: boolean) => void = () => {}
+    vi.mocked(saveFile).mockImplementationOnce(() => new Promise(r => { finish = r }))
+    const user = renderSendPanel(await numberedPdf(2))
+    await user.click(await readySave())
+    act(() => live.dispatch!({ type: 'setField', name: 'Name', value: 'Jane Q' }))
+    await act(async () => finish(true))
+    expect(live.state!.dirty).toBe(true)
+  })
+
+  it('Back from the still-empty step puts focus on Save PDF', async () => {
+    const user = renderSendPanel(await numberedPdf(2), [{ type: 'markLater', names: ['County'] }])
+    await user.click(await readySave())
+    await user.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('button', { name: 'Save PDF' })).toHaveFocus()
   })
 
   it('makes nothing and stays put when she cancels the "Save as" window', async () => {
@@ -96,12 +113,13 @@ describe('SendPanel', () => {
     await user.click(await readySave())
     expect(await readySave()).toBeEnabled()
     expect(live.state!.dirty).toBe(true)
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
   it('says so in plain words when the file cannot be made', async () => {
     renderSendPanel(new Uint8Array([1, 2, 3]))
-    expect(await screen.findByRole('alert')).toHaveTextContent(/couldn’t get your file ready/i)
+    const panel = screen.getByRole('complementary', { name: 'Send' })
+    expect(await within(panel).findByRole('alert')).toHaveTextContent(/couldn’t get your file ready/i)
     expect(screen.getByRole('button', { name: /Save PDF|Getting it ready/ })).toBeDisabled()
   })
 

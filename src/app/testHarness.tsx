@@ -55,7 +55,7 @@ export async function openFromStart(name = 'w9.pdf') {
 }
 
 /** Make an unsaved change, as typing in a box would. */
-export const change = () => act(() => live.dispatch!({ type: 'setField', name: 'Name', value: 'Jane' }))
+export const change = (value = 'Jane') => act(() => live.dispatch!({ type: 'setField', name: 'Name', value }))
 
 export async function pickFromMenu(user: ReturnType<typeof userEvent.setup>, item: string) {
   await user.click(screen.getByRole('button', { name: 'More' }))

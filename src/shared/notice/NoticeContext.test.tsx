@@ -37,7 +37,7 @@ describe('the one live message', () => {
     act(() => { vi.advanceTimersByTime(5900) })
     expect(screen.getByRole('status')).toHaveTextContent('PDF saved.')
     act(() => { vi.advanceTimersByTime(200) })
-    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+    expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
   it('an info message stays until the next one replaces it', () => {
@@ -55,7 +55,7 @@ describe('the one live message', () => {
     act(() => { vi.advanceTimersByTime(10_000) })
     expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t save the PDF.')
     fireEvent.click(screen.getByRole('button', { name: 'Close message' }))
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement()
   })
 
   it('a warning stays too, as a status with an X', () => {
@@ -73,7 +73,7 @@ describe('the one live message', () => {
     fireEvent.click(screen.getByRole('button', { name: 'fail' }))
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
     expect(run).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement()
   })
 
   it('a new success message gets its own 6 seconds', () => {

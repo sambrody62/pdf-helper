@@ -113,12 +113,19 @@ describe('docReducer', () => {
 
   it('saving marks the document as unchanged, and opening again starts clean', () => {
     let s = docReducer(opened(), { type: 'setField', name: 'a', value: 'b' })
-    s = docReducer(s, { type: 'markSaved' })
+    s = docReducer(s, { type: 'markSaved', doc: s.doc! })
     expect(s.dirty).toBe(false)
     expect(s.doc?.fields).toEqual({ a: 'b' })
     s = docReducer(s, { type: 'setField', name: 'a', value: 'c' })
     expect(docReducer(s, { type: 'open', name: 'b.pdf', bytes, pageCount: 1 }).dirty).toBe(false)
     expect(docReducer(s, { type: 'close' }).dirty).toBe(false)
+  })
+
+  it('a save of an older copy does not count later changes as saved', () => {
+    const saved = docReducer(opened(), { type: 'setField', name: 'a', value: 'b' })
+    const later = docReducer(saved, { type: 'setField', name: 'a', value: 'c' })
+    expect(docReducer(later, { type: 'markSaved', doc: saved.doc! }).dirty).toBe(true)
+    expect(docReducer(later, { type: 'markSaved', doc: later.doc! }).dirty).toBe(false)
   })
 
   it('ignores edits when no document is open', () => {

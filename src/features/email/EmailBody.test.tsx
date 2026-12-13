@@ -142,7 +142,7 @@ describe('EmailBody', () => {
   it('says right away when email is not turned on, and turns Send email off', async () => {
     vi.stubEnv('VITE_GOOGLE_CLIENT_ID', '')
     await openForm()
-    expect(screen.getByRole('alert')).toHaveTextContent("Email isn't turned on in this app yet.")
+    expect(screen.getByText(/Email isn.t turned on in this app yet/)).toHaveAttribute('role', 'alert')
     expect(sendButton()).toBeDisabled()
   })
 

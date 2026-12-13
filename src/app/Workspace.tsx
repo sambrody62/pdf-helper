@@ -62,9 +62,13 @@ export function Workspace() {
   const { state } = useDoc()
   const hasDoc = state.doc !== null
   const { close } = usePanels()
+  const { dismiss } = useNotice()
   useFocusRescue(state.tool.kind !== 'select', hasDoc)
   // A panel belongs to the open PDF; closing the PDF closes it.
   useEffect(() => { if (!hasDoc) close(false) }, [hasDoc, close])
+  // So does the live message: a new or closed PDF clears it (and its Try again).
+  const file = state.doc?.bytes
+  useEffect(() => dismiss(), [file, dismiss])
   if (!state.doc) {
     return (
       <div className="ph-workspace">

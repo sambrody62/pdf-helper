@@ -117,6 +117,6 @@ describe('Send → More', () => {
     expect(await screen.findByRole('img', { name: 'Page 1 of 2' })).toBeInTheDocument()
     expect(screen.getByRole('img', { name: 'Page 2 of 2' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    expect(screen.getByRole('button', { name: 'Save PDF' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Save PDF' })).toHaveFocus()
   })
 })

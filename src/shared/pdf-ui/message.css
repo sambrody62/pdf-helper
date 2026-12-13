@@ -1,7 +1,10 @@
 /* The one live message, from the mockup's .demo-message: a pill above the dock. */
-.ph-message {
+.ph-message-region {
   position: absolute; z-index: 7; bottom: 85px; left: 50%; transform: translateX(-50%);
-  display: flex; align-items: center; gap: 6px; width: max-content; max-width: calc(100% - 24px);
+  width: max-content; max-width: calc(100% - 24px);
+}
+.ph-message {
+  display: flex; align-items: center; gap: 6px;
   margin: 0; padding: 7px 13px; border: 1px solid white; border-radius: 25px;
   background: #f9fbfe; box-shadow: var(--ph-shadow-raised); font-size: 14px;
 }
@@ -9,7 +12,13 @@
 .ph-message[data-tone="error"] { color: var(--ph-danger); }
 .ph-message[data-tone="warning"] { background: var(--ph-amber-soft); color: var(--ph-amber-ink); }
 .ph-message .ph-button { font-size: 14px; }
+/* With the 360 px panel open, the message centres in the space beside it and never crosses into it. */
+@media (min-width: 621px) {
+  .ph-workspace[data-panel] > .ph-message-region { left: calc((100% - 360px) / 2); max-width: calc(100% - 360px - 24px); }
+}
 @media (max-width: 620px) {
-  .ph-message { bottom: 65px; text-align: center; }
+  .ph-message-region { bottom: 65px; text-align: center; }
   .ph-message__text { flex: 1; }
+  /* The panel covers the screen here; room at its foot keeps its last buttons clear of the message. */
+  .ph-workspace > .ph-edge-panel { padding-bottom: 130px; }
 }

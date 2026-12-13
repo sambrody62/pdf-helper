@@ -14,6 +14,7 @@ vi.mock('../shared/saveFile', async importOriginal => ({
 }))
 
 import { numberedPdf } from '../shared/buildPdf.testUtils'
+import { saveFile } from '../shared/saveFile'
 import { requestSave } from '../shared/saveRequest'
 import { change, fakeFormPdf, live, openFromStart, pdfFile, pickFromMenu, renderWorkspace } from './testHarness'
 
@@ -59,7 +60,9 @@ describe('Send in the dock', () => {
     act(() => live.dispatch!({ type: 'open', name: 'two.pdf', bytes, pageCount: 1 }))
     await user.click(await screen.findByRole('button', { name: 'Send' }))
     await user.click(await within(sendPanel()).findByRole('button', { name: 'Save PDF' }, { timeout: 3000 }))
-    expect((await screen.findByText('PDF saved.')).closest('[role=status]')).toHaveClass('ph-message')
+    const text = await screen.findByText('PDF saved.')
+    expect(text.closest('.ph-message')).not.toBeNull()
+    expect(text.closest('.ph-message')!.parentElement).toHaveAttribute('role', 'status')
   })
 
   it('More → Email PDF shows the email form in the same panel, and Back returns', async () => {
@@ -77,6 +80,71 @@ describe('Send in the dock', () => {
     const user = await openFromStart()
     await user.click(screen.getByRole('button', { name: 'More' }))
     expect(screen.queryByRole('menuitem', { name: 'Email' })).not.toBeInTheDocument()
+  })
+})
+
+/** A real one-page PDF with the Send panel open and Save PDF ready. */
+async function openRealSend() {
+  const user = userEvent.setup()
+  renderWorkspace()
+  const bytes = await numberedPdf(1)
+  act(() => live.dispatch!({ type: 'open', name: 'two.pdf', bytes, pageCount: 1 }))
+  change()
+  await user.click(await screen.findByRole('button', { name: 'Send' }))
+  return { user, save: await within(sendPanel()).findByRole('button', { name: 'Save PDF' }, { timeout: 3000 }) }
+}
+
+/** Save PDF fails, and the live message says so. */
+async function failSave() {
+  vi.mocked(saveFile).mockRejectedValueOnce(new Error('disk full'))
+  const { user, save } = await openRealSend()
+  await user.click(save)
+  await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Couldn’t save the PDF.'))
+  return user
+}
+
+describe('after a failed save', () => {
+  it('Try again opens Send on Save PDF, and typing since the failure is still not saved', async () => {
+    const user = await failSave()
+    change('Jane Q')
+    await user.click(within(screen.getByRole('alert')).getByRole('button', { name: 'Try again' }))
+    expect(live.state!.dirty).toBe(true)
+    expect(vi.mocked(saveFile)).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(within(sendPanel()).getByRole('button', { name: 'Save PDF' })).toHaveFocus(), { timeout: 3000 })
+  })
+
+  it('the message goes when the PDF closes', async () => {
+    await failSave()
+    act(() => live.dispatch!({ type: 'close' }))
+    expect(await screen.findByRole('button', { name: 'Open a PDF' })).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement()
+  })
+
+  it('the message goes when another PDF opens', async () => {
+    await failSave()
+    const bytes = await numberedPdf(1)
+    act(() => live.dispatch!({ type: 'open', name: 'next.pdf', bytes, pageCount: 1 }))
+    expect(await within(screen.getByRole('banner')).findByText('next.pdf')).toBeInTheDocument()
+    expect(screen.getByRole('alert')).toBeEmptyDOMElement()
+  })
+})
+
+describe('focus between Send steps', () => {
+  const focusInPanel = () => expect(sendPanel().contains(document.activeElement)).toBe(true)
+
+  it('"Save first" keeps focus inside the panel', async () => {
+    const user = await openOverChanges()
+    await user.click(screen.getByRole('button', { name: 'Save first' }))
+    focusInPanel()
+  })
+
+  it('Back from the email form keeps focus inside the panel', async () => {
+    const user = await openFromStart()
+    await user.click(screen.getByRole('button', { name: 'Send' }))
+    await user.click(within(sendPanel()).getByRole('button', { name: 'More' }))
+    await user.click(within(sendPanel()).getByRole('button', { name: 'Email PDF' }))
+    await user.click(within(sendPanel()).getByRole('button', { name: 'Back' }))
+    focusInPanel()
   })
 })
 

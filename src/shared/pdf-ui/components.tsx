@@ -1,7 +1,7 @@
-import { useEffect, useRef, type ButtonHTMLAttributes, type HTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useRef, type ComponentProps, type HTMLAttributes, type ReactNode } from 'react'
 import { Icon, type IconName } from './icons'
 
-type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+type ButtonProps = ComponentProps<'button'> & {
   icon?: IconName
   tone?: 'default' | 'primary' | 'accent' | 'quiet' | 'danger'
 }
