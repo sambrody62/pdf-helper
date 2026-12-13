@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
+import { PHONE } from '../../shared/anchor/place'
 import { Button, Icon } from '../../shared/pdf-ui'
 import { DONT_KNOW, LATER, NOT_FOR_ME, type Draft as DraftState } from './drafts'
 
@@ -47,13 +48,30 @@ export function CheckAnswer({ label, value, source, onUse, onChangeIt }: {
   )
 }
 
-/** Plain help, never advice. Opening it on a phone scrolls the whole card into view. */
+const GAP = 8
+
+/**
+ * On a phone, after help grows the card, scrolls the desk so the card ends above the live message and the dock,
+ * never pushing its top out of view.
+ */
+function clearBelow(card: Element) {
+  const desk = card.closest<HTMLElement>('.ph-desk')
+  if (!desk) return
+  const covers = [...document.querySelectorAll('.ph-message, .ph-controls')].map(e => e.getBoundingClientRect().top)
+  const limit = Math.min(window.innerHeight, ...covers) - GAP
+  const c = card.getBoundingClientRect()
+  const by = Math.min(c.bottom - limit, c.top - desk.getBoundingClientRect().top - GAP)
+  if (by > 0) desk.scrollBy?.({ top: by, behavior: lessMotion() ? 'auto' : 'smooth' })
+}
+
+/** Plain help, never advice. Opening it on a phone scrolls the whole card clear of the message and dock. */
 export function Meaning({ help }: { help: string }) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const root = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    if (open) root.current?.closest('.ph-ask')?.scrollIntoView?.({ block: 'nearest', behavior: lessMotion() ? 'auto' : 'smooth' })
+    const card = root.current?.closest('.ph-ask')
+    if (open && card && window.innerWidth <= PHONE) clearBelow(card)
   }, [open])
   return (
     <div className="ph-ask-meaning" ref={root}>
