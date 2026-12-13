@@ -181,7 +181,7 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   `setField`. Font scales with zoom; a blank line's text is the line's own size (box height / 1.3,
   as `buildPdf` draws it). A comb text box (`FormField.comb` = its `maxLen`, read from pdf.js)
   spreads one character per printed box and takes no more than that many.
-- `data-state`: `review`, else `later`, else `filled`/`empty`. A review box shows the suggestion in blue (pulse twice); typing is a draft until Enter/blur, then `typed` (or `accept` if it matches). `FieldNote` tags sit in the margin at ≥1241 px (40 px apart, `marginTops`), else under the box: "Check suggestion" (focused: source + [Use this] [Change it]), dashed "Later · <label>", and on focus `statusLine` ("From your details", "You typed this"…).
+- `data-state`: `review`, else `later`, else `filled`/`empty`. Boxes are see-through (light wash on hover/focus; `data-covers` paper-white over words saved in the PDF). A review box shows the suggestion in blue; typing is a draft until Enter/blur, then `typed` (or `accept` if it matches); Escape puts the suggestion back. Clicking the suggested tick/radio/dropdown choice accepts it. `FieldNote` tags (`tags.ts`) sit in the margin from 901 px (stage keeps 245 px right at 901–1240; `marginTops`), else under the box, pushed down past tags in the way (`underTops`): "Check suggestion" (focused: source + [Use this] [Change it]; Use this saves her edited draft, refocuses the box; Escape closes the card), dashed "Later · <label>" (no line number, "(optional)" or "(part N)"; one pill per box in parts), and on focus `statusLine`.
 - "Use today · MM/DD/YYYY" (`UseTodayPill`; "Use today" on phones) sits under each empty text box
   whose label reads as today (`detailKinds.readLabel(label).kind === 'today'`) and fills it. A date in
   three parts ("Date (part 1/2/3)") gets one pill under part 1 that fills month, day and year (`dateOffers`). It keeps to each box's
@@ -259,10 +259,10 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   (the finished pages drawn in the panel, with Back); the save buttons follow the same ready rule.
   Pictures: one file if one page, else a `.zip` (fflate). Word: each page as a full-page picture in
   a `.docx`, page size matched. File names from `fileName` (e.g. `lease-filled.pdf`).
-- Before any save or Email PDF, empty asked/later boxes show the still-empty step
-  (`src/shared/StillEmptyStep.tsx`): "N boxes are still empty." / "Tap one to fill it in. Or save
-  it as it is.", one row per box (ending "· you said later" for `laterFields`), [Save anyway]/[Send
-  anyway] (focused) and [Back]. Tapping a row closes the panel and puts the cursor in that box.
+- Before any save or Email PDF, empty asked/later boxes and suggestions not yet kept show the still-empty
+  step (`StillEmptyStep.tsx`): "N boxes are still empty." / "Tap one to fill it in. Or save it as it is.",
+  one row per box ("· you said later", "· check suggestion"), [Save anyway]/[Send anyway] (focused) and
+  [Back]. Tapping a row closes the panel and puts the cursor in that box.
 - A finished save says "PDF saved." ("Pictures saved.", "Word file saved.") in the live message,
   keeps the panel open and marks the document saved (`markSaved` carries the saved doc; changes
   made during the save stay unsaved). A failed save shows "Couldn’t save the PDF. Try again." in the
@@ -288,10 +288,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   `https://gmail.googleapis.com/gmail/v1/users/me/messages/send`. Plain
   messages for offline, cancelled sign-in, missing client id ("Email isn't set
   up yet"), 401, and attachments over the 25 MB limit.
-- Write `docs/GMAIL_SETUP.md`: steps to make the Google Cloud OAuth client
-  (test mode, add her as a test user, JavaScript origins for the hosted
-  URL and `http://localhost:5173`), and the "Google hasn't verified this app"
-  click-through.
+- Write `docs/GMAIL_SETUP.md`: steps to make the Google Cloud OAuth client (test mode, add her as a
+  test user, JavaScript origins for the hosted URL and `http://localhost:5173`), and the "Google hasn't verified this app" click-through.
 
 ### ai and documents
 

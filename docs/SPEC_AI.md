@@ -77,7 +77,8 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
      to go to it; "· you said later" on later ones), "Save anyway" / "Send
      anyway" and "Back".
   5. "Put these in": her real private numbers are swapped back in on this
-     device (`putInActions`): a row she changed → `setFields` (typed); a row
+     device (`putInActions`). The list leaves out boxes she typed or that already have an
+     answer, even one saved in the PDF (`useFreeRows`, `docStatus.taken`). A row she changed → `setFields` (typed); a row
      with a source and not unsure → `fillSure` (never over a box she typed);
      anything else → `suggest`, a "Check suggestion" box on the paper. The AI writes the same placeholder in every part
      of a split box; the device puts the right digits in each part (SSN 3-2-4,
