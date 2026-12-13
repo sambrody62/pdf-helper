@@ -17,3 +17,6 @@
 }
 .ph-help p { margin: 0 0 12px; }
 .ph-help svg { width: 15px; height: 15px; vertical-align: -2px; }
+/* A row of buttons inside a panel, from the mockup's .demo-panel-actions. */
+.ph-panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 12px 0; }
+.ph-edge-panel > p { margin: 0 0 10px; }

@@ -15,7 +15,7 @@ export function stillEmpty(doc: OpenDoc): AskedBox[] {
 const title = (n: number) => (n === 1 ? '1 box is still empty' : `${n} boxes are still empty`)
 
 /** Scroll to the box and put the cursor in it, once the window that covered it has closed. */
-function jumpTo(box: AskedBox) {
+export function jumpTo(box: AskedBox) {
   setTimeout(() => {
     focusBox(box.name, box.pageId)
     document.querySelector<HTMLElement>(`[data-field="${box.name.replace(/["\\]/g, '\\$&')}"]`)?.focus()
