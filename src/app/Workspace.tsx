@@ -7,7 +7,7 @@ import { useQuestions } from '../shared/questions/QuestionContext'
 import { useSaveRequest } from '../shared/saveRequest'
 import { useNotesFor } from '../shared/useFormNotes'
 import { OpenScreen, FileHost, PageList, Pager, useFileActions, type BlankTap } from '../features/viewer'
-import { Chooser, FormFieldLayer, OverlayLayer } from '../features/fill'
+import { Chooser, FormFieldLayer, OverlayLayer, SignSpots } from '../features/fill'
 import { Dock } from './Dock'
 import { Header } from './Header'
 import { PanelHost } from './PanelHost'
@@ -53,6 +53,7 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
             renderLayers={(page, size) => (
               <>
                 <FormFieldLayer page={page} size={size} />
+                <SignSpots page={page} size={size} />
                 <OverlayLayer page={page} size={size} />
                 {spot?.pageId === page.id && <Chooser spot={spot} page={page} size={size} onClose={() => setSpot(null)} />}
               </>

@@ -78,17 +78,20 @@ select.fill-field { cursor: pointer; }
   .fill-chooser { flex-direction: column; align-items: stretch; }
 }
 
-/* "Use today" under an empty date box: 32 px to see, 44 px to tap. */
-.page-layer .fill-today {
+/* "Use today" under an empty date box, and "Sign here" sitting on an empty signature line: 32 px to see, 44 px to tap. */
+.page-layer .fill-today, .page-layer .fill-sign {
   position: absolute; z-index: 2; margin-top: 3px; display: inline-flex; align-items: center; gap: 5px;
   min-height: 32px; padding: 0 10px; white-space: nowrap; pointer-events: auto;
   border: 1px solid #c8d7ec; border-radius: 999px; background: #eff5ff; box-shadow: var(--ph-shadow-raised);
   font: 600 12px/1.2 var(--ph-font); color: var(--ph-blue-ink);
 }
 .fill-today.is-end { translate: -100% 0; }
-.fill-today svg { width: 14px; height: 14px; }
-.fill-today::after { content: ''; position: absolute; inset: -6px; }
+.page-layer .fill-sign { translate: 0 -100%; margin-top: -2px; }
+.fill-sign[data-state="later"] { border-style: dashed; background: #f6f8fb; color: #5d7391; box-shadow: none; }
+.fill-sign[data-state="review"] { outline: 2px solid #688ab9; outline-offset: 1px; }
+.fill-today svg, .fill-sign svg { width: 14px; height: 14px; }
+.fill-today::after, .fill-sign::after { content: ''; position: absolute; inset: -6px; }
 @media (max-width: 620px) {
-  .page-layer .fill-today { font-size: 11px; }
+  .page-layer .fill-today, .page-layer .fill-sign { font-size: 11px; }
   .fill-today-date { display: none; }
 }
