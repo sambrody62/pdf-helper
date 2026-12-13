@@ -36,7 +36,7 @@ const at = (page?: number) => (page ? `, page ${page}` : '')
 export function sourceLine(source: Source): string {
   switch (source.kind) {
     case 'details': return 'From your details'
-    case 'instructions': return `From the form's instructions${at(source.page)}`
+    case 'instructions': return `From the form’s instructions${at(source.page)}`
     case 'note': return 'From your note'
     case 'answer': return 'You told us this'
     case 'paper': return `From ${source.title}${at(source.page)}`

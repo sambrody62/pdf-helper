@@ -4,8 +4,8 @@ import { sourceLine, statusLine } from './fieldStatus'
 describe('sourceLine', () => {
   it('says where an answer came from in plain words', () => {
     expect(sourceLine({ kind: 'details' })).toBe('From your details')
-    expect(sourceLine({ kind: 'instructions' })).toBe("From the form's instructions")
-    expect(sourceLine({ kind: 'instructions', page: 2 })).toBe("From the form's instructions, page 2")
+    expect(sourceLine({ kind: 'instructions' })).toBe("From the form’s instructions")
+    expect(sourceLine({ kind: 'instructions', page: 2 })).toBe("From the form’s instructions, page 2")
     expect(sourceLine({ kind: 'note' })).toBe('From your note')
     expect(sourceLine({ kind: 'answer' })).toBe('You told us this')
     expect(sourceLine({ kind: 'paper', title: 'Court judgment', page: 3 })).toBe('From Court judgment, page 3')

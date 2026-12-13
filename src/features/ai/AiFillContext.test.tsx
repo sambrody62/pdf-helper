@@ -64,7 +64,7 @@ describe('Fill with AI: the form\'s instructions and her papers', () => {
 
   it('says an answer came from the form\'s instructions, or from a paper and its page', async () => {
     await open()
-    expect(await screen.findByText(/From the form's instructions\./)).toBeInTheDocument()
+    expect(await screen.findByText(/From the form’s instructions\./)).toBeInTheDocument()
     expect(screen.getByText(/From Court order 123-45-6789, page 3\./)).toBeInTheDocument()
   })
 
