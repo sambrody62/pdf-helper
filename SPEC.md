@@ -63,12 +63,27 @@ that box with CSS.
 ### DOM convention
 
 - The app's root element has class `ph-theme`; every dialog renders inside it (no portals).
-- Frame: `.ph-workspace` > `header.ph-header` (brand, file name, ••• menu) > `.ph-body`
-  (pages sidebar + `main.ph-desk`) > `.ph-stage` > the page column; the dock
-  (`[role=group][aria-label="Document actions"]`: Fill · Sign · Send) floats in `.ph-controls`.
+- Frame: `.ph-workspace[data-panel=<open panel id>]` > `header.ph-header` (brand, file name, ••• menu)
+  > `main.ph-desk` > `.ph-stage` > the page column; the open edge panel (`aside.ph-edge-panel`,
+  `[role=complementary]` named by its title) and the dock (`[role=group][aria-label="Document actions"]`:
+  Fill · Sign · Send, in `.ph-controls`) float over it. At 1100 px and wider an open panel gives the
+  stage `padding-right: 386px`, so the paper shifts left and refits instead of being covered.
 - `main.ph-desk` is the **only** scroll container for the pages. Lazy drawing watches against it.
-- Each page's outer element has `id="page-<PageRef.id>"` so the sidebar can
+- Each page's outer element has `id="page-<PageRef.id>"` so the Pages panel can
   scroll to it with `scrollIntoView`.
+
+### Panels
+
+One edge panel at a time. `src/shared/panels/types.ts` holds the `PanelRequest` union (what to show
+and what to do there): `{id:'pages'}`, `{id:'sign', targetBox?}`, `{id:'help'}`. Later stages add ids.
+`src/shared/panels/PanelContext.tsx`: `usePanels()` → `{ panel, show(p, opener?), close(returnFocus = true),
+toggle(p, opener?) }`. Showing a panel while one is open replaces it. Closing returns focus to whatever
+opened the first panel in the chain (the "More" button for a menu item), or to the first dock button
+when that is gone; `close(false)` leaves focus alone. The open panel is the `panel` Escape layer.
+`src/app/PanelHost.tsx` puts the feature body inside the kit's `EdgePanel`, keyed by `panel.id` so
+focus moves into each new panel. Opened by: dock Sign (toggles Sign), ••• → Pages, ••• → Help.
+Closing the PDF closes the panel. Help (`src/app/HelpPanel.tsx`) is five short lines saying where
+Fill, the ••• tools, Pages, Sign and Send are, and that private numbers stay on the device.
 
 ### Escape
 
@@ -136,9 +151,10 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   have A−/A+ for size. A new empty text box gets focus at once; if it is left
   empty and loses focus, remove it.
 
-### signatures — `SignDialogHost`
-- `SignDialogHost({ onClose })`, opened by the dock's Sign (`SignButton` wraps it). A panel: saved signatures (click one → `setTool({kind:'signature',
-  dataUrl, aspect})` and close), "Add a signature" with two ways:
+### signatures — `SignBody`
+- `SignBody({ targetBox? })`, the Sign panel's body (dock Sign). No window or Escape of its own.
+  Saved signatures (click one → `setTool({kind:'signature', dataUrl, aspect})` and close the panel),
+  "Add a signature" with two ways (the camera view widens the panel to 720 px):
   - **Draw**: canvas pad with pointer events (finger, stylus, trackpad), smooth
     lines, "Clear", "Use this".
   - **Camera**: `getUserMedia` (prefer back camera on tablets; any camera is
@@ -154,13 +170,13 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   "Back up my signatures" saves a `.json` file with `saveFile`; "Load a backup"
   reads one back (validated; bad files get a plain message).
 
-### pages — `PageSidebar`
-- Thumbnails of `doc.pages` in order (small `renderPage` canvases, rotated).
-  Page number under each. Click → scroll the page into view.
+### pages — `PagesPanel`
+- The Pages panel's body (••• → Pages; starts closed). Thumbnails of `doc.pages` in order (small
+  `renderPage` canvases, rotated, drawn when near the panel's scroll view). Page number under each.
+  Click → scroll the page into view; below 1100 px, where the panel covers the paper, it also closes.
 - Per page: "Turn" (rotate 90° clockwise), "Delete" (in-app confirm; the last
   page can't be deleted — button disabled with a hint), move up / move down,
-  and drag-and-drop reordering. Keyboard reachable.
-- Collapsible so small screens have room; starts closed at 620 px wide or less.
+  and drag-and-drop reordering. Keyboard reachable. Every control at least 44 px.
 
 ### export — `SaveHost`, plus `src/shared/buildPdf.ts`
 - `src/shared/buildPdf.ts` (export owns it; email also uses it):
