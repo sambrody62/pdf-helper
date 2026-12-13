@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { DATE_DRAG_TYPE, isDateDrag, todayText } from './dateTool'
+import { todayText } from './dateTool'
 
 describe('todayText', () => {
   it('writes the local date as MM/DD/YYYY', () => {
@@ -16,14 +16,5 @@ describe('todayText', () => {
     } finally {
       process.env.TZ = was
     }
-  })
-})
-
-describe('isDateDrag', () => {
-  it('is true only for the Date button being dragged', () => {
-    expect(isDateDrag({ types: [DATE_DRAG_TYPE] })).toBe(true)
-    expect(isDateDrag({ types: ['Files'] })).toBe(false)
-    expect(isDateDrag({ types: ['text/plain'] })).toBe(false)
-    expect(isDateDrag(null)).toBe(false)
   })
 })

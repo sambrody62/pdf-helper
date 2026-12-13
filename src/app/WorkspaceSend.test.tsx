@@ -196,11 +196,11 @@ describe('unsaved changes ask inside the Send panel', () => {
 
   it('a picked tool stays when Escape closes the question', async () => {
     const user = await openFromStart()
-    await pickFromMenu(user, 'Add text')
+    act(() => live.dispatch!({ type: 'setTool', tool: { kind: 'signature', dataUrl: 'data:,', aspect: 3 } }))
     change()
     await pickFromMenu(user, 'Close PDF')
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('complementary')).not.toBeInTheDocument())
-    expect(live.state!.tool).toEqual({ kind: 'text' })
+    expect(live.state!.tool.kind).toBe('signature')
   })
 })

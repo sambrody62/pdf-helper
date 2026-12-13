@@ -16,7 +16,6 @@ import { useBridge } from './useBridge'
 import { useFocusRescue } from './useFocusRescue'
 import { usePinch } from './usePinch'
 import { useWelcome } from './useWelcome'
-import type { Tool } from '../shared/types'
 
 const moreButton = () => document.querySelector<HTMLElement>('.ph-menu-trigger')
 
@@ -27,17 +26,16 @@ function Message() {
 }
 
 function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
-  const { state, dispatch } = useDoc()
+  const { state } = useDoc()
   const { pick, askClose } = useFileActions()
   const desk = useRef<HTMLElement>(null)
   const bridge = useBridge(moreButton)
   const panels = usePanels()
-  const setTool = (tool: Tool) => dispatch({ type: 'setTool', tool })
   // A tap on blank paper opens the chooser there; a second tap closes it (one left on a page now gone doesn't count).
   const [spot, setSpot] = useState<BlankTap | null>(null)
   const shown = (tap: BlankTap | null) => !!tap && !!state.doc?.pages.some(p => p.id === tap.pageId)
   const hasNotes = !!useNotesFor(bytes).notes?.length
-  const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, setTool, hasNotes })
+  const items = menuItems({ pick, askClose, show: bridge.show, showPanel: panels.show, hasNotes })
   useSaveRequest(() => panels.show({ id: 'send' }))
   const pinch = usePinch(() => panels.show({ id: 'pages' }))
   const pageIds = (state.doc?.pages ?? []).map(p => p.id)

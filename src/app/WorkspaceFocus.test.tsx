@@ -20,16 +20,17 @@ beforeEach(() => {
 })
 afterEach(() => { cleanup(); vi.unstubAllGlobals() })
 
-describe('focus after a menu item that does not open a window', () => {
-  it.each(['Add text', 'Add a checkmark', "Add today's date"])(
-    '%s puts focus on Cancel; Escape cancels and focus goes to More', async item => {
-      const user = await openFromStart()
-      await pickFromMenu(user, item)
-      expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
-      await user.keyboard('{Escape}')
-      expect(live.state!.tool).toEqual({ kind: 'select' })
-      expect(screen.getByRole('button', { name: 'More' })).toHaveFocus()
-    })
+describe('focus when a tool is picked or a window closes', () => {
+  it('a picked signature puts focus on Cancel; Escape cancels and focus goes to More', async () => {
+    const user = await openFromStart()
+    await screen.findByRole('img', { name: 'Picture of page 1' })
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    act(() => live.dispatch!({ type: 'setTool', tool: { kind: 'signature', dataUrl: 'data:,', aspect: 3 } }))
+    expect(screen.getByRole('button', { name: 'Cancel' })).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(live.state!.tool).toEqual({ kind: 'select' })
+    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus()
+  })
 
   it('Close PDF puts focus on Open a PDF', async () => {
     const user = await openFromStart()

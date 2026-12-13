@@ -5,7 +5,6 @@ import { outerSize, type Size } from './geometry'
 import { useNearViewport } from '../../shared/useNearViewport'
 import { useCanvasRender } from '../../shared/useCanvasRender'
 import { usePageClick, type BlankTap } from './usePageClick'
-import { usePageDrop } from './usePageDrop'
 
 export type RenderLayers = (page: PageRef, size: Size) => ReactNode
 
@@ -29,7 +28,6 @@ export function PageView({ page, number, size, pdf, placing, renderLayers, scrol
   const near = useNearViewport(outerRef, scrollRoot)
   const failed = useCanvasRender(canvasRef, pdf, page.source, size.width, near)
   const onClick = usePageClick(page, size, onBlankTap)
-  const drop = usePageDrop(page, size)
   const outer = outerSize(size, page.rotation)
 
   return (
@@ -44,7 +42,6 @@ export function PageView({ page, number, size, pdf, placing, renderLayers, scrol
       <div
         className="page-sheet"
         onClick={onClick}
-        {...drop}
         style={{
           width: `${size.width}px`,
           height: `${size.height}px`,

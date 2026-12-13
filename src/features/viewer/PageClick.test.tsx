@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { screen, fireEvent, createEvent, cleanup, act } from '@testing-library/react'
+import { screen, fireEvent, cleanup, act } from '@testing-library/react'
 import type { Dispatch, ReactNode } from 'react'
 
 const loadPdf = vi.fn()
@@ -11,7 +11,6 @@ vi.mock('../../shared/pdfjs', () => ({
 import { DocProvider } from '../../shared/DocContext'
 import type { DocAction } from '../../shared/docReducer'
 import type { DocState } from '../../shared/types'
-import { DATE_DRAG_TYPE } from '../../shared/dateTool'
 import { Desk, fakePdf, installFakeObserver, Opener } from './testHarness'
 import { useEscapeLayer } from '../../shared/escape/EscapeContext'
 import { renderWithEscape } from '../../shared/escape/testUtils'
@@ -179,63 +178,5 @@ describe('clicking a page', () => {
     fireEvent.keyDown(document.body, { key: 'Escape' })
     expect(closeWindow).toHaveBeenCalled()
     expect(state.tool).toEqual({ kind: 'text' })
-  })
-})
-
-/** A drag event at (x, y) carrying `types`; jsdom has no DragEvent, so set the spot by hand. */
-function dragAt(kind: 'dragOver' | 'drop', el: Element, x: number, y: number, types: string[]) {
-  const e = createEvent[kind](el, { dataTransfer: { types, dropEffect: 'none' } })
-  Object.defineProperties(e, { clientX: { value: x }, clientY: { value: y } })
-  fireEvent(el, e)
-  return e
-}
-
-describe('dragging the Date button onto a page', () => {
-  it('lets the date be dropped on the page, and puts today’s date where it lands', async () => {
-    vi.useFakeTimers({ toFake: ['Date'] })
-    vi.setSystemTime(new Date(2026, 6, 4))
-    const sheet = await setup()
-    expect(dragAt('dragOver', sheet, 300, 200, [DATE_DRAG_TYPE]).defaultPrevented).toBe(true)
-    expect(dragAt('drop', sheet, 300, 200, [DATE_DRAG_TYPE]).defaultPrevented).toBe(true)
-    const [o] = state.doc!.overlays
-    expect(o.kind === 'text' && o.text).toBe('07/04/2026')
-    expect(o.box.x).toBeCloseTo(0.5)
-    expect(o.box.y + o.box.h / 2).toBeCloseTo(0.25)
-    expect(state.dirty).toBe(true)
-  })
-
-  it('drops in the unrotated frame on a turned page', async () => {
-    const sheet = await setup()
-    act(() => dispatch({ type: 'rotatePage', pageId: state.doc!.pages[0].id }))
-    vi.spyOn(sheet.parentElement!, 'getBoundingClientRect').mockReturnValue(
-      { left: 0, top: 0, width: 800, height: 600, right: 800, bottom: 600, x: 0, y: 0, toJSON: () => ({}) },
-    )
-    dragAt('drop', sheet, 800 * 0.75, 600 * 0.25, [DATE_DRAG_TYPE]) // u=.75 v=.25 → x=.25 y=.25
-    const { box } = state.doc!.overlays[0]
-    expect(box.x).toBeCloseTo(0.25)
-    expect(box.y + box.h / 2).toBeCloseTo(0.25)
-  })
-
-  it('a drop on a real form box still puts the date on the page there', async () => {
-    await setup()
-    dragAt('drop', screen.getByRole('checkbox', { name: 'I agree' }), 300, 400, [DATE_DRAG_TYPE])
-    expect(state.doc!.overlays).toHaveLength(1)
-  })
-
-  it('puts the Date tool away if it was picked, and leaves other tools alone', async () => {
-    const sheet = await setup()
-    act(() => dispatch({ type: 'setTool', tool: { kind: 'date' } }))
-    dragAt('drop', sheet, 300, 400, [DATE_DRAG_TYPE])
-    expect(state.tool).toEqual({ kind: 'select' })
-    act(() => dispatch({ type: 'setTool', tool: { kind: 'check' } }))
-    dragAt('drop', sheet, 300, 400, [DATE_DRAG_TYPE])
-    expect(state.tool).toEqual({ kind: 'check' })
-  })
-
-  it('ignores anything else dragged over the page', async () => {
-    const sheet = await setup()
-    expect(dragAt('dragOver', sheet, 300, 400, ['text/plain']).defaultPrevented).toBe(false)
-    dragAt('drop', sheet, 300, 400, ['text/plain'])
-    expect(state.doc!.overlays).toEqual([])
   })
 })

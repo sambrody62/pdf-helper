@@ -1,5 +1,4 @@
 import { todayText } from '../../shared/dateTool'
-import { readLabel } from '../../shared/detailKinds'
 import { Icon } from '../../shared/pdf-ui'
 import type { FormField } from '../../shared/types'
 
@@ -8,9 +7,6 @@ interface Props {
   size: { width: number; height: number }
   onUse: (date: string) => void
 }
-
-/** A text box that asks for today's date ("Date", "Date signed"). */
-export const isDateBox = (field: FormField) => field.type === 'text' && readLabel(field.label).kind === 'today'
 
 /** "Use today · MM/DD/YYYY" just under an empty date box. On a phone it reads "Use today". */
 export function UseTodayPill({ field, size, onUse }: Props) {

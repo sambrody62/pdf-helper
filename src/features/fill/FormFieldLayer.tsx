@@ -3,7 +3,8 @@ import { useDoc } from '../../shared/DocContext'
 import { useFormFields, useFormValues } from '../../shared/useFormFields'
 import type { PageRef } from '../../shared/types'
 import { FieldInput } from './FieldInput'
-import { isDateBox, UseTodayPill } from './UseTodayPill'
+import { isDateBox } from './dateBox'
+import { UseTodayPill } from './UseTodayPill'
 import './fill.css'
 
 interface Props {

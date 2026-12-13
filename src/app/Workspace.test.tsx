@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 const loadPdf = vi.fn()
@@ -97,15 +97,15 @@ describe('the dock', () => {
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
-  it('Escape with the AI window open closes only the window; the picked tool stays', async () => {
+  it('Escape with the AI window open closes only the window; the picked signature stays', async () => {
     const user = await openFromStart()
-    await pickFromMenu(user, 'Add text')
+    act(() => live.dispatch!({ type: 'setTool', tool: { kind: 'signature', dataUrl: 'data:,', aspect: 3 } }))
     await user.click(screen.getByRole('button', { name: 'Fill' }))
     expect(await screen.findByRole('dialog')).toBeInTheDocument()
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    expect(live.state!.tool).toEqual({ kind: 'text' })
-    expect(screen.getByRole('status', { name: 'What to do next' })).toHaveTextContent(/your words/)
+    expect(live.state!.tool.kind).toBe('signature')
+    expect(screen.getByRole('status', { name: 'What to do next' })).toHaveTextContent('Tap the paper where your signature goes.')
     expect(screen.getByRole('button', { name: 'Fill' })).toHaveFocus()
   })
 })
