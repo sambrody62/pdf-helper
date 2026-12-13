@@ -129,4 +129,6 @@ export interface FormField {
   multiline?: boolean
   /** A row of printed digit boxes (a comb field): how many boxes, one character each. */
   comb?: number
+  /** The most letters the box takes, when the PDF sets a limit (the saved PDF cuts off the rest). */
+  maxLength?: number
 }

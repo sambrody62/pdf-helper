@@ -177,7 +177,9 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
   spreads one character per printed box and takes no more than that many.
 - "Use today · MM/DD/YYYY" (`UseTodayPill`; "Use today" on phones) sits under each empty text box
   whose label reads as today (`detailKinds.readLabel(label).kind === 'today'`) and fills it. A date in
-  three parts ("Date (part 1/2/3)") gets one pill under part 1 that fills month, day and year (`dateOffers`).
+  three parts ("Date (part 1/2/3)") gets one pill under part 1 that fills month, day and year (`dateOffers`). It keeps to each box's
+  `FormField.maxLength` (pdf.js `maxLen`): a 2-digit year part gets "26"; a single box too short for
+  slashes gets digits only (MMDDYYYY, then MMDDYY).
 - `Chooser({ spot, page, size, onClose })`: `Workspace` shows it at a blank tap; a second blank
   tap closes it. "Add text / Checkmark / Date" call `overlayForTool` and `addOverlay` (the new mark is
   selected, so new text gets focus). Opens right and below, flips left past x .62 and up past y .82

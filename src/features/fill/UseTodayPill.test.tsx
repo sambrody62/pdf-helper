@@ -72,6 +72,19 @@ describe('Use today', () => {
     expect(pills()).toHaveLength(0)
   })
 
+  it('writes a 2-digit year into a year part that takes only 2 digits', async () => {
+    const part = (n: number, maxLength: number): FormField => ({ name: `d${n}`, label: `Date (part ${n})`, type: 'text', source: 0, box: { x: n / 10, y: 0.1, w: 0.05, h: 0.02 }, maxLength })
+    const { current } = setup([part(1, 2), part(2, 2), part(3, 2)])
+    await userEvent.click(pills()[0])
+    expect(current().doc!.fields).toMatchObject({ d1: '12', d2: '12', d3: '26' })
+  })
+
+  it('writes digits only into a single date box too short for the slashes', async () => {
+    const { current } = setup([{ ...DATE, maxLength: 8 }, { ...RIGHT, maxLength: 6 }])
+    for (const pill of pills()) await userEvent.click(pill)
+    expect(current().doc!.fields).toMatchObject({ f_date: '12122026', f_signed: '121226' })
+  })
+
   it('lines up with the right end of a date box on the right half of the page', () => {
     setup([RIGHT])
     expect(pills()[0]).toHaveClass('is-end')

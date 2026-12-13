@@ -48,6 +48,19 @@ describe('readFormFields', () => {
     expect(name.comb).toBeUndefined()
   })
 
+  it('reads how many letters a text box takes, when the PDF sets a limit', async () => {
+    const doc = await PDFDocument.create()
+    const page = doc.addPage([600, 800])
+    const year = doc.getForm().createTextField('Year')
+    year.setMaxLength(2)
+    year.addToPage(page, { x: 60, y: 700, width: 30, height: 20, borderWidth: 0 })
+    doc.getForm().createTextField('Name').addToPage(page, { x: 60, y: 600, width: 200, height: 20, borderWidth: 0 })
+    const pdf = (await pdfjs.getDocument({ data: await doc.save() }).promise) as unknown as PDFDocumentProxy
+    const [limited, name] = await readFormFields(pdf)
+    expect(limited.maxLength).toBe(2)
+    expect(name.maxLength).toBeUndefined()
+  })
+
   it('finds text, multi-line, checkbox, radio and dropdown boxes, skipping buttons', async () => {
     const fields = await readFormFields(await makeForm())
     expect(fields.map(f => [f.name, f.type])).toEqual([
