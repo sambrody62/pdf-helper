@@ -4,9 +4,9 @@ import { useOpenPdf } from './useOpenPdf'
 import { FileInput } from './FileInput'
 import './viewer.css'
 
-/** Shown when no file is open: one big button, or drop a file anywhere here. */
+/** Shown when no file is open: open a PDF, take a picture of a paper, or drop a file anywhere here. */
 export function OpenScreen() {
-  const { inputRef, pick, onInputChange, openFile, error, busy } = useOpenPdf()
+  const { inputRef, pick, takePicture, onInputChange, openFile, error, busy } = useOpenPdf()
   const [over, setOver] = useState(false)
 
   const onDragOver = (e: DragEvent) => { e.preventDefault(); setOver(true) }
@@ -28,7 +28,8 @@ export function OpenScreen() {
       <Button tone="primary" icon="folder" className="open-big" onClick={pick} disabled={busy}>
         {busy ? 'Opening…' : 'Open a PDF'}
       </Button>
-      <p className="open-hint">Or drag a PDF file here.</p>
+      <Button icon="camera" className="open-photo" onClick={takePicture} disabled={busy}>Take a picture of a paper form</Button>
+      <p className="open-hint">Or drag a PDF or a picture here.</p>
       {error && <p role="alert" className="viewer-error">{error}</p>}
       <FileInput inputRef={inputRef} onChange={onInputChange} />
     </section>

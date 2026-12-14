@@ -7,6 +7,7 @@ import * as service from '../../shared/aiService'
 import { askForFill as ask } from './fillClient'
 import { fillFields } from '../../shared/buildPdfForm'
 import { addStateDropdown, addYesNoCheckboxes } from '../../shared/formPdf.testUtils'
+import { writePhotoLines } from '../../shared/photoLines'
 
 vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fillForm: vi.fn() }))
 
@@ -135,5 +136,13 @@ describe('readAiFields', () => {
     page.drawText('Name: ______________', { x: 60, y: 700, size: 10, font })
     const fields = await readAiFields(await load(await doc.save()), [0])
     expect(fields).toEqual([expect.objectContaining({ label: 'Name', section: 'Respondent' })])
+  })
+
+  it('marks lines found in a photo, so Fill can leave them out', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([612, 792])
+    writePhotoLines(doc, [[{ x1: 0.2, x2: 0.6, y: 0.5, room: 0.03 }]])
+    const fields = await readAiFields(await load(await doc.save()), [0])
+    expect(fields).toEqual([expect.objectContaining({ label: 'Blank 1 on page 1', photo: true })])
   })
 })

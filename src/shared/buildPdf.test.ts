@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PDFDocument, PDFName, degrees } from 'pdf-lib'
 import { buildPdf } from './buildPdf'
+import { readPhotoNote, writePhotoLines } from './photoLines'
 import { overlayForTool } from './overlayForTool'
 import { TINY_PNG, hex, numberedPdf, openDoc, overlay, pageContent, pageRef } from './buildPdf.testUtils'
 
@@ -97,5 +98,19 @@ describe('buildPdf overlays', () => {
     const ops = pageContent((await PDFDocument.load(await buildPdf(doc))).getPage(0))
     // box bottom-left as seen = (100, 300) of 200×400 → PDF (150, 100+100)
     expect(ops).toMatch(/1 0 0 1 150 200 cm/)
+  })
+
+  it('carries the lines found in photo pages into the saved copy, in her page order', async () => {
+    const d = await PDFDocument.create()
+    for (let i = 0; i < 3; i++) d.addPage([200, 300])
+    const line = (y: number) => ({ x1: 0.1, x2: 0.5, y, room: 0.03 })
+    writePhotoLines(d, [[line(0.1)], [line(0.2)], [line(0.3)]])
+    const out = await PDFDocument.load(await buildPdf(openDoc(await d.save(), [pageRef(2), pageRef(0, 180)])))
+    expect(readPhotoNote(out)).toEqual([[line(0.3)], [line(0.1)]])
+  })
+
+  it('adds no note to a PDF that had none', async () => {
+    const out = await PDFDocument.load(await buildPdf(openDoc(await numberedPdf(2), [pageRef(0)])))
+    expect(readPhotoNote(out)).toEqual([])
   })
 })

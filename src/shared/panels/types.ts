@@ -1,5 +1,5 @@
-/** Why the Send panel is asking "your changes will be lost": she is opening another PDF, or closing this one. */
-export type Leaving = 'open' | 'close'
+/** Why the Send panel is asking "your changes will be lost": she is opening another PDF, taking a picture of a paper, or closing this one. */
+export type Leaving = 'open' | 'photo' | 'close'
 
 /**
  * What the one edge panel shows, and what it should do there.
@@ -7,6 +7,7 @@ export type Leaving = 'open' | 'close'
  * `send` starts on its choices; `step: 'email'` shows the Gmail form, and
  * `step: 'unsaved'` asks about unsaved changes before `ask`.
  * `you` starts on her details and papers; `step: 'addPaper'` opens the add-paper step.
+ * `photo` turns a photo of a paper into the open PDF: from the camera, or from `file` (a picked picture).
  */
 export type PanelRequest =
   | { id: 'pages' }
@@ -17,5 +18,6 @@ export type PanelRequest =
   | { id: 'notes' }
   | { id: 'welcome' }
   | { id: 'fill'; step?: 'code' }
+  | { id: 'photo'; file?: File }
 
 export type PanelId = PanelRequest['id']

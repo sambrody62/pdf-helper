@@ -158,6 +158,21 @@ describe('Fill: the AI part', () => {
     expect(service.fillForm).not.toHaveBeenCalled()
   })
 
+  it('on a photo page, says Fill can\'t read a picture yet and asks nothing of the AI', async () => {
+    vi.mocked(describe_.readAiFields).mockResolvedValue([{ name: 'blank:p0:1@1,1,1,1', type: 'text', page: 1, label: 'Blank 1 on page 1', photo: true }])
+    await fill()
+    expect(await screen.findByText('Fill can’t read a picture yet. Tap each line to type.')).toBeInTheDocument()
+    expect(service.fillForm).not.toHaveBeenCalled()
+  })
+
+  it('keeps photo lines away from the AI when the PDF also has real boxes', async () => {
+    vi.mocked(describe_.readAiFields).mockResolvedValue([...fields, { name: 'blank:p1:1@1,1,1,1', type: 'text', page: 2, label: 'Blank 1 on page 2', photo: true }])
+    await fill()
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalled())
+    const sent = vi.mocked(service.fillForm).mock.calls[0][0].fields.map((f: { name: string }) => f.name)
+    expect(sent).not.toContain('blank:p1:1@1,1,1,1')
+  })
+
   it('never shows a technical error from reading the PDF, and offers Try again', async () => {
     vi.mocked(describe_.readAiFields).mockRejectedValue(new Error('bad XRef entry'))
     await fill()

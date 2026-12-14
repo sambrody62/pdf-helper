@@ -1,9 +1,16 @@
 import type { PDFDocumentProxy } from 'pdfjs-dist'
-import { blankFields, signLines, type SignLine } from './blankLines'
+import { blankFields, signLines, underlines, type SignLine } from './blankLines'
 import { findLines } from './blankRules'
-import { splitText } from './blankText'
+import { splitText, type Piece } from './blankText'
 import { apply, shownFrame, type Matrix } from './matrix'
 import { pageText } from './pageText'
+import { photoRules, readPhotoLines, type PhotoLine } from './photoLines'
+
+/** The page's size as shown: its box through `frame`. */
+function shownSize([x1, y1, x2, y2]: number[], frame: Matrix): [number, number] {
+  const [ax, ay] = apply(frame, x1, y1), [bx, by] = apply(frame, x2, y2)
+  return [Math.abs(bx - ax), Math.abs(by - ay)]
+}
 import type { FormField } from './types'
 
 interface Annot { subtype?: string; rect?: number[]; hidden?: boolean }
@@ -25,12 +32,24 @@ function coveredRects(annots: Annot[], frame: Matrix): number[][] {
   })
 }
 
-async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<Lines> {
+/**
+ * A page made from a photo: its own lines are its blanks, whatever words are on it now. Words there are
+ * her answers written on a saved copy; a line they sit on is filled. Photo blanks get no labels from words.
+ */
+function photoBlanks(source: number, lines: PhotoLine[], view: number[], frame: Matrix, words: Piece[]): Lines {
+  const [width, height] = shownSize(view, frame)
+  const rules = photoRules(lines, view, frame).filter(r => !words.some(w => underlines(r, w)))
+  const scan = { source, words: [], runs: [], rules, covered: [], width, height }
+  return { fields: blankFields(scan).map(f => ({ ...f, photo: true as const })), signs: signLines(scan) }
+}
+
+async function pageBlanks(pdf: PDFDocumentProxy, source: number, photo: PhotoLine[] | null | undefined): Promise<Lines> {
   const page = await pdf.getPage(source + 1)
   const { width, height, transform } = page.getViewport({ scale: 1 })
   const frame = shownFrame(transform, height)
   const text = await pageText(pdf, source)
   const { words, runs } = splitText(text.items, text.styles, frame)
+  if (photo) return photoBlanks(source, photo, page.view, frame, [...words, ...runs])
   // A page with no words (a scan) has no labelled blanks; skip reading its drawing.
   if (words.length === 0 && runs.length === 0) return { fields: [], signs: [] }
   const covered = coveredRects((await page.getAnnotations()) as Annot[], frame)
@@ -42,8 +61,9 @@ async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<Lines>
 
 async function readAll(pdf: PDFDocumentProxy): Promise<Lines> {
   const all: Lines = { fields: [], signs: [] }
+  const photo = await readPhotoLines(pdf)
   for (let source = 0; source < pdf.numPages; source++) {
-    const page = await pageBlanks(pdf, source)
+    const page = await pageBlanks(pdf, source, photo[source])
     all.fields.push(...page.fields)
     all.signs.push(...page.signs)
   }

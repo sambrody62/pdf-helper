@@ -25,6 +25,8 @@ export interface AiField {
   row?: string
   readOnly?: boolean
   options?: FieldChoice[]
+  /** A line found in a photo of a paper: Fill leaves it to her (no words around it can be read). */
+  photo?: true
 }
 
 /** The parts of a pdf.js annotation we use. */
@@ -137,6 +139,6 @@ export async function readAiFields(pdf: PDFDocumentProxy, sources: number[]): Pr
   const blanks = await readBlanks(pdf).catch(() => [])
   const lines = sources.flatMap((source, i) => blanks
     .filter(b => b.source === source)
-    .map((b): AiField => ({ name: b.name, type: 'text', page: i + 1, label: b.label, ...(b.section ? { section: b.section } : {}) })))
+    .map((b): AiField => ({ name: b.name, type: 'text', page: i + 1, label: b.label, ...(b.section ? { section: b.section } : {}), ...(b.photo ? { photo: true as const } : {}) })))
   return [...toAiFields(pages), ...lines]
 }

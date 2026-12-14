@@ -10,12 +10,14 @@ import { SendPanel } from '../features/export'
 import { EmailBody } from '../features/email'
 import { YouPanel } from '../features/documents'
 import { DetailsSection, FillPanel, PrivateNumbers } from '../features/ai'
+import { PhotoPanel } from '../features/photo'
+import { useOpenFileActions } from '../features/viewer'
 import { HelpPanel } from './HelpPanel'
 import { UnsavedStep } from './UnsavedStep'
 import { WelcomePanel } from './WelcomePanel'
 
 const TITLES: Record<PanelId, string> = {
-  pages: 'Pages', sign: 'Sign', help: 'Help', send: 'Send', you: 'You', notes: 'Instructions and notes', welcome: 'Welcome', fill: 'Fill',
+  pages: 'Pages', sign: 'Sign', help: 'Help', send: 'Send', you: 'You', notes: 'Instructions and notes', welcome: 'Welcome', fill: 'Fill', photo: 'Picture of a paper',
 }
 
 /** Send's steps. Export cannot import email, so the email form comes in as `emailAction`. */
@@ -32,6 +34,12 @@ function NotesBody() {
   return state.doc ? <NotesPanel formBytes={state.doc.bytes} /> : null
 }
 
+/** The photo steps. With a PDF open, the new one replaces it only after the unsaved-changes question. */
+function PhotoBody({ file }: { file?: File }) {
+  const actions = useOpenFileActions()
+  return <PhotoPanel file={file} askFirst={actions?.askOpen ?? (go => go())} />
+}
+
 function body(panel: PanelRequest): ReactNode {
   switch (panel.id) {
     case 'pages': return <PagesPanel />
@@ -43,6 +51,7 @@ function body(panel: PanelRequest): ReactNode {
     case 'notes': return <NotesBody />
     case 'welcome': return <WelcomePanel />
     case 'fill': return <FillPanel />
+    case 'photo': return <PhotoBody file={panel.file} />
   }
 }
 

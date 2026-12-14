@@ -1,6 +1,7 @@
 import { Button } from '../../shared/pdf-ui'
 import { useRef, useState } from 'react'
-import { useCamera } from './useCamera'
+import { useCamera } from '../../shared/camera/useCamera'
+import { CameraView } from '../../shared/camera/CameraView'
 import { videoToSignature } from './canvasGlue'
 import { guideStyle } from './guide'
 import type { SignatureImage } from './types'
@@ -27,15 +28,11 @@ function ShotPreview({ shot, onKeep, onRetake }: { shot: SignatureImage; onKeep:
 }
 
 export function CameraCapture({ onDone, onBack }: Props) {
-  const { stream, error, retry } = useCamera()
+  const { stream, error, retry } = useCamera('draw your signature')
   const video = useRef<HTMLVideoElement | null>(null)
   const [shot, setShot] = useState<SignatureImage | null>(null)
   const [problem, setProblem] = useState<string | null>(null)
 
-  const attach = (el: HTMLVideoElement | null) => {
-    video.current = el
-    if (el && stream && el.srcObject !== stream) el.srcObject = stream
-  }
   const take = () => {
     const img = video.current && videoToSignature(video.current)
     setProblem(img ? null : NOTHING_SEEN)
@@ -49,10 +46,7 @@ export function CameraCapture({ onDone, onBack }: Props) {
       {error ? <p role="alert" className="sig-error">{error}</p> : (
         <>
           <p>Sign on white paper. Hold it close so the paper fills the blue box, with your signature inside.</p>
-          <div className="sig-camera">
-            <video ref={attach} autoPlay muted playsInline aria-label="Camera" />
-            <div className="sig-guide" style={guideStyle} aria-hidden="true" />
-          </div>
+          <CameraView stream={stream} videoRef={video} guide={guideStyle} />
           {!stream && <p>Starting the camera…</p>}
           {problem && <p role="alert" className="sig-error">{problem}</p>}
         </>

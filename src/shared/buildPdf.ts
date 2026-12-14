@@ -3,6 +3,7 @@ import { displaySize, drawOverlays, frameOf, makeDrawKit } from './buildPdfOverl
 import { blankTexts } from './buildPdfBlanks'
 import { fillFields, flattenFields } from './buildPdfForm'
 import { isBlankName } from './blankLines'
+import { readPhotoNote, writePhotoLines } from './photoLines'
 import { unlockPdf } from './unlockPdf'
 import type { FieldValues, OpenDoc } from './types'
 
@@ -41,5 +42,8 @@ export async function buildPdf(doc: OpenDoc): Promise<Uint8Array> {
     await drawOverlays(page, [...blanks, ...doc.overlays.filter(o => o.pageId === ref.id)], kit)
     page.setRotation(degrees((page.getRotation().angle + ref.rotation) % 360))
   }
+  // Photo pages keep their lines, so a saved copy can be opened and filled on.
+  const photo = readPhotoNote(src)
+  if (photo.length) writePhotoLines(out, doc.pages.map(p => photo[p.source] ?? null))
   return out.save()
 }

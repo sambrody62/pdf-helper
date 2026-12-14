@@ -1,6 +1,6 @@
 export { OpenScreen } from './OpenScreen'
 export { FileHost } from './FileHost'
-export { useFileActions } from './useFileActions'
+export { useFileActions, useOpenFileActions } from './useFileActions'
 export { PageList } from './PageList'
 export type { BlankTap } from './usePageClick'
 export { Pager } from './Pager'

@@ -57,7 +57,7 @@ const overlap = (a1: number, a2: number, b1: number, b2: number) => Math.max(0, 
 const ARROW = /^[\s►▶➤→]+$/
 
 /** Words or underscores written on top of a drawn line: it underlines them. */
-function underlines(r: Rule, w: Piece): boolean {
+export function underlines(r: Rule, w: Piece): boolean {
   if (ARROW.test(w.str)) return false
   const rise = w.y - r.y
   return rise >= -1 && rise <= 0.35 * w.size + 1 && overlap(r.x1, r.x2, w.x1, w.x2) > 0.5 * Math.min(r.x2 - r.x1, w.x2 - w.x1)
@@ -142,7 +142,7 @@ function spotsOf(scan: PageScan): Spot[] {
   const typed = scan.runs.map(r => ({ x1: r.x1, x2: r.x2, y: r.y, line: r.y - UNDERSCORE_DROP * r.size, size: r.size }))
   const drawn = scan.rules
     .filter(r => ![...scan.words, ...scan.runs].some(w => underlines(r, w)))
-    .map(r => ({ x1: r.x1, x2: r.x2, y: r.y + RISE, line: r.y, size: sizeNear(r, scan.words) }))
+    .map(r => ({ x1: r.x1, x2: r.x2, y: r.y + RISE, line: r.y, size: r.size ?? sizeNear(r, scan.words) }))
   const all = [...typed, ...drawn].filter(s => !atEdge(s, scan.width, scan.height) && !crowded(s, scan.words))
   const kept = onePerLine(all.filter(s => !(drawn.includes(s) && isDivider(s, all, scan.words, scan.height))))
   return kept.flatMap(s => splitByCaptions(s, kept, scan.words))

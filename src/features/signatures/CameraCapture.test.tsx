@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { CameraCapture } from './CameraCapture'
-import { cameraErrorMessage } from './useCamera'
+import { cameraErrorMessage } from '../../shared/camera/useCamera'
 import { videoToSignature } from './canvasGlue'
 
 afterEach(cleanup)
@@ -26,10 +26,10 @@ afterEach(() => {
 
 describe('cameraErrorMessage', () => {
   it('has plain words for blocked, missing and busy cameras', () => {
-    expect(cameraErrorMessage(domError('NotAllowedError'))).toMatch(/camera is blocked/i)
-    expect(cameraErrorMessage(domError('NotFoundError'))).toMatch(/can't find a camera/i)
-    expect(cameraErrorMessage(domError('NotReadableError'))).toMatch(/another app/i)
-    expect(cameraErrorMessage(new Error('weird'))).toMatch(/didn't start/i)
+    expect(cameraErrorMessage(domError('NotAllowedError'), 'draw your signature')).toMatch(/camera is blocked/i)
+    expect(cameraErrorMessage(domError('NotFoundError'), 'draw your signature')).toMatch(/can't find a camera/i)
+    expect(cameraErrorMessage(domError('NotReadableError'), 'draw your signature')).toMatch(/another app/i)
+    expect(cameraErrorMessage(new Error('weird'), 'draw your signature')).toMatch(/didn't start/i)
   })
 })
 

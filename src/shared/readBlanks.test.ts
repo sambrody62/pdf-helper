@@ -3,6 +3,7 @@ import { PDFDocument, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFF
 import { readBlanks, readSignLines } from './readBlanks'
 import { loadPdfjs } from './formPdf.testUtils'
 import { frameOf, toPdf } from './buildPdfOverlays'
+import { writePhotoLines } from './photoLines'
 
 const width = (font: PDFFont, s: string, size: number) =>
   Array.from(s).reduce((n, c) => n + font.widthOfTextAtSize(c, size), 0)
@@ -119,6 +120,44 @@ describe('readBlanks', () => {
     expect(fields.map(f => [f.label, f.section])).toEqual([
       ['Name', 'Petitioner'], ['Address', 'Petitioner'], ['Name', 'Respondent'], ['Address', 'Respondent'], ['Date', undefined],
     ])
+  })
+
+  it('reads the lines a photo page carries as blanks sized to the room over each line', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([600, 800])
+    doc.addPage([600, 800])
+    writePhotoLines(doc, [[], [{ x1: 0.2, x2: 0.6, y: 0.5, room: 20 / 800 }, { x1: 0.2, x2: 0.6, y: 0.7, room: 0.005 }]])
+    const pdf = await loadPdfjs(await doc.save())
+    const fields = await readBlanks(pdf)
+    expect(fields.map(f => [f.label, f.source])).toEqual([['Blank 1 on page 2', 1], ['Blank 2 on page 2', 1]])
+    const [first, second] = fields.map(f => f.box)
+    expect(first.x * 600).toBeCloseTo(120, 0)
+    expect(first.w * 600).toBeCloseTo(240, 0)
+    // One size on the page: the cramped line's 8 (of two lines, the smaller middle), so each box is 1.3 × 8.
+    expect(first.h * 800).toBeCloseTo(1.3 * 8, 1)
+    expect(second.h * 800).toBeCloseTo(1.3 * 8, 1)
+    expect(await readSignLines(pdf)).toEqual([])
+  })
+
+  it('marks photo blanks, and still reads them once her answers are written on the page (a saved copy)', async () => {
+    const doc = await PDFDocument.create()
+    const font = await doc.embedFont(StandardFonts.Helvetica)
+    const page = doc.addPage([600, 800])
+    writePhotoLines(doc, [[{ x1: 0.2, x2: 0.6, y: 0.5, room: 0.03 }, { x1: 0.2, x2: 0.6, y: 0.7, room: 0.03 }]])
+    // Her answer, drawn on the first line when she saved.
+    page.drawText('Maria Delgado', { x: 125, y: 402, size: 10, font })
+    const fields = await readBlanks(await loadPdfjs(await doc.save()))
+    expect(fields.map(f => [f.label, f.photo])).toEqual([['Blank 1 on page 1', true]])
+    expect((fields[0].box.y + fields[0].box.h) * 800).toBeCloseTo(0.7 * 800 - 2, 0)
+  })
+
+  it('reads a photo page turned upside down where it now shows', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([600, 800]).setRotation(degrees(180))
+    writePhotoLines(doc, [[{ x1: 0.2, x2: 0.6, y: 0.25, room: 0.03 }]])
+    const [f] = await readBlanks(await loadPdfjs(await doc.save()))
+    expect(f.box.x * 600).toBeCloseTo(240, 0)
+    expect((f.box.y + f.box.h) * 800).toBeCloseTo(600 - 2, 0)
   })
 
   it('reads each PDF once', async () => {

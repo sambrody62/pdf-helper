@@ -77,7 +77,7 @@ that box with CSS.
 One edge panel at a time. `src/shared/panels/types.ts` holds the `PanelRequest` union (what to show
 and what to do there): `{id:'pages'}`, `{id:'sign', targetBox?}`, `{id:'help'}`,
 `{id:'send', step?: 'email'|'unsaved', ask?: 'open'|'close'}`, `{id:'you', step?: 'addPaper'}`,
-`{id:'notes'}`, `{id:'welcome'}`, `{id:'fill', step?: 'code'}`.
+`{id:'notes'}`, `{id:'welcome'}`, `{id:'fill', step?: 'code'}`, `{id:'photo', file?}` (docs/SPEC_PHOTO.md).
 `src/shared/panels/PanelContext.tsx`: `usePanels()` → `{ panel, show(p, opener?), close(returnFocus = true),
 toggle(p, opener?) }`. Showing a panel while one is open replaces it. Closing returns focus to whatever
 opened the first panel in the chain (the "More" button for a menu item), or to the first dock button
@@ -126,16 +126,16 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 ## Features and their public API
 
 ### viewer — `OpenScreen`, `FileHost`, `useFileActions`, `PageList`, `Pager`
-- `OpenScreen`: shown when no file is open. A big "Open a PDF" button plus
-  drag-and-drop. Reads the file, gets the page count with `loadPdf`, then
-  `dispatch({type:'open', ...})`. Clear messages for not-a-PDF,
-  password-protected and broken files.
+- `OpenScreen`: shown when no file is open. A big "Open a PDF" button, "Take a picture of a paper form"
+  and drag-and-drop. Reads the file, gets the page count with `loadPdf`, then `dispatch({type:'open', ...})`;
+  a JPG/PNG/WebP/HEIC picture (known by its first bytes) goes to the photo panel instead (docs/SPEC_PHOTO.md).
+  Clear messages for not-a-PDF-or-picture, password-protected and broken files.
 - `FileHost`: always mounted while a PDF is open, outside the menu. Owns the hidden file
   chooser, PDFs dropped on the window and the tab-close guard. With unsaved changes, a picked or
   dropped PDF, or Close PDF, first shows `{id:'send', step:'unsaved', ask}` ("Open a new PDF?" /
   "Close this PDF?" with Save first · Open/Close anyway · Keep working, focus on Keep working;
-  Escape = Keep working; `src/app/UnsavedStep.tsx`). `useFileActions()` → `{ pick, askClose,
-  goAnyway, busy }`; `goAnyway` runs the waiting open or close. `OpenFileButton`/`CloseFileButton` are plain triggers kept for their tests.
+  Escape = Keep working; `src/app/UnsavedStep.tsx`). `useFileActions()` → `{ pick, takePicture, askClose,
+  goAnyway, busy }` (a picture and ••• → "Take a picture of a paper form" ask the same way first); `goAnyway` runs the waiting open or close. `OpenFileButton`/`CloseFileButton` are plain triggers kept for their tests.
 - `PageList({ renderLayers, scrollRoot, onBlankTap? })`: all pages stacked; `scrollRoot` is the desk. For each
   `PageRef`, draw the page with `renderPage` into a canvas at the current zoom.
   Put an absolutely positioned layer the same size over it and call
@@ -292,9 +292,8 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 - Write `docs/GMAIL_SETUP.md`: steps to make the Google Cloud OAuth client (test mode, add her as a
   test user, JavaScript origins for the hosted URL and `http://localhost:5173`), and the "Google hasn't verified this app" click-through.
 
-### ai and documents
-
+### ai, documents and photo
 See [docs/SPEC_AI.md](docs/SPEC_AI.md): `FillProvider`, `FillPanel`, `DetailsSection`, `PrivateNumbers` and `YouPanel`.
-
+A paper form from a photo (`PhotoPanel`): [docs/SPEC_PHOTO.md](docs/SPEC_PHOTO.md).
 ## Not in this version
 Certified digital signatures, editing the PDF's own text, OCR, cloud storage.

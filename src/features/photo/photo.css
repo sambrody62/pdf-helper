@@ -1,0 +1,29 @@
+/* The photo steps. Like the Sign camera, the panel widens so the picture is bigger. */
+.ph-edge-panel:has(.photo-body) { width: min(720px, 100%); }
+@media (min-width: 1100px) {
+  .ph-workspace[data-panel]:has(.photo-body) .ph-stage { padding-right: 746px; }
+}
+.photo-step { display: flex; flex-direction: column; gap: 12px; }
+.photo-step > p { margin: 0; }
+.photo-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.photo-error { color: var(--ph-red, #b42318); margin: 0; }
+.photo-note { color: var(--ph-muted); font-size: 14px; }
+
+/* The photo with the page outline; the dots sit on the corners. */
+.photo-corners { position: relative; margin: 0 auto; max-width: 100%; touch-action: none; user-select: none; }
+.photo-corners img, .photo-corners svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.photo-corners img { object-fit: fill; border-radius: var(--ph-radius-control); }
+.photo-corners polygon { fill: rgba(47, 94, 168, 0.12); stroke: var(--ph-blue); stroke-width: 3; vector-effect: non-scaling-stroke; }
+/* Room around the photo so a dot on its edge never covers the buttons below. */
+.photo-corners-pad { padding: 24px; }
+/* Each dot is a 46 px target (finger-sized) with a 22 px dot drawn in its middle. */
+.photo-dot {
+  position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none;
+}
+.photo-dot::after {
+  content: ''; position: absolute; inset: 12px; border: 3px solid #fff; border-radius: 50%;
+  background: var(--ph-blue); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.photo-dot:focus-visible { outline: 3px solid var(--ph-blue); outline-offset: -4px; }
+.photo-instruction:focus { outline: none; }

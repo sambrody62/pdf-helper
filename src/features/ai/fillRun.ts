@@ -9,7 +9,7 @@ import { readAiFields, type AiField } from './describeFields'
 import { detailRows } from './detailRows'
 import { plainError, type Question } from './fillClient'
 import {
-  CANT_READ, FILLING, NO_AI, NO_AI_WROTE, NO_BOXES, NOT_READY, NOTHING_NEW, OFFLINE, READING, TWO_PEOPLE, allSet, checkFirst, toAnswer, toCheck,
+  CANT_READ, FILLING, NO_AI, NO_AI_WROTE, NO_BOXES, NOT_READY, PHOTO_ONLY, NOTHING_NEW, OFFLINE, READING, TWO_PEOPLE, allSet, checkFirst, toAnswer, toCheck,
 } from './fillMessages'
 import type { Evidence } from './sureRule'
 
@@ -139,9 +139,11 @@ async function readFields(r: Run, pdf: PDFDocumentProxy, sources: number[]): Pro
 export async function firstRound(r: Run, pdf: PDFDocumentProxy | null, sources: number[], bytes: Uint8Array | null, answers: ServiceAnswer[] = []) {
   if (!pdf) return fail(r, NOT_READY, true)
   r.show({ step: 'working', text: READING })
-  const fields = await readFields(r, pdf, sources)
-  if (!fields || r.signal.aborted) return
-  if (fields.every(f => f.readOnly)) return fail(r, NO_BOXES, false)
+  const read = await readFields(r, pdf, sources)
+  if (!read || r.signal.aborted) return
+  // Lines found in a photo are left to her: neither her details nor the AI can tell what they ask.
+  const fields = read.filter(f => !f.photo)
+  if (fields.every(f => f.readOnly)) return fail(r, read.some(f => f.photo) ? PHOTO_ONLY : NO_BOXES, false)
   await r.ready()
   if (r.signal.aborted) return
   const local = detailRows(fields)

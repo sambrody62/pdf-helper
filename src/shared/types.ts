@@ -138,4 +138,6 @@ export interface FormField {
   comb?: number
   /** The most letters the box takes, when the PDF sets a limit (the saved PDF cuts off the rest). */
   maxLength?: number
+  /** A line found in a photo of a paper: no words around it can be read. */
+  photo?: true
 }
