@@ -1,6 +1,7 @@
 import type { AskedBox, DocState, FieldValues, OpenDoc, Overlay, PageRef, Rotation, Tool } from './types'
 import { newId } from './ids'
 import { hasValue, statusDoc, typedValues, type StatusAction } from './docStatus'
+import { beginFill, canUndoFill, recordFill, undoFill } from './fillUndo'
 
 export { hasValue }
 
@@ -24,6 +25,10 @@ export type DocAction =
   /** She will find these answers later. Not a change to the file. */
   | { type: 'markLater'; names: string[] }
   | { type: 'clearLater'; names: string[] }
+  /** She pressed Fill: a new last Fill begins, and the one before can no longer be undone. */
+  | { type: 'fillBegin' }
+  /** Undo for the last Fill. */
+  | { type: 'undoFill' }
   | StatusAction
 
 export const initialState: DocState = { doc: null, tool: { kind: 'select' }, selectedOverlayId: null, dirty: false }
@@ -46,7 +51,7 @@ function movePage(pages: PageRef[], pageId: string, to: number): PageRef[] {
 const nextRotation = (r: Rotation): Rotation => ((r + 90) % 360) as Rotation
 
 type MarkAction = Extract<DocAction, { type: 'markAsked' | 'markLater' | 'clearLater' }>
-type EditAction = Exclude<DocAction, MarkAction | StatusAction | { type: 'open' | 'close' | 'setTool' | 'selectOverlay' | 'markSaved' | 'addOverlay' | 'removeOverlay' }>
+type EditAction = Exclude<DocAction, MarkAction | StatusAction | { type: 'open' | 'close' | 'setTool' | 'selectOverlay' | 'markSaved' | 'addOverlay' | 'removeOverlay' | 'fillBegin' | 'undoFill' }>
 
 /** The document with new marks on the boxes the AI asked about. */
 function markDoc(doc: OpenDoc, action: MarkAction): OpenDoc {
@@ -81,6 +86,20 @@ function editDoc(doc: OpenDoc, action: EditAction): OpenDoc {
   }
 }
 
+/** The state after a status action; a Fill's own writes go in the last Fill's journal. */
+function statusState(state: DocState, doc: OpenDoc, action: StatusAction): DocState {
+  const next = statusDoc(doc, action)
+  if (next.doc === doc) return state
+  const lastFill = 'byFill' in action && action.byFill && state.lastFill ? recordFill(state.lastFill, doc, next.doc) : state.lastFill
+  return { ...state, dirty: state.dirty || next.changed, doc: next.doc, lastFill }
+}
+
+function undoState(state: DocState, doc: OpenDoc): DocState {
+  if (!state.lastFill || !canUndoFill(state.lastFill)) return state
+  const next = undoFill(doc, state.lastFill)
+  return { ...state, dirty: state.dirty || next.changed, doc: next.doc, lastFill: undefined }
+}
+
 export function docReducer(state: DocState, action: DocAction): DocState {
   if (action.type === 'open') return openState(action.name, action.bytes, action.pageCount)
   if (action.type === 'close') return initialState
@@ -91,7 +110,12 @@ export function docReducer(state: DocState, action: DocAction): DocState {
     case 'selectOverlay':
       return { ...state, selectedOverlayId: action.id }
     case 'markSaved':
-      return action.doc === doc ? { ...state, dirty: false } : state
+      // Saved: the file now holds this Fill's answers, so it can no longer be undone.
+      return { ...state, dirty: action.doc === doc ? false : state.dirty, lastFill: undefined }
+    case 'fillBegin':
+      return { ...state, lastFill: beginFill(doc) }
+    case 'undoFill':
+      return undoState(state, doc)
     case 'markAsked':
     case 'markLater':
     case 'clearLater':
@@ -99,10 +123,8 @@ export function docReducer(state: DocState, action: DocAction): DocState {
     case 'fillSure':
     case 'suggest':
     case 'accept':
-    case 'dismiss': {
-      const next = statusDoc(doc, action)
-      return next.doc === doc ? state : { ...state, dirty: state.dirty || next.changed, doc: next.doc }
-    }
+    case 'dismiss':
+      return statusState(state, doc, action)
     case 'addOverlay':
       return { ...state, dirty: true, doc: { ...doc, overlays: [...doc.overlays, action.overlay] }, selectedOverlayId: action.overlay.id }
     case 'removeOverlay': {
