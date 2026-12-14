@@ -4,6 +4,7 @@ import { extractInk, trimToInk, type InkImage } from './ink'
 import type { SignatureImage } from './types'
 import { GUIDE } from './guide'
 import { drawTypedName, type TypedDeps } from './typedName'
+import { fontFaces, type TypedStyle } from './typedStyles'
 
 const MAX_PHOTO_WIDTH = 1200
 const PAD = 8
@@ -54,5 +55,20 @@ const typedDeps: TypedDeps = {
   encode: img => toSignature(img)?.dataUrl ?? null,
 }
 
-/** Her name written in a bundled handwriting font. Null if the font isn't ready or nothing was drawn. */
-export const typedSignature = (name: string, family: string) => drawTypedName(name, family, typedDeps)
+const FONT_URLS = import.meta.glob<string>('./fonts/*.woff2', { query: '?url', import: 'default', eager: true })
+let fontsAdded = false
+
+/** Adds the bundled handwriting fonts to the page once; the browser fetches each file only when its letters are used. */
+export function addTypedFonts(): void {
+  if (fontsAdded) return
+  fontsAdded = true
+  for (const face of fontFaces(file => FONT_URLS[`./fonts/${file}`])) {
+    document.fonts.add(new FontFace(face.family, face.src, { unicodeRange: face.unicodeRange, display: 'block' }))
+  }
+}
+
+/** Her name written in a bundled handwriting font. Null if a letter can't be written in it or nothing was drawn. */
+export function typedSignature(name: string, style: TypedStyle) {
+  addTypedFonts()
+  return drawTypedName(name, style, typedDeps)
+}

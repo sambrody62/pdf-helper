@@ -71,13 +71,16 @@ function usePick(targetBox: string | undefined) {
   }
 }
 
-/** Focus moves to the new view when it changes, but not on first show: the edge panel takes it then. */
+/**
+ * Focus moves to the new view when it changes, unless the view put it somewhere inside itself;
+ * not on first show: the edge panel takes it then.
+ */
 function useFocusOnViewChange(view: View) {
   const box = useRef<HTMLDivElement>(null)
   const first = useRef(true)
   useEffect(() => {
     if (first.current) { first.current = false; return }
-    box.current?.focus()
+    if (!box.current?.contains(document.activeElement)) box.current?.focus()
   }, [view])
   return box
 }
@@ -100,7 +103,7 @@ export function SignBody({ targetBox }: Props) {
   }
 
   return (
-    <div ref={box} tabIndex={-1} className={view === 'camera' || view === 'type' ? 'sig-body sig-body-wide' : 'sig-body'} data-target-box={targetBox}>
+    <div ref={box} tabIndex={-1} className={view === 'camera' ? 'sig-body sig-body-wide' : 'sig-body'} data-target-box={targetBox}>
       {view === 'draw' && <DrawPad onDone={keepNew} onBack={() => setView('list')} />}
       {view === 'camera' && <CameraCapture onDone={keepNew} onBack={() => setView('list')} />}
       {view === 'type' && <TypeName onDone={keepNew} onBack={() => setView('list')} />}

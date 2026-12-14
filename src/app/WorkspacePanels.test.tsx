@@ -149,9 +149,9 @@ describe('the paper beside an open panel', () => {
 
   it('the wide camera view in Sign makes room too, so the photo never covers the paper', () => {
     const sig = readFileSync(`${process.cwd()}/src/features/signatures/signatures.css`, 'utf8')
-    const wide = Number(sig.match(/:has\(\.sig-body-wide\)\s*\{\s*width: min\((\d+)px/)?.[1])
-    const room = Number(sig.match(/@media \(min-width: 1100px\)\s*\{\s*\.ph-workspace\[data-panel\]:has\(\.sig-body-wide\) \.ph-stage\s*\{\s*padding-right: (\d+)px/)?.[1])
-    expect(room).toBe(wide + 26)
+    const beside = sig.match(/@media \(min-width: 1100px\) \{([\s\S]*?)\n\}/)?.[1] ?? ''
+    expect(beside).toMatch(/\.ph-edge-panel:has\(\.sig-body-wide\) \{ width: var\(--sig-wide\); \}/)
+    expect(beside).toMatch(/\.ph-workspace\[data-panel\]:has\(\.sig-body-wide\) \.ph-stage \{ padding-right: calc\(var\(--sig-wide\) \+ 26px\); \}/)
   })
 
   it('the ••• menu opens above an open panel, so every item can be tapped', () => {

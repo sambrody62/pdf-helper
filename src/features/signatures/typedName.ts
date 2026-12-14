@@ -1,5 +1,6 @@
 import { trimToInk, type InkImage } from './ink'
 import type { SignatureImage } from './types'
+import { canWrite, cleanName, type TypedStyle } from './typedStyles'
 
 /** Letter size in canvas pixels: about 1 inch tall at 150 dpi on a signature line, sharp when printed. */
 const SIZE = 160
@@ -38,15 +39,27 @@ async function fontReady(deps: TypedDeps, font: string, text: string): Promise<b
 }
 
 /**
- * Her name written in a handwriting font, cropped to the writing, on a see-through background.
- * Null if the name is empty, the font isn't ready or nothing could be drawn.
+ * True when the font really draws every letter. A letter it lacks is filled in by the stand-in after it,
+ * so it measures differently with a narrow and a wide stand-in.
  */
-export async function drawTypedName(name: string, family: string, deps: TypedDeps): Promise<SignatureImage | null> {
-  const text = name.trim()
-  const font = fontFor(family)
-  if (!text || !(await fontReady(deps, font, text))) return null
+function drawsEveryLetter(probe: TextCanvas, font: string, text: string): boolean {
+  const width = (letter: string, standIn: string) => {
+    probe.font = `${font}, ${standIn}`
+    return probe.measureText(letter).width
+  }
+  return [...new Set(text.replace(/ /g, ''))].every(c => width(c, 'monospace') === width(c, 'serif'))
+}
+
+/**
+ * Her name written in a handwriting font, cropped to the writing, on a see-through background.
+ * Null if the name is empty, has a letter the style can't write, the font isn't ready or nothing was drawn.
+ */
+export async function drawTypedName(name: string, style: TypedStyle, deps: TypedDeps): Promise<SignatureImage | null> {
+  const text = cleanName(name)
+  const font = fontFor(style.family)
+  if (!canWrite(style, text) || !(await fontReady(deps, font, text))) return null
   const probe = deps.makeCanvas(1, 1)
-  if (!probe) return null
+  if (!probe || !drawsEveryLetter(probe, font, text)) return null
   probe.font = font
   const width = Math.ceil(probe.measureText(text).width + SIZE)
   const height = Math.ceil(SIZE * 2)

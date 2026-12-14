@@ -3,9 +3,12 @@
 .sig-body h3 { font-size: 17px; margin: 16px 0 8px; }
 .sig-body > h3:first-child { margin-top: 0; }
 .ph-edge-panel:has(.sig-body-wide) { width: min(720px, 100%); }
-/* Beside the paper, the stage makes room for the wider panel as it does for the 360 px one. */
+/* Beside the paper the wide panel is capped so the dock fits to its left; the stage makes room as it does for the 360 px one. */
 @media (min-width: 1100px) {
-  .ph-workspace[data-panel]:has(.sig-body-wide) .ph-stage { padding-right: 746px; }
+  .ph-workspace { --sig-wide: min(720px, calc(100vw - 580px)); }
+  .ph-edge-panel:has(.sig-body-wide) { width: var(--sig-wide); }
+  .ph-workspace[data-panel]:has(.sig-body-wide) .ph-stage { padding-right: calc(var(--sig-wide) + 26px); }
+  .ph-workspace[data-panel]:has(.sig-body-wide) .ph-controls { inset-inline-end: calc(var(--sig-wide) + 26px); justify-content: flex-end; }
 }
 .sig-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
 .sig-item .sig-row { margin-top: 0; gap: 2px; }
@@ -49,22 +52,17 @@
 .sig-guide { position: absolute; border: 3px solid var(--ph-blue); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); }
 
 
-/* Typed name: three bundled handwriting fonts (SIL OFL, licenses in ./fonts), loaded before drawing. */
-@font-face { font-family: "Great Vibes"; src: url("./fonts/great-vibes.woff2") format("woff2"); font-display: block; }
-@font-face { font-family: "Dancing Script"; src: url("./fonts/dancing-script.woff2") format("woff2"); font-display: block; }
-@font-face { font-family: "Caveat"; src: url("./fonts/caveat.woff2") format("woff2"); font-display: block; }
-/* Side by side in the wide panel; stacked on a phone. */
-.sig-styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 640px) { .sig-styles { grid-template-columns: 1fr; } }
+/* Typed name: one big choice per handwriting style, stacked in the 360 px panel. */
+.sig-styles { display: grid; grid-template-columns: 1fr; gap: 8px; }
 .sig-style {
-  display: grid; justify-items: center; gap: 4px; min-height: 96px; min-width: 0; padding: 10px 8px;
+  display: grid; justify-items: center; gap: 4px; min-height: 88px; min-width: 0; padding: 10px 8px;
   border: 1px solid var(--ph-border); border-radius: var(--ph-radius-control); background: var(--ph-white);
   color: var(--ph-ink); cursor: pointer;
 }
 .sig-style:hover { border-color: var(--ph-border-strong); background: var(--ph-blue-soft); }
 .sig-style:focus-visible { outline: 3px solid var(--ph-blue); outline-offset: 2px; }
-.sig-style:disabled { opacity: 0.6; cursor: wait; }
+.sig-style[aria-busy="true"] { opacity: 0.6; cursor: wait; }
 .sig-style--last { border: 2px solid var(--ph-blue); }
-.sig-style-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 34px; line-height: 1.4; color: #0f172a; }
+.sig-style-name { max-width: 100%; overflow-wrap: anywhere; line-height: 1.4; color: #0f172a; }
 .sig-style-label { font-size: 15px; font-weight: 600; }
 .sig-note { color: var(--ph-muted); font-size: 15px; }

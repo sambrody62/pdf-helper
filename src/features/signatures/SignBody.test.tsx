@@ -18,6 +18,7 @@ vi.mock('./canvasGlue', () => ({
   drawPadToSignature: vi.fn(() => ({ dataUrl: 'data:image/png;base64,DRAWN', aspect: 4 })),
   videoToSignature: vi.fn(),
   typedSignature: vi.fn(async () => ({ dataUrl: 'data:image/png;base64,TYPED', aspect: 5 })),
+  addTypedFonts: vi.fn(),
 }))
 
 const PNG = 'data:image/png;base64,AAA'
@@ -95,7 +96,8 @@ describe('SignBody', () => {
     const user = userEvent.setup()
     renderSignBody('sign:p0:4')
     await user.click(await screen.findByRole('button', { name: 'Type your name' }))
-    expect(document.querySelector('.sig-body')).toHaveClass('sig-body-wide')
+    expect(document.querySelector('.sig-body')).not.toHaveClass('sig-body-wide')
+    expect(screen.getByRole('textbox', { name: 'Your name' })).toHaveFocus()
     await user.type(screen.getByRole('textbox', { name: 'Your name' }), 'Ana Ruiz')
     await user.click(screen.getByRole('button', { name: 'Neat' }))
     await waitFor(() => expect(signSeen.doc?.overlays).toHaveLength(1))
