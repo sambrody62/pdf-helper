@@ -9,6 +9,8 @@ export interface Panels {
   /** `returnFocus` is false when the next step takes focus itself. */
   close: (returnFocus?: boolean) => void
   toggle: (p: PanelRequest, opener?: HTMLElement | null) => void
+  /** Opens `p` only when no panel is open right now (an offer, not something she asked for); true when it did. */
+  showIfNone: (p: PanelRequest) => boolean
 }
 
 const Ctx = createContext<Panels | null>(null)
@@ -46,6 +48,12 @@ export function PanelProvider({ children }: { children: ReactNode }) {
     else show(p, opener)
   }, [show, close])
 
+  const showIfNone = useCallback((p: PanelRequest) => {
+    if (openId.current !== null) return false
+    show(p)
+    return true
+  }, [show])
+
   useEscapeLayer('panel', panel !== null, () => close())
 
   // A passive effect, so it runs after the panel has gone from the page.
@@ -56,7 +64,7 @@ export function PanelProvider({ children }: { children: ReactNode }) {
     back?.focus()
   }, [panel])
 
-  const value = useMemo(() => ({ panel, show, close, toggle }), [panel, show, close, toggle])
+  const value = useMemo(() => ({ panel, show, close, toggle, showIfNone }), [panel, show, close, toggle, showIfNone])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

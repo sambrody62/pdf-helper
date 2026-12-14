@@ -13,7 +13,8 @@ vi.mock('../features/photo/photoGlue', () => ({ fileToPhoto: vi.fn(), videoToPho
 import { resetFactDb } from '../shared/factDb.memory.testutil'
 import { fileToPhoto, straighten } from '../features/photo/photoGlue'
 import { tinyJpeg } from '../features/photo/jpeg.testutil'
-import { change, fakeFormPdf, live, openFromStart, pickFromMenu } from './testHarness'
+import { change, fakeFormPdf, live, openFromStart, pickFromMenu, renderWorkspace } from './testHarness'
+import userEvent from '@testing-library/user-event'
 
 const W = 400, H = 300
 const photo = { img: { data: new Uint8ClampedArray(W * H * 4).fill(80), width: W, height: H }, url: 'data:,' }
@@ -71,5 +72,16 @@ describe('a photo over an open PDF', () => {
     await screen.findByText('form (photo).pdf')
     await new Promise(r => setTimeout(r, 50))
     expect(screen.queryByRole('complementary', { name: 'Read the picture' })).not.toBeInTheDocument()
+  })
+
+  it('for a first-time user, offers to read the picture after Welcome is skipped', async () => {
+    const user = userEvent.setup()
+    renderWorkspace({ welcomed: false })
+    await user.upload(screen.getByLabelText(/choose a pdf/i), jpg())
+    const panel = await screen.findByRole('complementary', { name: 'Picture of a paper' })
+    await user.click(within(panel).getByRole('button', { name: 'Use this' }))
+    const welcome = await screen.findByRole('complementary', { name: 'Welcome' })
+    await user.click(within(welcome).getByRole('button', { name: 'Skip' }))
+    expect(await screen.findByRole('complementary', { name: 'Read the picture' })).toBeInTheDocument()
   })
 })
