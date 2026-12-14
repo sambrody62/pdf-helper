@@ -11,6 +11,7 @@ import { noteKind } from './noteKind'
 import { dateOffers } from '../../shared/dateBox'
 import { tagsFor } from './tags'
 import { UseTodayPill } from './UseTodayPill'
+import { LineChooser } from './LineChooser'
 import './fill.css'
 
 interface Props {
@@ -53,6 +54,8 @@ export function FormFieldLayer({ page, size }: Props) {
   const doc = state.doc
   const { active, open } = useQuestions()
   const { focused, onFocus, onBlur } = useFocusedName(name => doc?.status[name]?.kind === 'review')
+  // The photo line she chose "Type" on; its chooser stays away until she leaves it.
+  const [typing, setTyping] = useState<string | null>(null)
   const mine = fields && doc ? fields.filter(f => f.source === page.source) : []
   const later = (f: FormField) => !!doc?.laterFields.includes(f.name)
   // The box being asked about has the card beside it instead of a pill.
@@ -65,8 +68,9 @@ export function FormFieldLayer({ page, size }: Props) {
   const shown = (f: FormField) => { const s = pending(f); return s?.kind === 'review' ? s.value : valueOf(f) }
   // A radio group's first button stands for the group.
   const first = (f: FormField) => mine.find(m => m.name === f.name) === f
+  const choosing = mine.find(f => f.photo && f.name === focused && f.name !== typing && f.name !== active && !answered(f, shown(f)))
   return (
-    <div className="fill-field-layer" onFocus={onFocus} onBlur={onBlur}>
+    <div className="fill-field-layer" onFocus={onFocus} onBlur={e => { onBlur(e); if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTyping(null) }}>
       {mine.map((f, i) => {
         const tag = tags.get(f)
         return [
@@ -78,6 +82,10 @@ export function FormFieldLayer({ page, size }: Props) {
             status={pending(f)} active={focused === f.name} onAsk={() => open(f.name)} />,
         ]
       })}
+      {choosing && (
+        <LineChooser key={`line-${choosing.name}`} field={choosing} size={size} onType={() => setTyping(choosing.name)}
+          onDate={date => dispatch({ type: 'setField', name: choosing.name, value: date })} />
+      )}
       {dateOffers(mine, f => !shown(f)).map(({ field, fill }) => (
         <UseTodayPill key={`today-${field.name}`} field={field} size={size}
           onUse={date => dispatch({ type: 'setFields', values: fill(date) })} />

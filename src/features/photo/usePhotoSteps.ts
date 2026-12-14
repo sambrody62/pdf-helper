@@ -62,7 +62,10 @@ export function usePhotoSteps(file: File | undefined, askFirst: (go: () => void)
   const [step, setStep] = useState<Step>(file ? { kind: 'busy', words: OPENING } : { kind: 'camera' })
   const { name, gotPhoto, openPicture } = usePicture(setStep, alive)
 
-  useEffect(() => { if (file) void openPicture(file) }, [file]) // The picture is read once per file.
+  // The picture is read once per file (the latest openPicture, without re-reading when it changes).
+  const read = useRef(openPicture)
+  read.current = openPicture
+  useEffect(() => { if (file) void read.current(file) }, [file])
 
   /** This page straightened and checked, or null (with the reason on screen) when it can't be used yet. */
   async function make(): Promise<PhotoPage | null> {

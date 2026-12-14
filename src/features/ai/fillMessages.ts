@@ -5,6 +5,7 @@ export const FILLING = 'The AI is filling in your answers. This can take a minut
 export const NOT_READY = 'The PDF is still opening. Try again in a moment.'
 export const CANT_READ = 'We couldn’t read the boxes on this PDF. Try again, or tap the paper to add text.'
 export const NO_BOXES = 'This PDF has no boxes to fill. Tap the paper to add text.'
+export const PHOTO_ONLY = 'Fill can’t read a picture yet. Tap each line to type.'
 export const OFFLINE = 'You’re offline. Filled what’s saved on this device.'
 export const TWO_PEOPLE = 'Some boxes could be for you or for someone else, so we left them empty.'
 export const NO_AI_WROTE = 'Filled what’s saved on this device. The AI didn’t fill the rest.'

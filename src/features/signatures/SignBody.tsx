@@ -38,11 +38,12 @@ function nextName(names: string[]): string {
 const LETTER = 612 / 792
 const PLACED = 'Signature added. Drag it to move it.'
 
-/** The place to sign that a sign question points at, and the page it is on. */
+/** The place to sign that a sign question (or Sign on a photo line) points at, and the page it is on. */
 function useTarget(targetBox: string | undefined) {
   const { state } = useDoc()
-  const all = signBoxes(useFormFields() ?? [], useSignLines() ?? [])
-  const sign = targetBox ? all.find(b => b.name === targetBox) : undefined
+  const fields = useFormFields() ?? []
+  const all = signBoxes(fields, useSignLines() ?? [])
+  const sign = targetBox ? all.find(b => b.name === targetBox) ?? fields.find(f => f.photo && f.name === targetBox) : undefined
   const page = sign && state.doc?.pages.find(p => p.source === sign.source)
   return sign && page ? { sign, pageId: page.id } : null
 }
