@@ -121,7 +121,7 @@ function useUndo(runner: ReturnType<typeof useRunner>, dropProgress: () => void)
   const { launch, live, undo } = runner
   const run = useCallback(() => {
     if (!canUndoFill(live.current.lastFill)) return
-    launch(r => { r.show(IDLE); r.closeFill() })
+    launch(r => { r.show({ step: 'idle', undone: true }); r.closeFill() })
     dropProgress()
     live.current.dispatch({ type: 'undoFill' })
     live.current.say({ text: UNDONE, tone: 'success' })

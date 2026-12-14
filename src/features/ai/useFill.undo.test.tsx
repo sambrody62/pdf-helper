@@ -72,6 +72,21 @@ describe('Fill: Undo for the last Fill', () => {
     expect(screen.getByRole('button', { name: 'Fill' })).toBeEnabled()
   })
 
+  it('after Undo the cards stay closed until the next Fill, and Fill undone. stays the message', async () => {
+    const zip = { id: 'q2', text: 'What is your zip code?', fields: ['state'], help: '', researchable: false }
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { county: 'Jane' }, sources: { county: 'details' }, questions: [QUESTION, zip] }))
+    const user = await fill()
+    await screen.findByRole('region', { name: zip.text })
+    await user.click(screen.getByRole('button', { name: "I don't know" }))
+    await screen.findByRole('region', { name: QUESTION.text })
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(await screen.findByText('Fill undone.')).toBeInTheDocument()
+    await new Promise(r => setTimeout(r, 50))
+    expect(seen.questions?.showing).toBe(false)
+    expect(screen.getByText('Fill undone.')).toBeInTheDocument()
+    expect(Object.values(seen.doc?.status ?? {}).filter(st => st.kind === 'review')).toEqual([])
+  })
+
   it('no Undo when the Fill wrote nothing', async () => {
     localStorage.removeItem('pdf-helper.my-details')
     vi.mocked(service.fillForm).mockResolvedValue(reply())

@@ -14,7 +14,8 @@ import type { Evidence } from './sureRule'
 
 /** Where one Fill is: working, waiting for the access code, asking her questions, or not running. */
 export type FillStep =
-  | { step: 'idle' }
+  /** `undone`: she just undid the last Fill, so the cards close until the next Fill. */
+  | { step: 'idle'; undone?: true }
   | { step: 'working'; text: string }
   | { step: 'code' }
   | { step: 'asking'; questions: Question[]; busy?: boolean }
