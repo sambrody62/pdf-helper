@@ -22,8 +22,8 @@ const Ctx = createContext<Notices | null>(null)
 const FADE_MS = 6000
 
 /**
- * The app's one live message. Only `success` fades on its own (after 6 s);
- * `info` stays until the next message; `warning` and `error` stay until she
+ * The app's one live message. Only `success` fades on its own (after 6 s), unless it has a button
+ * (like Undo): then, like `info`, it stays until the next message; `warning` and `error` stay until she
  * taps the X or the action button.
  */
 export function NoticeProvider({ children }: { children: ReactNode }) {
@@ -32,7 +32,7 @@ export function NoticeProvider({ children }: { children: ReactNode }) {
   const dismiss = useCallback(() => setNotice(null), [])
 
   useEffect(() => {
-    if (notice?.tone !== 'success') return
+    if (notice?.tone !== 'success' || notice.action) return
     const timer = setTimeout(() => setNotice(n => (n === notice ? null : n)), FADE_MS)
     return () => clearTimeout(timer)
   }, [notice])
