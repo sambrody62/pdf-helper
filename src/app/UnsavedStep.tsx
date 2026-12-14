@@ -7,6 +7,7 @@ import { useFileActions } from '../features/viewer'
 
 const WORDS: Record<Leaving, { title: string; go: string }> = {
   open: { title: 'Open a new PDF?', go: 'Open anyway' },
+  photo: { title: 'Take a new picture?', go: 'Go on anyway' },
   close: { title: 'Close this PDF?', go: 'Close anyway' },
 }
 

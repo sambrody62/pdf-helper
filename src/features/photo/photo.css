@@ -14,9 +14,16 @@
 .photo-corners img, .photo-corners svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .photo-corners img { object-fit: fill; border-radius: var(--ph-radius-control); }
 .photo-corners polygon { fill: rgba(47, 94, 168, 0.12); stroke: var(--ph-blue); stroke-width: 3; vector-effect: non-scaling-stroke; }
+/* Room around the photo so a dot on its edge never covers the buttons below. */
+.photo-corners-pad { padding: 24px; }
+/* Each dot is a 46 px target (finger-sized) with a 22 px dot drawn in its middle. */
 .photo-dot {
-  position: absolute; width: 32px; height: 32px; margin: -16px 0 0 -16px; padding: 0;
-  border: 3px solid #fff; border-radius: 50%; background: var(--ph-blue);
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4); cursor: grab; touch-action: none;
+  position: absolute; width: 46px; height: 46px; margin: -23px 0 0 -23px; padding: 0;
+  border: 0; border-radius: 50%; background: transparent; cursor: grab; touch-action: none;
 }
-.photo-dot:focus-visible { outline: 3px solid var(--ph-blue); outline-offset: 3px; }
+.photo-dot::after {
+  content: ''; position: absolute; inset: 12px; border: 3px solid #fff; border-radius: 50%;
+  background: var(--ph-blue); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+}
+.photo-dot:focus-visible { outline: 3px solid var(--ph-blue); outline-offset: -4px; }
+.photo-instruction:focus { outline: none; }

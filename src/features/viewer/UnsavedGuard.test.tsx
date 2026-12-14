@@ -35,7 +35,7 @@ function GoAnyway() {
   )
 }
 
-const asked = (ask: 'open' | 'close') => `panel: ${JSON.stringify({ id: 'send', step: 'unsaved', ask })}`
+const asked = (ask: 'open' | 'photo' | 'close') => `panel: ${JSON.stringify({ id: 'send', step: 'unsaved', ask })}`
 
 function Starter() {
   const { state, dispatch } = useDoc()
@@ -111,7 +111,7 @@ describe('a picture of a paper over her work', () => {
   it('asks first when there are changes, then goes on to the photo steps with the picked picture', async () => {
     const user = await setup({ changed: true })
     await userEvent.upload(screen.getByLabelText(/choose a pdf/i), jpg())
-    await screen.findByText(asked('open'))
+    await screen.findByText(asked('photo'))
     await user.click(screen.getByRole('button', { name: 'go anyway' }))
     expect(await screen.findByText(/panel: \{"id":"photo","file"/)).toBeInTheDocument()
     expect(screen.getByText('open: w9.pdf')).toBeInTheDocument()
@@ -120,7 +120,7 @@ describe('a picture of a paper over her work', () => {
   it('asks first before taking a picture too', async () => {
     const user = await setup({ changed: true })
     await user.click(screen.getByRole('button', { name: 'take a picture' }))
-    expect(screen.getByText(asked('open'))).toBeInTheDocument()
+    expect(screen.getByText(asked('photo'))).toBeInTheDocument()
   })
 })
 

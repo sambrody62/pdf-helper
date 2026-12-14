@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Pt, Quad } from './homography'
 import type { Photo } from './photoGlue'
 
@@ -16,6 +16,8 @@ interface Props {
 /** The photo with the page's outline over it; she drags the four dots (or moves them with the arrow keys) onto the paper's corners. */
 export function CornerEditor({ photo, quad, onChange }: Props) {
   const box = useRef<HTMLDivElement>(null)
+  // The step starts on the first dot, so she can move it with the arrow keys straight away.
+  useEffect(() => { box.current?.querySelector<HTMLElement>('.photo-dot')?.focus() }, [])
   const { width: w, height: h } = photo.img
   const clamp = (p: Pt): Pt => ({ x: Math.min(w, Math.max(0, p.x)), y: Math.min(h, Math.max(0, p.y)) })
   const moved = (i: number, p: Pt) => onChange(quad.map((q, k) => (k === i ? clamp(p) : q)) as Quad)
@@ -35,7 +37,8 @@ export function CornerEditor({ photo, quad, onChange }: Props) {
   }
 
   return (
-    <div className="photo-corners" ref={box} style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc((100vh - 330px) * ${w / h}))` }}>
+    <div className="photo-corners-pad">
+    <div className="photo-corners" ref={box} style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc((100vh - 360px) * ${w / h}))` }}>
       <img src={photo.url} alt="Your picture of the paper" />
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <polygon points={quad.map(p => `${p.x},${p.y}`).join(' ')} />
@@ -47,6 +50,7 @@ export function CornerEditor({ photo, quad, onChange }: Props) {
           onPointerDown={drag(i)} onPointerMove={drag(i)} onKeyDown={nudge(i)}
         />
       ))}
+    </div>
     </div>
   )
 }

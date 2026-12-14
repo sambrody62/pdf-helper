@@ -1,5 +1,5 @@
-/** Why the Send panel is asking "your changes will be lost": she is opening another PDF, or closing this one. */
-export type Leaving = 'open' | 'close'
+/** Why the Send panel is asking "your changes will be lost": she is opening another PDF, taking a picture of a paper, or closing this one. */
+export type Leaving = 'open' | 'photo' | 'close'
 
 /**
  * What the one edge panel shows, and what it should do there.

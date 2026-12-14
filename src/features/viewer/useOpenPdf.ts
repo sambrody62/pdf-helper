@@ -11,7 +11,7 @@ const goNow = (go: () => void) => go()
  * A picture goes to the photo steps instead, which turn it into the PDF.
  * `ask` decides whether to go on now (default: always).
  */
-export function useOpenPdf(ask: (go: () => void) => void = goNow) {
+export function useOpenPdf(ask: (go: () => void, kind?: 'open' | 'photo') => void = goNow) {
   const { dispatch } = useDoc()
   const { show } = usePanels()
   const inputRef = useRef<HTMLInputElement>(null)
@@ -25,7 +25,7 @@ export function useOpenPdf(ask: (go: () => void) => void = goNow) {
     // A file that can't be read at all is no picture; readPdfFile then says it is broken.
     if (await isPictureFile(file).catch(() => false)) {
       setBusy(false)
-      ask(() => show({ id: 'photo', file }))
+      ask(() => show({ id: 'photo', file }), 'photo')
       return
     }
     const r = await readPdfFile(file)
@@ -37,7 +37,7 @@ export function useOpenPdf(ask: (go: () => void) => void = goNow) {
   useLaunchQueue(file => void openFile(file))
 
   const pick = () => inputRef.current?.click()
-  const takePicture = () => ask(() => show({ id: 'photo' }))
+  const takePicture = () => ask(() => show({ id: 'photo' }), 'photo')
 
   const onInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
