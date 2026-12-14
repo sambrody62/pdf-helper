@@ -97,3 +97,4 @@ select.fill-field { cursor: pointer; }
   .page-layer .fill-today, .page-layer .fill-sign { font-size: 11px; }
   .fill-today-date { display: none; }
 }
+.fill-line-chooser { pointer-events: auto; }

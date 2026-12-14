@@ -124,6 +124,39 @@ function boxEdges(all: Bar[], walls: Wall[], w: number, h: number): Set<Bar> {
   return out
 }
 
+/** Share of the rows between two lines that are dark in the few columns around x (a box side, even dotted). */
+function sideInk(dark: Uint8Array, w: number, x: number, top: number, bottom: number): number {
+  let rows = 0
+  for (let y = top; y < bottom; y++) {
+    for (let k = Math.max(0, x - 2); k <= Math.min(w - 1, x + 2); k++) if (dark[y * w + k]) { rows++; break }
+  }
+  return bottom > top ? rows / (bottom - top) : 0
+}
+
+/** Lines that are the top and bottom of a small box: same ends, close together, joined by sides (even dotted). */
+function boxPairs(lines: Bar[], dark: Uint8Array, w: number, h: number): Set<Bar> {
+  const out = new Set<Bar>()
+  for (const a of lines) {
+    for (const b of lines) {
+      const gap = b.y1 - a.y2
+      if (gap <= 0 || gap > 0.04 * h || Math.abs(a.x1 - b.x1) > 0.01 * w || Math.abs(a.x2 - b.x2) > 0.01 * w) continue
+      const sides = [a.x1, a.x2].map(x => sideInk(dark, w, x, a.y2 + 1, b.y1))
+      if (sides.every(v => v >= 0.4)) { out.add(a); out.add(b) }
+    }
+  }
+  return out
+}
+
+/** Print hanging straight under the line's middle (two rows down): the tops of letters, not a line. */
+function lettersBelow(dark: Uint8Array, w: number, h: number, b: Bar): boolean {
+  const y = b.y2 + 2
+  if (y >= h) return false
+  const trim = Math.round(0.1 * (b.x2 - b.x1 + 1))
+  let ink = 0
+  for (let x = b.x1 + trim; x <= b.x2 - trim; x++) ink += dark[y * w + x]
+  return ink > 0.25 * (b.x2 - b.x1 + 1 - 2 * trim)
+}
+
 /** The blank lines on a straightened grey page (`w`×`h`), top to bottom, as page fractions. */
 export function findPhotoLines(grey: Uint8Array, w: number, h: number): PhotoLine[] {
   const t = otsu(grey)
@@ -136,10 +169,11 @@ export function findPhotoLines(grey: Uint8Array, w: number, h: number): PhotoLin
   const lines = all.filter(b => {
     const len = b.x2 - b.x1 + 1
     const inside = b.x1 > 0.02 * w && b.x2 < 0.98 * w && b.y1 > 0.02 * h && b.y2 < 0.98 * h
-    return inside && len >= 0.04 * w && len <= 0.9 * w && b.ink / len <= thin && b.y2 - b.y1 <= 0.02 * h && !border.has(b)
+    return inside && len >= 0.04 * w && len <= 0.9 * w && b.ink / len <= thin && b.y2 - b.y1 <= 0.02 * h && !border.has(b) && !lettersBelow(dark, w, h, b)
   })
+  const boxes = boxPairs(lines, dark, w, h)
   const cap = Math.round(0.04 * h)
-  return lines
+  return lines.filter(b => !boxes.has(b))
     .map(b => ({ b, room: roomAbove(dark, w, b, cap) }))
     .filter(({ room }) => room >= 0.012 * h)
     .sort((p, q) => p.b.y1 - q.b.y1 || p.b.x1 - q.b.x1)

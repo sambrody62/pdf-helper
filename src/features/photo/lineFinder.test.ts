@@ -140,4 +140,21 @@ describe('findPhotoLines', () => {
     }), W, H)
     expect(lines.map(l => Math.round(l.y * H))).toEqual([300])
   })
+
+  it('skips the joined tops of big printed capitals (a title), where the letters go on straight under the bar', () => {
+    const lines = findPhotoLines(page(fill => {
+      fill(200, 200, 250, 203)
+      for (let x = 200; x < 250; x += 10) fill(x, 203, x + 4, 213)
+    }), W, H)
+    expect(lines).toEqual([])
+  })
+
+  it('skips a small box drawn with dotted sides (a tick box before a list item), but keeps lines stacked for a long answer', () => {
+    const lines = findPhotoLines(page(fill => {
+      fill(100, 200, 160, 202); fill(100, 222, 160, 224)
+      for (let y = 202; y < 222; y += 3) { fill(100, y, 102, y + 2); fill(158, y, 160, y + 2) }
+      fill(100, 400, 400, 402); fill(100, 425, 400, 427)
+    }), W, H)
+    expect(lines.map(l => Math.round(l.y * H))).toEqual([400, 425])
+  })
 })
