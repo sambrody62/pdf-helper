@@ -5,8 +5,8 @@
 import { OPS } from 'pdfjs-dist/legacy/build/pdf.mjs'
 import { IDENTITY, apply, times, type Matrix } from './matrix'
 
-/** A blank line: from x1 to x2 across, y is its top edge (y goes up). */
-export interface Rule { x1: number; x2: number; y: number }
+/** A blank line: from x1 to x2 across, y is its top edge (y goes up); `size` is the writing size when known (a line found in a photo). */
+export interface Rule { x1: number; x2: number; y: number; size?: number }
 
 interface OpList { fnArray: number[]; argsArray: unknown[] }
 interface Bounds { x1: number; y1: number; x2: number; y2: number }

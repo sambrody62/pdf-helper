@@ -4,6 +4,7 @@ import { findLines } from './blankRules'
 import { splitText } from './blankText'
 import { apply, shownFrame, type Matrix } from './matrix'
 import { pageText } from './pageText'
+import { photoRules, readPhotoLines, type PhotoLine } from './photoLines'
 import type { FormField } from './types'
 
 interface Annot { subtype?: string; rect?: number[]; hidden?: boolean }
@@ -25,14 +26,20 @@ function coveredRects(annots: Annot[], frame: Matrix): number[][] {
   })
 }
 
-async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<Lines> {
+/** A page made from a photo: the lines found in the photo, read as drawn lines with no words. */
+function photoBlanks(source: number, lines: PhotoLine[], width: number, height: number): Lines {
+  const scan = { source, words: [], runs: [], rules: photoRules(lines, width, height), covered: [], width, height }
+  return { fields: blankFields(scan), signs: signLines(scan) }
+}
+
+async function pageBlanks(pdf: PDFDocumentProxy, source: number, photo: PhotoLine[] | undefined): Promise<Lines> {
   const page = await pdf.getPage(source + 1)
   const { width, height, transform } = page.getViewport({ scale: 1 })
   const frame = shownFrame(transform, height)
   const text = await pageText(pdf, source)
   const { words, runs } = splitText(text.items, text.styles, frame)
-  // A page with no words (a scan) has no labelled blanks; skip reading its drawing.
-  if (words.length === 0 && runs.length === 0) return { fields: [], signs: [] }
+  // A page with no words is a scan or a photo: only a photo's own lines are blanks; skip reading its drawing.
+  if (words.length === 0 && runs.length === 0) return photoBlanks(source, photo ?? [], width, height)
   const covered = coveredRects((await page.getAnnotations()) as Annot[], frame)
   // A page whose drawing pdf.js can't read still has its typed blanks.
   const drawing = await page.getOperatorList().catch(() => NO_DRAWING)
@@ -42,8 +49,9 @@ async function pageBlanks(pdf: PDFDocumentProxy, source: number): Promise<Lines>
 
 async function readAll(pdf: PDFDocumentProxy): Promise<Lines> {
   const all: Lines = { fields: [], signs: [] }
+  const photo = await readPhotoLines(pdf)
   for (let source = 0; source < pdf.numPages; source++) {
-    const page = await pageBlanks(pdf, source)
+    const page = await pageBlanks(pdf, source, photo[source])
     all.fields.push(...page.fields)
     all.signs.push(...page.signs)
   }

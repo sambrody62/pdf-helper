@@ -142,7 +142,7 @@ function spotsOf(scan: PageScan): Spot[] {
   const typed = scan.runs.map(r => ({ x1: r.x1, x2: r.x2, y: r.y, line: r.y - UNDERSCORE_DROP * r.size, size: r.size }))
   const drawn = scan.rules
     .filter(r => ![...scan.words, ...scan.runs].some(w => underlines(r, w)))
-    .map(r => ({ x1: r.x1, x2: r.x2, y: r.y + RISE, line: r.y, size: sizeNear(r, scan.words) }))
+    .map(r => ({ x1: r.x1, x2: r.x2, y: r.y + RISE, line: r.y, size: r.size ?? sizeNear(r, scan.words) }))
   const all = [...typed, ...drawn].filter(s => !atEdge(s, scan.width, scan.height) && !crowded(s, scan.words))
   const kept = onePerLine(all.filter(s => !(drawn.includes(s) && isDivider(s, all, scan.words, scan.height))))
   return kept.flatMap(s => splitByCaptions(s, kept, scan.words))

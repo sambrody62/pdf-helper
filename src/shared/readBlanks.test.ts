@@ -1,8 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { PDFDocument, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib'
+import { PDFDocument, PDFHexString, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib'
 import { readBlanks, readSignLines } from './readBlanks'
 import { loadPdfjs } from './formPdf.testUtils'
 import { frameOf, toPdf } from './buildPdfOverlays'
+import { PHOTO_LINES_KEY, encodePhotoLines } from './photoLines'
 
 const width = (font: PDFFont, s: string, size: number) =>
   Array.from(s).reduce((n, c) => n + font.widthOfTextAtSize(c, size), 0)
@@ -119,6 +120,24 @@ describe('readBlanks', () => {
     expect(fields.map(f => [f.label, f.section])).toEqual([
       ['Name', 'Petitioner'], ['Address', 'Petitioner'], ['Name', 'Respondent'], ['Address', 'Respondent'], ['Date', undefined],
     ])
+  })
+
+  it('reads the lines a photo page carries as blanks sized to the room over each line', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([600, 800])
+    doc.addPage([600, 800])
+    const note = encodePhotoLines([[], [{ x1: 0.2, x2: 0.6, y: 0.5, room: 20 / 800 }, { x1: 0.2, x2: 0.6, y: 0.7, room: 0.005 }]])
+    doc.getInfoDict().set(PDFName.of(PHOTO_LINES_KEY), PDFHexString.fromText(note))
+    const pdf = await loadPdfjs(await doc.save())
+    const fields = await readBlanks(pdf)
+    expect(fields.map(f => [f.label, f.source])).toEqual([['Blank 1 on page 2', 1], ['Blank 2 on page 2', 1]])
+    const [first, second] = fields.map(f => f.box)
+    expect(first.x * 600).toBeCloseTo(120, 0)
+    expect(first.w * 600).toBeCloseTo(240, 0)
+    // The writing sits just over the line, 12 tall (0.6 of the room), so the box is 1.3 × 12.
+    expect(first.h * 800).toBeCloseTo(15.6, 1)
+    expect(second.h * 800).toBeCloseTo(1.3 * 8, 1)
+    expect(await readSignLines(pdf)).toEqual([])
   })
 
   it('reads each PDF once', async () => {
