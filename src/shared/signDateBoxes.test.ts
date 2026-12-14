@@ -77,6 +77,14 @@ describe('herDates', () => {
     expect(herDates(fields, [], () => true)).toEqual([])
   })
 
+  it('never offers, asks about or pairs a date with a photo signature line the AI read as someone else’s', () => {
+    const staff = { ...text('s', 'Signature', 0, high), photo: true as const, read: true as const, theirs: true as const }
+    const date = text('d', 'Date', 0, { ...high, x: 0.1 })
+    expect(signBoxes([staff, date], [])).toEqual([])
+    expect(herDates([staff, date], [], () => true)).toEqual([])
+    expect(signDateEmpty(doc(), [staff, date], [])).toEqual([])
+  })
+
   it('leaves out a date line the AI read on a photo as someone else’s', () => {
     expect(herDates([{ ...text('d', 'Date'), photo: true, read: true, theirs: true }], [], () => true)).toEqual([])
   })
