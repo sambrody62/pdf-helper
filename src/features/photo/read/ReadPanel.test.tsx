@@ -47,7 +47,8 @@ afterEach(() => localStorage.clear())
 describe('ReadPanel', () => {
   it('asks first, in plain words, and sends nothing on Not now', async () => {
     const user = await setup()
-    expect(await screen.findByText(/To fill this form, the AI needs to read the picture\. The picture is sent to our AI service, read, and not kept\./)).toBeInTheDocument()
+    expect(await screen.findByText('To fill this form, the AI needs to read the picture. The picture is sent to our AI service to be read. PDF Helper doesn’t keep it.')).toBeInTheDocument()
+    expect(screen.queryByText(/not kept/)).not.toBeInTheDocument()
     expect(screen.getByText(/If your Social Security number or other private numbers are already written on the paper, cover them before you take the picture\./)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Not now' }))
     expect(seen.panel).toBeNull()

@@ -79,25 +79,28 @@ saved photo form can be opened again and filled on.
   the same the first time; after "Not now" it says "Fill can’t read a picture yet. Tap each line to type."
   with a "Read the picture" button.
 - `ReadPanel` asks: "To fill this form, the AI needs to read the picture. The picture is sent to our AI
-  service, read, and not kept. If your Social Security number or other private numbers are already
+  service to be read. PDF Helper doesn’t keep it. If your Social Security number or other private numbers are already
   written on the paper, cover them before you take the picture." [Read it] [Not now]. The answer is kept
   (`photoReadChoice`, localStorage `pdf-helper.read-pictures`); after a yes, later photo forms are read at
   once (the panel says "Reading the picture…" / "Reading page 1 of 2…"). Help → "Ask before reading a
   picture" forgets it. Not now sends nothing.
-- Reading: `pagesToRead` (pdf-lib) finds each photo page with lines and no reading, and the JPEG it holds;
+- Reading: `pagesToRead` (pdf-lib) finds each photo page still in her document with lines and no reading,
+  and the JPEG it holds (at most its first 150 lines are sent; the rest stay unread);
   `pictureToSend` shrinks it to 1400 px and writes each line's number in red over its middle
   (`markLines`, pure pixels: without the numbers the AI labelled lines in page order and drifted when the
   line finder missed a blank); `readPage` sends it with `readRequestLines`. The access code step shows in
   place when needed; errors show the plain service message, Try again, and "You can still tap each line
   to type." Each page's reading is kept at once (`photoRead` action → `OpenDoc.photoRead[source]`, not
   a change of hers), then the panel closes: "The picture is read. Press Fill to fill it in."
+- Words from the AI or from a file's note are one line each, at most 200 letters; boxes must sit on the
+  page (at most 60).
 - Kept in the file: the photo note gains `read: (PageRead | null)[]` (`{lines: (LineRead|null)[]` by the
   page's line order, `boxes}`); `buildPdf` writes this visit's readings (else the file's own) into the saved
   copy in her page order, so a saved photo form is not sent again. Closing without saving drops them.
 - Applying it (`readBlanks(pdf, readings)` → `readPhotoPage`): each blank is matched to its photo line
   (same ends and height); a read line gets the printed label (else "Blank N on page M") and section and
   `read: true`; `whose: other` → `theirs` (Fill sends it read-only, her details never go there, no Use
-  today offer); her `signature` line becomes a place to sign (`sign:p<page>:<n>`: Sign here, still-empty
+  today offer, and a signature line of theirs is never a Sign here spot, still-empty row or date anchor); her `signature` line becomes a place to sign (`sign:p<page>:<n>`: Sign here, still-empty
   rows); her `date` reads as today's date ("Date signed" when the label alone doesn't), and date lines
   side by side with one label are "Date (part 1)"…; `checkbox` makes it a box to tick. Boxes the AI saw
   become checkbox fields `blank:p<page>:9NN@box` (placed through the page's turn); a tick is drawn as a

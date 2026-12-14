@@ -6,7 +6,7 @@ import { useReadPicture } from './useReadPicture'
 function Ask({ onYes, onNo }: { onYes: () => void; onNo: () => void }) {
   return (
     <div className="photo-step">
-      <p>To fill this form, the AI needs to read the picture. The picture is sent to our AI service, read, and not kept.</p>
+      <p>To fill this form, the AI needs to read the picture. The picture is sent to our AI service to be read. PDF Helper doesn’t keep it.</p>
       <p>If your Social Security number or other private numbers are already written on the paper, cover them before you take the picture.</p>
       <div className="ph-panel-actions">
         <Button tone="primary" onClick={onYes}>Read it</Button>
