@@ -103,8 +103,8 @@ Fill, the ••• tools, Pages, Sign and Send are, and that private numbers st
 One message for the whole app, in a pill above the dock. `src/shared/notice/NoticeContext.tsx`:
 `NoticeProvider` (mounted in `App`) and `useNotice()` → `{ notice, say({text, tone, action?, keep?}), dismiss() }`
 (`keep`: the questions' closing "All set…" does not replace it, e.g. "Signature added. Drag it to move it.").
-Tones: `success` fades after 6 s (not with a button, e.g. Fill's Undo); `info` stays until the next message replaces it;
-`warning`/`error` stay until she taps the X or the action button (`action: {label, run}`, e.g. "Try again").
+Tones: `success` fades after 6 s (not with a button, e.g. Fill's Undo); every other message stays until the next one,
+the X, or its action button (`action: {label, run}`, e.g. "Try again"). Every message that stays has the X.
 A new message replaces the old one. `src/shared/pdf-ui/LiveMessage.tsx` draws it: one `role="status"`
 and one `role="alert"` region always on the page (empty when quiet); errors go in the alert, the rest in
 the status. `Workspace` renders it and clears it when a PDF opens or closes. Typing mistakes stay beside their input.

@@ -61,7 +61,7 @@ describe('the ••• menu', () => {
     await user.keyboard('{Escape}')
     act(() => {
       live.dispatch!({ type: 'setField', name: 'City', value: 'Austin' })
-      live.dispatch!({ type: 'fillBegin' })
+      live.dispatch!({ type: 'fillBegin', id: 'f1' })
       live.dispatch!({ type: 'fillSure', byFill: true, rows: [{ name: 'Name', value: 'Jane', source: { kind: 'details' } }] })
     })
     await user.click(screen.getByRole('button', { name: 'More' }))

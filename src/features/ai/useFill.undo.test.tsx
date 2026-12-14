@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { act, screen, waitFor } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as service from '../../shared/aiService'
 import * as facts from '../../shared/factStore'
@@ -95,11 +95,50 @@ describe('Fill: Undo for the last Fill', () => {
     expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
   })
 
+  it('pressing Fill again clears the last message and its Undo', async () => {
+    const user = await fill()
+    await screen.findByText(/Check 2 answers/)
+    vi.mocked(service.fillForm).mockReturnValue(new Promise(() => {}))
+    await user.click(screen.getByRole('button', { name: 'Fill' }))
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+  })
+
+  it('after a save in the middle of a Fill, its end message offers no Undo', async () => {
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ questions: [QUESTION] }))
+    const user = await fill()
+    await screen.findByRole('region', { name: QUESTION.text })
+    act(() => seen.dispatch({ type: 'markSaved', doc: seen.doc! }))
+    await user.click(screen.getByRole('button', { name: "That's all for now" }))
+    expect(await screen.findByText('All set. Sign when you’re ready.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+  })
+
+  it('answers from her own replies stay after Undo; her sent replies go again with the next Fill', async () => {
+    const zip = { id: 'q2', text: 'What is your zip code?', fields: ['county'], help: '', researchable: false }
+    const which = { id: 'q3', text: 'Which state do you live in?', fields: ['state'], help: '', researchable: false }
+    vi.mocked(facts.addFacts).mockImplementation(async list => list.map((f, i) => ({ ...f, id: `new${i}` })))
+    vi.mocked(service.fillForm).mockReset()
+      .mockResolvedValueOnce(reply({ questions: [zip] }))
+      .mockResolvedValueOnce(reply({ values: { county: '10001' }, sources: { county: 'answer' }, questions: [which] }))
+      .mockResolvedValue(reply({ questions: [which] }))
+    const user = await fill()
+    await user.type(within(await screen.findByRole('region', { name: zip.text })).getByRole('textbox'), '10001{Enter}')
+    await user.type(within(await screen.findByRole('region', { name: which.text })).getByRole('textbox'), 'New')
+    expect(seen.fields.county).toBe('10001')
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    await screen.findByText('Fill undone.')
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Fill' })).toHaveFocus())
+    expect(seen.fields).toEqual({ county: '10001' })
+    await user.click(screen.getByRole('button', { name: 'Fill' }))
+    await screen.findByRole('region', { name: which.text })
+    expect(vi.mocked(service.fillForm).mock.lastCall![0].answers).toEqual([{ question: zip.text, answer: '10001' }])
+  })
+
   it('an old Undo button does nothing once a new Fill began', async () => {
     const user = await fill()
     await screen.findByText(/Check 2 answers/)
     const undo = screen.getByRole('button', { name: 'Undo' })
-    act(() => seen.dispatch({ type: 'fillBegin' }))
+    act(() => seen.dispatch({ type: 'fillBegin', id: 'another' }))
     await user.click(undo)
     expect(screen.queryByText('Fill undone.')).not.toBeInTheDocument()
     expect(seen.fields).toMatchObject({ name: 'Jane', county: 'Jane' })

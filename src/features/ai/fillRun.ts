@@ -2,8 +2,9 @@ import { AiServiceError } from '../../shared/aiService'
 import type { Notice } from '../../shared/notice/NoticeContext'
 import type { PanelRequest } from '../../shared/panels/types'
 import type { PDFDocumentProxy } from '../../shared/pdfjs'
+import type { ServiceAnswer } from '../../shared/aiService'
 import { askRound, evidenceOf, newSession, type Session } from './aiSession'
-import { applyRows, type Target } from './applyRows'
+import { applyRows, type Applied, type Target } from './applyRows'
 import { readAiFields, type AiField } from './describeFields'
 import { detailRows } from './detailRows'
 import { plainError, type Question } from './fillClient'
@@ -20,10 +21,13 @@ export type FillStep =
   | { step: 'code' }
   | { step: 'asking'; questions: Question[]; busy?: boolean }
 
-/** What this Fill has done so far, for the message at the end. `noAi`: she cancelled the access code. */
-export interface Tally { wrote: number; twoPeople: boolean; offline: boolean; noAi: boolean; waiting: Set<string> }
+/**
+ * What this Fill has done so far, for the message at the end. `noAi`: she cancelled the access code.
+ * `undoable`: answers and suggestions Undo could take back (not those from her own replies).
+ */
+export interface Tally { wrote: number; undoable: number; twoPeople: boolean; offline: boolean; noAi: boolean; waiting: Set<string> }
 
-export const newTally = (): Tally => ({ wrote: 0, twoPeople: false, offline: false, noAi: false, waiting: new Set() })
+export const newTally = (): Tally => ({ wrote: 0, undoable: 0, twoPeople: false, offline: false, noAi: false, waiting: new Set() })
 
 /** One run of Fill: where answers go, and how it talks to her. Nothing shows once `signal` aborts. */
 export interface Run extends Target {
@@ -38,8 +42,10 @@ export interface Run extends Target {
   retry: () => void
   /** The AI needs an access code: ask for it, then go on with this step. */
   needCode: () => void
-  /** Undo for the last Fill: takes back what it wrote and drops its questions. */
+  /** Undo for this Fill: takes back what it wrote and drops its questions. */
   undo: () => void
+  /** This Fill is still the one Undo can take back (a save or a newer Fill ends that). */
+  undoable: () => boolean
   session: { current: Session }
   tally: { current: Tally }
 }
@@ -52,15 +58,15 @@ function fail(r: Run, text: string, canRetry: boolean) {
   r.say({ text, tone: 'error', ...(canRetry ? { action: { label: 'Try again', run: r.retry } } : {}) })
 }
 
-function record(r: Run, done: { wrote: number; waiting: string[] }) {
+function record(r: Run, done: Applied) {
   r.tally.current.wrote += done.wrote
+  r.tally.current.undoable += done.undoable
   done.waiting.forEach(n => r.tally.current.waiting.add(n))
 }
 
-/** An Undo button for the message, once this Fill wrote or suggested something. */
+/** An Undo button for the message, once this Fill wrote or suggested something Undo can still take back. */
 function undoable(r: Run): Pick<Notice, 'action'> {
-  const t = r.tally.current
-  return t.wrote || t.waiting.size ? { action: { label: 'Undo', run: r.undo } } : {}
+  return r.tally.current.undoable && r.undoable() ? { action: { label: 'Undo', run: r.undo } } : {}
 }
 
 /**
@@ -126,8 +132,11 @@ async function readFields(r: Run, pdf: PDFDocumentProxy, sources: number[]): Pro
   }
 }
 
-/** Fill from the start: her saved details first (on this device, works offline), then the AI. */
-export async function firstRound(r: Run, pdf: PDFDocumentProxy | null, sources: number[], bytes: Uint8Array | null) {
+/**
+ * Fill from the start: her saved details first (on this device, works offline), then the AI.
+ * `answers`: her replies from a Fill she undid, sent again so she isn't asked twice.
+ */
+export async function firstRound(r: Run, pdf: PDFDocumentProxy | null, sources: number[], bytes: Uint8Array | null, answers: ServiceAnswer[] = []) {
   if (!pdf) return fail(r, NOT_READY, true)
   r.show({ step: 'working', text: READING })
   const fields = await readFields(r, pdf, sources)
@@ -144,6 +153,6 @@ export async function firstRound(r: Run, pdf: PDFDocumentProxy | null, sources: 
     return endRun(r)
   }
   r.show({ step: 'working', text: FILLING })
-  r.session.current = await newSession(fields, bytes)
+  r.session.current = { ...await newSession(fields, bytes), answers }
   if (!r.signal.aborted) await aiRound(r)
 }
