@@ -1,7 +1,7 @@
 # A paper form from a photo — `src/features/photo`
 
-She can open a paper form from a photo. Everything happens on the device: the photo is never
-sent anywhere, and no AI call happens when it opens.
+She can open a paper form from a photo. Making the page happens on the device. To fill it, the AI
+reads the straightened page picture, only after she says yes ("Reading the picture" below).
 
 ## Ways in
 - Open screen: "Take a picture of a paper form" (camera icon) under "Open a PDF".
@@ -73,15 +73,50 @@ blanks are `FormField.photo` and labelled "Blank 1 on page 1"…
 `buildPdf` copies the note into the saved copy in her page order (`readPhotoNote`/`writePhotoLines`), so a
 saved photo form can be opened again and filled on.
 
+## Reading the picture (`read/`, `src/shared/photoRead*.ts`, `POST /v1/read-page`)
+- When a PDF with photo pages nobody read is open (and no panel is up), `useReadOffer` (src/app) opens
+  `{id:'read'}` "Read the picture" once per file. Fill on a PDF whose only boxes are unread photo lines does
+  the same the first time; after "Not now" it says "Fill can’t read a picture yet. Tap each line to type."
+  with a "Read the picture" button.
+- `ReadPanel` asks: "To fill this form, the AI needs to read the picture. The picture is sent to our AI
+  service to be read. PDF Helper doesn’t keep it. If your Social Security number or other private numbers are already
+  written on the paper, cover them before you take the picture." [Read it] [Not now]. The answer is kept
+  (`photoReadChoice`, localStorage `pdf-helper.read-pictures`); after a yes, later photo forms are read at
+  once (the panel says "Reading the picture…" / "Reading page 1 of 2…"). Help → "Ask before reading a
+  picture" forgets it. Not now sends nothing.
+- Reading: `pagesToRead` (pdf-lib) finds each photo page still in her document with lines and no reading,
+  and the JPEG it holds (at most its first 150 lines are sent; the rest stay unread);
+  `pictureToSend` shrinks it to 1400 px and writes each line's number in red over its middle
+  (`markLines`, pure pixels: without the numbers the AI labelled lines in page order and drifted when the
+  line finder missed a blank); `readPage` sends it with `readRequestLines`. The access code step shows in
+  place when needed; errors show the plain service message, Try again, and "You can still tap each line
+  to type." Each page's reading is kept at once (`photoRead` action → `OpenDoc.photoRead[source]`, not
+  a change of hers), then the panel closes: "The picture is read. Press Fill to fill it in."
+- Words from the AI or from a file's note are one line each, at most 200 letters; boxes must sit on the
+  page (at most 60).
+- Kept in the file: the photo note gains `read: (PageRead | null)[]` (`{lines: (LineRead|null)[]` by the
+  page's line order, `boxes}`); `buildPdf` writes this visit's readings (else the file's own) into the saved
+  copy in her page order, so a saved photo form is not sent again. Closing without saving drops them.
+- Applying it (`readBlanks(pdf, readings)` → `readPhotoPage`): each blank is matched to its photo line
+  (same ends and height); a read line gets the printed label (else "Blank N on page M") and section and
+  `read: true`; `whose: other` → `theirs` (Fill sends it read-only, her details never go there, no Use
+  today offer, and a signature line of theirs is never a Sign here spot, still-empty row or date anchor); her `signature` line becomes a place to sign (`sign:p<page>:<n>`: Sign here, still-empty
+  rows); her `date` reads as today's date ("Date signed" when the label alone doesn't), and date lines
+  side by side with one label are "Date (part 1)"…; `checkbox` makes it a box to tick. Boxes the AI saw
+  become checkbox fields `blank:p<page>:9NN@box` (placed through the page's turn); a tick is drawn as a
+  checkmark in the saved copy. Read pages go to Fill like a PDF's blanks.
+
 ## Using photo lines
-- Tapping an empty photo line shows Type · Sign · Today's date under it (`fill/LineChooser`). Type goes on
-  typing; Sign opens Sign aimed at that line (`targetBox` = the line's name; `SignBody` falls back to photo
-  fields); Today's date writes today at the line's size. No guessing which line is for signing.
-- Fill leaves photo lines out of her details and the AI. On a PDF with only photo lines it says
-  "Fill can't read a picture yet. Tap each line to type."
+- Tapping an empty photo line nobody read shows Type · Sign · Today's date under it (`fill/LineChooser`).
+  Type goes on typing; Sign opens Sign aimed at that line (`targetBox` = the line's name; `SignBody` falls
+  back to photo fields); Today's date writes today at the line's size. A read line is typed in like a
+  printed form's blank.
+- Fill leaves unread photo lines out of her details and the AI.
 
 ## Limits
-- No OCR, so no labels, no Sign here / Use today pills, and checkboxes in a photo are not found.
+- Until the AI reads a page: no labels, no Sign here / Use today pills, and no checkboxes. A reading is
+  only as good as the line finder: a blank it missed has no number and is not read (boxes to tick are).
+- A ticked box or a signature in a saved copy is drawn, not text: opened again, the box shows unticked.
 - A line almost touching a box's bottom edge, or inside a grey shaded band, can be missed.
 - The work runs on the main thread: about 1.5 s from Use this to the open page on a fast laptop, likely
   2–4 s on a Chromebook; "Straightening the page…" shows first. Pictures are decoded full size before

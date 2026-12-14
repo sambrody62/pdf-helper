@@ -3,6 +3,7 @@
 
 import type { FieldStatus } from './fieldStatus'
 import type { FillJournal } from './fillUndo'
+import type { PageRead } from './photoRead'
 
 export type Rotation = 0 | 90 | 180 | 270
 
@@ -88,6 +89,11 @@ export interface OpenDoc {
   laterFields: string[]
   /** Each box's status by field name: filled (with its source), waiting for her check, or typed by her. */
   status: Record<string, FieldStatus>
+  /**
+   * Photo pages the AI read since the file was opened, by page index in the ORIGINAL PDF. They win over a
+   * reading the file already carries, and go into the saved copy's photo note.
+   */
+  photoRead?: Record<number, PageRead>
 }
 
 export interface DocState {
@@ -138,6 +144,10 @@ export interface FormField {
   comb?: number
   /** The most letters the box takes, when the PDF sets a limit (the saved PDF cuts off the rest). */
   maxLength?: number
-  /** A line found in a photo of a paper: no words around it can be read. */
+  /** A line (or box to tick) found in a photo of a paper. */
   photo?: true
+  /** A photo line the AI read from the picture: its label and section are the printed words (photoRead.ts). */
+  read?: true
+  /** The AI read this photo line as someone else's to fill in (office use, the other party, a lawyer…). */
+  theirs?: true
 }

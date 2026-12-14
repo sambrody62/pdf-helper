@@ -8,6 +8,7 @@ export type Leaving = 'open' | 'photo' | 'close'
  * `step: 'unsaved'` asks about unsaved changes before `ask`.
  * `you` starts on her details and papers; `step: 'addPaper'` opens the add-paper step.
  * `photo` turns a photo of a paper into the open PDF: from the camera, or from `file` (a picked picture).
+ * `read` asks whether the AI may read the open PDF's photo pages, then reads them.
  */
 export type PanelRequest =
   | { id: 'pages' }
@@ -19,5 +20,6 @@ export type PanelRequest =
   | { id: 'welcome' }
   | { id: 'fill'; step?: 'code' }
   | { id: 'photo'; file?: File }
+  | { id: 'read' }
 
 export type PanelId = PanelRequest['id']

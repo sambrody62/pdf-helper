@@ -68,7 +68,8 @@ export function FormFieldLayer({ page, size }: Props) {
   const shown = (f: FormField) => { const s = pending(f); return s?.kind === 'review' ? s.value : valueOf(f) }
   // A radio group's first button stands for the group.
   const first = (f: FormField) => mine.find(m => m.name === f.name) === f
-  const choosing = mine.find(f => f.photo && f.name === focused && f.name !== typing && f.name !== active && !answered(f, shown(f)))
+  // Only a photo line nobody read gets the chooser: a read one is typed in (or signed, or dated) like a printed form's.
+  const choosing = mine.find(f => f.photo && !f.read && f.type === 'text' && f.name === focused && f.name !== typing && f.name !== active && !answered(f, shown(f)))
   return (
     <div className="fill-field-layer" onFocus={onFocus} onBlur={e => { onBlur(e); if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setTyping(null) }}>
       {mine.map((f, i) => {

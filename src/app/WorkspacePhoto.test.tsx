@@ -50,4 +50,26 @@ describe('a photo over an open PDF', () => {
     expect(await screen.findByText('Take a new picture?')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Go on anyway' })).toBeInTheDocument()
   })
+
+  it('once the photo opens, asks whether the AI may read the picture', async () => {
+    const user = await openFromStart()
+    await user.upload(screen.getByLabelText(/choose a pdf/i), jpg())
+    const panel = await screen.findByRole('complementary', { name: 'Picture of a paper' })
+    await user.click(within(panel).getByRole('button', { name: 'Use this' }))
+    const ask = await screen.findByRole('complementary', { name: 'Read the picture' })
+    expect(within(ask).getByText(/the AI needs to read the picture/)).toBeInTheDocument()
+    await user.click(within(ask).getByRole('button', { name: 'Not now' }))
+    expect(screen.queryByRole('complementary', { name: 'Read the picture' })).not.toBeInTheDocument()
+  })
+
+  it('does not ask again after she said Not now', async () => {
+    localStorage.setItem('pdf-helper.read-pictures', 'no')
+    const user = await openFromStart()
+    await user.upload(screen.getByLabelText(/choose a pdf/i), jpg())
+    const panel = await screen.findByRole('complementary', { name: 'Picture of a paper' })
+    await user.click(within(panel).getByRole('button', { name: 'Use this' }))
+    await screen.findByText('form (photo).pdf')
+    await new Promise(r => setTimeout(r, 50))
+    expect(screen.queryByRole('complementary', { name: 'Read the picture' })).not.toBeInTheDocument()
+  })
 })

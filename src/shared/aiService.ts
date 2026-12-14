@@ -1,5 +1,6 @@
 // Client for the hosted AI service (Cloudflare Worker). See docs/SPEC_AI.md "AI service".
 // Private numbers never go in a request: callers send placeholders like "[SSN]".
+import { cleanBox, cleanLine, isBoxRead, isLineRead, type ReadPageLine, type ReadPageReply } from './photoRead'
 
 /** A form box as the service sees it (same shape as features/ai AiField). */
 export interface ServiceField {
@@ -56,6 +57,9 @@ export interface ExtractResponse {
   /** Words of each picture page (only when pictures were sent), private numbers already replaced. */
   pages?: { page: number; text: string }[]
 }
+
+/** One photo page: its picture (base64 JPEG, numbers marked on its lines) and those lines. */
+export interface ReadPageRequest { image: string; lines: ReadPageLine[] }
 
 export interface ResearchRequest { question: string; context?: string }
 export interface ResearchResponse { answer: string; sources: { title: string; url: string }[] }
@@ -185,6 +189,15 @@ function asExtract(v: unknown): ExtractResponse {
   return out
 }
 
+function asReadPage(v: unknown): ReadPageReply {
+  if (!isObject(v) || !Array.isArray(v.lines) || !Array.isArray(v.boxes)) throw new AiServiceError('upstream')
+  const lines = v.lines.filter((l): l is ReadPageReply['lines'][number] => isLineRead(l) && typeof (l as { id?: unknown }).id === 'string')
+  return {
+    lines: lines.map(l => ({ id: l.id, ...cleanLine(l) })),
+    boxes: v.boxes.filter(isBoxRead).slice(0, 60).map(cleanBox),
+  }
+}
+
 function asResearch(v: unknown): ResearchResponse {
   if (!isObject(v) || typeof v.answer !== 'string' || !Array.isArray(v.sources)) throw new AiServiceError('upstream')
   const sources = v.sources.filter((s): s is { title: string; url: string } =>
@@ -209,6 +222,11 @@ export async function fillForm(req: FillRequest, opts: CallOptions = {}): Promis
 
 export async function extractFacts(req: ExtractRequest, opts: CallOptions = {}): Promise<ExtractResponse> {
   return asExtract(await postWithSavedCode('/v1/extract', req, 180_000, opts))
+}
+
+/** What each line in a photo page is for (POST /v1/read-page). */
+export async function readPage(req: ReadPageRequest, opts: CallOptions = {}): Promise<ReadPageReply> {
+  return asReadPage(await postWithSavedCode('/v1/read-page', req, 120_000, opts))
 }
 
 export async function research(req: ResearchRequest, opts: CallOptions = {}): Promise<ResearchResponse> {

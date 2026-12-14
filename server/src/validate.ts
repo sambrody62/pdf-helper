@@ -122,3 +122,27 @@ export function readResearchBody(b: unknown): ResearchBody {
   const context = str(b.context, LIMITS.context, true)?.trim()
   return { question, context: context || undefined }
 }
+
+/** A line found in the photo: its id and the writing space over it, as fractions of the page from the top left. */
+export interface PageLine { id: string; x: number; y: number; w: number; h: number }
+export interface ReadPageBody { image: string; lines: PageLine[] }
+
+/** 150 lines read back in well under the reply's 12,000 tokens, so a crowded page is never cut off (and billed for nothing). */
+export const PAGE_LIMITS = { lines: 150 }
+const LINE_ID = /^\d{1,4}$/
+
+const fraction = (v: unknown): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : bad())
+
+function pageLine(v: unknown): PageLine {
+  if (!isObj(v)) return bad()
+  const id = typeof v.id === 'string' && LINE_ID.test(v.id) ? v.id : bad()
+  return { id, x: fraction(v.x), y: fraction(v.y), w: fraction(v.w), h: fraction(v.h) }
+}
+
+export function readReadPageBody(b: unknown): ReadPageBody {
+  if (!isObj(b)) return bad()
+  const picture = image(b.image)
+  const lines = list(b.lines, PAGE_LIMITS.lines).map(pageLine)
+  if (!lines.length || new Set(lines.map(l => l.id)).size !== lines.length) bad()
+  return { image: picture, lines }
+}

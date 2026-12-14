@@ -92,6 +92,17 @@ describe('PanelHost', () => {
     expect(getAccessCode()).toBe('new-code')
   })
 
+  it('Help can forget her answer about reading pictures, so she is asked again', async () => {
+    localStorage.setItem('pdf-helper.read-pictures', 'no')
+    const user = setup()
+    await user.click(screen.getByRole('button', { name: 'Open Help' }))
+    const help = screen.getByRole('complementary', { name: 'Help' })
+    await user.click(within(help).getByRole('button', { name: 'Ask before reading a picture' }))
+    expect(localStorage.getItem('pdf-helper.read-pictures')).toBeNull()
+    expect(within(help).queryByRole('button', { name: 'Ask before reading a picture' })).not.toBeInTheDocument()
+    expect(within(help).getByRole('status')).toHaveTextContent('We’ll ask before the AI reads a picture.')
+  })
+
   it('Escape in Change access code cancels just the step; Help stays open', async () => {
     const user = setup()
     await user.click(screen.getByRole('button', { name: 'Open Help' }))

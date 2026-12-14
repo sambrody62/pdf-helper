@@ -20,12 +20,14 @@ export interface SignBox {
   box: Box
   /** The part of the form it sits in, when known. */
   section?: string
+  /** A photo line the AI read as someone else's (staff, the other party, a lawyer). */
+  theirs?: true
 }
 
 /** Everyone's places to sign: form boxes whose words ask for a signature, then lines found on the paper. */
 function allSigns(fields: FormField[], lines: SignLine[]): SignBox[] {
   const boxes: SignBox[] = fields.filter(f => f.type === 'text' && asksToSign(f.label))
-    .map(({ name, label, source, box, section }) => ({ name, label, source, box, ...(section ? { section } : {}) }))
+    .map(({ name, label, source, box, section, theirs }) => ({ name, label, source, box, ...(section ? { section } : {}), ...(theirs ? { theirs } : {}) }))
   // A line found just under a form's signature box is that same place, found twice.
   const found = lines.filter(l => !boxes.some(b => b.source === l.source && near(b.box, l.box)))
   return [...boxes, ...found.map(l => ({ ...l, ...sectionAt(l, fields) }))]
@@ -39,7 +41,7 @@ function sectionAt(line: SignLine, fields: FormField[]): { section?: string } {
 }
 
 /** Her signature: not a lawyer's or an employer's, and not in a part of the form someone else fills (a proof of service). */
-const hers = (s: SignBox) => !readLabel(s.label).other && !isOtherSection(s.section)
+const hers = (s: SignBox) => !s.theirs && !readLabel(s.label).other && !isOtherSection(s.section)
 
 /** The places to sign, in the form's order: form boxes first, then the lines found on the paper. */
 export function signBoxes(fields: FormField[], lines: SignLine[]): SignBox[] {
@@ -57,7 +59,7 @@ const gap = (a: Box, b: Box) =>
 export function herDates(fields: FormField[], lines: SignLine[], isEmpty: (f: FormField) => boolean): DateOffer[] {
   const all = allSigns(fields, lines)
   return dateOffers(fields, isEmpty).filter(({ field }) => {
-    if (isOtherSection(field.section)) return false
+    if (field.theirs || isOtherSection(field.section)) return false
     if (!all.length) return true
     const nearest = all.filter(s => s.source === field.source).sort((a, b) => gap(a.box, field.box) - gap(b.box, field.box))[0]
     return !!nearest && hers(nearest)

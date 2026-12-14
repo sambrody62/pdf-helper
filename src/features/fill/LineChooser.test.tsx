@@ -24,8 +24,11 @@ function PanelProbe() {
   return <p>{panel ? `panel: ${JSON.stringify(panel)}` : 'no panel'}</p>
 }
 
+const READ: FormField = { ...PHOTO, name: 'blank:p0:3@1000,7000,4000,200', label: 'City', read: true, box: { ...box, y: 0.7 } }
+const TICK: FormField = { name: 'blank:p0:901@1000,8000,200,150', label: 'Yes', type: 'checkbox', source: 0, box: { x: 0.1, y: 0.8, w: 0.02, h: 0.015 }, photo: true, read: true }
+
 function setup() {
-  form.fields = [PHOTO, PRINTED]
+  form.fields = [PHOTO, PRINTED, READ, TICK]
   const state = makeState()
   const page = state.doc!.pages[0]
   return renderWithDoc(<PanelProvider><FormFieldLayer page={page} size={{ width: 600, height: 800 }} /><PanelProbe /></PanelProvider>, state)
@@ -41,6 +44,16 @@ describe('tapping a line found in a photo', () => {
     await userEvent.click(screen.getByRole('textbox', { name: 'Blank 1 on page 1' }))
     const group = screen.getByRole('group', { name: 'Fill this line' })
     expect(Array.from(group.querySelectorAll('button')).map(b => b.textContent)).toEqual(['Type', 'Sign', 'Today’s date'])
+  })
+
+  it('a line the AI read is a box to type in, like a printed form’s, and a box to tick it saw is ticked with a tap', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('textbox', { name: 'City' }))
+    expect(screen.queryByRole('group', { name: 'Fill this line' })).not.toBeInTheDocument()
+    await userEvent.keyboard('Eau Claire')
+    expect(screen.getByRole('textbox', { name: 'City' })).toHaveValue('Eau Claire')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Yes' }))
+    expect(screen.getByRole('checkbox', { name: 'Yes' })).toBeChecked()
   })
 
   it('"Type" leaves her typing on the line', async () => {

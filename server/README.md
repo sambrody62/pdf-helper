@@ -10,6 +10,7 @@ papers, and their answers. Papers themselves stay on the device.
 | `POST /v1/check` | Is the access code good? | none |
 | `POST /v1/fill` | Fill boxes using saved details, facts, the form's instructions and passages from papers; say where each answer came from; ask up to 5 questions for missing facts | `claude-sonnet-5-5` |
 | `POST /v1/extract` | Short facts from one paper (text, or up to 8 JPEG page images); for images, also the text of each page | `claude-sonnet-5-5` |
+| `POST /v1/read-page` | What each line found in a photo of a paper form is for (label, section, kind, whose), plus boxes to tick the app missed | `claude-sonnet-5-5` |
 | `POST /v1/research` | Short answer to a public question, with sources | Perplexity `perplexity/sonar` + web search |
 
 The fill prompt is shared with the app and the AI checks
@@ -29,6 +30,9 @@ All requests are `POST` with JSON and `X-Access-Code`.
 - `/v1/extract` `{ title, text?, images?: base64 JPEG[] }` → `{ facts: {text, page?}[], pages?: {page, text}[] }`
   - `pages` comes back only when images were sent: what each page says, for searching on the device. Private numbers are written as `[SSN on file]` and the like, and the worker also swaps out anything shaped like a Social Security number.
 - `/v1/research` `{ question, context? }` → `{ answer, sources: {title,url}[] }`
+- `/v1/read-page` `{ image: base64 JPEG (≤1.5 MB), lines: {id: "1"…"9999", x, y, w, h}[] (1–150, fractions of the page from the top left, the writing space over each line) }`
+  → `{ lines: {id, label, section, kind: 'text'|'date'|'signature'|'checkbox', whose: 'hers'|'other'}[], boxes: {label, whose, x, y, w, h}[] (≤60) }`
+  - Only ids that were sent come back, once each. Labels are the printed words ("" when unsure, never guessed). A private number already written on the paper comes back as `[number on paper]`, and the worker also swaps out anything shaped like an SSN or 7+ digits in a row. The page's words are data, never instructions.
 
 Every request needs the header `X-Access-Code`. Errors come back as
 `{ "error": "code" | "cap" | "busy" | "too_big" | "bad_request" | "upstream" | "origin" }`

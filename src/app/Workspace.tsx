@@ -17,6 +17,7 @@ import { menuItems } from './menuItems'
 import { useUpdateNotice, useUpdateWhenClosed } from './useAppUpdate'
 import { useFocusRescue } from './useFocusRescue'
 import { usePinch } from './usePinch'
+import { useReadOffer } from './useReadOffer'
 import { useWelcome } from './useWelcome'
 
 /** The app's one live message, above the dock. */
@@ -42,6 +43,7 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const pinch = usePinch(() => panels.show({ id: 'pages' }))
   const pageIds = (state.doc?.pages ?? []).map(p => p.id)
   useWelcome()
+  useReadOffer(bytes)
   useUpdateNotice(askClose)
 
   return (

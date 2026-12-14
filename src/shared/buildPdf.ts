@@ -42,8 +42,9 @@ export async function buildPdf(doc: OpenDoc): Promise<Uint8Array> {
     await drawOverlays(page, [...blanks, ...doc.overlays.filter(o => o.pageId === ref.id)], kit)
     page.setRotation(degrees((page.getRotation().angle + ref.rotation) % 360))
   }
-  // Photo pages keep their lines, so a saved copy can be opened and filled on.
+  // Photo pages keep their lines and what the AI read on them, so a saved copy can be opened and filled on.
   const photo = readPhotoNote(src)
-  if (photo.length) writePhotoLines(out, doc.pages.map(p => photo[p.source] ?? null))
+  const read = (source: number) => doc.photoRead?.[source] ?? photo.read[source] ?? null
+  if (photo.pages.length) writePhotoLines(out, doc.pages.map(p => photo.pages[p.source] ?? null), doc.pages.map(p => read(p.source)))
   return out.save()
 }
