@@ -5,6 +5,8 @@ import { openDoc, pageRef } from './buildPdf.testUtils'
 import { frameOf, toPdf } from './buildPdfOverlays'
 import { loadPdfjs } from './formPdf.testUtils'
 import { readBlanks } from './readBlanks'
+import { blankTexts } from './buildPdfBlanks'
+import { blankName } from './blankLines'
 
 const width = (font: PDFFont, s: string, size: number) =>
   Array.from(s).reduce((n, c) => n + font.widthOfTextAtSize(c, size), 0)
@@ -79,5 +81,15 @@ describe('buildPdf with blank lines', () => {
     const { bytes, blank } = await casePdf()
     const out = await buildPdf(openDoc(bytes, [pageRef(0)], { fields: { [blank.name]: '  ' } }))
     expect((await textItems(out)).map(i => i.str.trim()).filter(Boolean)).toEqual(['Case No. ______________'])
+  })
+
+  it('draws a check on a box to tick found in a photo that she ticked, and nothing on one she left', async () => {
+    const doc = await PDFDocument.create()
+    const kit = { font: await doc.embedFont(StandardFonts.Helvetica), charset: undefined } as never
+    const box = { x: 0.1, y: 0.2, w: 0.02, h: 0.015 }
+    const ticked = blankName(0, 901, box)
+    const left = blankName(0, 902, { ...box, x: 0.3 })
+    const marks = blankTexts({ [ticked]: true, [left]: false }, 0, 'p0', { width: 600, height: 800 }, kit)
+    expect(marks).toEqual([{ id: ticked, pageId: 'p0', kind: 'check', box }])
   })
 })

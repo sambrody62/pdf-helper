@@ -57,7 +57,7 @@ const gap = (a: Box, b: Box) =>
 export function herDates(fields: FormField[], lines: SignLine[], isEmpty: (f: FormField) => boolean): DateOffer[] {
   const all = allSigns(fields, lines)
   return dateOffers(fields, isEmpty).filter(({ field }) => {
-    if (isOtherSection(field.section)) return false
+    if (field.theirs || isOtherSection(field.section)) return false
     if (!all.length) return true
     const nearest = all.filter(s => s.source === field.source).sort((a, b) => gap(a.box, field.box) - gap(b.box, field.box))[0]
     return !!nearest && hers(nearest)

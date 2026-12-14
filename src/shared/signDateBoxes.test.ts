@@ -76,6 +76,10 @@ describe('herDates', () => {
     const fields = [{ ...text('d', 'Date'), section: 'THIS SECTION TO BE COMPLETED BY EMPLOYER ONLY' }]
     expect(herDates(fields, [], () => true)).toEqual([])
   })
+
+  it('leaves out a date line the AI read on a photo as someone else’s', () => {
+    expect(herDates([{ ...text('d', 'Date'), photo: true, read: true, theirs: true }], [], () => true)).toEqual([])
+  })
 })
 
 describe('signBoxes, two finds of one place', () => {

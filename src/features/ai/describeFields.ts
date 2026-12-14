@@ -4,8 +4,8 @@ import { pageHeadings, sectionOf, type Heading } from '../../shared/fieldSection
 import { linkNeighbours } from '../../shared/fieldNeighbours'
 import { pageText } from '../../shared/pageText'
 import { bounds } from '../../shared/textLines'
-import { readBlanks } from '../../shared/readBlanks'
-import type { FieldChoice } from '../../shared/types'
+import { readBlanks, type PhotoReadings } from '../../shared/readBlanks'
+import type { FieldChoice, FormField } from '../../shared/types'
 
 export type { TextBit } from '../../shared/fieldLabels'
 
@@ -25,7 +25,7 @@ export interface AiField {
   row?: string
   readOnly?: boolean
   options?: FieldChoice[]
-  /** A line found in a photo of a paper: Fill leaves it to her (no words around it can be read). */
+  /** A line found in a photo the AI hasn't read: Fill leaves it to her (no words around it are known). */
   photo?: true
 }
 
@@ -125,8 +125,20 @@ export function toAiFields(pages: PageInfo[]): AiField[] {
   return fields
 }
 
-/** Browser glue: read the boxes and nearby words from the given pages, in the order shown, then the blank lines. */
-export async function readAiFields(pdf: PDFDocumentProxy, sources: number[]): Promise<AiField[]> {
+/** A blank line (or a box to tick from a photo) as the AI sees it: someone else's from a photo is read-only. */
+function blankField(b: FormField, page: number): AiField {
+  return {
+    name: b.name, type: b.type, page, label: b.label,
+    ...(b.section ? { section: b.section } : {}), ...(b.theirs ? { readOnly: true } : {}),
+    ...(b.photo && !b.read ? { photo: true as const } : {}),
+  }
+}
+
+/**
+ * Browser glue: read the boxes and nearby words from the given pages, in the order shown, then the blank lines.
+ * `readings`: the AI's readings of photo pages from this visit (OpenDoc.photoRead).
+ */
+export async function readAiFields(pdf: PDFDocumentProxy, sources: number[], readings?: PhotoReadings): Promise<AiField[]> {
   const pages: PageInfo[] = []
   for (const [i, source] of sources.entries()) {
     const page = await pdf.getPage(source + 1)
@@ -136,9 +148,7 @@ export async function readAiFields(pdf: PDFDocumentProxy, sources: number[]): Pr
     pages.push({ page: i + 1, annots, texts: textBits(items, styles) })
   }
   // Blank lines that can't be read don't stop the real boxes being filled.
-  const blanks = await readBlanks(pdf).catch(() => [])
-  const lines = sources.flatMap((source, i) => blanks
-    .filter(b => b.source === source)
-    .map((b): AiField => ({ name: b.name, type: 'text', page: i + 1, label: b.label, ...(b.section ? { section: b.section } : {}), ...(b.photo ? { photo: true as const } : {}) })))
+  const blanks = await readBlanks(pdf, readings).catch(() => [])
+  const lines = sources.flatMap((source, i) => blanks.filter(b => b.source === source).map(b => blankField(b, i + 1)))
   return [...toAiFields(pages), ...lines]
 }

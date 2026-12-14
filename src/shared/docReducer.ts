@@ -2,6 +2,7 @@ import type { AskedBox, DocState, FieldValues, OpenDoc, Overlay, PageRef, Rotati
 import { newId } from './ids'
 import { hasValue, statusDoc, typedValues, type StatusAction } from './docStatus'
 import { beginFill, canUndoFill, recordFill, undoFill } from './fillUndo'
+import type { PageRead } from './photoRead'
 
 export { hasValue }
 
@@ -31,6 +32,8 @@ export type DocAction =
   | { type: 'undoFill'; id: string }
   /** The PDF was emailed: the sent file holds the last Fill's answers, so it can no longer be undone. */
   | { type: 'markSent' }
+  /** The AI read photo page `source` of `file`. Not her change: it goes into the next saved copy with her answers. */
+  | { type: 'photoRead'; file: Uint8Array; source: number; read: PageRead }
   | StatusAction
 
 export const initialState: DocState = { doc: null, tool: { kind: 'select' }, selectedOverlayId: null, dirty: false }
@@ -53,7 +56,7 @@ function movePage(pages: PageRef[], pageId: string, to: number): PageRef[] {
 const nextRotation = (r: Rotation): Rotation => ((r + 90) % 360) as Rotation
 
 type MarkAction = Extract<DocAction, { type: 'markAsked' | 'markLater' | 'clearLater' }>
-type EditAction = Exclude<DocAction, MarkAction | StatusAction | { type: 'open' | 'close' | 'setTool' | 'selectOverlay' | 'markSaved' | 'addOverlay' | 'removeOverlay' | 'fillBegin' | 'undoFill' | 'markSent' }>
+type EditAction = Exclude<DocAction, MarkAction | StatusAction | { type: 'open' | 'close' | 'setTool' | 'selectOverlay' | 'markSaved' | 'addOverlay' | 'removeOverlay' | 'fillBegin' | 'undoFill' | 'markSent' | 'photoRead' }>
 
 /** The document with new marks on the boxes the AI asked about. */
 function markDoc(doc: OpenDoc, action: MarkAction): OpenDoc {
@@ -126,6 +129,9 @@ function reduce(state: DocState, action: DocAction): DocState {
       return { ...state, dirty: action.doc === doc ? false : state.dirty, lastFill: undefined }
     case 'markSent':
       return { ...state, lastFill: undefined }
+    case 'photoRead':
+      if (action.file !== doc.bytes) return state
+      return { ...state, doc: { ...doc, photoRead: { ...doc.photoRead, [action.source]: action.read } } }
     case 'fillBegin':
       return { ...state, lastFill: beginFill(doc, action.id, state.dirty) }
     case 'undoFill':

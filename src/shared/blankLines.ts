@@ -39,7 +39,7 @@ const SCALE = 10000
 
 export const isBlankName = (name: string) => name.startsWith(PREFIX)
 
-function blankName(source: number, n: number, box: Box): string {
+export function blankName(source: number, n: number, box: Box): string {
   return `${PREFIX}p${source}:${n}@${[box.x, box.y, box.w, box.h].map(v => Math.round(v * SCALE)).join(',')}`
 }
 

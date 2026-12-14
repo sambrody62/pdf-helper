@@ -4,7 +4,9 @@ import { findLines } from './blankRules'
 import { splitText, type Piece } from './blankText'
 import { apply, shownFrame, type Matrix } from './matrix'
 import { pageText } from './pageText'
-import { photoRules, readPhotoLines, type PhotoLine } from './photoLines'
+import { photoRules, readPhotoInfo, shownBox, type PhotoLine } from './photoLines'
+import type { PageRead } from './photoRead'
+import { readPhotoPage, type PhotoPageScan } from './photoReadFields'
 
 /** The page's size as shown: its box through `frame`. */
 function shownSize([x1, y1, x2, y2]: number[], frame: Matrix): [number, number] {
@@ -17,8 +19,12 @@ interface Annot { subtype?: string; rect?: number[]; hidden?: boolean }
 
 const NO_DRAWING = { fnArray: [], argsArray: [] }
 interface Lines { fields: FormField[]; signs: SignLine[] }
+/** One page's blanks; a photo page keeps what is needed to put the AI's reading on them. */
+type PageLines = Lines | { photo: PhotoPageScan }
+/** The AI's readings from this visit, by page index in the original PDF (OpenDoc.photoRead). */
+export type PhotoReadings = Record<number, PageRead> | undefined
 
-const cache = new WeakMap<PDFDocumentProxy, { fields: Promise<FormField[]>; signs: Promise<SignLine[]> }>()
+const cache = new WeakMap<PDFDocumentProxy, { pages: Promise<PageLines[]>; fields: Promise<FormField[]>; signs: Promise<SignLine[]> }>()
 
 /** Annotations that put nothing on the page where they sit. */
 const NOT_WRITTEN = new Set(['Link', 'Popup', 'FileAttachment'])
@@ -32,24 +38,32 @@ function coveredRects(annots: Annot[], frame: Matrix): number[][] {
   })
 }
 
+/** The blank whose box sits on this rule: same ends, and its bottom where the rule lifts writing to. */
+function ruleOf(f: FormField, rules: { x1: number; x2: number; y: number; line: number }[], width: number, height: number): number {
+  const x1 = f.box.x * width, x2 = (f.box.x + f.box.w) * width, bottom = (1 - f.box.y - f.box.h) * height
+  const gap = (r: (typeof rules)[number]) => Math.abs(r.x1 - x1) + Math.abs(r.x2 - x2) + Math.abs(r.y - bottom)
+  return rules.reduce((best, r) => (gap(r) < gap(best) ? r : best)).line
+}
+
 /**
  * A page made from a photo: its own lines are its blanks, whatever words are on it now. Words there are
- * her answers written on a saved copy; a line they sit on is filled. Photo blanks get no labels from words.
+ * her answers written on a saved copy; a line they sit on is filled. Labels come only from the AI's reading.
  */
-function photoBlanks(source: number, lines: PhotoLine[], view: number[], frame: Matrix, words: Piece[]): Lines {
+function photoBlanks(source: number, lines: PhotoLine[], saved: PageRead | null, view: number[], frame: Matrix, words: Piece[]): PhotoPageScan {
   const [width, height] = shownSize(view, frame)
   const rules = photoRules(lines, view, frame).filter(r => !words.some(w => underlines(r, w)))
   const scan = { source, words: [], runs: [], rules, covered: [], width, height }
-  return { fields: blankFields(scan).map(f => ({ ...f, photo: true as const })), signs: signLines(scan) }
+  const fields = blankFields(scan).map(f => ({ ...f, photo: true as const }))
+  return { source, fields, lines: fields.map(f => ruleOf(f, rules, width, height)), shown: b => shownBox(b, view, frame), saved }
 }
 
-async function pageBlanks(pdf: PDFDocumentProxy, source: number, photo: PhotoLine[] | null | undefined): Promise<Lines> {
+async function pageBlanks(pdf: PDFDocumentProxy, source: number, photo: PhotoLine[] | null | undefined, saved: PageRead | null): Promise<PageLines> {
   const page = await pdf.getPage(source + 1)
   const { width, height, transform } = page.getViewport({ scale: 1 })
   const frame = shownFrame(transform, height)
   const text = await pageText(pdf, source)
   const { words, runs } = splitText(text.items, text.styles, frame)
-  if (photo) return photoBlanks(source, photo, page.view, frame, [...words, ...runs])
+  if (photo) return { photo: photoBlanks(source, photo, saved, page.view, frame, [...words, ...runs]) }
   // A page with no words (a scan) has no labelled blanks; skip reading its drawing.
   if (words.length === 0 && runs.length === 0) return { fields: [], signs: [] }
   const covered = coveredRects((await page.getAnnotations()) as Annot[], frame)
@@ -59,13 +73,20 @@ async function pageBlanks(pdf: PDFDocumentProxy, source: number, photo: PhotoLin
   return { fields: blankFields(scan), signs: signLines(scan) }
 }
 
-async function readAll(pdf: PDFDocumentProxy): Promise<Lines> {
+async function readAll(pdf: PDFDocumentProxy): Promise<PageLines[]> {
+  const note = await readPhotoInfo(pdf)
+  const pages: PageLines[] = []
+  for (let source = 0; source < pdf.numPages; source++) pages.push(await pageBlanks(pdf, source, note.pages[source], note.read[source] ?? null))
+  return pages
+}
+
+/** Every page's blanks and places to sign, with this visit's readings (else the file's own) on photo pages. */
+function withReadings(pages: PageLines[], readings: PhotoReadings): Lines {
   const all: Lines = { fields: [], signs: [] }
-  const photo = await readPhotoLines(pdf)
-  for (let source = 0; source < pdf.numPages; source++) {
-    const page = await pageBlanks(pdf, source, photo[source])
-    all.fields.push(...page.fields)
-    all.signs.push(...page.signs)
+  for (const p of pages) {
+    const lines = 'photo' in p ? readPhotoPage(p.photo, readings?.[p.photo.source] ?? p.photo.saved) : p
+    all.fields.push(...lines.fields)
+    all.signs.push(...lines.signs)
   }
   return all
 }
@@ -73,14 +94,17 @@ async function readAll(pdf: PDFDocumentProxy): Promise<Lines> {
 function readLines(pdf: PDFDocumentProxy) {
   let p = cache.get(pdf)
   if (!p) {
-    const all = readAll(pdf)
-    cache.set(pdf, (p = { fields: all.then(l => l.fields), signs: all.then(l => l.signs) }))
+    const pages = readAll(pdf)
+    const plain = pages.then(all => withReadings(all, undefined))
+    cache.set(pdf, (p = { pages, fields: plain.then(l => l.fields), signs: plain.then(l => l.signs) }))
   }
   return p
 }
 
-/** Blank lines to write on, on every page, as text boxes. Read once per PDF. */
-export const readBlanks = (pdf: PDFDocumentProxy): Promise<FormField[]> => readLines(pdf).fields
+/** Blank lines to write on, on every page, as text boxes. Read once per PDF; `readings` (this visit's) go on photo pages. */
+export const readBlanks = (pdf: PDFDocumentProxy, readings?: PhotoReadings): Promise<FormField[]> =>
+  readings ? readLines(pdf).pages.then(all => withReadings(all, readings).fields) : readLines(pdf).fields
 
-/** Lines to sign on, on every page. Read with the blanks, once per PDF. */
-export const readSignLines = (pdf: PDFDocumentProxy): Promise<SignLine[]> => readLines(pdf).signs
+/** Lines to sign on, on every page. Read with the blanks. */
+export const readSignLines = (pdf: PDFDocumentProxy, readings?: PhotoReadings): Promise<SignLine[]> =>
+  readings ? readLines(pdf).pages.then(all => withReadings(all, readings).signs) : readLines(pdf).signs

@@ -106,11 +106,22 @@ describe('buildPdf overlays', () => {
     const line = (y: number) => ({ x1: 0.1, x2: 0.5, y, room: 0.03 })
     writePhotoLines(d, [[line(0.1)], [line(0.2)], [line(0.3)]])
     const out = await PDFDocument.load(await buildPdf(openDoc(await d.save(), [pageRef(2), pageRef(0, 180)])))
-    expect(readPhotoNote(out)).toEqual([[line(0.3)], [line(0.1)]])
+    expect(readPhotoNote(out)).toEqual({ pages: [[line(0.3)], [line(0.1)]], read: [] })
+  })
+
+  it('carries what the AI read too: this session’s reading first, else the one the file had, in her page order', async () => {
+    const d = await PDFDocument.create()
+    for (let i = 0; i < 3; i++) d.addPage([200, 300])
+    const line = { x1: 0.1, x2: 0.5, y: 0.2, room: 0.03 }
+    const read = (label: string) => ({ lines: [{ label, section: '', kind: 'text' as const, whose: 'hers' as const }], boxes: [] })
+    writePhotoLines(d, [[line], [line], [line]], [read('old 0'), null, read('old 2')])
+    const doc = openDoc(await d.save(), [pageRef(2), pageRef(1), pageRef(0)], { photoRead: { 0: read('new 0'), 1: read('new 1') } })
+    const out = await PDFDocument.load(await buildPdf(doc))
+    expect(readPhotoNote(out).read).toEqual([read('old 2'), read('new 1'), read('new 0')])
   })
 
   it('adds no note to a PDF that had none', async () => {
     const out = await PDFDocument.load(await buildPdf(openDoc(await numberedPdf(2), [pageRef(0)])))
-    expect(readPhotoNote(out)).toEqual([])
+    expect(readPhotoNote(out)).toEqual({ pages: [], read: [] })
   })
 })

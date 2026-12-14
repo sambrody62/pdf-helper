@@ -2,8 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { renderHook, waitFor } from '@testing-library/react'
 import type { FormField } from './types'
 
-const doc = vi.hoisted(() => ({ pdf: null as unknown }))
-vi.mock('./DocContext', () => ({ useDoc: () => ({ pdf: doc.pdf }) }))
+const doc = vi.hoisted(() => ({ pdf: null as unknown, photoRead: undefined as unknown }))
+vi.mock('./DocContext', () => ({ useDoc: () => ({ pdf: doc.pdf, state: { doc: { photoRead: doc.photoRead } } }) }))
 const read = vi.hoisted(() => vi.fn())
 vi.mock('./formFields', () => ({ readFormData: read }))
 const blanks = vi.hoisted(() => vi.fn())
@@ -58,5 +58,18 @@ describe('useFormFields', () => {
     blanks.mockRejectedValue(new Error('bad drawing'))
     const { result } = renderHook(() => useFormFields())
     await waitFor(() => expect(result.current).toEqual([field]))
+  })
+
+  it('reads the blank lines again with the AI’s reading of a photo page once there is one', async () => {
+    doc.pdf = { id: 'photo' }
+    const labelled = { ...blank, label: 'Name', read: true as const }
+    blanks.mockImplementation((_pdf: unknown, readings?: unknown) => Promise.resolve(readings ? [labelled] : [blank]))
+    const { result, rerender } = renderHook(() => useFormFields())
+    await waitFor(() => expect(result.current).toEqual([field, blank]))
+    doc.photoRead = { 0: { lines: [], boxes: [] } }
+    rerender()
+    await waitFor(() => expect(result.current).toEqual([field, labelled]))
+    expect(blanks).toHaveBeenLastCalledWith(doc.pdf, doc.photoRead)
+    doc.photoRead = undefined
   })
 })

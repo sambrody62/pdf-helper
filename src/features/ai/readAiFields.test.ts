@@ -145,4 +145,18 @@ describe('readAiFields', () => {
     const fields = await readAiFields(await load(await doc.save()), [0])
     expect(fields).toEqual([expect.objectContaining({ label: 'Blank 1 on page 1', photo: true })])
   })
+
+  it('gives Fill a photo page the AI read like any other: its labels, boxes to tick, and someone else’s lines read-only', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([612, 792])
+    writePhotoLines(doc, [[{ x1: 0.2, x2: 0.6, y: 0.3, room: 0.03 }, { x1: 0.2, x2: 0.6, y: 0.5, room: 0.03 }]])
+    const read = {
+      lines: [{ label: 'Name', section: '', kind: 'text' as const, whose: 'hers' as const }, { label: 'Staff', section: 'Office use', kind: 'text' as const, whose: 'other' as const }],
+      boxes: [{ label: 'Yes', whose: 'hers' as const, x: 0.1, y: 0.7, w: 0.02, h: 0.02 }],
+    }
+    const fields = await readAiFields(await load(await doc.save()), [0], { 0: read })
+    expect(fields.map(f => [f.label, f.type, !!f.photo, !!f.readOnly])).toEqual([
+      ['Name', 'text', false, false], ['Staff', 'text', false, true], ['Yes', 'checkbox', false, false],
+    ])
+  })
 })

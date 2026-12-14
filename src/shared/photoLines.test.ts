@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { PDFDocument } from 'pdf-lib'
-import { decodePhotoLines, encodePhotoLines, photoRules, readPhotoLines, readPhotoNote, writePhotoLines } from './photoLines'
+import { decodePhotoLines, decodePhotoNote, encodePhotoLines, photoRules, readPhotoInfo, readPhotoLines, readPhotoNote, writePhotoLines } from './photoLines'
 import { IDENTITY, type Matrix } from './matrix'
 import { loadPdfjs } from './formPdf.testUtils'
 
@@ -28,9 +28,28 @@ describe('photo lines in a PDF', () => {
 
   it('reads the note back with pdf-lib too, so a saved copy can carry it', async () => {
     const doc = await PDFDocument.create()
-    expect(readPhotoNote(doc)).toEqual([])
+    expect(readPhotoNote(doc).pages).toEqual([])
     writePhotoLines(doc, [null, [line]])
-    expect(readPhotoNote(await PDFDocument.load(await doc.save()))).toEqual([null, [line]])
+    expect(readPhotoNote(await PDFDocument.load(await doc.save())).pages).toEqual([null, [line]])
+  })
+})
+
+describe('what the AI read, kept with the lines', () => {
+  const read = { lines: [{ label: 'Name', section: '', kind: 'text' as const, whose: 'hers' as const }], boxes: [] }
+
+  it('round-trips each page’s reading; a page not read is null, and an old note has none', () => {
+    expect(decodePhotoNote(encodePhotoLines([[line], [line]], [null, read]))).toEqual({ pages: [[line], [line]], read: [null, read] })
+    expect(decodePhotoNote(encodePhotoLines([[line]]))).toEqual({ pages: [[line]], read: [] })
+    expect(decodePhotoNote('{"v":1,"pages":[[]],"read":[{"lines":"x"},7]}')).toEqual({ pages: [[]], read: [null, null] })
+  })
+
+  it('keeps the reading in the PDF, read back by pdf.js and by pdf-lib', async () => {
+    const doc = await PDFDocument.create()
+    doc.addPage([612, 792])
+    writePhotoLines(doc, [[line]], [read])
+    const bytes = await doc.save()
+    expect(await readPhotoInfo(await loadPdfjs(bytes.slice()))).toEqual({ pages: [[line]], read: [read] })
+    expect(readPhotoNote(await PDFDocument.load(bytes))).toEqual({ pages: [[line]], read: [read] })
   })
 })
 

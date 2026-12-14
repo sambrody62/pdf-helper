@@ -128,6 +128,15 @@ describe('docReducer', () => {
     expect(docReducer(later, { type: 'markSaved', doc: later.doc! }).dirty).toBe(false)
   })
 
+  it('keeps what the AI read on a photo page with this file, without counting it as her change', () => {
+    const read = { lines: [], boxes: [] }
+    const s = docReducer(opened(2), { type: 'photoRead', file: bytes, source: 1, read })
+    expect(s.doc?.photoRead).toEqual({ 1: read })
+    expect(s.dirty).toBe(false)
+    const other = docReducer(s, { type: 'photoRead', file: new Uint8Array([9]), source: 0, read })
+    expect(other).toBe(s)
+  })
+
   it('ignores edits when no document is open', () => {
     expect(docReducer(initialState, { type: 'setField', name: 'a', value: 'b' })).toBe(initialState)
   })
