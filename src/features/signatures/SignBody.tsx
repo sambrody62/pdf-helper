@@ -5,6 +5,7 @@ import { SavedItem } from './SavedItem'
 import { BackupButtons } from './BackupButtons'
 import { DrawPad } from './DrawPad'
 import { CameraCapture } from './CameraCapture'
+import { TypeName } from './TypeName'
 import type { SignatureImage } from './types'
 import { useDoc } from '../../shared/DocContext'
 import { useNotice } from '../../shared/notice/NoticeContext'
@@ -20,7 +21,7 @@ interface Props {
   targetBox?: string
 }
 
-type View = 'list' | 'draw' | 'camera'
+type View = 'list' | 'draw' | 'camera' | 'type'
 type Message = { text: string; isError: boolean } | null
 
 const NOT_KEPT = "We couldn't keep that signature for next time. You can still use it now."
@@ -81,7 +82,7 @@ function useFocusOnViewChange(view: View) {
   return box
 }
 
-/** The Sign panel's body: saved signatures, draw, camera and backups. The edge panel closes it. */
+/** The Sign panel's body: saved signatures, draw, camera, typed name and backups. The edge panel closes it. */
 export function SignBody({ targetBox }: Props) {
   const saved = useSavedSignatures()
   const pick = usePick(targetBox)
@@ -99,9 +100,10 @@ export function SignBody({ targetBox }: Props) {
   }
 
   return (
-    <div ref={box} tabIndex={-1} className={view === 'camera' ? 'sig-body sig-body-wide' : 'sig-body'} data-target-box={targetBox}>
+    <div ref={box} tabIndex={-1} className={view === 'camera' || view === 'type' ? 'sig-body sig-body-wide' : 'sig-body'} data-target-box={targetBox}>
       {view === 'draw' && <DrawPad onDone={keepNew} onBack={() => setView('list')} />}
       {view === 'camera' && <CameraCapture onDone={keepNew} onBack={() => setView('list')} />}
+      {view === 'type' && <TypeName onDone={keepNew} onBack={() => setView('list')} />}
       {view === 'list' && unsaved && (
         <div className="sig-row">
           <p role="alert" className="sig-error">{NOT_KEPT}</p>
@@ -145,6 +147,7 @@ function ListView({ saved, message, setMessage, onPick, setView }: ListProps) {
       <div className="sig-options">
         <Button tone="primary" onClick={() => setView('draw')}>Draw it</Button>
         <Button onClick={() => setView('camera')}>Use the camera</Button>
+        <Button onClick={() => setView('type')}>Type your name</Button>
       </div>
       <h3>Keep them safe</h3>
       <BackupButtons saved={saved} onMessage={(text, isError) => setMessage({ text, isError })} />

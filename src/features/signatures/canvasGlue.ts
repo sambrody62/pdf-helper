@@ -3,6 +3,7 @@
 import { extractInk, trimToInk, type InkImage } from './ink'
 import type { SignatureImage } from './types'
 import { GUIDE } from './guide'
+import { drawTypedName, type TypedDeps } from './typedName'
 
 const MAX_PHOTO_WIDTH = 1200
 const PAD = 8
@@ -41,3 +42,17 @@ export function videoToSignature(video: HTMLVideoElement): SignatureImage | null
   const trimmed = trimToInk(ink, PAD)
   return trimmed && toSignature(trimmed)
 }
+
+const typedDeps: TypedDeps = {
+  loadFont: (font, text) => document.fonts.load(font, text),
+  makeCanvas: (width, height) => {
+    const canvas = document.createElement('canvas')
+    canvas.width = width
+    canvas.height = height
+    return canvas.getContext('2d', { willReadFrequently: true })
+  },
+  encode: img => toSignature(img)?.dataUrl ?? null,
+}
+
+/** Her name written in a bundled handwriting font. Null if the font isn't ready or nothing was drawn. */
+export const typedSignature = (name: string, family: string) => drawTypedName(name, family, typedDeps)

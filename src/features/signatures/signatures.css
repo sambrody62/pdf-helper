@@ -48,3 +48,23 @@
 .sig-camera video { display: block; max-width: 100%; max-height: max(200px, calc(100vh - 250px)); }
 .sig-guide { position: absolute; border: 3px solid var(--ph-blue); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); }
 
+
+/* Typed name: three bundled handwriting fonts (SIL OFL, licenses in ./fonts), loaded before drawing. */
+@font-face { font-family: "Great Vibes"; src: url("./fonts/great-vibes.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Dancing Script"; src: url("./fonts/dancing-script.woff2") format("woff2"); font-display: block; }
+@font-face { font-family: "Caveat"; src: url("./fonts/caveat.woff2") format("woff2"); font-display: block; }
+/* Side by side in the wide panel; stacked on a phone. */
+.sig-styles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 640px) { .sig-styles { grid-template-columns: 1fr; } }
+.sig-style {
+  display: grid; justify-items: center; gap: 4px; min-height: 96px; min-width: 0; padding: 10px 8px;
+  border: 1px solid var(--ph-border); border-radius: var(--ph-radius-control); background: var(--ph-white);
+  color: var(--ph-ink); cursor: pointer;
+}
+.sig-style:hover { border-color: var(--ph-border-strong); background: var(--ph-blue-soft); }
+.sig-style:focus-visible { outline: 3px solid var(--ph-blue); outline-offset: 2px; }
+.sig-style:disabled { opacity: 0.6; cursor: wait; }
+.sig-style--last { border: 2px solid var(--ph-blue); }
+.sig-style-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 34px; line-height: 1.4; color: #0f172a; }
+.sig-style-label { font-size: 15px; font-weight: 600; }
+.sig-note { color: var(--ph-muted); font-size: 15px; }

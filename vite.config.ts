@@ -73,7 +73,7 @@ export default defineConfig({
         file_handlers: [{ action: base, accept: { 'application/pdf': ['.pdf'] } }],
       },
       workbox: {
-        globPatterns: ['**/*.{js,mjs,css,html,png,svg,wasm,pfb,ttf,icc}'],
+        globPatterns: ['**/*.{js,mjs,css,html,png,svg,wasm,pfb,ttf,icc,woff2}'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         // autoUpdate sets these only when the plugin injects the registration; keep them with injectRegister: false.
         skipWaiting: true,

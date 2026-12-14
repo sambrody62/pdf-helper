@@ -17,6 +17,7 @@ vi.mock('../../shared/useFormFields', () => ({
 vi.mock('./canvasGlue', () => ({
   drawPadToSignature: vi.fn(() => ({ dataUrl: 'data:image/png;base64,DRAWN', aspect: 4 })),
   videoToSignature: vi.fn(),
+  typedSignature: vi.fn(async () => ({ dataUrl: 'data:image/png;base64,TYPED', aspect: 5 })),
 }))
 
 const PNG = 'data:image/png;base64,AAA'
@@ -87,6 +88,20 @@ describe('SignBody', () => {
     expect(await screen.findByRole('button', { name: /back/i })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Draw it' })).not.toBeInTheDocument()
     expect(document.querySelector('.sig-body')).toHaveClass('sig-body-wide')
+  })
+
+  it('a typed name is saved like a drawn one and goes on the sign question\'s line', async () => {
+    resetMemoryDb([])
+    const user = userEvent.setup()
+    renderSignBody('sign:p0:4')
+    await user.click(await screen.findByRole('button', { name: 'Type your name' }))
+    expect(document.querySelector('.sig-body')).toHaveClass('sig-body-wide')
+    await user.type(screen.getByRole('textbox', { name: 'Your name' }), 'Ana Ruiz')
+    await user.click(screen.getByRole('button', { name: 'Neat' }))
+    await waitFor(() => expect(signSeen.doc?.overlays).toHaveLength(1))
+    expect(signSeen.doc!.overlays[0]).toMatchObject({ kind: 'signature', dataUrl: 'data:image/png;base64,TYPED' })
+    expect(memoryRows()).toEqual([expect.objectContaining({ name: 'Signature 1', dataUrl: 'data:image/png;base64,TYPED', aspect: 5 })])
+    expect(openPanel()).toBe('none')
   })
 
   it('gives a new signature a name nobody else has', async () => {
