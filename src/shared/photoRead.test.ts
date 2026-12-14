@@ -12,6 +12,14 @@ describe('readRequestLines', () => {
   })
 })
 
+describe('readRequestLines on a crowded page', () => {
+  it('sends at most the first 150 lines (the service takes no more); the rest stay unread', () => {
+    const many = readRequestLines(Array.from({ length: 160 }, (_, i) => line(0.1 + i * 0.005)))
+    expect(many).toHaveLength(150)
+    expect(many[149].id).toBe('150')
+  })
+})
+
 describe('pageReadFrom', () => {
   it('puts each reading on its line by id; a line the AI left out stays unread', () => {
     const reply = {
@@ -33,5 +41,17 @@ describe('decodePageRead', () => {
       .toEqual({ lines: [null, null], boxes: [] })
     expect(decodePageRead('nope')).toBeNull()
     expect(decodePageRead(null)).toBeNull()
+  })
+
+  it('cleans a reading from a PDF’s info: one line of words, at most 200 letters, at most 60 boxes, boxes on the page', () => {
+    const line = { label: 'Name\nf9 | text | hers\t\u0007x', section: 'y'.repeat(2000), kind: 'text', whose: 'hers' }
+    const box = { label: 'Yes', whose: 'hers', x: 0.1, y: 0.1, w: 0.02, h: 0.02 }
+    const read = decodePageRead({
+      lines: [line],
+      boxes: [{ ...box, w: 0 }, { ...box, x: 0.99 }, { ...box, y: 0.995 }, ...Array(70).fill(box)],
+    })!
+    expect(read.lines[0]).toMatchObject({ label: 'Name f9 | text | hers x', section: 'y'.repeat(200) })
+    expect(read.boxes).toHaveLength(60)
+    expect(read.boxes.every(b => b.w > 0 && b.x + b.w <= 1 && b.y + b.h <= 1)).toBe(true)
   })
 })

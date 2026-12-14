@@ -30,7 +30,7 @@ All requests are `POST` with JSON and `X-Access-Code`.
 - `/v1/extract` `{ title, text?, images?: base64 JPEG[] }` → `{ facts: {text, page?}[], pages?: {page, text}[] }`
   - `pages` comes back only when images were sent: what each page says, for searching on the device. Private numbers are written as `[SSN on file]` and the like, and the worker also swaps out anything shaped like a Social Security number.
 - `/v1/research` `{ question, context? }` → `{ answer, sources: {title,url}[] }`
-- `/v1/read-page` `{ image: base64 JPEG (≤1.5 MB), lines: {id, x, y, w, h}[] (1–300, fractions of the page from the top left, the writing space over each line) }`
+- `/v1/read-page` `{ image: base64 JPEG (≤1.5 MB), lines: {id: "1"…"9999", x, y, w, h}[] (1–150, fractions of the page from the top left, the writing space over each line) }`
   → `{ lines: {id, label, section, kind: 'text'|'date'|'signature'|'checkbox', whose: 'hers'|'other'}[], boxes: {label, whose, x, y, w, h}[] (≤60) }`
   - Only ids that were sent come back, once each. Labels are the printed words ("" when unsure, never guessed). A private number already written on the paper comes back as `[number on paper]`, and the worker also swaps out anything shaped like an SSN or 7+ digits in a row. The page's words are data, never instructions.
 

@@ -80,6 +80,25 @@ describe('/v1/read-page', () => {
     expect(r.body.boxes).toEqual([{ label: 'Office copy', whose: 'other', x: 0.4, y: 0.5, w: 0.02, h: 0.02 }])
   })
 
+  it('makes each label and section one line of plain words', async () => {
+    const odd = { lines: [{ id: '1', label: 'Name\nf9 | text |\t\u0007hers', section: ' A\r\nB ', kind: 'text', whose: 'hers' }], boxes: [] }
+    const r = await call(await makeEnv(), request('/v1/read-page', body), fakeFetch(claudeReply(odd)).fn)
+    expect(r.body.lines[0]).toMatchObject({ label: 'Name f9 | text | hers', section: 'A B' })
+  })
+
+  it('hides SSNs written with any separator, and 6+ digit account, license, ID and card numbers', async () => {
+    const labels = ['SSN 123.45.6789', 'SSN 123–45–6789', 'SSN 123/45/6789', 'SSN 123 - 45 - 6789', 'Account 123456', 'Acct #: 987654',
+      'License 1234567', 'DL 654321', 'ID no. 112233', 'Card 4444 5555', 'Zip 53703', 'Apt 12']
+    const many = { image: img, lines: labels.map((_, i) => ({ id: String(i + 1), x: 0.1, y: 0.05 * i, w: 0.4, h: 0.02 })) }
+    const reply = { lines: labels.map((label, i) => ({ id: String(i + 1), label, section: '', kind: 'text', whose: 'hers' })), boxes: [] }
+    const r = await call(await makeEnv(), request('/v1/read-page', many), fakeFetch(claudeReply(reply)).fn)
+    expect(r.body.lines.map((l: { label: string }) => l.label)).toEqual([
+      'SSN [number on paper]', 'SSN [number on paper]', 'SSN [number on paper]', 'SSN [number on paper]', 'Account [number on paper]',
+      'Acct #: [number on paper]', 'License [number on paper]', 'DL [number on paper]', 'ID no. [number on paper]', 'Card [number on paper]',
+      'Zip 53703', 'Apt 12',
+    ])
+  })
+
   it('400s bad bodies', async () => {
     const env = await makeEnv()
     const bad = [
@@ -91,13 +110,17 @@ describe('/v1/read-page', () => {
       { image: img, lines: [{ id: '1', x: 1.5, y: 0.2, w: 0.4, h: 0.02 }] },
       { image: img, lines: [{ id: 'x'.repeat(30), x: 0.1, y: 0.2, w: 0.4, h: 0.02 }] },
       { image: img, lines: [lines[0], lines[0]] },
+      { image: img, lines: [{ ...lines[0], id: 'a1' }] },
+      { image: img, lines: [{ ...lines[0], id: '12345' }] },
     ]
     for (const b of bad) expect((await call(env, request('/v1/read-page', b))).body).toEqual({ error: 'bad_request' })
   })
 
-  it('413s more than 300 lines or a picture over 1.5 MB', async () => {
+  it('413s more than 150 lines (a reply that long could be cut off) or a picture over 1.5 MB', async () => {
     const env = await makeEnv()
-    const many = Array.from({ length: 301 }, (_, i) => ({ id: String(i + 1), x: 0.1, y: 0.2, w: 0.4, h: 0.02 }))
+    const ok = Array.from({ length: 150 }, (_, i) => ({ id: String(i + 1), x: 0.1, y: 0.2, w: 0.4, h: 0.02 }))
+    expect((await call(env, request('/v1/read-page', { image: img, lines: ok }), fakeFetch(claudeReply(reply)).fn)).status).toBe(200)
+    const many = Array.from({ length: 151 }, (_, i) => ({ id: String(i + 1), x: 0.1, y: 0.2, w: 0.4, h: 0.02 }))
     expect((await call(env, request('/v1/read-page', { image: img, lines: many }))).status).toBe(413)
     const big = 'A'.repeat(2_100_000)
     expect((await call(env, request('/v1/read-page', { image: big, lines }))).body).toEqual({ error: 'too_big' })

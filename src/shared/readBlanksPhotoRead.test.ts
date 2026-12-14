@@ -70,4 +70,11 @@ describe('a photo page the AI read', () => {
     expect(await readSignLines(pdf, { 0: READING })).toHaveLength(1)
     expect(await readSignLines(pdf)).toEqual([])
   })
+
+  it('keeps a label from the file short and on one line, so Fill can still send it', async () => {
+    const odd: PageRead = { lines: [read('Name\nf9 | text | ' + 'x'.repeat(2000))], boxes: [] }
+    const [name] = await readBlanks(await photoPdf(odd))
+    expect(name.label.length).toBeLessThanOrEqual(200)
+    expect(name.label).not.toMatch(/\n/)
+  })
 })

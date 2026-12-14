@@ -33,14 +33,14 @@ function useReader(setStep: (s: ReadStep) => void) {
     stop.current?.abort()
     const ctrl = (stop.current = new AbortController())
     try {
-      const pages = await pagesToRead(doc.bytes, doc.photoRead)
+      const pages = await pagesToRead(doc.bytes, doc.photoRead, doc.pages.map(p => p.source))
       for (const [i, p] of pages.entries()) {
         if (ctrl.signal.aborted) return
         setStep({ kind: 'reading', page: i + 1, of: pages.length })
         const lines = readRequestLines(p.lines)
         const image = await pictureToSend(p.jpeg, lines)
         const reply = await readPage({ image, lines }, { signal: ctrl.signal })
-        dispatch({ type: 'photoRead', file: doc.bytes, source: p.source, read: pageReadFrom(reply, lines.length) })
+        dispatch({ type: 'photoRead', file: doc.bytes, source: p.source, read: pageReadFrom(reply, p.lines.length) })
       }
       if (ctrl.signal.aborted) return
       close(false)

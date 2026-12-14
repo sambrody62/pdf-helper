@@ -1,6 +1,6 @@
 // Client for the hosted AI service (Cloudflare Worker). See docs/SPEC_AI.md "AI service".
 // Private numbers never go in a request: callers send placeholders like "[SSN]".
-import { isBoxRead, isLineRead, type ReadPageLine, type ReadPageReply } from './photoRead'
+import { cleanBox, cleanLine, isBoxRead, isLineRead, type ReadPageLine, type ReadPageReply } from './photoRead'
 
 /** A form box as the service sees it (same shape as features/ai AiField). */
 export interface ServiceField {
@@ -193,8 +193,8 @@ function asReadPage(v: unknown): ReadPageReply {
   if (!isObject(v) || !Array.isArray(v.lines) || !Array.isArray(v.boxes)) throw new AiServiceError('upstream')
   const lines = v.lines.filter((l): l is ReadPageReply['lines'][number] => isLineRead(l) && typeof (l as { id?: unknown }).id === 'string')
   return {
-    lines: lines.map(({ id, label, section, kind, whose }) => ({ id, label, section, kind, whose })),
-    boxes: v.boxes.filter(isBoxRead).map(({ label, whose, x, y, w, h }) => ({ label, whose, x, y, w, h })),
+    lines: lines.map(l => ({ id: l.id, ...cleanLine(l) })),
+    boxes: v.boxes.filter(isBoxRead).slice(0, 60).map(cleanBox),
   }
 }
 

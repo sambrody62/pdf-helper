@@ -22,9 +22,12 @@ export interface ReadPageReply { lines: ({ id: string } & LineRead)[]; boxes: Bo
 
 const round = (n: number) => Math.round(n * 10000) / 10000
 
-/** The page's lines numbered from 1, each with the clear room over it (where the label's words are not). */
+/** The most lines the service reads on one page (server PAGE_LIMITS). */
+const MAX_LINES = 150
+
+/** The page's lines numbered from 1 (the first 150), each with the clear room over it (where the label's words are not). */
 export function readRequestLines(lines: PhotoLine[]): ReadPageLine[] {
-  return lines.map((l, i) => {
+  return lines.slice(0, MAX_LINES).map((l, i) => {
     const top = Math.max(0, l.y - l.room)
     return { id: String(i + 1), x: round(l.x1), y: round(top), w: round(l.x2 - l.x1), h: round(l.y - top) }
   })
@@ -46,14 +49,22 @@ const isFraction = (v: unknown) => typeof v === 'number' && v >= 0 && v <= 1
 export const isLineRead = (v: unknown): v is LineRead =>
   isObj(v) && isText(v.label) && isText(v.section) && KINDS.has(v.kind as string) && WHOSE.has(v.whose as string)
 
+/** A box to tick with a size, inside the page. */
 export const isBoxRead = (v: unknown): v is BoxRead =>
   isObj(v) && isText(v.label) && WHOSE.has(v.whose as string) && [v.x, v.y, v.w, v.h].every(isFraction)
+  && (v.w as number) > 0 && (v.h as number) > 0 && (v.x as number) + (v.w as number) <= 1 && (v.y as number) + (v.h as number) <= 1
 
-const lineOf = ({ label, section, kind, whose }: LineRead): LineRead => ({ label, section, kind, whose })
-const boxOf = ({ label, whose, x, y, w, h }: BoxRead): BoxRead => ({ label, whose, x, y, w, h })
+const MAX_WORDS = 200
+const MAX_BOXES = 60
+
+/** One line of plain words, at most 200 letters: a label in a PDF's info may hold anything. */
+const words = (s: string) => s.replace(/[\s\p{Cc}]+/gu, ' ').trim().slice(0, MAX_WORDS)
+
+export const cleanLine = ({ label, section, kind, whose }: LineRead): LineRead => ({ label: words(label), section: words(section), kind, whose })
+export const cleanBox = ({ label, whose, x, y, w, h }: BoxRead): BoxRead => ({ label: words(label), whose, x, y, w, h })
 
 /** A page's reading from the note in a PDF; null when it is not one. */
 export function decodePageRead(v: unknown): PageRead | null {
   if (!isObj(v) || !Array.isArray(v.lines) || !Array.isArray(v.boxes)) return null
-  return { lines: v.lines.map(l => (isLineRead(l) ? lineOf(l) : null)), boxes: v.boxes.filter(isBoxRead).map(boxOf) }
+  return { lines: v.lines.map(l => (isLineRead(l) ? cleanLine(l) : null)), boxes: v.boxes.filter(isBoxRead).slice(0, MAX_BOXES).map(cleanBox) }
 }

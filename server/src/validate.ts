@@ -127,14 +127,15 @@ export function readResearchBody(b: unknown): ResearchBody {
 export interface PageLine { id: string; x: number; y: number; w: number; h: number }
 export interface ReadPageBody { image: string; lines: PageLine[] }
 
-export const PAGE_LIMITS = { lines: 300, id: 20 }
+/** 150 lines read back in well under the reply's 12,000 tokens, so a crowded page is never cut off (and billed for nothing). */
+export const PAGE_LIMITS = { lines: 150 }
+const LINE_ID = /^\d{1,4}$/
 
 const fraction = (v: unknown): number => (typeof v === 'number' && v >= 0 && v <= 1 ? v : bad())
 
 function pageLine(v: unknown): PageLine {
   if (!isObj(v)) return bad()
-  const id = str(v.id, PAGE_LIMITS.id)!
-  if (!id) bad()
+  const id = typeof v.id === 'string' && LINE_ID.test(v.id) ? v.id : bad()
   return { id, x: fraction(v.x), y: fraction(v.y), w: fraction(v.w), h: fraction(v.h) }
 }
 

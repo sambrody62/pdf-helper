@@ -75,11 +75,19 @@ export function readPageContent(b: ReadPageBody): Anthropic.Beta.BetaContentBloc
   ]
 }
 
-/** A backstop in case the model copies a written number: an SSN shape, or 7 or more digits in a row. */
-const hideNumbers = (s: string) =>
-  s.replace(/\b\d{3}[- ]\d{2}[- ]\d{4}\b/g, '[number on paper]').replace(/\d(?:[- ]?\d){6,}/g, '[number on paper]')
+/** Between the digits of one number: nothing, spaces, dots, dashes or slashes ("123 - 45 - 6789", "123.45.6789"). */
+const SEP = String.raw`[\s.\-–—/]*`
+const SSN = new RegExp(String.raw`\b\d{3}${SEP}\d{2}${SEP}\d{4}\b`, 'g')
+/** 6+ digits right after words that name a private number ("Account 123456", "ID no. 112233"). */
+const NAMED = new RegExp(String.raw`\b(account|acct|license|licence|lic|dl|id|card)\b([^\d\n]{0,12})\d(?:${SEP}\d){5,}`, 'gi')
+const LONG = new RegExp(String.raw`\d(?:${SEP}\d){6,}`, 'g')
+const HIDDEN = '[number on paper]'
 
-const words = (v: unknown) => (typeof v === 'string' ? hideNumbers(v.trim()).slice(0, MAX_WORDS) : '')
+/** A backstop in case the model copies a written number: an SSN shape, a named private number, or 7+ digits in a row. */
+const hideNumbers = (s: string) => s.replace(SSN, HIDDEN).replace(NAMED, `$1$2${HIDDEN}`).replace(LONG, HIDDEN)
+
+/** One line of plain words: runs of spaces, line breaks and control characters become one space. */
+const words = (v: unknown) => (typeof v === 'string' ? hideNumbers(v.replace(/[\s\p{Cc}]+/gu, ' ').trim()).slice(0, MAX_WORDS) : '')
 const oneOf = <T extends string>(v: unknown, all: readonly T[]): T => (all.includes(v as T) ? (v as T) : all[0])
 const inPage = (n: unknown) => typeof n === 'number' && n >= 0 && n <= 1
 
