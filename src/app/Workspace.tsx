@@ -27,7 +27,7 @@ function Message() {
 
 function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const { state } = useDoc()
-  const { pick, askClose } = useFileActions()
+  const { pick, takePicture, askClose } = useFileActions()
   const desk = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const panels = usePanels()
@@ -37,7 +37,7 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const shown = (tap: BlankTap | null) => !!tap && !!state.doc?.pages.some(p => p.id === tap.pageId)
   const hasNotes = !!useNotesFor(bytes).notes?.length
   const fill = useFillSession()
-  const items = menuItems({ pick, askClose, showPanel: panels.show, hasNotes, undoFill: fill.canUndo && !fill.busy ? fill.undo : undefined })
+  const items = menuItems({ pick, takePicture, askClose, showPanel: panels.show, hasNotes, undoFill: fill.canUndo && !fill.busy ? fill.undo : undefined })
   useSaveRequest(() => panels.show({ id: 'send' }))
   const pinch = usePinch(() => panels.show({ id: 'pages' }))
   const pageIds = (state.doc?.pages ?? []).map(p => p.id)
@@ -89,6 +89,7 @@ export function Workspace() {
       <div className="ph-workspace">
         <Header />
         <main className="ph-desk"><OpenScreen /></main>
+        <PanelHost />
         <Message />
       </div>
     )

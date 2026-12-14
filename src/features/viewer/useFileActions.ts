@@ -3,6 +3,8 @@ import { createContext, useContext } from 'react'
 export interface FileActions {
   /** Opens the file chooser. */
   pick: () => void
+  /** Opens the camera to take a picture of a paper form, asking first if she has unsaved changes. */
+  takePicture: () => void
   /** Closes the PDF, asking first if she has unsaved changes. */
   askClose: () => void
   /** After the unsaved-changes question: open or close as she asked, losing the changes. */

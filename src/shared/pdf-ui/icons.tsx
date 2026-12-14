@@ -29,6 +29,7 @@ const paths = {
   upload: 'M12 17V4 M7 9l5-5 5 5 M4 16v4h16v-4',
   grid: 'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',
   cursor: 'm4 4 15 9-7 1-3 6z',
+  camera: 'M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
 } as const
 
 export type IconName = keyof typeof paths

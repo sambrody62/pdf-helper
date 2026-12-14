@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 const loadPdf = vi.fn()
 vi.mock('../shared/pdfjs', () => ({
@@ -10,7 +11,7 @@ vi.mock('../shared/pdfjs', () => ({
 vi.mock('../shared/factDb', () => import('../shared/factDb.memory.testutil'))
 
 import { resetFactDb } from '../shared/factDb.memory.testutil'
-import { fakeFormPdf, live, openFromStart, pickFromMenu } from './testHarness'
+import { fakeFormPdf, live, openFromStart, pickFromMenu, renderWorkspace } from './testHarness'
 
 beforeEach(() => {
   localStorage.clear()
@@ -22,12 +23,26 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
 const menuNames = () => within(screen.getByRole('menu')).getAllByRole('menuitem').map(i => i.textContent)
 
 describe('the ••• menu', () => {
-  it('lists Open, Close, Pages, Add instructions, You and Help; Fill my details moved into Fill, and adding text, a checkmark or a date moved to the paper', async () => {
+  it('lists Open, Take a picture, Close, Pages, Add instructions, You and Help; Fill my details moved into Fill, and adding text, a checkmark or a date moved to the paper', async () => {
     const user = await openFromStart()
     await user.click(screen.getByRole('button', { name: 'More' }))
     expect(menuNames()).toEqual([
-      'Open', 'Close PDF', 'Pages', 'Add instructions', 'You · details & papers', 'Help',
+      'Open', 'Take a picture of a paper form', 'Close PDF', 'Pages', 'Add instructions', 'You · details & papers', 'Help',
     ])
+  })
+
+  it('"Take a picture of a paper form" opens the picture steps in a panel', async () => {
+    const user = await openFromStart()
+    await pickFromMenu(user, 'Take a picture of a paper form')
+    const panel = screen.getByRole('complementary', { name: 'Picture of a paper' })
+    expect(within(panel).getByText(/lay the paper flat/i)).toBeInTheDocument()
+  })
+
+  it('the Open screen\'s "Take a picture of a paper form" opens the same panel before any PDF is open', async () => {
+    const user = userEvent.setup()
+    renderWorkspace()
+    await user.click(screen.getByRole('button', { name: 'Take a picture of a paper form' }))
+    expect(screen.getByRole('complementary', { name: 'Picture of a paper' })).toBeInTheDocument()
   })
 
   it('"Add instructions" opens the Instructions and notes panel, and says "Instructions and notes" once a note exists', async () => {

@@ -24,10 +24,15 @@ function Probe() {
   )
 }
 
-/** Stands in for the Send panel's "Open anyway" / "Close anyway". */
+/** Stands in for the Send panel's "Open anyway" / "Close anyway", and the menu's picture item. */
 function GoAnyway() {
-  const { goAnyway } = useFileActions()
-  return <button type="button" onClick={goAnyway}>go anyway</button>
+  const { goAnyway, takePicture } = useFileActions()
+  return (
+    <>
+      <button type="button" onClick={goAnyway}>go anyway</button>
+      <button type="button" onClick={takePicture}>take a picture</button>
+    </>
+  )
 }
 
 const asked = (ask: 'open' | 'close') => `panel: ${JSON.stringify({ id: 'send', step: 'unsaved', ask })}`
@@ -91,6 +96,31 @@ describe('opening another PDF over her work', () => {
     await userEvent.upload(screen.getByLabelText(/choose a pdf/i), new File(['hi'], 'notes.txt'), { applyAccept: false })
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByText('no panel')).toBeInTheDocument()
+  })
+})
+
+describe('a picture of a paper over her work', () => {
+  const jpg = () => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0])], 'form.jpg', { type: 'image/jpeg' })
+
+  it('goes straight to the photo steps when nothing has changed', async () => {
+    const user = await setup({ changed: false })
+    await user.click(screen.getByRole('button', { name: 'take a picture' }))
+    expect(screen.getByText(`panel: ${JSON.stringify({ id: 'photo' })}`)).toBeInTheDocument()
+  })
+
+  it('asks first when there are changes, then goes on to the photo steps with the picked picture', async () => {
+    const user = await setup({ changed: true })
+    await userEvent.upload(screen.getByLabelText(/choose a pdf/i), jpg())
+    await screen.findByText(asked('open'))
+    await user.click(screen.getByRole('button', { name: 'go anyway' }))
+    expect(await screen.findByText(/panel: \{"id":"photo","file"/)).toBeInTheDocument()
+    expect(screen.getByText('open: w9.pdf')).toBeInTheDocument()
+  })
+
+  it('asks first before taking a picture too', async () => {
+    const user = await setup({ changed: true })
+    await user.click(screen.getByRole('button', { name: 'take a picture' }))
+    expect(screen.getByText(asked('open'))).toBeInTheDocument()
   })
 })
 

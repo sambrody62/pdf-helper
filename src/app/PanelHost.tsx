@@ -10,12 +10,13 @@ import { SendPanel } from '../features/export'
 import { EmailBody } from '../features/email'
 import { YouPanel } from '../features/documents'
 import { DetailsSection, FillPanel, PrivateNumbers } from '../features/ai'
+import { PhotoPanel } from '../features/photo'
 import { HelpPanel } from './HelpPanel'
 import { UnsavedStep } from './UnsavedStep'
 import { WelcomePanel } from './WelcomePanel'
 
 const TITLES: Record<PanelId, string> = {
-  pages: 'Pages', sign: 'Sign', help: 'Help', send: 'Send', you: 'You', notes: 'Instructions and notes', welcome: 'Welcome', fill: 'Fill',
+  pages: 'Pages', sign: 'Sign', help: 'Help', send: 'Send', you: 'You', notes: 'Instructions and notes', welcome: 'Welcome', fill: 'Fill', photo: 'Picture of a paper',
 }
 
 /** Send's steps. Export cannot import email, so the email form comes in as `emailAction`. */
@@ -43,6 +44,7 @@ function body(panel: PanelRequest): ReactNode {
     case 'notes': return <NotesBody />
     case 'welcome': return <WelcomePanel />
     case 'fill': return <FillPanel />
+    case 'photo': return <PhotoPanel file={panel.file} />
   }
 }
 

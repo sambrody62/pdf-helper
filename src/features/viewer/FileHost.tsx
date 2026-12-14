@@ -21,7 +21,7 @@ export function FileHost({ children }: { children: ReactNode }) {
     pending.current = go
     show({ id: 'send', step: 'unsaved', ask: kind })
   })
-  const { inputRef, pick, onInputChange, openFile, error, busy } = useOpenPdf(go => ask('open', go))
+  const { inputRef, pick, takePicture, onInputChange, openFile, error, busy } = useOpenPdf(go => ask('open', go))
   useWindowDrop(file => void openFile(file))
   useLeaveGuard()
   const askClose = () => ask('close', () => dispatch({ type: 'close' }))
@@ -32,7 +32,7 @@ export function FileHost({ children }: { children: ReactNode }) {
   }
 
   return (
-    <FileActionsContext.Provider value={{ pick, askClose, goAnyway, busy }}>
+    <FileActionsContext.Provider value={{ pick, takePicture, askClose, goAnyway, busy }}>
       {children}
       {error && <p role="alert" className="viewer-error file-error">{error}</p>}
       <FileInput inputRef={inputRef} onChange={onInputChange} />

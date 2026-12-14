@@ -70,7 +70,7 @@ export default defineConfig({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
-        file_handlers: [{ action: base, accept: { 'application/pdf': ['.pdf'] } }],
+        file_handlers: [{ action: base, accept: { 'application/pdf': ['.pdf'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'] } }],
       },
       workbox: {
         globPatterns: ['**/*.{js,mjs,css,html,png,svg,wasm,pfb,ttf,icc,woff2}'],

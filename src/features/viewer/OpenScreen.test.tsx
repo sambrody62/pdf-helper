@@ -8,15 +8,22 @@ vi.mock('../../shared/pdfjs', () => ({ loadPdf: (b: Uint8Array) => loadPdf(b), r
 import { DocProvider, useDoc } from '../../shared/DocContext'
 import { OpenScreen, FileHost } from './index'
 import { OpenFileButton } from './fileButtons.testUtils'
-import { PanelProvider } from '../../shared/panels/PanelContext'
+import { PanelProvider, usePanels } from '../../shared/panels/PanelContext'
 import { MESSAGES } from './openFile'
 
 function Probe() {
   const { state } = useDoc()
-  return <p>{state.doc ? `open: ${state.doc.name} (${state.doc.pages.length})` : 'nothing open'}</p>
+  const { panel } = usePanels()
+  return (
+    <>
+      <p>{state.doc ? `open: ${state.doc.name} (${state.doc.pages.length})` : 'nothing open'}</p>
+      <p>{panel ? `panel: ${panel.id}${panel.id === 'photo' && panel.file ? ` ${panel.file.name}` : ''}` : 'no panel'}</p>
+    </>
+  )
 }
 
 const pdfFile = (name = 'lease.pdf') => new File(['%PDF-1.7\n'], name, { type: 'application/pdf' })
+const jpgFile = (name = 'form.jpg') => new File([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0x10])], name, { type: 'image/jpeg' })
 
 afterEach(cleanup)
 
@@ -26,7 +33,7 @@ beforeEach(() => {
 })
 
 describe('OpenScreen', () => {
-  const setup = () => render(<DocProvider><OpenScreen /><Probe /></DocProvider>)
+  const setup = () => render(<DocProvider><PanelProvider><OpenScreen /><Probe /></PanelProvider></DocProvider>)
 
   it('shows a big Open a PDF button', () => {
     setup()
@@ -45,6 +52,27 @@ describe('OpenScreen', () => {
     fireEvent.dragOver(zone, { dataTransfer: { files: [pdfFile()], types: ['Files'] } })
     fireEvent.drop(zone, { dataTransfer: { files: [pdfFile('drop.pdf')] } })
     expect(await screen.findByText('open: drop.pdf (3)')).toBeInTheDocument()
+  })
+
+  it('offers to take a picture of a paper form', async () => {
+    setup()
+    await userEvent.click(screen.getByRole('button', { name: 'Take a picture of a paper form' }))
+    expect(screen.getByText('panel: photo')).toBeInTheDocument()
+  })
+
+  it('takes a picked or dropped picture to the photo steps', async () => {
+    setup()
+    await userEvent.upload(screen.getByLabelText(/choose a pdf/i), jpgFile())
+    expect(await screen.findByText('panel: photo form.jpg')).toBeInTheDocument()
+    const zone = screen.getByRole('region', { name: /open a pdf/i })
+    fireEvent.drop(zone, { dataTransfer: { files: [jpgFile('drop.png')] } })
+    expect(await screen.findByText('panel: photo drop.png')).toBeInTheDocument()
+    expect(loadPdf).not.toHaveBeenCalled()
+  })
+
+  it('lets the file chooser pick pictures as well as PDFs', () => {
+    setup()
+    expect(screen.getByLabelText(/choose a pdf/i)).toHaveAttribute('accept', expect.stringContaining('image/jpeg'))
   })
 
   it('explains when the file is not a PDF', async () => {
@@ -69,6 +97,12 @@ describe('Open from the menu', () => {
     expect(screen.getByRole('button', { name: 'Open' })).toBeInTheDocument()
     await userEvent.upload(screen.getByLabelText(/choose a pdf/i), pdfFile('other.pdf'))
     expect(await screen.findByText('open: other.pdf (3)')).toBeInTheDocument()
+  })
+
+  it('takes a picked picture to the photo steps', async () => {
+    render(<DocProvider><PanelProvider><FileHost><OpenFileButton /></FileHost><Probe /></PanelProvider></DocProvider>)
+    await userEvent.upload(screen.getByLabelText(/choose a pdf/i), jpgFile('lease.jpg'))
+    expect(await screen.findByText('panel: photo lease.jpg')).toBeInTheDocument()
   })
 
   it('shows a plain message when the file is broken', async () => {
