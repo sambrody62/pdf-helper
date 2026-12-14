@@ -1,0 +1,92 @@
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
+import { act, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import * as service from '../../shared/aiService'
+import * as facts from '../../shared/factStore'
+import * as describe_ from './describeFields'
+import { fields, reply, seen, setup } from './aiFill.testUtils'
+
+vi.mock('../../shared/pdfjs', () => ({
+  loadPdf: () => ({ promise: Promise.resolve({ numPages: 2 }), destroy: () => {} }),
+}))
+vi.mock('../../shared/aiService', async orig => ({ ...(await orig()), fillForm: vi.fn(), research: vi.fn() }))
+vi.mock('../../shared/factStore', async orig => ({ ...(await orig()), listFacts: vi.fn(), addFacts: vi.fn() }))
+vi.mock('./describeFields', () => ({ readAiFields: vi.fn() }))
+const saved = vi.hoisted(() => ({ values: {} as Record<string, string | boolean> | null }))
+vi.mock('../../shared/useFormFields', async orig => ({ ...(await orig()), useFormValues: () => saved.values }))
+
+const DETAILS = JSON.stringify({ firstName: 'Jane', ssn: '123-45-6789' })
+const QUESTION = { id: 'q1', text: 'What county do you live in?', fields: ['county'], help: '', researchable: false }
+
+const fill = async (first: Parameters<typeof setup>[0] = []) => {
+  const user = userEvent.setup()
+  setup(first)
+  await user.click(await screen.findByRole('button', { name: 'Fill' }))
+  return user
+}
+
+describe('Fill: Undo for the last Fill', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    saved.values = {}
+    localStorage.setItem('pdf-helper.my-details', DETAILS)
+    vi.mocked(describe_.readAiFields).mockResolvedValue(fields)
+    vi.mocked(facts.listFacts).mockResolvedValue([{ id: 'k1', docId: 'd1', page: 2, edited: false, text: 'State: NY', source: 'Court letter' }])
+    vi.mocked(service.fillForm).mockReset().mockResolvedValue(reply({
+      values: { county: 'Jane', ssn: '[SSN]', state: 'ny' }, sources: { county: 'details', ssn: 'details' },
+    }))
+  })
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('the end message offers Undo; Undo takes back what Fill wrote and suggested and says Fill undone.', async () => {
+    const user = await fill()
+    await screen.findByText(/Check 2 answers/)
+    expect(seen.fields).toMatchObject({ name: 'Jane', county: 'Jane' })
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(await screen.findByText('Fill undone.')).toBeInTheDocument()
+    expect(seen.fields).toEqual({})
+    expect(seen.doc?.status).toEqual({})
+    expect(localStorage.getItem('pdf-helper.my-details')).toBe(DETAILS)
+  })
+
+  it('keeps a box she typed over after the Fill, and an answer saved in the PDF', async () => {
+    saved.values = { agree: true }
+    const user = await fill()
+    await screen.findByText(/Check 2 answers/)
+    act(() => seen.dispatch({ type: 'setField', name: 'county', value: 'Mercer' }))
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    await screen.findByText('Fill undone.')
+    expect(seen.fields).toEqual({ county: 'Mercer' })
+    expect(seen.doc?.status).toEqual({ county: { kind: 'typed' } })
+  })
+
+  it('with questions waiting, Undo closes the question card and drops them', async () => {
+    vi.mocked(service.fillForm).mockResolvedValue(reply({ values: { state: 'ny' }, questions: [QUESTION] }))
+    const user = await fill()
+    expect(await screen.findByText(/1 question to answer/)).toBeInTheDocument()
+    await waitFor(() => expect(seen.questions?.showing).toBe(true))
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    expect(await screen.findByText('Fill undone.')).toBeInTheDocument()
+    expect(seen.questions?.showing).toBe(false)
+    expect(seen.doc?.askedFields ?? []).toEqual([])
+    expect(screen.getByRole('button', { name: 'Fill' })).toBeEnabled()
+  })
+
+  it('no Undo when the Fill wrote nothing', async () => {
+    localStorage.removeItem('pdf-helper.my-details')
+    vi.mocked(service.fillForm).mockResolvedValue(reply())
+    await fill()
+    expect(await screen.findByText('Nothing new to fill. Tap the paper to add more.')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Undo' })).not.toBeInTheDocument()
+  })
+
+  it('an old Undo button does nothing once a new Fill began', async () => {
+    const user = await fill()
+    await screen.findByText(/Check 2 answers/)
+    const undo = screen.getByRole('button', { name: 'Undo' })
+    act(() => seen.dispatch({ type: 'fillBegin' }))
+    await user.click(undo)
+    expect(screen.queryByText('Fill undone.')).not.toBeInTheDocument()
+    expect(seen.fields).toMatchObject({ name: 'Jane', county: 'Jane' })
+  })
+})

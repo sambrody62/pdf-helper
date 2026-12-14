@@ -10,7 +10,7 @@ function fakeRun(status: Record<string, FieldStatus>, tally: Partial<Tally> = {}
   const doc = { name: 'a.pdf', bytes: new Uint8Array(), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [], status } as OpenDoc
   const r: Run = {
     doc: () => doc, saved: () => ({}), ready: async () => {}, dispatch: vi.fn(), signal: new AbortController().signal,
-    show: vi.fn(), say: vi.fn(), openPanel: vi.fn(), closeFill: vi.fn(), retry: vi.fn(), needCode: vi.fn(),
+    show: vi.fn(), say: vi.fn(), openPanel: vi.fn(), closeFill: vi.fn(), retry: vi.fn(), needCode: vi.fn(), undo: vi.fn(),
     session: { current: emptySession() }, tally: { current: { ...newTally(), ...tally } },
   }
   return r
@@ -24,6 +24,18 @@ describe('endRun: one message saying how the Fill went', () => {
     expect(said(r)).toEqual({ text: 'Check 2 answers we weren’t sure of. They’re marked on the paper.', tone: 'info' })
     expect(r.closeFill).toHaveBeenCalled()
     expect(r.openPanel).not.toHaveBeenCalled()
+  })
+
+  it('offers Undo once this Fill wrote or suggested something; answers waiting from an earlier Fill alone get none', () => {
+    const wrote = fakeRun({}, { wrote: 2 })
+    endRun(wrote)
+    expect(said(wrote)?.action).toEqual({ label: 'Undo', run: wrote.undo })
+    const suggested = fakeRun({ a: REVIEW }, { waiting: new Set(['a']) })
+    endRun(suggested)
+    expect(said(suggested)?.action?.label).toBe('Undo')
+    const earlier = fakeRun({ a: REVIEW })
+    endRun(earlier)
+    expect(said(earlier)?.action).toBeUndefined()
   })
 
   it('says it for one answer', () => {
@@ -43,7 +55,7 @@ describe('endRun: one message saying how the Fill went', () => {
   it('never says All set when the AI didn’t run because she cancelled the access code', () => {
     const wrote = fakeRun({}, { wrote: 2, noAi: true })
     endRun(wrote)
-    expect(said(wrote)).toEqual({ text: 'Filled what’s saved on this device. The AI didn’t fill the rest.', tone: 'info' })
+    expect(said(wrote)).toEqual({ text: 'Filled what’s saved on this device. The AI didn’t fill the rest.', tone: 'info', action: { label: 'Undo', run: wrote.undo } })
     const none = fakeRun({}, { noAi: true })
     endRun(none)
     expect(said(none)?.text).toBe('The AI didn’t fill anything. Press Fill to try again.')

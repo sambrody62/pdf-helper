@@ -37,6 +37,8 @@ export interface Run extends Target {
   retry: () => void
   /** The AI needs an access code: ask for it, then go on with this step. */
   needCode: () => void
+  /** Undo for the last Fill: takes back what it wrote and drops its questions. */
+  undo: () => void
   session: { current: Session }
   tally: { current: Tally }
 }
@@ -52,6 +54,12 @@ function fail(r: Run, text: string, canRetry: boolean) {
 function record(r: Run, done: { wrote: number; waiting: string[] }) {
   r.tally.current.wrote += done.wrote
   done.waiting.forEach(n => r.tally.current.waiting.add(n))
+}
+
+/** An Undo button for the message, once this Fill wrote or suggested something. */
+function undoable(r: Run): Pick<Notice, 'action'> {
+  const t = r.tally.current
+  return t.wrote || t.waiting.size ? { action: { label: 'Undo', run: r.undo } } : {}
 }
 
 /**
@@ -74,10 +82,11 @@ export function endRun(r: Run) {
   r.closeFill()
   const check = waiting ? toCheck(waiting) : ''
   const warning = [t.offline && OFFLINE, t.twoPeople && TWO_PEOPLE].filter(Boolean).join(' ')
-  if (warning) r.say({ text: [warning, check].filter(Boolean).join(' '), tone: 'warning' })
-  else if (check) r.say({ text: check, tone: 'info' })
-  else if (t.noAi) r.say({ text: t.wrote ? NO_AI_WROTE : NO_AI, tone: 'info' })
-  else r.say({ text: t.wrote ? allSet(!!doc?.overlays.some(o => o.kind === 'signature')) : NOTHING_NEW, tone: 'success' })
+  const undo = undoable(r)
+  if (warning) r.say({ text: [warning, check].filter(Boolean).join(' '), tone: 'warning', ...undo })
+  else if (check) r.say({ text: check, tone: 'info', ...undo })
+  else if (t.noAi) r.say({ text: t.wrote ? NO_AI_WROTE : NO_AI, tone: 'info', ...undo })
+  else r.say({ text: t.wrote ? allSet(!!doc?.overlays.some(o => o.kind === 'signature')) : NOTHING_NEW, tone: 'success', ...undo })
 }
 
 /**
@@ -95,7 +104,7 @@ export async function aiRound(r: Run, keep?: Question[], last = false) {
     r.show({ step: 'asking', questions })
     r.closeFill()
     const waiting = waitingIn(r)
-    r.say({ text: [toAnswer(questions.length), waiting && checkFirst(waiting)].filter(Boolean).join(' '), tone: 'info' })
+    r.say({ text: [toAnswer(questions.length), waiting && checkFirst(waiting)].filter(Boolean).join(' '), tone: 'info', ...undoable(r) })
   } catch (e) {
     if (r.signal.aborted) return
     if (e instanceof AiServiceError && e.code === 'code') return r.needCode()
