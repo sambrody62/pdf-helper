@@ -43,9 +43,9 @@ export async function readPhotoLines(pdf: PDFDocumentProxy): Promise<PhotoLine[]
 }
 
 /** Writing on a photo line is this share of the clear room over it, kept between the sizes printed forms use. */
-const ROOM_SHARE = 0.6
+const ROOM_SHARE = 0.5
 const MIN_SIZE = 8
-const MAX_SIZE = 14
+const MAX_SIZE = 12
 
 /** One page's photo lines as drawn lines in page units (y going up), each sized to the room over it. */
 export function photoRules(lines: PhotoLine[], width: number, height: number): Rule[] {

@@ -35,7 +35,7 @@ export function CornerEditor({ photo, quad, onChange }: Props) {
   }
 
   return (
-    <div className="photo-corners" ref={box} style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc((100vh - 290px) * ${w / h}))` }}>
+    <div className="photo-corners" ref={box} style={{ aspectRatio: `${w} / ${h}`, width: `min(100%, calc((100vh - 330px) * ${w / h}))` }}>
       <img src={photo.url} alt="Your picture of the paper" />
       <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" aria-hidden="true">
         <polygon points={quad.map(p => `${p.x},${p.y}`).join(' ')} />

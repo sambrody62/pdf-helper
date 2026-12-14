@@ -32,10 +32,10 @@ describe('photoRules', () => {
     expect(rule).toMatchObject({ x1: 60, x2: 300, y: 400 })
   })
 
-  it('sizes the writing to the clear room over the line, between 8 and 14', () => {
+  it('sizes the writing to half the clear room over the line, between 8 and 12', () => {
     const size = (room: number) => photoRules([{ ...line, room }], 600, 800)[0].size
-    expect(size(20 / 800)).toBeCloseTo(12, 6)
+    expect(size(20 / 800)).toBeCloseTo(10, 6)
     expect(size(5 / 800)).toBe(8)
-    expect(size(60 / 800)).toBe(14)
+    expect(size(60 / 800)).toBe(12)
   })
 })

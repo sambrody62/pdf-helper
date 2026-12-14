@@ -133,8 +133,8 @@ describe('readBlanks', () => {
     const [first, second] = fields.map(f => f.box)
     expect(first.x * 600).toBeCloseTo(120, 0)
     expect(first.w * 600).toBeCloseTo(240, 0)
-    // The writing sits just over the line, 12 tall (0.6 of the room), so the box is 1.3 × 12.
-    expect(first.h * 800).toBeCloseTo(15.6, 1)
+    // The writing sits just over the line, 10 tall (half the room), so the box is 1.3 × 10.
+    expect(first.h * 800).toBeCloseTo(13, 1)
     expect(second.h * 800).toBeCloseTo(1.3 * 8, 1)
     expect(await readSignLines(pdf)).toEqual([])
   })
