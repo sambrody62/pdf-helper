@@ -10,7 +10,7 @@ const WIDTH = 1200
 const MAX_BYTES = 1_400_000
 
 /** A canvas as base64 JPEG (no "data:" prefix), small enough for the service. */
-function toJpeg(canvas: HTMLCanvasElement): string {
+export function toJpeg(canvas: HTMLCanvasElement): string {
   let data = ''
   for (const quality of [0.8, 0.6, 0.4]) {
     data = canvas.toDataURL('image/jpeg', quality).split(',')[1] ?? ''

@@ -2,6 +2,7 @@ import { AiServiceError } from '../../shared/aiService'
 import type { Notice } from '../../shared/notice/NoticeContext'
 import type { PanelRequest } from '../../shared/panels/types'
 import type { PDFDocumentProxy } from '../../shared/pdfjs'
+import { readPicturesChoice } from '../../shared/photoReadChoice'
 import type { ServiceAnswer } from '../../shared/aiService'
 import { askRound, evidenceOf, newSession, type Session } from './aiSession'
 import { applyRows, type Applied, type Target } from './applyRows'
@@ -56,6 +57,14 @@ const NO_EVIDENCE: Evidence = { details: [], replies: [], told: [], papers: [], 
 function fail(r: Run, text: string, canRetry: boolean) {
   r.show({ step: 'idle' })
   r.say({ text, tone: 'error', ...(canRetry ? { action: { label: 'Try again', run: r.retry } } : {}) })
+}
+
+/** A photo page nobody read yet: the first time, ask whether the AI may read it; after "Not now", offer it. */
+function askToRead(r: Run) {
+  r.show({ step: 'idle' })
+  const read = () => r.openPanel({ id: 'read' })
+  if (!readPicturesChoice()) return read()
+  r.say({ text: PHOTO_ONLY, tone: 'info', action: { label: 'Read the picture', run: read } })
 }
 
 function record(r: Run, done: Applied) {
@@ -125,7 +134,7 @@ const offline = () => typeof navigator !== 'undefined' && navigator.onLine === f
 
 async function readFields(r: Run, pdf: PDFDocumentProxy, sources: number[]): Promise<AiField[] | null> {
   try {
-    return await readAiFields(pdf, sources)
+    return await readAiFields(pdf, sources, r.doc()?.photoRead)
   } catch {
     fail(r, CANT_READ, true)
     return null
@@ -141,9 +150,9 @@ export async function firstRound(r: Run, pdf: PDFDocumentProxy | null, sources: 
   r.show({ step: 'working', text: READING })
   const read = await readFields(r, pdf, sources)
   if (!read || r.signal.aborted) return
-  // Lines found in a photo are left to her: neither her details nor the AI can tell what they ask.
+  // Lines in a photo the AI hasn't read are left to her: neither her details nor the AI can tell what they ask.
   const fields = read.filter(f => !f.photo)
-  if (fields.every(f => f.readOnly)) return fail(r, read.some(f => f.photo) ? PHOTO_ONLY : NO_BOXES, false)
+  if (fields.every(f => f.readOnly)) return read.some(f => f.photo) ? askToRead(r) : fail(r, NO_BOXES, false)
   await r.ready()
   if (r.signal.aborted) return
   const local = detailRows(fields)

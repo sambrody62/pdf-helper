@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AccessCodeStep } from '../shared/AccessCodeStep'
 import { getAccessCode } from '../shared/aiService'
+import { readPicturesChoice, setReadPicturesChoice } from '../shared/photoReadChoice'
 import { useNotice } from '../shared/notice/NoticeContext'
 import { Button, Icon } from '../shared/pdf-ui'
 
@@ -27,6 +28,16 @@ function ChangeCode() {
   )
 }
 
+/** Once she answered "Read the picture", she can have it asked again. */
+function AskAgain() {
+  const [answered, setAnswered] = useState(() => readPicturesChoice() !== null)
+  const [forgot, setForgot] = useState(false)
+  if (forgot) return <p role="status">We’ll ask before the AI reads a picture.</p>
+  if (!answered) return null
+  const forget = () => { setReadPicturesChoice(null); setAnswered(false); setForgot(true) }
+  return <Button tone="quiet" onClick={forget}>Ask before reading a picture</Button>
+}
+
 /** The five Help lines from the mockup, pointing at where each thing is, then Change access code. */
 export function HelpPanel() {
   return (
@@ -37,6 +48,7 @@ export function HelpPanel() {
       <p><strong>Sign</strong> adds your signature. <strong>Send</strong> saves your PDF. Its More button has Email, pictures and Word.</p>
       <p><Icon name="lock" /> Private numbers stay on this device.</p>
       <ChangeCode />
+      <AskAgain />
     </div>
   )
 }

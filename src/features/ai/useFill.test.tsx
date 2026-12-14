@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import * as service from '../../shared/aiService'
 import { AiServiceError } from '../../shared/aiService'
@@ -158,11 +158,31 @@ describe('Fill: the AI part', () => {
     expect(service.fillForm).not.toHaveBeenCalled()
   })
 
-  it('on a photo page, says Fill can\'t read a picture yet and asks nothing of the AI', async () => {
+  it('on a photo page not read yet, asks once whether the AI may read the picture, and asks nothing of the AI', async () => {
     vi.mocked(describe_.readAiFields).mockResolvedValue([{ name: 'blank:p0:1@1,1,1,1', type: 'text', page: 1, label: 'Blank 1 on page 1', photo: true }])
     await fill()
-    expect(await screen.findByText('Fill can’t read a picture yet. Tap each line to type.')).toBeInTheDocument()
+    await waitFor(() => expect(seen.panel).toEqual({ id: 'read' }))
     expect(service.fillForm).not.toHaveBeenCalled()
+  })
+
+  it('on a photo page she chose not to send, says Fill can\'t read it yet and offers Read the picture', async () => {
+    localStorage.setItem('pdf-helper.read-pictures', 'no')
+    vi.mocked(describe_.readAiFields).mockResolvedValue([{ name: 'blank:p0:1@1,1,1,1', type: 'text', page: 1, label: 'Blank 1 on page 1', photo: true }])
+    const user = await fill()
+    expect(await screen.findByText('Fill can’t read a picture yet. Tap each line to type.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Read the picture' }))
+    expect(seen.panel).toEqual({ id: 'read' })
+    expect(service.fillForm).not.toHaveBeenCalled()
+    localStorage.clear()
+  })
+
+  it('reads the boxes with what the AI read on the photo pages this visit', async () => {
+    const user = await fill()
+    await waitFor(() => expect(service.fillForm).toHaveBeenCalled())
+    const read = { lines: [], boxes: [] }
+    act(() => seen.dispatch({ type: 'photoRead', file: seen.doc!.bytes, source: 0, read }))
+    await user.click(screen.getByRole('button', { name: /^Fill/ }))
+    await waitFor(() => expect(describe_.readAiFields).toHaveBeenLastCalledWith(expect.anything(), expect.anything(), { 0: read }))
   })
 
   it('keeps photo lines away from the AI when the PDF also has real boxes', async () => {
