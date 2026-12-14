@@ -1,18 +1,19 @@
 import { describe, expect, it } from 'vitest'
 import { PDFDocument } from 'pdf-lib'
-import { decodePhotoLines, encodePhotoLines, photoRules, readPhotoLines, writePhotoLines } from './photoLines'
+import { decodePhotoLines, encodePhotoLines, photoRules, readPhotoLines, readPhotoNote, writePhotoLines } from './photoLines'
+import { IDENTITY, type Matrix } from './matrix'
 import { loadPdfjs } from './formPdf.testUtils'
 
 const line = { x1: 0.1, x2: 0.5, y: 0.5, room: 0.03 }
 
 describe('photo lines in a PDF', () => {
   it('round-trips each page’s lines through the words kept in the file', () => {
-    expect(decodePhotoLines(encodePhotoLines([[line], []]))).toEqual([[line], []])
+    expect(decodePhotoLines(encodePhotoLines([[line], [], null]))).toEqual([[line], [], null])
   })
 
   it('reads nothing from words that are not lines', () => {
     expect(decodePhotoLines('not json')).toEqual([])
-    expect(decodePhotoLines('{"v":1,"pages":[[{"x1":"a"}]]}')).toEqual([[]])
+    expect(decodePhotoLines('{"v":1,"pages":[[{"x1":"a"}],7]}')).toEqual([[], null])
     expect(decodePhotoLines(undefined)).toEqual([])
   })
 
@@ -24,18 +25,37 @@ describe('photo lines in a PDF', () => {
     writePhotoLines(doc, [[line]])
     expect(await readPhotoLines(await loadPdfjs(await doc.save()))).toEqual([[line]])
   })
+
+  it('reads the note back with pdf-lib too, so a saved copy can carry it', async () => {
+    const doc = await PDFDocument.create()
+    expect(readPhotoNote(doc)).toEqual([])
+    writePhotoLines(doc, [null, [line]])
+    expect(readPhotoNote(await PDFDocument.load(await doc.save()))).toEqual([null, [line]])
+  })
 })
 
 describe('photoRules', () => {
+  const VIEW = [0, 0, 600, 800]
   it('turns page fractions into drawn lines in page units, y going up', () => {
-    const [rule] = photoRules([line], 600, 800)
+    const [rule] = photoRules([line], VIEW, IDENTITY)
     expect(rule).toMatchObject({ x1: 60, x2: 300, y: 400 })
   })
 
-  it('sizes the writing to half the clear room over the line, between 8 and 12', () => {
-    const size = (room: number) => photoRules([{ ...line, room }], 600, 800)[0].size
-    expect(size(20 / 800)).toBeCloseTo(10, 6)
-    expect(size(5 / 800)).toBe(8)
-    expect(size(60 / 800)).toBe(12)
+  it('follows the page as shown: turned upside down, a line moves and stays a line; turned on its side, it is no line to write on', () => {
+    const flipped: Matrix = [-1, 0, 0, -1, 600, 800]
+    expect(photoRules([{ ...line, y: 0.25 }], VIEW, flipped)[0]).toMatchObject({ x1: 300, x2: 540, y: 200 })
+    expect(photoRules([line], VIEW, [0, 1, -1, 0, 800, 0])).toEqual([])
+  })
+
+  it('writes one size on a page: half the usual clear room over its lines, between 8 and 12', () => {
+    const sizes = (rooms: number[]) => photoRules(rooms.map(r => ({ ...line, room: r / 800 })), VIEW, IDENTITY).map(r => r.size)
+    expect(sizes([20])).toEqual([10])
+    expect(sizes([5])).toEqual([8])
+    expect(sizes([60])).toEqual([12])
+    // Most lines have room for 12; a cramped one shrinks, a roomy one doesn't grow.
+    expect(sizes([30, 30, 18, 40])).toEqual([12, 12, 9, 12])
+    expect(sizes([20, 30, 40])).toEqual([10, 12, 12])
+    // Lines set close together keep one small size, even where one has more room.
+    expect(sizes([16, 16, 30])).toEqual([8, 8, 8])
   })
 })

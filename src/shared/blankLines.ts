@@ -57,7 +57,7 @@ const overlap = (a1: number, a2: number, b1: number, b2: number) => Math.max(0, 
 const ARROW = /^[\s►▶➤→]+$/
 
 /** Words or underscores written on top of a drawn line: it underlines them. */
-function underlines(r: Rule, w: Piece): boolean {
+export function underlines(r: Rule, w: Piece): boolean {
   if (ARROW.test(w.str)) return false
   const rise = w.y - r.y
   return rise >= -1 && rise <= 0.35 * w.size + 1 && overlap(r.x1, r.x2, w.x1, w.x2) > 0.5 * Math.min(r.x2 - r.x1, w.x2 - w.x1)
