@@ -1,0 +1,5 @@
+/* The box hugs the video exactly, so the guide covers the part of the picture that gets kept. */
+.cam-view { position: relative; width: fit-content; max-width: 100%; margin: 0 auto; background: #000; border-radius: var(--ph-radius-control); overflow: hidden; }
+/* Tall as the screen allows while the words and buttons still fit (1366x768 Chromebook). */
+.cam-view video { display: block; max-width: 100%; max-height: max(200px, calc(100vh - 250px)); }
+.cam-guide { position: absolute; border: 3px solid var(--ph-blue); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.35); }
