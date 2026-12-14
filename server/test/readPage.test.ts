@@ -55,6 +55,7 @@ describe('/v1/read-page', () => {
     expect(system).toMatch(/Social Security/)
     expect(system).toMatch(/Never invent/)
     expect(system).toMatch(/""/)
+    expect(system).toMatch(/red numbers/)
   })
 
   it('keeps only lines it was asked about, once each, with known kinds, and hides numbers copied into words', async () => {
