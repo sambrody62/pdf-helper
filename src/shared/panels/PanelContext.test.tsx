@@ -115,3 +115,22 @@ describe('panels', () => {
     expect(screen.getByRole('button', { name: 'Help' })).toHaveFocus()
   })
 })
+
+describe('showIfNone', () => {
+  it('opens a panel only when none is open, even before the screen catches up', () => {
+    let api: ReturnType<typeof usePanels> | null = null
+    function Grab() { api = usePanels(); return <p>{api.panel?.id ?? 'none'}</p> }
+    renderWithEscape(<PanelProvider><Grab /></PanelProvider>)
+    let shown: boolean[] = []
+    act(() => {
+      api!.show({ id: 'welcome' })
+      shown = [api!.showIfNone({ id: 'read' })]
+    })
+    expect(shown).toEqual([false])
+    expect(screen.getByText('welcome')).toBeInTheDocument()
+    act(() => api!.close())
+    act(() => { shown.push(api!.showIfNone({ id: 'read' })) })
+    expect(shown).toEqual([false, true])
+    expect(screen.getByText('read')).toBeInTheDocument()
+  })
+})

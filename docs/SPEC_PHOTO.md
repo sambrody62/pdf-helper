@@ -75,7 +75,9 @@ saved photo form can be opened again and filled on.
 
 ## Reading the picture (`read/`, `src/shared/photoRead*.ts`, `POST /v1/read-page`)
 - When a PDF with photo pages nobody read is open (and no panel is up), `useReadOffer` (src/app) opens
-  `{id:'read'}` "Read the picture" once per file. Fill on a PDF whose only boxes are unread photo lines does
+  `{id:'read'}` "Read the picture" once per file, with `showIfNone` so it never replaces another panel. It
+  waits while one is open (Welcome for a first-time user) and counts as offered only once its own panel
+  closes; if Welcome opens over it, it comes back when Welcome closes. Fill on a PDF whose only boxes are unread photo lines does
   the same the first time; after "Not now" it says "Fill can’t read a picture yet. Tap each line to type."
   with a "Read the picture" button.
 - `ReadPanel` asks: "To fill this form, the AI needs to read the picture. The picture is sent to our AI
