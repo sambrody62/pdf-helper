@@ -25,6 +25,11 @@ describe('pagesToRead', () => {
     expect((await pagesToRead(await doc.save())).map(p => p.source)).toEqual([0])
   })
 
+  it('never sends a photo page she deleted', async () => {
+    const bytes = await photoPdf([{ jpeg: tinyJpeg(), aspect: 0.77, lines: [line] }, { jpeg: tinyJpeg(), aspect: 0.77, lines: [line] }])
+    expect((await pagesToRead(bytes, undefined, [1])).map(p => p.source)).toEqual([1])
+  })
+
   it('finds nothing to read in a PDF with no photo pages, or a photo note but no picture', async () => {
     const doc = await PDFDocument.create()
     doc.addPage([612, 792])

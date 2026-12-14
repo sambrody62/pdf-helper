@@ -11,15 +11,15 @@ import { pagesToRead } from '../features/photo'
 export function useReadOffer(bytes: Uint8Array) {
   const { state } = useDoc()
   const { panel, show } = usePanels()
-  const readings = useRef(state.doc?.photoRead)
-  readings.current = state.doc?.photoRead
+  const doc = useRef(state.doc)
+  doc.current = state.doc
   const offered = useRef<Uint8Array | null>(null)
   const busy = panel !== null
   useEffect(() => {
     if (busy || offered.current === bytes || readPicturesChoice() === 'no') return
     let live = true
     // A file pdf-lib can't read has nothing to offer; tapping to type still works.
-    pagesToRead(bytes, readings.current).then(pages => {
+    pagesToRead(bytes, doc.current?.photoRead, doc.current?.pages.map(p => p.source)).then(pages => {
       if (!live) return
       offered.current = bytes
       if (pages.length) show({ id: 'read' })

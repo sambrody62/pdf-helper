@@ -20,12 +20,16 @@ function pageJpeg(page: PDFPage): Uint8Array | null {
   return best
 }
 
-/** Photo pages with lines and no reading (this visit's `readings`, or one the file carries), in page order. */
-export async function pagesToRead(bytes: Uint8Array, readings?: Record<number, PageRead>): Promise<PageToRead[]> {
+/**
+ * Photo pages with lines and no reading (this visit's `readings`, or one the file carries), in page order.
+ * `kept`: the pages still in her document (by original index); a page she deleted is never sent.
+ */
+export async function pagesToRead(bytes: Uint8Array, readings?: Record<number, PageRead>, kept?: number[]): Promise<PageToRead[]> {
   const doc = await PDFDocument.load(bytes, { ignoreEncryption: true, updateMetadata: false })
   const note = readPhotoNote(doc)
   return note.pages.flatMap((lines, source) => {
     if (!lines?.length || readings?.[source] || note.read[source] || source >= doc.getPageCount()) return []
+    if (kept && !kept.includes(source)) return []
     const jpeg = pageJpeg(doc.getPage(source))
     return jpeg ? [{ source, lines, jpeg }] : []
   })
