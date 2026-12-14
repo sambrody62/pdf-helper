@@ -16,7 +16,8 @@ export function menuItems({ pick, askClose, showPanel, hasNotes, undoFill }: Wir
   return [
     { id: 'open', label: 'Open', icon: 'folder', onPick: pick },
     { id: 'close', label: 'Close PDF', icon: 'close', onPick: askClose },
-    ...(undoFill ? [{ id: 'undo-fill', label: 'Undo last Fill', icon: 'rotate' as const, onPick: undoFill }] : []),
+    // The item goes away once used, so focus goes back to More.
+    ...(undoFill ? [{ id: 'undo-fill', label: 'Undo last Fill', icon: 'rotate' as const, onPick: (opener: HTMLElement | null) => { undoFill(); opener?.focus() } }] : []),
     { id: 'pages', label: 'Pages', icon: 'pages', onPick: opener => showPanel({ id: 'pages' }, opener) },
     { id: 'notes', label: hasNotes ? 'Instructions and notes' : 'Add instructions', icon: 'file', onPick: opener => showPanel({ id: 'notes' }, opener) },
     { id: 'you', label: 'You · details & papers', icon: 'user', onPick: opener => showPanel({ id: 'you' }, opener) },

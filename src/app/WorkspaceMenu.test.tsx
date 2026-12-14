@@ -69,6 +69,7 @@ describe('the ••• menu', () => {
     screen.getByRole('menuitem', { name: 'Undo last Fill' }).focus()
     await user.keyboard('{Enter}')
     expect(await screen.findByText('Fill undone.')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus()
     expect(live.state!.doc!.fields).toEqual({ City: 'Austin' })
     await user.click(screen.getByRole('button', { name: 'More' }))
     expect(menuNames()).not.toContain('Undo last Fill')
