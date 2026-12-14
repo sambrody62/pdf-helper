@@ -2,6 +2,7 @@
 // lines found in the photo travel inside the PDF: a JSON note in the file's
 // info under PHOTO_LINES_KEY, one list per page. readBlanks turns them into
 // drawn lines (Rule) and reads them like any other blank line.
+import { PDFDict, PDFHexString, PDFName, type PDFDocument } from 'pdf-lib'
 import type { PDFDocumentProxy } from 'pdfjs-dist'
 import type { Rule } from './blankRules'
 
@@ -12,6 +13,12 @@ export const PHOTO_LINES_KEY = 'PdfHelperPhotoLines'
 
 /** The note for every page's lines, kept in the PDF's info. */
 export const encodePhotoLines = (pages: PhotoLine[][]): string => JSON.stringify({ v: 1, pages })
+
+/** Keep every page's lines in the PDF's info (pdf-lib makes the info when it creates a PDF). */
+export function writePhotoLines(doc: PDFDocument, pages: PhotoLine[][]): void {
+  const info = doc.context.lookup(doc.context.trailerInfo.Info, PDFDict)
+  info.set(PDFName.of(PHOTO_LINES_KEY), PDFHexString.fromText(encodePhotoLines(pages)))
+}
 
 const isLine = (l: unknown): l is PhotoLine =>
   !!l && typeof l === 'object' && ['x1', 'x2', 'y', 'room'].every(k => typeof (l as Record<string, unknown>)[k] === 'number')

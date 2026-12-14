@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PDFDocument, PDFHexString, PDFName } from 'pdf-lib'
-import { PHOTO_LINES_KEY, decodePhotoLines, encodePhotoLines, photoRules, readPhotoLines } from './photoLines'
+import { PDFDocument } from 'pdf-lib'
+import { decodePhotoLines, encodePhotoLines, photoRules, readPhotoLines, writePhotoLines } from './photoLines'
 import { loadPdfjs } from './formPdf.testUtils'
 
 const line = { x1: 0.1, x2: 0.5, y: 0.5, room: 0.03 }
@@ -21,7 +21,7 @@ describe('photo lines in a PDF', () => {
     doc.addPage([612, 792])
     const plain = await loadPdfjs(await doc.save())
     expect(await readPhotoLines(plain)).toEqual([])
-    doc.getInfoDict().set(PDFName.of(PHOTO_LINES_KEY), PDFHexString.fromText(encodePhotoLines([[line]])))
+    writePhotoLines(doc, [[line]])
     expect(await readPhotoLines(await loadPdfjs(await doc.save()))).toEqual([[line]])
   })
 })

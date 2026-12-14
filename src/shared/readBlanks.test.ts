@@ -1,9 +1,9 @@
 import { describe, it, expect } from 'vitest'
-import { PDFDocument, PDFHexString, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFString, StandardFonts, degrees, rgb, type PDFFont } from 'pdf-lib'
 import { readBlanks, readSignLines } from './readBlanks'
 import { loadPdfjs } from './formPdf.testUtils'
 import { frameOf, toPdf } from './buildPdfOverlays'
-import { PHOTO_LINES_KEY, encodePhotoLines } from './photoLines'
+import { writePhotoLines } from './photoLines'
 
 const width = (font: PDFFont, s: string, size: number) =>
   Array.from(s).reduce((n, c) => n + font.widthOfTextAtSize(c, size), 0)
@@ -126,8 +126,7 @@ describe('readBlanks', () => {
     const doc = await PDFDocument.create()
     doc.addPage([600, 800])
     doc.addPage([600, 800])
-    const note = encodePhotoLines([[], [{ x1: 0.2, x2: 0.6, y: 0.5, room: 20 / 800 }, { x1: 0.2, x2: 0.6, y: 0.7, room: 0.005 }]])
-    doc.getInfoDict().set(PDFName.of(PHOTO_LINES_KEY), PDFHexString.fromText(note))
+    writePhotoLines(doc, [[], [{ x1: 0.2, x2: 0.6, y: 0.5, room: 20 / 800 }, { x1: 0.2, x2: 0.6, y: 0.7, room: 0.005 }]])
     const pdf = await loadPdfjs(await doc.save())
     const fields = await readBlanks(pdf)
     expect(fields.map(f => [f.label, f.source])).toEqual([['Blank 1 on page 2', 1], ['Blank 2 on page 2', 1]])
