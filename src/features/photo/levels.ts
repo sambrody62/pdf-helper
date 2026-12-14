@@ -20,16 +20,15 @@ function level(grey: Uint8Array, share: number): number {
   return 255
 }
 
-/** Pictures with less spread than this between ink and paper are left alone. */
-const MIN_SPREAD = 40
+/** Paper darker than this is too dark to tell from the table; it is left alone. */
+const MIN_PAPER = 60
 
-/** Stretch the picture so most of the paper turns white and the darkest ink black, for easier reading. Changes `data` in place. */
+/** Brighten the picture so most of the paper turns white, for easier reading; black stays black. Changes `data` in place. */
 export function whiten(data: Uint8ClampedArray): void {
-  const grey = toGrey(data)
-  const ink = level(grey, 0.02), paper = level(grey, 0.9)
-  if (paper - ink < MIN_SPREAD) return
-  const scale = 255 / (paper - ink)
+  const paper = level(toGrey(data), 0.9)
+  if (paper < MIN_PAPER || paper >= 255) return
+  const scale = 255 / paper
   for (let i = 0; i < data.length; i += 4) {
-    for (let c = 0; c < 3; c++) data[i + c] = (data[i + c] - ink) * scale
+    for (let c = 0; c < 3; c++) data[i + c] = data[i + c] * scale
   }
 }
