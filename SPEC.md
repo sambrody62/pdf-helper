@@ -210,18 +210,18 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 - `SignBody({ targetBox? })`, the Sign panel's body (dock Sign). No window or Escape of its own.
   Saved signatures (click one → `setTool({kind:'signature', dataUrl, aspect})` and close the panel; with `targetBox`
   it goes on that line instead, `signatureOnBox`, and says "Signature added. Drag it to move it."),
-  "Add a signature" with two ways (the camera view widens the panel to 720 px, and at 1100 px and wider the stage makes room with `padding-right: 746px`):
-  - **Draw**: canvas pad with pointer events (finger, stylus, trackpad), smooth
-    lines, "Clear", "Use this".
-  - **Camera**: `getUserMedia` (prefer back camera on tablets; any camera is fine), live preview with a guide
-    box, "Take picture". Then remove the paper: pure `extractInk(imageData) → ImageData` (grayscale, automatic
-    threshold such as Otsu, smooth alpha from darkness so edges aren't jagged, ink near-black, paper → transparent)
-    and `trimToInk(imageData, pad)` → bounding box crop. Show the result on a checkered background to keep or
-    retake. Plain messages for "no camera" and "camera blocked".
-- Saved signatures stored in IndexedDB (raw IDB, small wrapper): name, PNG data
-  URL, aspect, created date. Rename and delete (in-app "Are you sure?").
-  "Back up my signatures" saves a `.json` file with `saveFile`; "Load a backup"
-  reads one back (validated; bad files get a plain message).
+  "Add a signature" with three ways (the camera view widens the panel to `--sig-wide`, 720 px capped at 100vw − 580 px from 1100 px, with the stage and dock moved left of it):
+  - **Draw**: canvas pad with pointer events (finger, stylus, trackpad), smooth lines, "Clear", "Use this".
+  - **Type your name**: name box focused, prefilled with My details' first + last name (`cleanName`: NFC, trimmed, spaces squeezed). Exactly
+    3 bundled SIL OFL fonts (`typedStyles`: Fancy = Great Vibes, Neat = Dancing Script, Casual = Caveat), one `fonts/<id>-<subset>.woff2` per
+    letter set (latin, latin-ext, + vietnamese/cyrillic where present; ranges in `fontRanges`; `OFL-*.txt`; precached), stacked buttons for each
+    style that `canWrite` every letter (else "We can't write some of these letters. Please draw it."; last pick marked). Tap (aria-busy) →
+    `drawTypedName`: `fonts.load` + per-letter stand-in width check, else no picture; 160 px, trimmed PNG, saved like a drawn one. Plus the warning.
+  - **Camera**: `getUserMedia` (prefer back camera on tablets; any camera is fine), live preview with a guide box, "Take picture".
+    Then remove the paper: pure `extractInk(imageData) → ImageData` (grayscale, automatic threshold such as Otsu, smooth alpha from
+    darkness, ink → near-black, paper → clear), `trimToInk` crop; checkered preview to keep or retake; "no camera"/"blocked" messages.
+- Saved signatures stored in IndexedDB (raw IDB, small wrapper): name, PNG data URL, aspect, created date. Rename and delete
+  (in-app "Are you sure?"). "Back up my signatures" saves a `.json` file with `saveFile`; "Load a backup" reads one back (validated).
 
 ### pages — `PagesPanel`
 - The Pages panel's body (••• → Pages; starts closed), after the mockup's Pages panel. The kit's
