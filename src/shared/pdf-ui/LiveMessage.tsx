@@ -9,9 +9,9 @@ export interface LiveMessageNotice {
 
 type Props = { notice: LiveMessageNotice | null; onDismiss: () => void }
 
-/** The pill itself. Warnings and errors get an X, and an action button when given. */
+/** The pill itself, with its action button when given. Every message that stays on screen gets an X. */
 function Pill({ notice: { text, tone, action }, onDismiss }: Props & { notice: LiveMessageNotice }) {
-  const stays = tone === 'warning' || tone === 'error'
+  const stays = tone !== 'success' || !!action
   return (
     <div className="ph-message" data-tone={tone}>
       <span className="ph-message__text">{text}</span>

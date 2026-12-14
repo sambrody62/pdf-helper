@@ -1,6 +1,7 @@
 import type { DocAction } from '../../shared/docReducer'
 import { taken } from '../../shared/docStatus'
 import type { SourcedValue } from '../../shared/fieldStatus'
+import { isHers } from '../../shared/fillUndo'
 import { loadDetails } from '../../shared/myDetails'
 import { putBackPrivate } from '../../shared/privateNumbers'
 import type { FieldValues, OpenDoc } from '../../shared/types'
@@ -16,6 +17,8 @@ export interface Target {
   dispatch: (a: DocAction) => void
   signal: AbortSignal
 }
+
+export interface Applied { wrote: number; waiting: string[]; undoable: number }
 
 const FRESH_MS = 600
 
@@ -42,11 +45,11 @@ function markFresh(name: string) {
  * Puts rows on the paper. Boxes she typed, or that already have an answer (even one saved in the PDF),
  * are left alone. Her private numbers go back in on this device. Sure rows write in one by one, in the
  * form's order (`show`: the first is brought into view); then the rest wait on the paper as suggestions.
- * Gives how many were written and which wait.
+ * Gives how many were written, which wait, and how many of both Undo could take back (not her own replies).
  */
-export async function applyRows(rows: Suggestion[], ev: Evidence, order: AiField[], to: Target, show = false): Promise<{ wrote: number; waiting: string[] }> {
+export async function applyRows(rows: Suggestion[], ev: Evidence, order: AiField[], to: Target, show = false): Promise<Applied> {
   const doc = to.doc()
-  if (!doc) return { wrote: 0, waiting: [] }
+  if (!doc) return { wrote: 0, waiting: [], undoable: 0 }
   const free = rows.filter(r => !taken(doc, r.field.name, to.saved()))
   const raw: FieldValues = Object.fromEntries(free.map(r => [r.field.name, r.value]))
   // All the form's boxes, so a number split over parts she partly typed still splits right.
@@ -66,5 +69,6 @@ export async function applyRows(rows: Suggestion[], ev: Evidence, order: AiField
   if (show && first) reveal(first.name, page ? doc.pages[page - 1]?.id : undefined)
   await writeInOrder(sure, to.dispatch, to.signal, markFresh)
   if (check.length && !to.signal.aborted) to.dispatch({ type: 'suggest', rows: check })
-  return { wrote: sure.length, waiting: check.map(c => c.name) }
+  const undoable = [...sure.map(p => p.row), ...check].filter(r => !isHers(r.source)).length
+  return { wrote: sure.length, waiting: check.map(c => c.name), undoable }
 }

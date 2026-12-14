@@ -8,6 +8,7 @@ import { useSaveRequest } from '../shared/saveRequest'
 import { useNotesFor } from '../shared/useFormNotes'
 import { OpenScreen, FileHost, PageList, Pager, useFileActions, type BlankTap } from '../features/viewer'
 import { Chooser, FormFieldLayer, OverlayLayer, SignSpots } from '../features/fill'
+import { useFillSession } from '../features/ai'
 import { Dock } from './Dock'
 import { Header } from './Header'
 import { PanelHost } from './PanelHost'
@@ -35,7 +36,8 @@ function OpenDocument({ name, bytes }: { name: string; bytes: Uint8Array }) {
   const [spot, setSpot] = useState<BlankTap | null>(null)
   const shown = (tap: BlankTap | null) => !!tap && !!state.doc?.pages.some(p => p.id === tap.pageId)
   const hasNotes = !!useNotesFor(bytes).notes?.length
-  const items = menuItems({ pick, askClose, showPanel: panels.show, hasNotes })
+  const fill = useFillSession()
+  const items = menuItems({ pick, askClose, showPanel: panels.show, hasNotes, undoFill: fill.canUndo && !fill.busy ? fill.undo : undefined })
   useSaveRequest(() => panels.show({ id: 'send' }))
   const pinch = usePinch(() => panels.show({ id: 'pages' }))
   const pageIds = (state.doc?.pages ?? []).map(p => p.id)

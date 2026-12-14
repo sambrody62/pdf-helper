@@ -7,13 +7,17 @@ interface Wiring {
   showPanel: (p: PanelRequest, opener: HTMLElement | null) => void
   /** This form has instructions or notes, so the item names what is there. */
   hasNotes: boolean
+  /** Undo for the last Fill, while there is one to undo. */
+  undoFill?: () => void
 }
 
-/** The ••• list. Pages, notes, You and Help open their panels. */
-export function menuItems({ pick, askClose, showPanel, hasNotes }: Wiring): MenuItem[] {
+/** The ••• list. Pages, notes, You and Help open their panels. "Undo last Fill" shows while there is one. */
+export function menuItems({ pick, askClose, showPanel, hasNotes, undoFill }: Wiring): MenuItem[] {
   return [
     { id: 'open', label: 'Open', icon: 'folder', onPick: pick },
     { id: 'close', label: 'Close PDF', icon: 'close', onPick: askClose },
+    // The item goes away once used, so focus goes back to More.
+    ...(undoFill ? [{ id: 'undo-fill', label: 'Undo last Fill', icon: 'rotate' as const, onPick: (opener: HTMLElement | null) => { undoFill(); opener?.focus() } }] : []),
     { id: 'pages', label: 'Pages', icon: 'pages', onPick: opener => showPanel({ id: 'pages' }, opener) },
     { id: 'notes', label: hasNotes ? 'Instructions and notes' : 'Add instructions', icon: 'file', onPick: opener => showPanel({ id: 'notes' }, opener) },
     { id: 'you', label: 'You · details & papers', icon: 'user', onPick: opener => showPanel({ id: 'you' }, opener) },

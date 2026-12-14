@@ -6,10 +6,11 @@ export type StatusAction =
   /**
    * Answers backed by her data: written in, except over a box she typed or one that has an answer.
    * `file`: the PDF they were made for (its bytes); ignored when another PDF is open now.
+   * `byFill`: written by a Fill run, so Undo for the last Fill can take it back.
    */
-  | { type: 'fillSure'; rows: SourcedValue[]; file?: Uint8Array }
-  /** Answers for her to check: shown on the paper, nothing written until she accepts. `file` as for fillSure. */
-  | { type: 'suggest'; rows: SourcedValue[]; file?: Uint8Array }
+  | { type: 'fillSure'; rows: SourcedValue[]; file?: Uint8Array; byFill?: true }
+  /** Answers for her to check: shown on the paper, nothing written until she accepts. `file` and `byFill` as for fillSure. */
+  | { type: 'suggest'; rows: SourcedValue[]; file?: Uint8Array; byFill?: true }
   | { type: 'accept'; name: string }
   | { type: 'dismiss'; name: string }
 

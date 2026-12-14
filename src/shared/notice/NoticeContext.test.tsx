@@ -40,6 +40,15 @@ describe('the one live message', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement()
   })
 
+  it('a success message with a button (like Undo) stays until the next one, so there is time to press it', () => {
+    vi.useFakeTimers()
+    setup({ label: 'fill', notice: { text: 'All set.', tone: 'success', action: { label: 'Undo', run: () => {} } } })
+    fireEvent.click(screen.getByRole('button', { name: 'fill' }))
+    act(() => { vi.advanceTimersByTime(60_000) })
+    expect(screen.getByRole('status')).toHaveTextContent('All set.')
+    expect(screen.getByRole('button', { name: 'Undo' })).toBeInTheDocument()
+  })
+
   it('an info message stays until the next one replaces it', () => {
     vi.useFakeTimers()
     setup({ label: 'info', notice: { text: 'Reading your paper.', tone: 'info' } })

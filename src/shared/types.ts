@@ -2,6 +2,7 @@
 // document only through these shapes and the actions in docReducer.ts.
 
 import type { FieldStatus } from './fieldStatus'
+import type { FillJournal } from './fillUndo'
 
 export type Rotation = 0 | 90 | 180 | 270
 
@@ -95,6 +96,8 @@ export interface DocState {
   selectedOverlayId: string | null
   /** True when fields, marks or pages changed since the file was opened or last saved. */
   dirty: boolean
+  /** The last Fill, for Undo; gone once she starts another Fill, saves or closes the PDF. */
+  lastFill?: FillJournal
 }
 
 /** One pick in a dropdown or button group: what is saved, and the words she sees. */

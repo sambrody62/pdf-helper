@@ -27,7 +27,7 @@ export function ActionDock({onFill, onSign, onSend, busy = false}: {
   onFill: () => void; onSign: () => void; onSend: () => void; busy?: boolean
 }) {
   return <div className="ph-dock" role="group" aria-label="Document actions">
-    <Button icon="spark" tone="primary" onClick={onFill} disabled={busy}>{busy ? 'Filling…' : 'Fill'}</Button>
+    <Button icon="spark" tone="primary" onClick={onFill} disabled={busy} data-dock="fill">{busy ? 'Filling…' : 'Fill'}</Button>
     <Button icon="pen" tone="quiet" onClick={onSign}>Sign</Button>
     <Button icon="download" tone="quiet" onClick={onSend}>Send</Button>
   </div>

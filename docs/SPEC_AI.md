@@ -132,6 +132,27 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   "Nothing new to fill. Tap the paper to add more." Errors stay with **Try again** when it can help
   (busy, offline mid-run, the PDF still opening or unreadable); the daily limit says "Try again
   tomorrow" with no button. No form boxes: "This PDF has no boxes to fill. Tap the paper to add text."
+- **Undo for the last Fill** (`src/shared/fillUndo.ts`, reducer `fillBegin {id}` / `undoFill {id}`, `lastFill`
+  on `DocState`). Pressing Fill clears the live message and dispatches `fillBegin` with a new id (a new
+  journal: the asked marks and the unsaved flag as they were). Every `fillSure`/`suggest` from a Fill run
+  carries `byFill: true`; the reducer records each box it changes: its value, status and later mark before
+  the Fill's first write, and the status the Fill last gave it. Not recorded, so never undone: her own
+  writes (typing, box questions, a number picked from You) and answers from her replies (source `answer`,
+  "You told us this"). `undoFill` acts only when `id` is still the last Fill, and puts each recorded box
+  back only while it still has that very status, so a box she typed over, emptied or accepted stays as she
+  left it; asked marks go back to before the Fill, and a later mark the Fill's answer cleared comes back
+  (later marks she picked stay). The file is unsaved again only if she changed it since the Fill began (or
+  it wrote her replies in); else the flag goes back to what it was. Boxes go by name, so page moves and
+  turns don't matter. Answers saved in the PDF and private numbers in You are never touched.
+  The end message and the questions message get an **Undo** button only when the Fill wrote or suggested
+  something Undo can take back and is still the last Fill; each button belongs to its own Fill and does
+  nothing for any other. ••• shows "Undo last Fill" while there is one and Fill isn't busy (the keyboard
+  route). Undo stops the run, closes the question card and says "Fill undone."; from the message, focus
+  goes to the dock's Fill button (`data-dock="fill"`). Her sent replies go again with the next Fill on this
+  PDF. Words typed in a card but not sent stay with that round only: a new Fill's questions are a new
+  round, so they don't come back. Only the last Fill: the journal ends when she presses Fill again, closes
+  or opens a PDF, saves (`markSaved`, success or not) or emails it (`markSent`): the file that left holds
+  those answers, so undoing after would make the screen differ from it. Nothing animates.
 
 ### documents — `YouPanel` (the You panel)
 - `YouPanel({ step?, details, privateNumbers })`, opened from ••• → "You · details & papers", in

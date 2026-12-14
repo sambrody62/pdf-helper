@@ -26,4 +26,16 @@ describe('LiveMessage', () => {
     expect(screen.getByRole('status')).toBe(status)
     expect(screen.getByRole('alert')).toBe(alert)
   })
+
+  it('every message that stays on screen has an X; only a success that fades on its own has none', () => {
+    const close = () => screen.queryByRole('button', { name: 'Close message' })
+    const { rerender } = render(shown({ text: 'PDF saved.', tone: 'success' }))
+    expect(close()).not.toBeInTheDocument()
+    rerender(shown({ text: 'All set.', tone: 'success', action: { label: 'Undo', run: () => {} } }))
+    expect(close()).toBeInTheDocument()
+    rerender(shown({ text: '1 question to answer.', tone: 'info' }))
+    expect(close()).toBeInTheDocument()
+    rerender(shown({ text: 'You’re offline.', tone: 'warning' }))
+    expect(close()).toBeInTheDocument()
+  })
 })

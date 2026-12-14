@@ -40,7 +40,7 @@ function FillWiring() {
   const onFill = () => (fill.state.step === 'asking' ? questions.open() : fill.start())
   return (
     <>
-      <button type="button" disabled={fill.busy} onClick={onFill}>{fill.busy ? 'Filling…' : 'Fill'}</button>
+      <button type="button" disabled={fill.busy} onClick={onFill} data-dock="fill">{fill.busy ? 'Filling…' : 'Fill'}</button>
       <button type="button" onClick={() => show({ id: 'help' })}>Help</button>
       {panel?.id === 'fill' && (
         <aside aria-label="Fill"><h2>Fill</h2><button type="button" onClick={() => close()}>Close panel</button><FillPanel /></aside>

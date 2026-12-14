@@ -10,6 +10,7 @@ export const TWO_PEOPLE = 'Some boxes could be for you or for someone else, so w
 export const NO_AI_WROTE = 'Filled what’s saved on this device. The AI didn’t fill the rest.'
 export const NO_AI = 'The AI didn’t fill anything. Press Fill to try again.'
 export const NOTHING_NEW = 'Nothing new to fill. Tap the paper to add more.'
+export const UNDONE = 'Fill undone.'
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`)
 

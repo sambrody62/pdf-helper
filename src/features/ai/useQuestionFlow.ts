@@ -63,7 +63,7 @@ const NO_EXTRA = { key: '', list: [] as Question[] }
  * Later pills (`extra`, dropped when the round changes), the question behind each Later pill (`laterAsked`) and
  * `quiet`: after "That's all for now" the paper's own questions wait for the next Fill.
  */
-function useFlowState(step: string, roundKey: string, roundLength: number) {
+function useFlowState(step: string, undone: boolean, roundKey: string, roundLength: number) {
   const [on, setOn] = useState(false)
   const [pinned, setPinned] = useState<string | null>(null)
   const [skipped, setSkipped] = useState(SKIPPED)
@@ -82,6 +82,13 @@ function useFlowState(step: string, roundKey: string, roundLength: number) {
     setQuiet(false)
     shown.current = false
   }, [step])
+  // Undo for the last Fill closes the cards, with no closing message, until the next Fill.
+  useEffect(() => {
+    if (!undone) return
+    setOn(false)
+    setPinned(null)
+    shown.current = false
+  }, [undone])
   // A new round of questions drops them; a failed send of a reopened one (no questions) keeps it to send again.
   useEffect(() => { if (roundLength) setExtra(NO_EXTRA) }, [roundKey, roundLength])
   // A new PDF forgets everything about the last one.
@@ -240,7 +247,8 @@ function useChecksDone(checks: number, round: readonly Question[]) {
  */
 export function useQuestionFlow(fill: FillSession): Flow {
   const boxes = useBoxes(fill)
-  const s = useFlowState(fill.state.step, roundOf(roundIn(fill)), roundIn(fill).length)
+  const undone = fill.state.step === 'idle' && !!fill.state.undone
+  const s = useFlowState(fill.state.step, undone, roundOf(roundIn(fill)), roundIn(fill).length)
   const queue = useQueue(fill, s, boxes)
   const { item, key, asks, isCheck, round } = queue
   const answers = useAnswers(fill, s, queue)
