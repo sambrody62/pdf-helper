@@ -132,6 +132,22 @@ Part of [SPEC.md](../SPEC.md); split out to keep each file under 300 lines.
   "Nothing new to fill. Tap the paper to add more." Errors stay with **Try again** when it can help
   (busy, offline mid-run, the PDF still opening or unreadable); the daily limit says "Try again
   tomorrow" with no button. No form boxes: "This PDF has no boxes to fill. Tap the paper to add text."
+- **Undo for the last Fill** (`src/shared/fillUndo.ts`, reducer `fillBegin` / `undoFill`, `lastFill` on
+  `DocState`). Pressing Fill dispatches `fillBegin` (a new journal: the asked marks as they were). Every
+  `fillSure`/`suggest` from a Fill run carries `byFill: true`, and the reducer records each box it changes:
+  its value, status and later mark before the Fill's first write, and the status the Fill last gave it.
+  Her own writes (typing, box questions, a number picked from You) are not tagged and never recorded.
+  `undoFill` puts each recorded box back only while it still has that very status, so a box she typed
+  over, emptied or accepted since stays as she left it; asked marks go back to before the Fill, and a
+  later mark the Fill's answer cleared comes back (later marks she picked during the Fill stay).
+  Boxes go by name, so page moves and turns don't matter. Answers saved in the PDF and private numbers
+  in You are never touched. The end message, and the questions message, get an **Undo** button once the
+  Fill wrote or suggested something (a success message with a button doesn't fade); ••• shows "Undo
+  last Fill" while there is one to undo and Fill isn't busy (the keyboard route). Undo stops the run,
+  closes the question card, drops its drafts and says "Fill undone." Only the last Fill: the journal
+  ends when she presses Fill again, closes or opens a PDF, or saves (`markSaved`, success or not: the
+  saved file holds those answers, so undoing after would make the screen differ from what she just
+  saved or sent). An old Undo button does nothing once the journal is gone. Nothing animates.
 
 ### documents — `YouPanel` (the You panel)
 - `YouPanel({ step?, details, privateNumbers })`, opened from ••• → "You · details & papers", in
