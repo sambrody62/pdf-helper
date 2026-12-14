@@ -210,13 +210,13 @@ Escape render with `renderWithEscape` from `src/shared/escape/testUtils.tsx`.
 - `SignBody({ targetBox? })`, the Sign panel's body (dock Sign). No window or Escape of its own.
   Saved signatures (click one → `setTool({kind:'signature', dataUrl, aspect})` and close the panel; with `targetBox`
   it goes on that line instead, `signatureOnBox`, and says "Signature added. Drag it to move it."),
-  "Add a signature" with three ways (camera and typed views widen the panel to 720 px; at 1100 px+ the stage makes room with `padding-right: 746px`):
+  "Add a signature" with three ways (the camera view widens the panel to `--sig-wide`, 720 px capped at 100vw − 580 px from 1100 px, with the stage and dock moved left of it):
   - **Draw**: canvas pad with pointer events (finger, stylus, trackpad), smooth lines, "Clear", "Use this".
-  - **Type your name**: prefilled with My details' first + last name; her name shown in exactly 3 bundled SIL OFL fonts
-    (`typedStyles`: Fancy = Great Vibes, Neat = Dancing Script, Casual = Caveat; `fonts/*.woff2` + `OFL-*.txt`, precached
-    via the `woff2` glob) as big buttons, side by side (stacked under 640 px); her last pick is marked (localStorage). Tapping one
-    → `drawTypedName` waits for `document.fonts.load` (no picture if the font isn't ready), draws 160 px ink, trims, PNG —
-    then saved and placed like a drawn one. Under it: "A typed name may not be accepted everywhere. Draw it if you're not sure."
+  - **Type your name**: name box focused, prefilled with My details' first + last name (`cleanName`: NFC, trimmed, spaces squeezed). Exactly
+    3 bundled SIL OFL fonts (`typedStyles`: Fancy = Great Vibes, Neat = Dancing Script, Casual = Caveat), one `fonts/<id>-<subset>.woff2` per
+    letter set (latin, latin-ext, + vietnamese/cyrillic where present; ranges in `fontRanges`; `OFL-*.txt`; precached), stacked buttons for each
+    style that `canWrite` every letter (else "We can't write some of these letters. Please draw it."; last pick marked). Tap (aria-busy) →
+    `drawTypedName`: `fonts.load` + per-letter stand-in width check, else no picture; 160 px, trimmed PNG, saved like a drawn one. Plus the warning.
   - **Camera**: `getUserMedia` (prefer back camera on tablets; any camera is fine), live preview with a guide box, "Take picture".
     Then remove the paper: pure `extractInk(imageData) → ImageData` (grayscale, automatic threshold such as Otsu, smooth alpha from
     darkness, ink → near-black, paper → clear), `trimToInk` crop; checkered preview to keep or retake; "no camera"/"blocked" messages.
