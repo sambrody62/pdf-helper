@@ -36,8 +36,8 @@ function useAlive() {
   return alive
 }
 
-/** Read a picked picture into the corners step, or say it can't be read. */
-function usePicture(setStep: (s: Step) => void, alive: { current: boolean }) {
+/** Read a picked picture (the one she came with, once) into the corners step, or say it can't be read. */
+function usePicture(file: File | undefined, setStep: (s: Step) => void, alive: { current: boolean }) {
   const name = useRef<string | undefined>(undefined)
   const gotPhoto = (photo: Photo | null, problem = NO_PICTURE) =>
     setStep(photo ? { kind: 'corners', photo, quad: guessCorners(photo.img) } : { kind: 'problem', problem })
@@ -47,6 +47,9 @@ function usePicture(setStep: (s: Step) => void, alive: { current: boolean }) {
     const photo = await fileToPhoto(picked)
     if (alive.current) gotPhoto(photo, CANT_OPEN)
   }
+  const read = useRef(openPicture)
+  read.current = openPicture
+  useEffect(() => { if (file) void read.current(file) }, [file])
   return { name, gotPhoto, openPicture }
 }
 
@@ -60,12 +63,8 @@ export function usePhotoSteps(file: File | undefined, askFirst: (go: () => void)
   const alive = useAlive()
   const pages = useRef<PhotoPage[]>([])
   const [step, setStep] = useState<Step>(file ? { kind: 'busy', words: OPENING } : { kind: 'camera' })
-  const { name, gotPhoto, openPicture } = usePicture(setStep, alive)
+  const { name, gotPhoto, openPicture } = usePicture(file, setStep, alive)
 
-  // The picture is read once per file (the latest openPicture, without re-reading when it changes).
-  const read = useRef(openPicture)
-  read.current = openPicture
-  useEffect(() => { if (file) void read.current(file) }, [file])
 
   /** This page straightened and checked, or null (with the reason on screen) when it can't be used yet. */
   async function make(): Promise<PhotoPage | null> {
