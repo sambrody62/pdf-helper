@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useDoc } from '../../shared/DocContext'
 import { useNotice } from '../../shared/notice/NoticeContext'
 import { sentTo } from './addresses'
 import { canRetry, messageFor } from './errors'
@@ -18,6 +19,7 @@ export type SendState =
 export function useSendEmail() {
   const [state, setState] = useState<SendState>({ step: 'idle' })
   const { say } = useNotice()
+  const { dispatch } = useDoc()
 
   async function send(mail: Mail, leftover = ''): Promise<boolean> {
     if (leftover) {
@@ -32,6 +34,8 @@ export function useSendEmail() {
     try {
       await sendPdfEmail(mail)
       setState({ step: 'idle' })
+      // The sent file holds the last Fill's answers, so it can no longer be undone.
+      dispatch({ type: 'markSent' })
       say({ text: sentTo(mail.to), tone: 'success' })
       return true
     } catch (e) {

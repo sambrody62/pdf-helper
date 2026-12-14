@@ -12,8 +12,9 @@ import { renderWithEscape } from '../../shared/escape/testUtils'
 
 const doc: OpenDoc = { name: 'lease.pdf', bytes: new Uint8Array([9]), pages: [], overlays: [], fields: {}, askedFields: [], laterFields: [], status: {} }
 
+const dispatch = vi.hoisted(() => vi.fn())
 vi.mock('../../shared/DocContext', () => ({
-  useDoc: () => ({ state: { doc, tool: { kind: 'select' }, selectedOverlayId: null }, dispatch: vi.fn(), pdf: null }),
+  useDoc: () => ({ state: { doc, tool: { kind: 'select' }, selectedOverlayId: null }, dispatch, pdf: null }),
 }))
 vi.mock('./finishedPdf', () => ({ finishedPdf: vi.fn() }))
 vi.mock('./send', () => ({ sendPdfEmail: vi.fn() }))
@@ -78,6 +79,7 @@ describe('EmailBody', () => {
       filename: 'lease.pdf', pdfBytes, clientId: 'cid',
     })
     expect(onBack).toHaveBeenCalledTimes(1)
+    expect(dispatch).toHaveBeenCalledWith({ type: 'markSent' })
   })
 
   it('reads "Sending…" while it sends', async () => {
@@ -95,6 +97,7 @@ describe('EmailBody', () => {
     await user.click(sendButton())
     const message = await screen.findByRole('alert')
     expect(message).toHaveTextContent('Press Try again to sign in again')
+    expect(dispatch).not.toHaveBeenCalled()
     await user.click(within(message).getByRole('button', { name: 'Try again' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Sent to mom@x.com.')
     expect(sendPdfEmail).toHaveBeenCalledTimes(2)
