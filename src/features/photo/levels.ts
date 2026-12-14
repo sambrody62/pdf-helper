@@ -9,7 +9,7 @@ export function toGrey(data: Uint8ClampedArray): Uint8Array {
 }
 
 /** Brightness below which `share` of the pixels fall. */
-function level(grey: Uint8Array, share: number): number {
+export function level(grey: Uint8Array, share: number): number {
   const hist = new Uint32Array(256)
   for (const v of grey) hist[v]++
   let seen = 0

@@ -63,9 +63,14 @@ describe('pageShape', () => {
   })
 
   it('keeps an odd shape and caps the long side', () => {
-    const s = pageShape(rect(3000, 1000), 1500)
-    expect(s.aspect).toBeCloseTo(3, 6)
-    expect(s).toMatchObject({ width: 1500, height: 500 })
+    const s = pageShape(rect(1800, 1000), 900)
+    expect(s.aspect).toBeCloseTo(1.8, 6)
+    expect(s).toMatchObject({ width: 900, height: 500 })
+  })
+
+  it('keeps the shape between half as wide as tall and twice as wide', () => {
+    expect(pageShape(rect(100, 1000), 1000).aspect).toBe(0.5)
+    expect(pageShape(rect(1000, 100), 1000).aspect).toBe(2)
   })
 
   it('calls a wide page Letter turned on its side', () => {

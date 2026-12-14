@@ -36,10 +36,19 @@ export function guessCorners(img: Img): Quad {
   return [{ x: 0, y: 0 }, { x: w, y: 0 }, { x: w, y: h }, { x: 0, y: h }]
 }
 
+/** Share of the page trimmed inside the corners, so corners a hair outside the paper leave no dark strip. */
+const TRIM = 0.008
+
+/** The corners moved a little toward the middle. */
+function trimmed(quad: Quad): Quad {
+  const cx = quad.reduce((s, p) => s + p.x, 0) / 4, cy = quad.reduce((s, p) => s + p.y, 0) / 4
+  return quad.map(p => ({ x: p.x + (cx - p.x) * TRIM, y: p.y + (cy - p.y) * TRIM })) as Quad
+}
+
 /** The page inside `quad`, flattened (long side at most `maxSide`), whitened, with its blank lines. */
 export function straightenPixels(img: Img, quad: Quad, maxSide: number): { pixels: Img; aspect: number; lines: PhotoLine[] } {
   const { aspect, width, height } = pageShape(quad, maxSide)
-  const data = warp(img, quad, width, height)
+  const data = warp(img, trimmed(quad), width, height)
   whiten(data)
   const lines = findPhotoLines(toGrey(data), width, height)
   return { pixels: { data, width, height }, aspect, lines }

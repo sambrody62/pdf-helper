@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { findPaper, otsu } from './corners'
+import { findPaper, orderCorners, otsu, pageLike } from './corners'
 import type { Pt, Quad } from './homography'
 
 const W = 200, H = 160
@@ -43,6 +43,26 @@ function expectNear(found: Quad | null, want: Quad, within = 3) {
     expect(Math.abs(p.y - want[i].y)).toBeLessThanOrEqual(within)
   })
 }
+
+describe('orderCorners', () => {
+  it('puts dots she dragged past each other back in order, from the top left', () => {
+    const crossed: Quad = [{ x: 10, y: 10 }, { x: 90, y: 90 }, { x: 90, y: 10 }, { x: 10, y: 90 }]
+    expect(orderCorners(crossed)).toEqual([{ x: 10, y: 10 }, { x: 90, y: 10 }, { x: 90, y: 90 }, { x: 10, y: 90 }])
+  })
+})
+
+describe('pageLike', () => {
+  const ok: Quad = [{ x: 40, y: 20 }, { x: 150, y: 30 }, { x: 160, y: 145 }, { x: 30, y: 135 }]
+  it('takes four corners that make a page', () => {
+    expect(pageLike(ok, W, H)).toBe(true)
+  })
+  it('refuses corners squeezed together, too small, long and thin, or bent inward', () => {
+    expect(pageLike([ok[0], ok[0], ok[2], ok[3]], W, H)).toBe(false)
+    expect(pageLike([{ x: 50, y: 50 }, { x: 60, y: 50 }, { x: 60, y: 62 }, { x: 50, y: 62 }], W, H)).toBe(false)
+    expect(pageLike([{ x: 10, y: 70 }, { x: 190, y: 70 }, { x: 190, y: 90 }, { x: 10, y: 90 }], W, H)).toBe(false)
+    expect(pageLike([{ x: 20, y: 20 }, { x: 180, y: 20 }, { x: 100, y: 40 }, { x: 20, y: 140 }], W, H)).toBe(false)
+  })
+})
 
 describe('otsu', () => {
   it('splits dark from light halfway between them', () => {

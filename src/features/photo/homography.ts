@@ -77,12 +77,14 @@ const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
 /** Paper shapes (width / height) a page is snapped to when it is close: Letter and Legal, upright or on its side. */
 const PAPER = [8.5 / 11, 8.5 / 14, 11 / 8.5, 14 / 8.5]
 const SNAP = 0.08
+/** No page is narrower than half its height, or wider than twice it. */
+const NARROWEST = 0.5, WIDEST = 2
 
 /** The flat page's shape (width / height, snapped to Letter or Legal when close) and its size in pixels, long side at most `maxSide`. */
 export function pageShape([tl, tr, br, bl]: Quad, maxSide: number): { aspect: number; width: number; height: number } {
   const w = (dist(tl, tr) + dist(bl, br)) / 2
   const h = (dist(tl, bl) + dist(tr, br)) / 2
-  const measured = w / h
+  const measured = Math.min(WIDEST, Math.max(NARROWEST, w / h))
   const aspect = PAPER.find(p => Math.abs(measured / p - 1) < SNAP) ?? measured
   const long = Math.min(maxSide, Math.round(Math.max(w, h)))
   return aspect <= 1

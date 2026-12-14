@@ -51,6 +51,10 @@ describe('straightenPixels', () => {
     expect(page.aspect).toBeCloseTo(8.5 / 11, 6)
     expect([page.pixels.width, page.pixels.height]).toEqual([Math.round(780 * 8.5 / 11), 780])
     expect(page.pixels.data[0]).toBe(255)
+    // Corners a hair outside the paper leave no dark strip: the edge is trimmed.
+    const loose: Quad = [{ x: 98, y: 48 }, { x: 702, y: 48 }, { x: 702, y: 832 }, { x: 98, y: 832 }]
+    const trimmed = straightenPixels(img, loose, 1000).pixels
+    expect(trimmed.data[(Math.round(trimmed.height / 2) * trimmed.width) * 4]).toBe(255)
     expect(page.lines).toHaveLength(1)
     expect(page.lines[0].x1).toBeCloseTo(0.2, 1)
     expect(page.lines[0].y).toBeCloseTo(0.5, 1)

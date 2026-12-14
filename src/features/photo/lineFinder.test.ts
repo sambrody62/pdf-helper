@@ -47,7 +47,7 @@ describe('findPhotoLines', () => {
   it('skips printed words, short dashes, thick bars and lines across the whole page', () => {
     const lines = findPhotoLines(page(fill => {
       words(fill, 60, 400, 150)
-      fill(100, 250, 125, 252)
+      fill(100, 250, 115, 252)
       fill(100, 320, 400, 345)
       fill(20, 600, 580, 602)
     }), W, H)
@@ -87,5 +87,57 @@ describe('findPhotoLines', () => {
   it('finds lines on a grey, dim photo too', () => {
     const grey = page(fill => fill(120, 400, 420, 402, 90)).map(v => (v === 235 ? 170 : v))
     expect(findPhotoLines(grey, W, H)).toHaveLength(1)
+  })
+
+  it('finds a line that runs straight into the printed words on each side ("State____Zip")', () => {
+    const lines = findPhotoLines(page(fill => {
+      for (let x = 60; x < 140; x += 6) fill(x, 392, x + 4, 402)
+      fill(140, 400, 400, 402)
+      for (let x = 400; x < 460; x += 6) fill(x, 392, x + 4, 402)
+    }), W, H)
+    expect(lines).toHaveLength(1)
+    expect(lines[0].x1 * W).toBeGreaterThan(132)
+    expect(lines[0].x1 * W).toBeLessThan(146)
+    expect(lines[0].x2 * W).toBeGreaterThan(394)
+    expect(lines[0].x2 * W).toBeLessThan(408)
+  })
+
+  it('finds short lines, a few letters long ("DOB____")', () => {
+    expect(findPhotoLines(page(fill => fill(300, 400, 330, 402)), W, H)).toHaveLength(1)
+  })
+
+  it('skips a box whose sides came out broken in the photo', () => {
+    const lines = findPhotoLines(page(fill => {
+      for (const y of [200, 300]) for (let x = 100; x < 500; x += 50) fill(x, y, x + 44, y + 2)
+      fill(100, 200, 102, 302); fill(498, 200, 500, 302)
+    }), W, H)
+    expect(lines).toEqual([])
+  })
+
+  it('skips lines that end just short of a box side (a small office box), but keeps lines well inside a big box', () => {
+    const lines = findPhotoLines(page(fill => {
+      fill(380, 100, 560, 102); fill(380, 170, 560, 172); fill(380, 100, 382, 172); fill(558, 100, 560, 172)
+      fill(440, 130, 549, 132); fill(450, 160, 549, 162)
+      fill(40, 300, 560, 302); fill(40, 420, 560, 422); fill(40, 300, 42, 422); fill(558, 300, 560, 422)
+      fill(100, 360, 400, 362)
+    }), W, H)
+    expect(lines.map(l => Math.round(l.y * H))).toEqual([360])
+  })
+
+  it('skips what is left of a box\'s top and bottom edges when most of them faded in the photo', () => {
+    const lines = findPhotoLines(page(fill => {
+      fill(60, 300, 62, 400); fill(538, 300, 540, 400)
+      fill(200, 300, 260, 302); fill(380, 399, 440, 401)
+      fill(150, 350, 400, 352)
+    }), W, H)
+    expect(lines.map(l => Math.round(l.y * H))).toEqual([350])
+  })
+
+  it('keeps a line that starts just right of a column\'s divider (two-column court forms)', () => {
+    const lines = findPhotoLines(page(fill => {
+      fill(150, 100, 152, 600)
+      fill(160, 300, 560, 302)
+    }), W, H)
+    expect(lines.map(l => Math.round(l.y * H))).toEqual([300])
   })
 })

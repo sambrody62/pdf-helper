@@ -13,7 +13,7 @@ export function otsu(grey: Uint8Array): number {
   for (const v of grey) hist[v]++
   let sum = 0
   for (let i = 0; i < 256; i++) sum += i * hist[i]
-  let below = 0, belowSum = 0, best = 0, bestScore = -1
+  let below = 0, belowSum = 0, best = 0, last = 0, bestScore = -1
   for (let t = 0; t < 256; t++) {
     below += hist[t]
     belowSum += t * hist[t]
@@ -21,9 +21,10 @@ export function otsu(grey: Uint8Array): number {
     if (!below || !above) continue
     const gap = belowSum / below - (sum - belowSum) / above
     const score = below * above * gap * gap
-    if (score > bestScore) { bestScore = score; best = t }
+    if (score > bestScore) { bestScore = score; best = last = t } else if (score === bestScore) last = t
   }
-  return best
+  // With an empty stretch of greys between the two groups, any level in it splits them: take its middle.
+  return Math.round((best + last) / 2)
 }
 
 /** Each row's leftmost and rightmost pixel of the biggest touching patch of `mask` (4 neighbours). */
@@ -77,8 +78,8 @@ export function hull(points: Pt[]): Pt[] {
 /** Shoelace area of a polygon. */
 const area = (poly: Pt[]) => Math.abs(poly.reduce((s, p, i) => s + cross({ x: 0, y: 0 }, p, poly[(i + 1) % poly.length]), 0)) / 2
 
-/** Corners in turning order, starting from the one nearest the top left. */
-function ordered(pts: Pt[]): Quad {
+/** Corners in turning order, starting from the one nearest the top left (dots dragged past each other go back in order). */
+export function orderCorners(pts: Pt[]): Quad {
   const cx = pts.reduce((s, p) => s + p.x, 0) / 4, cy = pts.reduce((s, p) => s + p.y, 0) / 4
   const round = [...pts].sort((a, b) => Math.atan2(a.y - cy, a.x - cx) - Math.atan2(b.y - cy, b.x - cx))
   const start = round.reduce((best, p, i) => (p.x + p.y < round[best].x + round[best].y ? i : best), 0)
@@ -103,7 +104,21 @@ export function quadOf(outline: Pt[]): Quad | null {
     if (s > bestB) { bestB = s; b = i }
     if (-s > bestD) { bestD = -s; d = i }
   })
-  return b < 0 || d < 0 ? null : ordered([outline[a], outline[b], outline[c], outline[d]])
+  return b < 0 || d < 0 ? null : orderCorners([outline[a], outline[b], outline[c], outline[d]])
+}
+
+const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y)
+
+/**
+ * Corners (in order) that can be a page in a `w`×`h` photo: bulging outward at every corner, covering at
+ * least 5% of the photo, no side shorter than a tenth of the photo, and no longer than 2.5 times its width.
+ */
+export function pageLike(q: Quad, w: number, h: number): boolean {
+  const turns = q.map((p, i) => cross(p, q[(i + 1) % 4], q[(i + 2) % 4]))
+  if (!(turns.every(t => t > 0) || turns.every(t => t < 0))) return false
+  if (area(q) < 0.05 * w * h || q.some((p, i) => dist(p, q[(i + 1) % 4]) < 0.1 * Math.min(w, h))) return false
+  const across = (dist(q[0], q[1]) + dist(q[3], q[2])) / 2, down = (dist(q[0], q[3]) + dist(q[1], q[2])) / 2
+  return across / down >= 0.4 && across / down <= 2.5
 }
 
 /** The paper's four corners in a grey photo (`w`×`h`), or null when no page-shaped light patch is found. */
