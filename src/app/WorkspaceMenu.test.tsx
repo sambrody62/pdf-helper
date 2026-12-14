@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react'
 
 const loadPdf = vi.fn()
 vi.mock('../shared/pdfjs', () => ({
@@ -10,7 +10,7 @@ vi.mock('../shared/pdfjs', () => ({
 vi.mock('../shared/factDb', () => import('../shared/factDb.memory.testutil'))
 
 import { resetFactDb } from '../shared/factDb.memory.testutil'
-import { fakeFormPdf, openFromStart, pickFromMenu } from './testHarness'
+import { fakeFormPdf, live, openFromStart, pickFromMenu } from './testHarness'
 
 beforeEach(() => {
   localStorage.clear()
@@ -52,5 +52,25 @@ describe('the ••• menu', () => {
     await user.keyboard('{Escape}')
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'More' })).toHaveFocus()
+  })
+
+  it('"Undo last Fill" shows only while the last Fill can be undone, and takes it back from the keyboard', async () => {
+    const user = await openFromStart()
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    expect(menuNames()).not.toContain('Undo last Fill')
+    await user.keyboard('{Escape}')
+    act(() => {
+      live.dispatch!({ type: 'setField', name: 'City', value: 'Austin' })
+      live.dispatch!({ type: 'fillBegin' })
+      live.dispatch!({ type: 'fillSure', byFill: true, rows: [{ name: 'Name', value: 'Jane', source: { kind: 'details' } }] })
+    })
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    expect(menuNames()).toContain('Undo last Fill')
+    screen.getByRole('menuitem', { name: 'Undo last Fill' }).focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Fill undone.')).toBeInTheDocument()
+    expect(live.state!.doc!.fields).toEqual({ City: 'Austin' })
+    await user.click(screen.getByRole('button', { name: 'More' }))
+    expect(menuNames()).not.toContain('Undo last Fill')
   })
 })
